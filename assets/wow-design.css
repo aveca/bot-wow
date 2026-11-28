@@ -83,6 +83,7 @@
 
 /* ---------------------------------------------------------------- UTILS */
 .wow-center{text-align:center}
+.center{text-align:center}
 .wow-w{max-width:var(--wow-wrap);margin:0 auto;padding:0 clamp(20px,5vw,40px)}
 .wow-pad{padding:var(--wow-pad-y) 0}
 .wow-section-head{text-align:center;max-width:720px;margin:0 auto 60px}
@@ -151,7 +152,6 @@
 .wow-route-spot.spot-3{animation-delay:1.4s}
 .wow-route-spot.spot-4{animation-delay:1.9s}
 @keyframes wow-draw-route{to{stroke-dashoffset:0}}
-@keyworks wow-fade-in{to{opacity:1}}
 @keyframes wow-fade-in{to{opacity:1}}
 @keyframes wow-spot-fade{to{opacity:1}}
 
@@ -183,6 +183,16 @@
   .wow-route-map{min-height:420px}
   .wow-route-canvas{height:260px}
 }
+
+/* --- hero__price (prix affiché dans le copy du hero) --- */
+.hero__price{
+  margin-top:18px;padding-top:20px;border-top:1px solid var(--wow-line)}
+.hero__price-value{
+  font-family:var(--wow-mono);font-weight:900;font-size:clamp(30px,4.5vw,44px);
+  color:var(--wow-txt);letter-spacing:-.02em;line-height:1}
+.hero__price-label{
+  font-family:var(--wow-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--wow-mut2);margin-top:6px;display:block}
 
 /* ---------------------------------------------------------------- MÉTRIQUES */
 .wow-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:52px 0}
@@ -232,6 +242,16 @@
   content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;
   background:var(--wow-green);box-shadow:0 0 8px var(--wow-green)}
 .wow-price-includes li:last-child{margin-bottom:0}
+
+/* ---------------------------------------------------------------- ACCESSIBILITÉ */
+.skip-link{
+  position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;z-index:10000}
+.skip-link:focus{
+  position:static;width:auto;height:auto;overflow:visible;
+  padding:10px 16px;background:var(--wow-gold);color:#2b1e00;
+  font-weight:800;border-radius:var(--wow-r);text-decoration:none}
+*:focus-visible{outline:2px solid var(--wow-gold);outline-offset:2px}
+.wow-btn:focus-visible{outline:2px solid var(--wow-gold);outline-offset:4px}
 
 /* ---------------------------------------------------------------- RÉVÉLATION AU SCROLL */
 .js [data-wow-reveal],.js .wow-reveal{
