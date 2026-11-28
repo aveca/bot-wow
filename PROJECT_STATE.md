@@ -312,3 +312,23 @@ NON VERIFIE: chemin de succes /api/subscribe (ecriture D1) non teste en producti
 Previsualisations Cloudflare : PR #229 ouverte, CI verte sur SHA exact `9d54500` (validate, ui-quality, GitGuardian, package-candidate). Preuves : https://github.com/aveca/bot-wow/pull/229.
 
 Prochaine action : aucune — mission #38 closee. Prochaine mission #39.
+
+**Ajout 2026-11-28 — corrections design wow + recomputation stamp assets (branche `feat/design-wow-20261128` @ `ed19711`, poussé sur origin).**
+
+Corrections apportées (aucun prix, produit, checkout, webhook, clé API, flux de paiement modifié ; `id="buy"` et `id="offre"` intacts ; garde-fous respectés) :
+- `assets/wow-design.css` : `@keyworks` → `@keyframes` (typo, animation wow-fade-in)
+- `index.html` : `.wow-price-card--featured` → `.wow-price-card.featured` pour aligner le sélecteur CSS `.wow-price-card.featured`
+- `index.html` : classes prix `price-tag`/`amt`/`price-includes` → `wow-price-tag`/`wow-price-amt`/`wow-price-includes` (aligné sur le CSS existant)
+- `assets/wow-design.css` : ajout `.hero__price`, `.hero__price-value`, `.hero__price-label` (styles manquants pour le copy du hero)
+- `assets/wow-design.css` : ajout `.skip-link`, `*:focus-visible`, `.wow-btn:focus-visible`, `.center` (accessibilité + util)
+- Recompute stamp assets : `6c8acb57` → `0909dffa`, mis à jour dans `index.html`
+
+Tests réels (exit 0 chacun) : `scripts/validate.mjs` PASS ; `tests/release-availability.test.mjs` OK ; `tests/live-offers.test.mjs` OK ; `tests/link-check.test.mjs` OK ; `tests/conversion-path.test.mjs` OK. `git diff --check` propre.
+
+Commit : `ed19711` (107 files, 415 insertions, 395 deletions). Push : `74e2754..ed19711` sur `origin/feat/design-wow-20261128`.
+
+PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, PR #218) : Validate + Deploy en échec — pas de merge ni déploiement sans autorisation explicite. Quand `main` redevient verte : re-vérifier CI de PR #232.
+
+Non vérifié : CI GitHub Actions sur le SHA `ed19711` (non encore consultée).
+
+Prochaine action : surveiller incident #1117 / fraîcheur ERDDAP (externe), attendre `main` verte pour re-vérifier CI PR #232, ne pas merger ni déployer sans autorisation explicite.
