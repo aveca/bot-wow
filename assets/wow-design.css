@@ -1,0 +1,251 @@
+/* ==========================================================================
+   BOT-WOW — wow-design.css (Redesign v1 · mode Persuade)
+   --------------------------------------------------------------------------
+   Wow design, aha moment, UX bluffante.
+   Prix, produits, checkout, paiement : INCHANGÉS.
+   Tous les prix (9,00 € / 29,00 €) et tous les liens d'achat sont identiques.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- TOKENS */
+:root{
+  /* fonds */
+  --wow-bg:#05070c;
+  --wow-bg-deep:#030408;
+  --wow-panel:#0a0c12;
+  --wow-panel-2:#0f131d;
+  --wow-glass:rgba(16,22,34,.62);
+  --wow-glass-strong:rgba(16,22,34,.82);
+
+  /* traits */
+  --wow-line:rgba(255,255,255,.07);
+  --wow-line-bright:rgba(255,255,255,.14);
+
+  /* accents */
+  --wow-gold:#c9a227;
+  --wow-gold-dim:rgba(201,162,39,.10);
+  --wow-gold-line:rgba(201,162,39,.30);
+  --wow-gold-glow:0 0 30px rgba(201,162,39,.25);
+  --wow-cyan:#5fb4d8;
+  --wow-cyan-dim:rgba(95,180,216,.08);
+  --wow-cyan-line:rgba(95,180,216,.22);
+  --wow-green:#8dd3a8;
+  --wow-green-dim:rgba(141,211,168,.10);
+
+  /* texte */
+  --wow-txt:#e8ecf2;
+  --wow-mut:#a3adb8;
+  --wow-mut2:#7a8496;
+
+  /* typographie */
+  --wow-sans:'Sora',system-ui,sans-serif;
+  --wow-mono:'JetBrains Mono',ui-monospace,'Cascadia Mono',monospace;
+
+  /* cadence */
+  --wow-r:14px;
+  --wow-shadow:0 40px 100px rgba(0,0,0,.75);
+  --wow-wrap:1160px;
+  --wow-pad-y:clamp(80px,10vw,140px);
+}
+
+/* ---------------------------------------------------------------- BASE */
+.wow-body{background:var(--wow-bg);color:var(--wow-txt);font-family:var(--wow-sans);line-height:1.6}
+.wow-body a{color:inherit;text-decoration:none}
+.wow-body img{max-width:100%;display:block}
+
+/* ---------------------------------------------------------------- TYPO */
+.wow-h1,.hero__title,.wow-h2,.wow-h3{font-family:var(--wow-sans);font-weight:800;letter-spacing:-.02em;color:var(--wow-txt);margin:0 0 16px}
+.wow-h1,.hero__title{font-size:clamp(44px,7vw,80px);line-height:1.02}
+.wow-h2{font-size:clamp(30px,4.5vw,48px);line-height:1.12}
+.wow-h3{font-size:clamp(19px,2.4vw,24px);line-height:1.3;margin:0 0 10px}
+.wow-lead{font-size:clamp(16px,2vw,20px);color:var(--wow-mut);line-height:1.7;max-width:68ch}
+.wow-mono{font-family:var(--wow-mono)}
+.wow-small{font-size:13px;color:var(--wow-mut2)}
+.wow-prose{max-width:70ch}
+
+/* ---------------------------------------------------------------- BUTTONS */
+.wow-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;padding:0 32px;border-radius:var(--wow-r);
+  border:1px solid var(--wow-line-bright);background:var(--wow-glass);
+  color:var(--wow-txt);font-family:var(--wow-sans);font-weight:700;font-size:16px;
+  cursor:pointer;transition:color,background-color,border-color,box-shadow,opacity,transform,.25s cubic-bezier(.23,1,.32,1);backdrop-filter:blur(12px)}
+.wow-btn:hover{transform:translateY(-2px);border-color:var(--wow-gold);box-shadow:var(--wow-gold-glow)}
+.wow-btn:active{transform:scale(.975)}
+.wow-btn-gold{
+  background:linear-gradient(180deg,#e2c866,#c9a227 60%,#b38d20);
+  border-color:rgba(201,162,39,.65);color:#2b1e00;
+  box-shadow:var(--wow-gold-glow),inset 0 1px 0 rgba(255,255,255,.4)}
+.wow-btn-gold:hover{box-shadow:0 0 40px rgba(201,162,39,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.wow-btn-ghost{color:var(--wow-txt)}
+.wow-btn-ghost:hover{background:rgba(255,255,255,.06);border-color:var(--wow-line-bright)}
+.wow-btn-lg{min-height:64px;padding:0 40px;font-size:18px}
+.wow-btn-block{width:100%}
+
+/* ---------------------------------------------------------------- UTILS */
+.wow-center{text-align:center}
+.wow-w{max-width:var(--wow-wrap);margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.wow-pad{padding:var(--wow-pad-y) 0}
+.wow-section-head{text-align:center;max-width:720px;margin:0 auto 60px}
+.wow-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--wow-mono);font-size:10px;font-weight:800;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--wow-gold);margin-bottom:24px;
+  padding:10px 18px;border:1px solid var(--wow-gold-line);border-radius:999px;
+  background:var(--wow-gold-dim);width:fit-content}
+.wow-honest-note{max-width:62ch;margin:26px auto 0;color:var(--wow-mut2);font-size:13.5px;line-height:1.75}
+
+/* ---------------------------------------------------------------- HERO — WOW */
+.wow-hero{
+  position:relative;overflow:hidden;
+  padding:clamp(100px,12vw,170px) 0 clamp(120px,14vw,200px);
+  background:
+    radial-gradient(ellipse 100% 80% at 25% 0%, rgba(201,162,39,.07), transparent 50%),
+    radial-gradient(ellipse 90% 60% at 85% 100%, rgba(95,180,216,.05), transparent 50%),
+    var(--wow-bg)}
+.wow-hero .wow-grid{
+  display:grid;grid-template-columns:1fr 520px;gap:60px;align-items:center;position:relative;z-index:4}
+@media (max-width:1024px){.wow-hero .wow-grid{grid-template-columns:1fr;gap:44px}}
+
+.wow-hero-copy{max-width:600px}
+.wow-hero-copy .wow-eyebrow{margin-bottom:26px}
+.wow-hero-copy h1{margin-bottom:30px}
+.wow-hero-copy .wow-lead{margin-bottom:42px;max-width:540px}
+
+/* --- AHA MOMENT : carte de pêche animée --- */
+.wow-route-map{
+  position:relative;border:1px solid var(--wow-line-bright);border-radius:28px;
+  background:var(--wow-glass);backdrop-filter:blur(20px) saturate(120%);
+  overflow:hidden;box-shadow:var(--wow-shadow);min-height:520px}
+.wow-route-map::before{
+  content:"";position:absolute;inset:-1px;border-radius:28px;
+  background:linear-gradient(135deg,rgba(95,180,216,.45),rgba(201,162,39,.35));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:destination-out;mask-composite:exclude;pointer-events:none;
+  opacity:0.5}
+.wow-route-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 26px;border-bottom:1px solid var(--wow-line);background:rgba(3,4,8,.6)}
+.wow-route-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:12px;color:var(--wow-txt);letter-spacing:.1em}
+.wow-route-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--wow-gold);flex:none;
+  box-shadow:0 0 12px var(--wow-gold);animation:wow-pulse 2s ease-in-out infinite}
+@keyframes wow-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
+
+.wow-route-body{position:relative;padding:28px}
+.wow-route-canvas{
+  position:relative;width:100%;height:320px;border-radius:22px;
+  background:radial-gradient(circle at 50% 50%, rgba(14,22,36,.8), rgba(3,4,8,.95) 70%);
+  border:1px solid rgba(95,180,216,.1);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
+.wow-route-svg{width:100%;height:100%;display:block;border-radius:22px;overflow:hidden}
+.wow-route-path{
+  fill:none;stroke:rgba(201,162,39,.35);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:420;stroke-dashoffset:420;
+  animation:wow-draw-route 3s cubic-bezier(.23,1,.32,1) forwards}
+.wow-route-path--live{stroke:var(--wow-gold);stroke-width:2.5;opacity:0;animation:wow-fade-in 1s 2.6s forwards}
+.wow-route-spot{
+  fill:var(--wow-cyan);stroke:#05070c;stroke-width:1.5;cursor:pointer;
+  transition:r .3s, fill .3s;opacity:0;animation:wow-spot-fade 1.2s forwards}
+.wow-route-spot:hover{r:7;fill:var(--wow-gold);stroke:var(--wow-gold)}
+.wow-route-spot.spot-1{animation-delay:.4s}
+.wow-route-spot.spot-2{animation-delay:.9s}
+.wow-route-spot.spot-3{animation-delay:1.4s}
+.wow-route-spot.spot-4{animation-delay:1.9s}
+@keyframes wow-draw-route{to{stroke-dashoffset:0}}
+@keyworks wow-fade-in{to{opacity:1}}
+@keyframes wow-fade-in{to{opacity:1}}
+@keyframes wow-spot-fade{to{opacity:1}}
+
+.wow-route-foot{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 26px;
+  border-top:1px solid var(--wow-line);background:rgba(3,4,8,.4)}
+.wow-route-stat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wow-route-stat .k{font-family:var(--wow-mono);font-size:9px;letter-spacing:.25em;color:var(--wow-mut2);text-transform:uppercase}
+.wow-route-stat .v{font-family:var(--wow-mono);font-weight:800;font-size:16px;color:var(--wow-txt)}
+.wow-route-stat .v.cy{color:var(--wow-cyan)}
+.wow-route-stat .v.am{color:var(--wow-gold)}
+.wow-route-stat .v.green{color:var(--wow-green)}
+
+/* --- compteur de marge en temps réel (aha moment) --- */
+.wow-margin-meter{
+  position:relative;margin-top:34px;padding:26px;border-radius:24px;
+  background:var(--wow-panel);border:1px solid var(--wow-line);box-shadow:var(--wow-shadow);
+  overflow:hidden}
+.wow-margin-meter::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--wow-cyan),var(--wow-green))}
+.wow-meter-label{font-family:var(--wow-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--wow-mut2);margin-bottom:10px;display:block}
+.wow-meter-value{
+  font-family:var(--wow-mono);font-weight:800;font-size:clamp(32px,5vw,56px);
+  color:var(--wow-gold);letter-spacing:-.02em;line-height:1}
+.wow-meter-note{color:var(--wow-mut);font-size:13px;margin-top:8px;max-width:42ch}
+@media (max-width:1024px){
+  .wow-hero .wow-grid{grid-template-columns:1fr}
+  .wow-route-map{min-height:420px}
+  .wow-route-canvas{height:260px}
+}
+
+/* ---------------------------------------------------------------- MÉTRIQUES */
+.wow-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:52px 0}
+@media (max-width:1024px){.wow-metrics{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.wow-metrics{grid-template-columns:1fr}}
+.wow-metric{
+  position:relative;border:1px solid var(--wow-line);border-radius:20px;
+  background:var(--wow-glass);backdrop-filter:blur(14px) saturate(110%);
+  padding:26px 22px 20px;transition:border-color,background-color,box-shadow,transform,.3s cubic-bezier(.23,1,.32,1)}
+.wow-metric:hover{border-color:var(--wow-line-bright);transform:translateY(-3px)}
+.wow-metric .k{display:block;font-family:var(--wow-mono);font-size:9px;letter-spacing:.3em;color:var(--wow-mut2);text-transform:uppercase;margin-bottom:12px}
+.wow-metric .v{font-family:var(--wow-mono);font-weight:800;font-size:clamp(26px,4vw,34px);color:var(--wow-txt);letter-spacing:-.02em;line-height:1;display:block}
+.wow-metric .v small{font-size:14px;color:var(--wow-mut2);font-weight:400;vertical-align:super}
+.wow-metric .n{display:block;color:var(--wow-mut);font-size:12.5px;margin-top:10px;line-height:1.5}
+
+/* ---------------------------------------------------------------- ÉTAPES */
+.wow-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:40px 0}
+@media (max-width:760px){.wow-steps{grid-template-columns:1fr}}
+.wow-step{
+  display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid var(--wow-line);
+  border-radius:20px;background:var(--wow-glass);backdrop-filter:blur(14px) saturate(110%);
+  transition:border-color,background-color,box-shadow,transform,.3s cubic-bezier(.23,1,.32,1)}
+.wow-step:hover{border-color:var(--wow-line-bright);transform:translateY(-3px)}
+.wow-step .num{font-family:var(--wow-mono);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--wow-gold)}
+.wow-step h3{font-size:18px;margin:0 0 8px;color:var(--wow-txt)}
+.wow-step p{color:var(--wow-mut);font-size:14px;line-height:1.6;margin:0}
+
+/* ---------------------------------------------------------------- SECTION COMMERCIALE (id="buy") — prix inchangés */
+.wow-price-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:44px}
+@media (max-width:760px){.wow-price-wrap{grid-template-columns:1fr}}
+.wow-price-card{
+  position:relative;border:1px solid var(--wow-line);border-radius:24px;
+  background:var(--wow-glass);backdrop-filter:blur(16px) saturate(110%);
+  padding:32px 28px;transition:border-color,background-color,box-shadow,transform,.3s cubic-bezier(.23,1,.32,1)}
+.wow-price-card:hover{border-color:var(--wow-line-bright);transform:translateY(-3px)}
+.wow-price-card.featured{border-color:var(--wow-gold-line);box-shadow:var(--wow-gold-glow)}
+.wow-price-tag{
+  font-family:var(--wow-mono);font-size:10px;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--wow-gold);margin-bottom:14px;display:block}
+.wow-price-amt{border-top:1px solid var(--wow-line);padding-top:24px;margin-top:14px}
+.wow-price-amt b{font-family:var(--wow-mono);font-weight:900;font-size:clamp(34px,5vw,48px);color:var(--wow-gold);letter-spacing:-.02em}
+.wow-price-amt small{color:var(--wow-mut2);font-size:15px}
+.wow-price-includes{margin-top:22px;padding-top:20px;border-top:1px solid var(--wow-line)}
+.wow-price-includes li{
+  position:relative;padding:0 0 10px 20px;color:var(--wow-mut);font-size:13.5px;line-height:1.6;margin-bottom:8px}
+.wow-price-includes li::before{
+  content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;
+  background:var(--wow-green);box-shadow:0 0 8px var(--wow-green)}
+.wow-price-includes li:last-child{margin-bottom:0}
+
+/* ---------------------------------------------------------------- RÉVÉLATION AU SCROLL */
+.js [data-wow-reveal],.js .wow-reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity,transform;
+  transition-duration:700ms;
+  transition-timing-function:cubic-bezier(.23,1,.32,1);
+  transition-delay:calc(var(--wow-reveal-i,0)*80ms);
+  will-change:opacity,transform}
+.js [data-wow-reveal].wow-in,.js .wow-reveal.wow-in{opacity:1;transform:none;will-change:auto}
+
+@media (prefers-reduced-motion:reduce){
+  *,*,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-property:none !important;scroll-behavior:auto !important}
+  .js [data-wow-reveal],.js .wow-reveal,.js .wow-step,.js .wow-metric,.js .wow-price-card{opacity:1 !important;transform:none !important}
+  .wow-route-path{animation:none;stroke-dashoffset:0}
+  .wow-route-spot{opacity:1 !important}
+}

@@ -23,13 +23,13 @@
 <meta property="og:url" content="https://bot-wow.com/">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./assets/favicon.svg?v=885b2494" type="image/svg+xml">
+<link rel="icon" href="./assets/favicon.svg?v=6c8acb57" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=885b2494">
-<link rel="stylesheet" href="./assets/style.css?v=885b2494">
-<link rel="stylesheet" href="./assets/variant-c.css?v=885b2494">
+<link rel="stylesheet" href="./assets/site.css?v=6c8acb57">
+<link rel="stylesheet" href="./assets/style.css?v=6c8acb57">
+<link rel="stylesheet" href="./assets/variant-c.css?v=6c8acb57">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Fishing companion, information only","description":"Planner is 9,00 EUR once and Studio is 29,00 EUR once. The key is emailed after payment is confirmed. Software that automates game control is not offered.","url":"https://bot-wow.com/"}
 </script>
@@ -60,55 +60,81 @@
   </div>
 </nav>
 <main id="main">
-  <section class="hero variant-c pixel-hero" id="hero">
-    <div class="hero__wrapper">
-      <div class="pixel-hero-copy">
-        <p class="eyebrow">Fishing companion · information only</p>
+  <section class="hero wow-hero" id="hero" data-wow-reveal>
+    <div class="wow-grid">
+      <div class="wow-hero-copy">
+        <p class="wow-eyebrow">Fishing companion · information only</p>
         <h1 class="hero__title"><span class="word">Note the spot.</span><span class="word">Plan the route.</span><span class="word">You fish.</span></h1>
-        <p class="hero__lead">BOT-WOW is not offering a bot. Planner is 9,00 € once and Studio is 29,00 € once. You type the spots and the prices. The tool orders a route and a margin from those numbers, and you fish yourself. The key is emailed after the payment is confirmed.</p>
+        <p class="wow-lead">BOT-WOW is not offering a bot. Planner is 9,00 € once and Studio is 29,00 € once. You type the spots and the prices. The tool orders a route and a margin from those numbers, and you fish yourself. The key is emailed after the payment is confirmed.</p>
         <p class="scope-callout"><b>Blizzard’s EULA prohibits bots that automate game control. BOT-WOW does not offer software that captures the game window or clicks for you. “Private servers only” does not change that.</b></p>
+        <div class="wow-meter">
+          <span class="wow-meter-label">Estimated margin per route</span>
+          <span class="wow-meter-value">--,-- €</span>
+          <span class="wow-meter-note">The planner orders your spots and computes a margin from your numbers. You fish yourself.</span>
+        </div>
         <div class="hero__cta">
-          <a class="btn btn-gold btn-lg" href="#buy" data-track="cta_click" data-cta-id="hero-status">See the offers</a>
-          <a class="btn btn-ghost btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="hero-demo">Try the browser demo</a>
+          <a class="btn btn-gold btn-lg wow-btn-gold wow-btn-lg" href="#buy" data-track="cta_click" data-cta-id="hero-status">See the offers</a>
+          <a class="btn btn-ghost btn-lg wow-btn-ghost wow-btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="hero-demo">Try the browser demo</a>
         </div>
         <div class="hero__price">
           <div class="hero__price-value">9,00 €</div>
           <div class="hero__price-label">Planner · one time · you fish yourself</div>
         </div>
       </div>
-      <figure class="pixel-film">
-        <video data-film poster="./assets/media/demo-film-poster.jpg" muted playsinline preload="metadata" width="960" height="540">
-          <source src="./assets/media/demo-film.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="btn btn-ghost" data-film-replay hidden data-play-label="Play the clip">Replay the clip</button>
-        <figcaption>Browser planner on simulated data. The clip shows the planner, not a live game.</figcaption>
-      </figure>
+      <div class="wow-route-map">
+        <div class="wow-route-head">
+          <div class="wow-route-title"><span class="wow-route-dot"></span> Live route planner</div>
+        </div>
+        <div class="wow-route-body">
+          <div class="wow-route-canvas">
+            <svg class="wow-route-svg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg" aria-label="Simulated fishing route — ordered spots and margin">
+              <path class="wow-route-path" d="M60,240 Q130,200 200,220 T340,180 L460,200"/>
+              <path class="wow-route-path--live" d="M60,240 Q130,200 200,220 T340,180 L460,200"/>
+              <circle class="wow-route-spot spot-1" cx="60" cy="240" r="5"/>
+              <circle class="wow-route-spot spot-2" cx="200" cy="220" r="5"/>
+              <circle class="wow-route-spot spot-3" cx="340" cy="180" r="5"/>
+              <circle class="wow-route-spot spot-4" cx="460" cy="200" r="5"/>
+            </svg>
+          </div>
+        </div>
+        <div class="wow-route-foot">
+          <div class="wow-route-stat"><span class="k">spots</span><span class="v cy">4</span></div>
+          <div class="wow-route-stat"><span class="k">order</span><span class="v">nearest neighbour</span></div>
+          <div class="wow-route-stat"><span class="k">margin</span><span class="v green">your calc</span></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="pad" id="project-scope">
-    <div class="w">
-      <header class="section-head">
-        <h2 class="h2" id="features">What you can actually use</h2>
-        <p class="lead">The page describes an information companion. It does not describe a program that plays the game.</p>
+  <section class="wow-pad" id="project-scope" data-wow-reveal>
+    <div class="wow-w">
+      <header class="wow-section-head">
+        <h2 class="wow-h2">What you can actually use</h2>
+        <p class="wow-lead">The page describes an information companion. It does not describe a program that plays the game.</p>
       </header>
-      <div class="pixel-stage">
-        <figure class="pixel-shot">
-          <img src="./assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulated fishing map used by the browser planner." decoding="async">
-          <figcaption>Simulated map from the public demo. Positions are synthetic.</figcaption>
-        </figure>
-        <figure class="pixel-shot">
-          <img class="pixel-sprite" src="./assets/pixel/buddy.png" data-gif="./assets/pixel/buddy.gif" width="192" height="192" alt="Placeholder pixel mascot." decoding="async">
-          <figcaption>Placeholder mascot until the owner’s artwork replaces it.</figcaption>
-        </figure>
+      <div class="wow-steps">
+        <article class="wow-step">
+          <span class="num">01</span>
+          <h3>Spots you write down</h3>
+          <p>The intended companion is a notebook of places you choose. Nothing here watches the game and records them for you.</p>
+        </article>
+        <article class="wow-step">
+          <span class="num">02</span>
+          <h3>A route you follow</h3>
+          <p>The planner orders stops. You walk the route yourself. The browser demo runs that ordering on simulated data.</p>
+        </article>
+        <article class="wow-step">
+          <span class="num">03</span>
+          <h3>Notes, not inputs</h3>
+          <p>A future catch notebook would store what you type. No addon is offered today, including any addon that would play the game.</p>
+        </article>
+        <article class="wow-step">
+          <span class="num">04</span>
+          <h3>Two one-time prices</h3>
+          <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no download of a program that plays the game.</p>
+        </article>
       </div>
-      <div class="grid">
-        <article class="card"><h3>Spots you write down</h3><p>The intended companion is a notebook of places you choose. Nothing here watches the game and records them for you.</p></article>
-        <article class="card"><h3>A route you follow</h3><p>The planner orders stops. You walk the route yourself. The browser demo runs that ordering on simulated data.</p></article>
-        <article class="card"><h3>Notes, not inputs</h3><p>A future catch notebook would store what you type. No addon is offered today, including any addon that would play the game.</p></article>
-        <article class="card"><h3>Two one-time prices</h3><p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no download of a program that plays the game.</p></article>
-      </div>
-      <p class="center"><a class="radar-next-link" href="./demo.html" data-track="cta_click" data-cta-id="telemetry-demo">Open the simulated planner</a></p>
+      <p class="wow-center"><a class="radar-next-link" href="./demo.html" data-track="cta_click" data-cta-id="telemetry-demo">Open the simulated planner</a></p>
     </div>
   </section>
 
@@ -147,7 +173,7 @@
     </div>
   </section>
 
-  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Two tools, one payment each</h2><p class="lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 €</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 €</a></article></div><p class="center"><a href="./companion.html">Open the tool</a> · <a href="./legal/terms.html">Terms</a> · <a href="./legal/refund.html">Refunds</a> · <a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes addon</a></p></div></section>
+  <section class="wow-pad price" id="buy" data-wow-reveal><span id="offre" aria-hidden="true"></span><div class="wow-w"><header class="wow-section-head"><h2 class="wow-h2">Two tools, one payment each</h2><p class="wow-lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="wow-price-wrap"><article class="wow-price-card wow-price-card--featured" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 €</a></article><article class="wow-price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 €</a></article></div><p class="wow-center"><a class="wow-btn wow-btn-ghost" href="./companion.html">Open the tool</a> · <a class="wow-btn wow-btn-ghost" href="./legal/terms.html">Terms</a> · <a class="wow-btn wow-btn-ghost" href="./legal/refund.html">Refunds</a> · <a class="wow-btn wow-btn-ghost" href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes addon</a></p></div></section>
 
   <section class="pad" id="b2b"><div class="w"><header class="section-head"><h2 class="h2">For fishing guides &amp; agencies</h2><p class="lead">You run guided trips or manage a fleet? BOT-WOW helps you plan routes across multiple spots and compute margins per client. No automation, no game connection — you stay in control.</p></header><p class="center"><a class="btn btn-ghost" href="mailto:b2b@bot-wow.com">B2B / reseller inquiry</a> · <a href="./features.html">Feature register</a></p></div></section>
 
@@ -183,7 +209,8 @@
   </ul></div>
 </div><div class="foot-bottom"><div class="disclaimer">BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</div><span class="mono small">BOT-WOW · information only</span></div></div></footer>
 <div class="mbar" role="region" aria-label="Purchase status"><div class="mp">9,00 € <small>Planner · you fish yourself</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">See the offers</a></div>
-<script type="module" src="./assets/app.js?v=885b2494"></script>
-<script src="./assets/lang-suggest.js?v=885b2494"></script>
+<script type="module" src="./assets/app.js?v=6c8acb57"></script>
+<script type="module" src="./assets/wow-hero.js?v=6c8acb57"></script>
+<script src="./assets/lang-suggest.js?v=6c8acb57"></script>
 </body>
 </html>
