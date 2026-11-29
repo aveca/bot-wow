@@ -58,3 +58,7 @@ La CI GitHub de cette branche est enregistrée dans la PR, pas inventée ici. `n
 | `npm test` (suite complète) | local, 2026-11-29, même SHA | exit 0, toutes les suites vertes, `ASSETS IGNORE : OK` (6 contrôles) inclus |
 | `node tests/assets-ignore.test.mjs` | local, 2026-11-29 | exit 0 : `.assetsignore` sans BOM UTF-8 ni BOM UTF-16, règles exactes `dist/`, `.git/`, `.wrangler/`, première règle `dist/` |
 | CI PR #232 sur le SHA exact `b8da0fba1ec7d6bb6e5816bf5a1cea060d3e3115` (tête `fix/assetsignore-git-20261127b`) | GitHub Actions, 2026-11-29 | `validate` pass (run `46308592157`) ; `ui-quality` pass (run `46308592114`, 2 min 26 s) ; `package-candidate` pass ; GitGuardian pass ; Devin Review pass ; `gh pr checks 232 --watch` exit 0, 0 échec |
+| `gh pr view 232 --json` + `gh pr checks 232` | GitHub, 2026-11-29T20:55Z, mission `mission-cl-f5a7bef908a80c98-3` | `OPEN / MERGEABLE / CLEAN`, tête `8d3512a846f15516e73b7f0749307119a4bd16f5`, ancêtre `cc1467a4` ; 5 checks PASS (`validate`, `ui-quality`, `package-candidate`, `GitGuardian Security Checks`, `Devin Review`), 0 échec. Aucun nouveau défaut CI. |
+| `git diff --check` | local, 2026-11-29, branche isolée `factory/job-cl-f5a7bef908a80c98-3` | exit 0, diff propre |
+| `npm test` (suite complète) | local, 2026-11-29, même branche | exit 0, toutes les suites vertes, `ASSETS IGNORE : OK` inclus (6 contrôles) |
+| `npm run validate` | local, 2026-11-29, même branche | exit 0, `BOT-WOW validation PASS` |
