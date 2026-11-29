@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact BOT-WOW</title>
+<meta name="description" content="Contact BOT-WOW by email. This page opens your email app; it does not send or store a request.">
+<link rel="canonical" href="https://bot-wow.com/docs/commercial-reset/qualification.html">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#06070a">
+<link rel="stylesheet" href="../../assets/theme.css">
+<link rel="icon" href="../../assets/favicon.svg?v=885b2494" type="image/svg+xml">
+<style>
+  :root{--bw-bg:#06070a;--bw-txt:#e8eaed;--bw-cyan:#22d3ee;--bw-gold:#fbbf24;--bw-surface:#0f172a;--bw-border:#334155;--bw-tap:48px;}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bw-bg);color:var(--bw-txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:16px;line-height:1.55;padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+  a{color:var(--bw-cyan);text-decoration:underline}
+  .skip-link{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+  .skip-link:focus{position:static;width:auto;height:auto;padding:8px;background:var(--bw-gold);color:#000}
+  .container{padding:16px;max-width:390px;margin:0 auto}
+  h1{font-size:1.4rem;margin:0 0 8px;line-height:1.2}
+  h2{font-size:1.1rem;margin:16px 0 8px}
+  p{margin:0 0 12px}
+  .card{background:var(--bw-surface);border:1px solid var(--bw-border);border-radius:12px;padding:16px;margin:12px 0}
+  .btn{display:inline-block;background:var(--bw-gold);color:#000;border:none;border-radius:8px;padding:14px 18px;font-size:1rem;font-weight:700;text-decoration:none;cursor:pointer;width:100%;text-align:center}
+  .btn-ghost{background:transparent;border:1px solid var(--bw-border);color:var(--bw-txt)}
+  .muted{color:#94a3b8;font-size:0.9rem}
+  label{display:block;font-size:0.9rem;margin:0 0 4px;font-weight:600}
+  input,textarea{width:100%;background:#020617;border:1px solid var(--bw-border);color:var(--bw-txt);border-radius:8px;padding:10px 12px;font-size:1rem;margin:0 0 10px}
+  input:focus,textarea:focus{outline:3px solid var(--bw-gold);border-color:transparent}
+  .status{color:#22c55e;margin:0 0 10px}
+  @media (min-width:640px){.container{max-width:640px}body{font-size:17px}}
+</style>
+</head>
+<body>
+<a href="#content" class="skip-link">Skip to content</a>
+<div class="container">
+  <h1 id="content">Contact BOT-WOW</h1>
+  <p class="muted">Product questions and support</p>
+  <div class="card">
+    <h2>How this contact works</h2>
+    <p>Prepare your message below. Your email app will open with the message addressed to BOT-WOW. You must press Send in that app. This website does not submit or store your request and cannot confirm that it was sent or received.</p>
+    <h2>What you can ask</h2>
+    <ul>
+      <li>whether your server version is covered (WoW Classic 1.13 tested; no claim for other versions)</li>
+      <li>the difference between Free / Planner / Studio</li>
+      <li>how the margin is computed: (sell - buy) x count</li>
+    </ul>
+  </div>
+  <form id="bw-qualification">
+    <label for="bw-subject">Subject</label>
+    <input type="text" id="bw-subject" name="subject" maxlength="120" placeholder="Product question" required>
+    <label for="bw-message">Message</label>
+    <textarea id="bw-message" name="message" rows="5" maxlength="3000" placeholder="Tell us what you need help with." required></textarea>
+    <button type="submit" id="bw-submit" class="btn">Prepare email</button>
+  </form>
+  <p id="bw-status" class="status" role="status" aria-live="polite" hidden></p>
+  <a id="bw-email-link" class="btn" href="mailto:botwow@outlook.com" hidden>Open email app to send your request</a>
+  <p class="muted">Nothing is sent or saved until you send the message from your email app. If the prepared link does not open it, <a id="bw-static-contact" href="mailto:botwow@outlook.com">email botwow@outlook.com</a>.</p>
+  <a href="index.html" class="btn btn-ghost" style="margin-top:8px">Back to storefront</a>
+</div>
+<script src="../../assets/analytics.js"></script>
+<script>
+  (function(){
+    var form = document.getElementById('bw-qualification');
+    var status = document.getElementById('bw-status');
+    var emailLink = document.getElementById('bw-email-link');
+
+    form.addEventListener('submit', function(event){
+      event.preventDefault();
+      var subject = document.getElementById('bw-subject').value.trim();
+      var message = document.getElementById('bw-message').value.trim();
+      if (!subject || !message) {
+        form.reportValidity();
+        return;
+      }
+
+      var body = [
+        'Hello BOT-WOW,',
+        '',
+        message,
+        '',
+        'Page: ' + location.origin + location.pathname
+      ].join('\n');
+      emailLink.href = 'mailto:botwow@outlook.com?subject=' + encodeURIComponent(subject)
+        + '&body=' + encodeURIComponent(body);
+      emailLink.hidden = false;
+      status.textContent = 'Your email app is ready. Select “Open email app to send your request” and press Send there. Nothing has been sent or saved by this page.';
+      status.hidden = false;
+    });
+
+    emailLink.addEventListener('click', function(){
+      if (typeof window.botwowTrack === 'function') {
+        window.botwowTrack('cta_click', { cta: 'support_email_open', step: 'qualification' });
+      }
+    });
+  })();
+</script>
+</body>
+</html>
