@@ -351,4 +351,20 @@ PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, P
 
 Non vérifié : CI GitHub Actions sur le SHA `ed19711` (non encore consultée).
 
-Prochaine action : surveiller incident #1117 / fraîcheur ERDDAP (externe), attendre `main` verte pour re-vérifier CI PR #232, ne pas merger ni déployer sans autorisation explicite.
+**Ajout 2026-11-29 — accessibilité et UX flux paiement (branche `feat/design-wow-improvements-20261128` @ `d5cce1b`, poussé sur origin).**
+
+Cause racine prouvée par 4 revues (design, accessibilité, continuité flux, Web Interface Guidelines) : pages de paiement sans skip link, contraste insuffisant (`--mut2` #5a6388 sur fond sombre ~3.6:1 < 4.5:1), mbar ininteractif sur desktop si JS échoue, CTA héros sans hiérarchie visuelle, aucun avertissement de redirection Stripe, pas de feedback clic sur les boutons.
+
+Correctifs (aucun prix, produit, checkout, webhook, clé API, flux de paiement modifié ; liens Stripe et prix 9,00 € / 29,00 € intacts) :
+- `cancel.html` : skip link vers `#main`, ancre `#main` sur `<main>`, `aria-label` sur le lien Home, classe `.btn` sur "Purchase status" (cible tactile 44×44px), liens Terms/Refunds ajoutés dans le corps
+- `buy.html` : CTA secondaires allégés (retiré `btn-lg` sur "Read the product sheet" et "Explore the browser demo"), scope-callout EULA déplacé après le bloc des CTA, avertissement Stripe externe ajouté ("You will be redirected to Stripe")
+- `assets/site.css` : état `:active` sur `.btn` (feedback clic), `--mut2` aligné sur `--mut` (#8b93b8) pour respecter le contraste 4.5:1
+- Stamp assets recomputé : `4a1167b7` → `7bf690ee` (106 fichiers)
+
+Tests réels (exit 0 chacun) : `scripts/validate.mjs` PASS ; `tests/conversion-path.test.mjs` OK ; `tests/link-check.test.mjs` OK ; `git diff --check` propre. Vérifié dans le navigateur live (port 5174) : cancel.html et buy.html affichent les corrections, prix inchangés, liens Stripe intacts.
+
+Non vérifié : CI GitHub Actions sur le SHA `d5cce1b` (non encore consultée).
+
+PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, PR #218) : pas de merge ni déploiement sans autorisation explicite.
+
+Prochaine action : consulter CI sur SHA `d5cce1b`, préparer PR de revue pour les corrections accessibilité/UX ; pas de merge sur `main`, pas de déploiement sans autorisation explicite du propriétaire.
