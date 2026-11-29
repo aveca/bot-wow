@@ -4090,7 +4090,7 @@ Checkout public fermé ; vente en attente des trois décisions (textes juridique
 
 # Mission Factory repair — CI de la PR #232 — 2026-11-29
 
-**Statut :** CORRIGÉ localement, TESTÉ en local, CI à vérifier sur le SHA poussé, NON MERGÉ, NON DÉPLOYÉ.
+**Statut :** CORRIGÉ, TESTÉ en local, **CI VALIDÉE sur le SHA `01019db9fab08cfd9f3e881a1d7f4a452cfbf213`**, NON MERGÉ, NON DÉPLOYÉ.
 
 **Cause racine prouvée :** `gh pr checks 232` donnait `validate` fail (run `46058705537`) et `ui-quality` fail (run `46058705536`) sur **la même** paire d'assertions de `scripts/validate.mjs` : `index.html : section commerciale id=buy introuvable` et `index.html : les deux offres doivent etre explicites`. Les deux jobs avaient checkout le commit de merge `ddd8051fd239105dabbe0a22bf79dcd87b389025` (merge de `cc1467a4a36a626b007fdd5797ed692bdf72ceaa` dans `main` `0d9de6d20fe85024dbd18ecc4269d3b530de2fa2`). La régression venait de `main` (refonte CRO `9a1c8e2`), pas de la PR #232 : `index.html` à `0d9de6d` n'a ni `id="buy"` ni les prix. Elle a été réparée sur `main` par `699bb35` (PR #233) ; le `main` courant `affbc2e77e681717e581146be8777e6991c53c9e` repasse validate et tests. Le commit `cc1467a4` portait en outre un BOM UTF-8 devant `dist/` dans `.assetsignore`.
 
@@ -4100,4 +4100,6 @@ Checkout public fermé ; vente en attente des trois décisions (textes juridique
 
 **Garde-fous :** aucun prix, checkout, paiement, webhook, secret, binding, licence, D1/R2, migration ou déploiement modifié. Aucun merge sur `main`. Les artefacts non suivis préexistants (`artifacts/ui/`, `test-results/`) ont été préservés.
 
-**Prochaine action :** lire `gh pr checks` sur le SHA exact du commit poussé ; après validation CI, revue/merge de la PR par décision propriétaire explicite.
+**CI sur le SHA exact `01019db9fab08cfd9f3e881a1d7f4a452cfbf213` (PR https://github.com/aveca/bot-wow/pull/245) :** `validate` **pass** (run `46307387838`, 30 s) ; `ui-quality` **pass** (run `46307387874`, 3 min 7 s) ; `package-candidate` **pass** (run `46307387838`) ; GitGuardian Security Checks **pass** ; Devin Review **pass**. `gh pr checks 245 --watch` → exit 0, 0 échec.
+
+**Prochaine action :** revue/merge de la PR #245 par décision propriétaire explicite (PR #232 restée ouverte, non fusionnée).
