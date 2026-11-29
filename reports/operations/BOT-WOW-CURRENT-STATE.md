@@ -4085,3 +4085,19 @@ Retrait de la section formulaire email signup + son `<script>` inline des 8 fich
 ## Prochaine action (globale inchangée)
 
 Checkout public fermé ; vente en attente des trois décisions (textes juridiques, provenance R2, profil Mollie dédié). PR #90 reste le seul correctif de credential Mollie. PR #209 reste ouverte, en attente de revue PR / décision propriétaire sur le déploiement.
+
+---
+
+# Mission Factory repair — CI de la PR #232 — 2026-11-29
+
+**Statut :** CORRIGÉ localement, TESTÉ en local, CI à vérifier sur le SHA poussé, NON MERGÉ, NON DÉPLOYÉ.
+
+**Cause racine prouvée :** `gh pr checks 232` donnait `validate` fail (run `46058705537`) et `ui-quality` fail (run `46058705536`) sur **la même** paire d'assertions de `scripts/validate.mjs` : `index.html : section commerciale id=buy introuvable` et `index.html : les deux offres doivent etre explicites`. Les deux jobs avaient checkout le commit de merge `ddd8051fd239105dabbe0a22bf79dcd87b389025` (merge de `cc1467a4a36a626b007fdd5797ed692bdf72ceaa` dans `main` `0d9de6d20fe85024dbd18ecc4269d3b530de2fa2`). La régression venait de `main` (refonte CRO `9a1c8e2`), pas de la PR #232 : `index.html` à `0d9de6d` n'a ni `id="buy"` ni les prix. Elle a été réparée sur `main` par `699bb35` (PR #233) ; le `main` courant `affbc2e77e681717e581146be8777e6991c53c9e` repasse validate et tests. Le commit `cc1467a4` portait en outre un BOM UTF-8 devant `dist/` dans `.assetsignore`.
+
+**Correction :** branche isolée `factory/job-cl-e654992da3a3aa83-1` depuis `affbc2e` ; `.assetsignore` réécrit sans BOM avec `.git/` et `.wrangler/` ; nouveau test `tests/assets-ignore.test.mjs` (6 contrôles : présence, absence de BOM, règles exactes) câblé dans `npm test` via `package.json`.
+
+**Preuves locales (exit codes réels) :** `node tests/assets-ignore.test.mjs` = 0 (`ASSETS IGNORE : OK`) ; `npm run validate` = 0 (`BOT-WOW validation PASS`) ; `npm test` = 0 (suite complète, y compris le nouveau test) ; `git diff --check` = 0.
+
+**Garde-fous :** aucun prix, checkout, paiement, webhook, secret, binding, licence, D1/R2, migration ou déploiement modifié. Aucun merge sur `main`. Les artefacts non suivis préexistants (`artifacts/ui/`, `test-results/`) ont été préservés.
+
+**Prochaine action :** lire `gh pr checks` sur le SHA exact du commit poussé ; après validation CI, revue/merge de la PR par décision propriétaire explicite.
