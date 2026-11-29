@@ -23,13 +23,13 @@
 <meta property="og:url" content="https://bot-wow.com/">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="./assets/favicon.svg?v=0909dffa" type="image/svg+xml">
+<link rel="icon" href="./assets/favicon.svg?v=4a1167b7" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=0909dffa">
-<link rel="stylesheet" href="./assets/style.css?v=0909dffa">
-<link rel="stylesheet" href="./assets/variant-c.css?v=0909dffa">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/site.css?v=4a1167b7">
+<link rel="stylesheet" href="./assets/style.css?v=4a1167b7">
+<link rel="stylesheet" href="./assets/variant-c.css?v=4a1167b7">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Fishing companion, information only","description":"Planner is 9,00 EUR once and Studio is 29,00 EUR once. The key is emailed after payment is confirmed. Software that automates game control is not offered.","url":"https://bot-wow.com/"}
 </script>
@@ -38,7 +38,7 @@
 </script>
 </head>
 <body>
-<a class="skip-link" href="#hero">Skip to main content</a>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="topbar"><div class="w"><span>Planner 9,00 €</span><span>Studio 29,00 €</span><span>You fish yourself</span><span>Browser demo uses simulated data</span></div></div>
 <nav>
   <div class="w">
@@ -60,7 +60,7 @@
   </div>
 </nav>
 <main id="main">
-  <section class="hero wow-hero" id="hero" data-wow-reveal>
+  <section class="hero wow-hero" id="hero">
     <div class="wow-grid">
       <div class="wow-hero-copy">
         <p class="wow-eyebrow">Fishing companion · information only</p>
@@ -68,9 +68,9 @@
         <p class="wow-lead">BOT-WOW is not offering a bot. Planner is 9,00 € once and Studio is 29,00 € once. You type the spots and the prices. The tool orders a route and a margin from those numbers, and you fish yourself. The key is emailed after the payment is confirmed.</p>
         <p class="scope-callout"><b>Blizzard’s EULA prohibits bots that automate game control. BOT-WOW does not offer software that captures the game window or clicks for you. “Private servers only” does not change that.</b></p>
         <div class="wow-meter">
-          <span class="wow-meter-label">Estimated margin per route</span>
+          <span class="wow-meter-label"><span class="wow-meter-chip">simulated</span>Example margin — demo route</span>
           <span class="wow-meter-value">--,-- €</span>
-          <span class="wow-meter-note">The planner orders your spots and computes a margin from your numbers. You fish yourself.</span>
+          <span class="wow-meter-note" role="status">The planner orders your spots and computes a margin from your numbers. You fish yourself.</span>
         </div>
         <div class="hero__cta">
           <a class="btn btn-gold btn-lg wow-btn-gold wow-btn-lg" href="#buy" data-track="cta_click" data-cta-id="hero-status">See the offers</a>
@@ -87,13 +87,13 @@
         </div>
         <div class="wow-route-body">
           <div class="wow-route-canvas">
-            <svg class="wow-route-svg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg" aria-label="Simulated fishing route — ordered spots and margin">
+            <svg class="wow-route-svg" viewBox="0 0 520 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simulated fishing route — ordered spots and margin"><title>Simulated fishing route — ordered spots and margin</title>
               <path class="wow-route-path" d="M60,240 Q130,200 200,220 T340,180 L460,200"/>
               <path class="wow-route-path--live" d="M60,240 Q130,200 200,220 T340,180 L460,200"/>
-              <circle class="wow-route-spot spot-1" cx="60" cy="240" r="5"/>
-              <circle class="wow-route-spot spot-2" cx="200" cy="220" r="5"/>
-              <circle class="wow-route-spot spot-3" cx="340" cy="180" r="5"/>
-              <circle class="wow-route-spot spot-4" cx="460" cy="200" r="5"/>
+              <circle class="wow-route-spot spot-1" cx="60" cy="240" r="5" role="button" tabindex="0" aria-label="Select spot 1 of 4 on the simulated route"/>
+              <circle class="wow-route-spot spot-2" cx="200" cy="220" r="5" role="button" tabindex="0" aria-label="Select spot 2 of 4 on the simulated route"/>
+              <circle class="wow-route-spot spot-3" cx="340" cy="180" r="5" role="button" tabindex="0" aria-label="Select spot 3 of 4 on the simulated route"/>
+              <circle class="wow-route-spot spot-4" cx="460" cy="200" r="5" role="button" tabindex="0" aria-label="Select spot 4 of 4 on the simulated route"/>
             </svg>
           </div>
         </div>
@@ -209,8 +209,8 @@
   </ul></div>
 </div><div class="foot-bottom"><div class="disclaimer">BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</div><span class="mono small">BOT-WOW · information only</span></div></div></footer>
 <div class="mbar" role="region" aria-label="Purchase status"><div class="mp">9,00 € <small>Planner · you fish yourself</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">See the offers</a></div>
-<script type="module" src="./assets/app.js?v=0909dffa"></script>
-<script type="module" src="./assets/wow-hero.js?v=0909dffa"></script>
-<script src="./assets/lang-suggest.js?v=0909dffa"></script>
+<script type="module" src="./assets/app.js?v=4a1167b7"></script>
+<script type="module" src="./assets/wow-hero.js?v=4a1167b7"></script>
+<script src="./assets/lang-suggest.js?v=4a1167b7"></script>
 </body>
 </html>
