@@ -4120,3 +4120,20 @@ Le pack contenait **l'intégralité de l'historique git du dépôt** : sans l'ex
 - `wrangler 4.127.1` local vs `4.169.0` disponible (message wrangler).
 
 **Prochaine action :** faire tourner `validate.yml` + `ui-quality.yml` sur la PR #231 ; après merge autorisé seulement, vérifier en production que `wrangler dev`/`deploy` ne reprennent pas ce blocage.
+
+# Réparation CI PR #232 — 2026-11-29 (mission `job-cl-84f40ac8f22b67f8-2`)
+
+| Fait | Preuve |
+|---|---|
+| La PR #232 (`cc1467a4`, base `1b3651e`) avait `validate` et `ui-quality` en échec depuis le 2026-11-27 | `gh pr checks 232` : runs `46058705537` / `46058705536` |
+| Cause réelle : régression CRO de la base `main` `0d9de6d` (`index.html` sans `id="buy"` ni les deux offres), corrigée sur `main` par `699bb35` (PR #233, merge `308557c`) | log du job `validate` relancé le 2026-11-29 : `index.html : section commerciale id=buy introuvable`, `les deux offres doivent etre explicites` |
+| Un re-run des mêmes jobs ne suffit pas : le ref de merge de la PR reste sur l'ancienne base | re-run `46058705537` → `validate` fail en 8 s sur la même assertion |
+| `.assetsignore` de la PR #232 = UTF-16 LE avec BOM `ff fe` : **toutes** les exclusions sont neutralisées, pas seulement `dist/` | lecture octet par octet du blob `cc1467a4:.assetsignore` (`ff fe 64 00 69 00 73 00 74 00 2f 00`) |
+| Correction : branche isolée `factory/job-cl-84f40ac8f22b67f8-2` depuis `cc1467a4`, merge `origin/main` `affbc2e` (`81d2238`), `.assetsignore` UTF-8 sans BOM + garde-fou `tests/assets-ignore.test.mjs` câblé dans `npm test` (`b8da0fb`) | `git log`, `git diff 411b450 -- .assetsignore package.json tests/assets-ignore.test.mjs` (aucun écart) |
+| Poussée sans force-push sur la branche isolée **et** sur `fix/assetsignore-git-20261127b` (tête de la PR #232) | `cc1467a..b8da0fb HEAD -> fix/assetsignore-git-20261127b` |
+| Tests locaux réels : `git diff --check` exit 0 ; `npm test` exit 0 (suite complète) ; `node tests/assets-ignore.test.mjs` → `ASSETS IGNORE : OK` (6 contrôles) | exécution locale 2026-11-29 |
+| **CI VALIDÉE sur le SHA exact `b8da0fba1ec7d6bb6e5816bf5a1cea060d3e3115`** : `validate` pass (run `46308592157`), `ui-quality` pass (run `46308592114`, 2 min 26 s), `package-candidate` pass, GitGuardian pass, Devin Review pass ; `gh pr checks 232 --watch` exit 0, PR #232 OPEN / MERGEABLE | GitHub Actions + `gh pr checks 232 --watch`, 2026-11-29 |
+
+Périmètre respecté : aucun fichier de paiement, checkout, prix, secret ou licence modifié ; aucune migration destructive, aucun déploiement, aucune écriture R2, aucun secret touché. **NON VÉRIFIÉ** : merge de la PR #232 (décision propriétaire) et effet de l'exclusion sur un `wrangler deploy` réel (le `--dry-run` n'a pas été relancé dans ce cycle). La PR #245, correctif équivalent d'une mission antérieure, reste ouverte et non mergée ; ne pas fusionner les deux.
+
+**Prochaine action :** revue/merge de la PR #232 par décision propriétaire, puis fermer la PR #245 devenue redondante.
