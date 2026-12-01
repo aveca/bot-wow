@@ -80,23 +80,23 @@ a:focus-visible{
 /* ---------------------------------------------------- entree du hero
    Orchestree : le badge, le titre, le sous-titre, les benefices, les CTA
    puis le visuel. Un seul mouvement, une seule direction, un seul rythme. */
-.js .hero .badge,
-.js .hero h1,
-.js .hero .lead,
-.js .hero .benefits,
-.js .hero .hero-cta,
-.js .hero .visual,
-.js .hero .radar-panel{
+.js .hero:not(.wow-hero) .badge,
+.js .hero:not(.wow-hero) h1,
+.js .hero:not(.wow-hero) .lead,
+.js .hero:not(.wow-hero) .benefits,
+.js .hero:not(.wow-hero) .hero-cta,
+.js .hero:not(.wow-hero) .visual,
+.js .hero:not(.wow-hero) .radar-panel{
   opacity:0;
   animation:hero-in var(--dur-enter) var(--ease-out) forwards;
 }
-.js .hero .badge{animation-delay:40ms}
-.js .hero h1{animation-delay:110ms}
-.js .hero .lead{animation-delay:180ms}
-.js .hero .benefits{animation-delay:250ms}
-.js .hero .hero-cta{animation-delay:320ms}
-.js .hero .visual{animation-delay:260ms}
-.js .hero .radar-panel{animation-delay:340ms}
+.js .hero:not(.wow-hero) .badge{animation-delay:40ms}
+.js .hero:not(.wow-hero) h1{animation-delay:110ms}
+.js .hero:not(.wow-hero) .lead{animation-delay:180ms}
+.js .hero:not(.wow-hero) .benefits{animation-delay:250ms}
+.js .hero:not(.wow-hero) .hero-cta{animation-delay:320ms}
+.js .hero:not(.wow-hero) .visual{animation-delay:260ms}
+.js .hero:not(.wow-hero) .radar-panel{animation-delay:340ms}
 @keyframes hero-in{
   from{opacity:0;transform:translateY(14px)}
   to{opacity:1;transform:none}
@@ -151,13 +151,13 @@ a:focus-visible{
   }
   .js [data-reveal],
   .js .reveal,
-  .js .hero .badge,
-  .js .hero h1,
-  .js .hero .lead,
-  .js .hero .benefits,
-  .js .hero .hero-cta,
-  .js .hero .visual,
-  .js .hero .radar-panel{
+  .js .hero:not(.wow-hero) .badge,
+  .js .hero:not(.wow-hero) h1,
+  .js .hero:not(.wow-hero) .lead,
+  .js .hero:not(.wow-hero) .benefits,
+  .js .hero:not(.wow-hero) .hero-cta,
+  .js .hero:not(.wow-hero) .visual,
+  .js .hero:not(.wow-hero) .radar-panel{
     opacity:1 !important;
     transform:none !important;
   }

@@ -1,5 +1,25 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-11-28 — réparation encodage + durcissement hero wow (branche `feat/design-wow-improvements-20261128` @ `fbe17c2`, poussée sur origin).**
+
+Cause racine prouvée : le fichier de travail `index.html` portait 61 caractères U+FFFD — tous les caractères non-ASCII (`€`, `—`, `’`) détruits par une chaîne d'outils qui avait réécrit le fichier en ANSI-1252 puis relu en UTF-8 (HEAD propre, vérifié octet par octet). Réparation : retour à la version HEAD, ré-application ciblée de la seule correction voulue, BOM UTF-8 conservé (HEAD en a un ; un BOM parasite ajouté à `wow-design.css` par une écriture concurrente a été retiré).
+
+Correctifs hero (revue par 2 agents en parallèle, lecture seule, puis application) :
+- visibilité : `data-wow-reveal` retiré du hero uniquement (conservé sur `#project-scope` et `#buy`) ; l'entrée du hero dans `motion.css` est limitée à `.hero:not(.wow-hero)` (le `h1` du hero wow n'est plus masqué par `hero-in`)
+- gouttière de page pour `.wow-hero .wow-grid` (max-width 1160 px + padding) ; titre sur 3 lignes (`.hero__title .word` en `display:block`) ; carte du compteur réparée (classe `.wow-meter` alignée sur le CSS) ; `.hero__cta` en flex + gap, empilement plein largeur ≤ 560 px
+- honnêteté : chip « SIMULATED » + libellé « Example margin — demo route », valeur dé-emphasisée (44 px), note en `role="status"`
+- accessibilité : spots de route en `role="button"` + `tabindex` + activation Entrée/Espace + focus visible + `aria-pressed` (`aria-selected` invalide supprimé), libellés sans montant — le garde-fou « un seul prix annoncé » de `tests/conversion-path.test.mjs` a d'ailleurs attrapé une première version des libellés qui contenait `0,00 € / 4,00 € / 12,00 €` ; SVG `role="img"` + `<title>` ; lien d'évitement vers `#main` ; Google Fonts : poids 800 réellement demandés (fin du faux-gras synthétisé)
+- mouvement : `wow-hero.js` respecte `prefers-reduced-motion` (timeout annulé + listener de changement), compteur déclenché à la visibilité (plus de minuterie à l'aveugle), révélation au scroll unifiée avec le système principal (520 ms / 16 px / stagger 60 ms, filet de sécurité 3 s)
+- `scripts/versionne-assets.mjs` : `wow-design.css` et `wow-hero.js` ajoutés à la liste des assets versionnés (leur stamp ne se mettait jamais à jour)
+
+Vérifications réelles : navigateur local (port 5174, origine vierge) — hero `opacity:1`, titre 3 lignes, gouttière 1160/40, `Sora 800` chargé, compteur `--,-- €` hors vue puis `12,00 €` puis `9,00 €` après sélection clavier d'un spot, spots `role=button`, note `role=status`, skip `#main` ; console propre (seule l'erreur 501 attendue de `POST /api/track` sur le serveur Python local). Tests locaux exit 0 : `scripts/validate.mjs`, `tests/release-availability.test.mjs`, `tests/live-offers.test.mjs`, `tests/conversion-path.test.mjs`, `tests/link-check.test.mjs`, `tests/action-bar.test.mjs` ; `git diff --check` propre. Stamp : `f9cf1e52` → `4a1167b7` (106 fichiers).
+
+Prix (9,00 € / 29,00 €), produits, checkout, webhooks, clés API, flux de paiement : inchangés. PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, PR #218) : pas de merge ni déploiement sans autorisation explicite du propriétaire.
+
+Non vérifié : CI GitHub Actions sur le SHA `fbe17c2` (non encore consultée).
+
+Prochaine action : consulter la CI du SHA `01e7401` ; **PR #244 ouverte** (https://github.com/aveca/bot-wow/pull/244, `feat/design-wow-improvements-20261128` → `feat/design-wow-20261128`, revue propriétaire uniquement) ; pas de merge sur `main`, pas de déploiement sans autorisation explicite.
+
 **Ajout 2026-11-14 — fusion origin/main + audit paiement + correctif telemetry (branche `factory/corrections-20261111`).** Merge de `origin/main` (10 commits produit : compagnon conforme, liens LIVE Planner/Studio, i18n) dans la branche : commit de merge `a299c39`, 3 conflits documentaires résolus en gardant les deux côtés (`PROJECT_STATE.md`, `agents/tasks.md`, `reports/operations/BOT-WOW-CURRENT-STATE.md`). **Audit paiement (lecture seule)** : liens Payment Link LIVE valides (HTTP 200 les deux) ; prix affichés sur les pages Stripe réellement rendues « BOT-WOW Planner 9,00 € » et « BOT-WOW Studio 29,00 € » (Live mode, `plink_1UbIoJRnrMmUAHDtGYXfbz3m` / `plink_1UbIoKRnrMmUAHDtQnO7HFRk`, cohérents avec `worker/index.js` 900/2900 cents) ; production EN/FR/ES sert les 2 liens (HTTP 200), DE/IT/PL/PT-BR/RU affichent encore « aucune offre payante » (scope verrouillé `20261113-live-offer-copy`, non touché) ; `api.bot-wow.com/api/config` retourne `offers` avec `url: null` → le fallback codé de `assets/payment-links.js` reste la source, aucun écrasement par l'ancien lien. **Correctif telemetry (commit `cf13a22`)** : la PR #200 avait retiré `beta-reservation-stripe`/`nav-buy` du sélecteur `checkout_requested` sans y ajouter `planner-buy`/`studio-buy` — sur buy.html ces boutons ouvrent directement Stripe, donc l'intention d'achat n'était enregistrée nulle part (ni client, ni serveur : le Payment Link contourne `/api/checkout`). Correctif minimal client : un lien `href buy.stripe.com` émet `checkout_requested` ; l'ancien lien beta retiré (`00wbJ3gHAdHEf78fF863K00`) est exclu ; les liens intermédiaires vers `/buy.html` restent `cta_click`. 5 nouveaux contrôles dans `tests/analytics-source.test.mjs`. **Correctif test (commit `d8b2b52`)** : `tests/storefront-product-sheet.test.mjs` codait en dur le stamp d'assets `91f5f0fa` → calcul dynamique via `computeStamp()` (même garde-fou que conversion-path). **Tests réels** : `npm run validate` → PASS exit 0 ; `npm test` complet → exit 0 (dont PAYMENT LINK, COMPANION, PARCOURS DE PAIEMENT, ANALYTICS SOURCES, AGENT STATE LOCKS OK 43 contrôles, I18N). **Parcours d'achat sans transaction** : serveur local `_site` + Chromium (Playwright) → clic `planner-buy` et `studio-buy` → URL `buy.stripe.com` atteinte 2/2, prix rendus vérifiés, AUCUNE saisie, AUCUNE soumission, AUCUNE commande. Constat Stripe : le nom de compte affiché est « bot » (« Payez en toute sécurité sur bot ») — réglage dashboard Stripe propriétaire, non corrigeable ici ; redouté en lien avec le profil fiscal `pending` déjà noté. **NON VÉRIFIÉ** : redirection post-paiement (success_url du Payment Link, configurable seulement dans le dashboard Stripe), webhook LIVE réel (aucun paiement réel exécuté), licence/delivery réels. Blocage restant : offres absentes en DE/IT/PL/PT-BR/RU + nom de compte Stripe « bot » + profil fiscal `pending`. Aucun prix, secret, binding, déploiement ou webhook modifié.
 
 **Ajout 2026-11-13 — pages d’achat EN/FR/ES alignées.** `/buy.html`, `/fr/buy.html` et `/es/buy.html` ouvrent les Payment Links LIVE Planner et Studio. Les textes « rien en vente » et la liste d’attente sont retirés en EN, FR et ES. Le webhook refuse une signature absente ou invalide avec 400. Le propriétaire redéploie le Worker. Branche `cursor/live-offer-copy-bd31`.
@@ -331,4 +351,20 @@ PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, P
 
 Non vérifié : CI GitHub Actions sur le SHA `ed19711` (non encore consultée).
 
-Prochaine action : surveiller incident #1117 / fraîcheur ERDDAP (externe), attendre `main` verte pour re-vérifier CI PR #232, ne pas merger ni déployer sans autorisation explicite.
+**Ajout 2026-11-29 — accessibilité et UX flux paiement (branche `feat/design-wow-improvements-20261128` @ `d5cce1b`, poussé sur origin).**
+
+Cause racine prouvée par 4 revues (design, accessibilité, continuité flux, Web Interface Guidelines) : pages de paiement sans skip link, contraste insuffisant (`--mut2` #5a6388 sur fond sombre ~3.6:1 < 4.5:1), mbar ininteractif sur desktop si JS échoue, CTA héros sans hiérarchie visuelle, aucun avertissement de redirection Stripe, pas de feedback clic sur les boutons.
+
+Correctifs (aucun prix, produit, checkout, webhook, clé API, flux de paiement modifié ; liens Stripe et prix 9,00 € / 29,00 € intacts) :
+- `cancel.html` : skip link vers `#main`, ancre `#main` sur `<main>`, `aria-label` sur le lien Home, classe `.btn` sur "Purchase status" (cible tactile 44×44px), liens Terms/Refunds ajoutés dans le corps
+- `buy.html` : CTA secondaires allégés (retiré `btn-lg` sur "Read the product sheet" et "Explore the browser demo"), scope-callout EULA déplacé après le bloc des CTA, avertissement Stripe externe ajouté ("You will be redirected to Stripe")
+- `assets/site.css` : état `:active` sur `.btn` (feedback clic), `--mut2` aligné sur `--mut` (#8b93b8) pour respecter le contraste 4.5:1
+- Stamp assets recomputé : `4a1167b7` → `7bf690ee` (106 fichiers)
+
+Tests réels (exit 0 chacun) : `scripts/validate.mjs` PASS ; `tests/conversion-path.test.mjs` OK ; `tests/link-check.test.mjs` OK ; `git diff --check` propre. Vérifié dans le navigateur live (port 5174) : cancel.html et buy.html affichent les corrections, prix inchangés, liens Stripe intacts.
+
+Non vérifié : CI GitHub Actions sur le SHA `d5cce1b` (non encore consultée).
+
+PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, PR #218) : pas de merge ni déploiement sans autorisation explicite.
+
+Prochaine action : consulter CI sur SHA `d5cce1b`, préparer PR de revue pour les corrections accessibilité/UX ; pas de merge sur `main`, pas de déploiement sans autorisation explicite du propriétaire.
