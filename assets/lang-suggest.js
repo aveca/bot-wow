@@ -41,12 +41,12 @@
   var go = document.createElement('a');
   go.href = link.getAttribute('href');
   go.textContent = labels[suggested] || suggested;
-  go.style.cssText = 'color:#ffd56a;font-weight:800';
+  go.style.cssText = 'color:#ffd56a;font-weight:800;min-height:44px;display:inline-flex;align-items:center;padding:0 6px';
   var close = document.createElement('button');
   close.type = 'button';
   close.textContent = '×';
   close.setAttribute('aria-label', 'Close');
-  close.style.cssText = 'background:transparent;color:inherit;border:0;font-size:20px;cursor:pointer';
+  close.style.cssText = 'background:transparent;color:inherit;border:0;font-size:20px;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0';
   close.addEventListener('click', function () {
     try { sessionStorage.setItem('botwow-lang-dismiss', suggested); } catch (e) {}
     bar.remove();
