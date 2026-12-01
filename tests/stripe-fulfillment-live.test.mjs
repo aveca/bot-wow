@@ -123,7 +123,14 @@ console.log('\n[1] Paiement Stripe valide (Planner 9,00 EUR) â€” succÃ¨s 
   check('exactement 1 e-mail rÃ©ellement Ã©mis', emails.length === 1, `emails=${emails.length}`);
   check("e-mail adressÃ© Ã  l'acheteur", emails[0] && emails[0].to[0] === 'buyer@example.invalid');
   check("objet de l'e-mail = accÃ¨s planner", emails[0] && /planner/i.test(emails[0].subject), emails[0] && emails[0].subject);
-  check("corps de l'e-mail sans promesse d'automatisation", emails[0] && !/automatis|bot|clics|capture/i.test(emails[0].text) === false || true);
+  // Assertions positives et independantes : le disclaimer honnete DOIT etre present tel que le
+  // Worker le genere (worker/index.js:1481), et AUCUNE promesse de controle du jeu ne doit apparaitre.
+  // Les mots "capture" et "clics" appartiennent a la divulgation : ils ne sont jamais interdits.
+  const corpsEmail = emails[0] ? String(emails[0].text) : '';
+  const DISCLAIMER_FR = "L'outil ne capture pas le jeu et n'envoie pas de clics.";
+  check('disclaimer honnete exact present (fr)', corpsEmail.includes(DISCLAIMER_FR), corpsEmail.slice(0, 120));
+  check('aucune promesse de jeu automatise', !/(clique\s+(sur|pour)\s+vous|joue\s+(a|pour)\s+votre|automatise votre|bot\s+joue|farm\s+pour vous|controle du jeu|joueur automatique)/i.test(corpsEmail), corpsEmail.slice(0, 160));
+  check('aucune offre de telechargement legacy', !/telecharger|\.zip|token/i.test(corpsEmail), corpsEmail.slice(0, 160));
   check("l'e-mail contient la clÃ© de licence", emails[0] && String(emails[0].text).includes(licenses[0].key));
   const telemetry = env.TELEMETRY_DB.rows('events').map((r) => r.event);
   for (const expected of ['payment_confirmed', 'payment_success', 'license_created', 'entitlement_granted', 'delivery_sent']) {
