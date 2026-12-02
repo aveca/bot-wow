@@ -70,9 +70,13 @@
     details p { margin-bottom:0; color:var(--muted); }
     .muted { color:var(--muted); }
     footer { padding:24px 0 36px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
-    /* Liens inline du pied de page : 17px mesures le 2026-12-02. La marge
-       interieure verticale atteint 44px sans toucher a la mise en page. */
-    footer p a { padding:14px 0; }
+    /* Liens inline du pied de page : 17px mesures le 2026-12-02. min-height +
+       inline-flex (comme les autres pieds de page) plutot qu'une marge
+       interieure seule : la hauteur de ligne depend de la police de repli,
+       et le runner CI (fallback Linux) mesurait 43px la ou le poste local
+       (fallback Windows) mesurait 44px. La hauteur posee ne depend plus
+       d'aucune metrique de police. */
+    footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
     @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
   </style>
 </head>
