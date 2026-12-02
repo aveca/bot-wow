@@ -95,7 +95,7 @@ try {
   `);
   insertEvent.run(now - 86400000, 'page_view', '/', null, null, 0, 'organic', 'journey-1');
   insertEvent.run(now - 86000000, 'cta_click', '/demo.html', 'demo-primary', null, 0, 'organic', 'journey-1');
-  insertEvent.run(now - 85000000, 'checkout_requested', '/customer-jane-doe', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', 'customer-jane-doe', null);
+  insertEvent.run(now - 85000000, 'checkout_requested', '/customer-jane-doe', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', null);
   insertEvent.run(now - 84000000, 'page_view', '/fr/', null, null, 0, 'direct', null);
   insertEvent.run(now - 83000000, 'payment_confirmed', '/api/stripe-webhook', null, 'payment_confirmed', 1, 'test', 'test-journey');
   insertEvent.run(now - 82000000, 'payment_failed', '/api/stripe-webhook', null, 'payment_failed', 0, 'stripe', 'journey-2');
@@ -170,7 +170,7 @@ try {
   const serialized = JSON.stringify(report);
   for (const secret of [
     'private-one@example.test', 'private-usd@example.test', 'SECRET-LICENSE-1', 'SECRET-DOWNLOAD-TOKEN',
-    'SECRET-MACHINE-ID', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test',
+    'SECRET-MACHINE-ID', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test', 'customer-jane-doe',
   ]) assert.equal(serialized.includes(secret), false, `PII/secret leaked: ${secret}`);
 
   assert.throws(() => buildReport({
