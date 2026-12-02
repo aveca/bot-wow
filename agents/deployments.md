@@ -13,3 +13,5 @@ Relevé du 2026-11-06T14:48Z. Le Worker `botwow-api` a été déployé depuis `m
 Build Pages : `node scripts/build-site.mjs _site`, branche `main`, previews `none`, `path_excludes` vide. Un merge sur `main`, y compris documentaire, reconstruit Pages. Le `paths-ignore` de `.github/workflows/pages.yml` ne couvre que GitHub Actions.
 
 Écart restant : le Worker en service est `017882a`. L'identifiant Pages cité plus haut date d'avant le merge de la PR #129 et n'a pas été relu pendant ce déploiement.
+
+| Pages vitrine (GitHub Pages) | merge `9ed75fd` (PR #255) | run `46933380643` | 2026-12-02T17:27:39Z | stamp servi `b8fceb8c` sur https://aveca.github.io/bot-wow/ ; controles navigateur reels inclus dans le workflow ; apex bot-wow.com NON VERIFIE (stamp f603946a a 17:47Z) |
