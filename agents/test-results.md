@@ -75,3 +75,9 @@ La CI GitHub de cette branche est enregistrée dans la PR, pas inventée ici. `n
 
 | sondes pages d'achat apres deploiement du merge documentaire | apex https://bot-wow.com/, 2026-12-02 apres run Pages `46970131507` | /buy /fr/buy /es/buy /de/buy /it/buy /pl/buy /pt-br/buy /ru/buy : HTTP 200 ×8, 2 liens Stripe desservis, 2 boutons `pay-link`, prix 9,00 EUR / 29,00 EUR rendus, mention EULA Blizzard, 0 libelle d'attente |
 | deploiementPages sur tete documentaire | GitHub Actions, 2026-12-02 | 3 runs independants (`46964307909`, `46965839048`, `46967899462`) : build/tests/Playwright/upload verts, etape `deploy-pages` rouge sur defaut transitoire de metadonnees d'artefact cote GitHub (message d'erreur officiel) ; 4e run `46970131507` vert ; verification de l'artefact gagnant apres telechargement binaire-sûr (zip→tar→157 fichiers, stamp `b8fceb8c`) |
+
+| `node --experimental-sqlite tests/revenue-report.test.mjs` | local Windows, 2026-12-02, branche `agent/fix/botwow-revenue-report-rebase-20261202` (extraction PR #220) | exit 0, `revenue-report: PASS — local read-only, fail-closed SQL, webhook reconciliation, manual-paid separation, aggregate telemetry, Wrangler remote mocked; 0 production queries`. Preuve red/green du correctif : AVANT correction le scenario distant echouait (exit 1 — les doubles voyaient les arguments du wrapper `cmd.exe` au lieu de la ligne wrangler) ; APRES decodage plateforme-neutre du wrapper dans le test : vert |
+| `npm test` (chaine complete) | local Windows, 2026-12-02, meme branche, `tests/revenue-report.test.mjs` cable dans `package.json` avec `--experimental-sqlite` | exit 0 |
+| `npm run validate` | local Windows, 2026-12-02 | exit 0, `BOT-WOW validation PASS` |
+| `node scripts/check-agent-state.mjs` (+ `CHECK_OPEN_PR_LOCKS=1`) | local, 2026-12-02 | exit 0, `AGENT STATE : OK` |
+| `git diff --check` | local, 2026-12-02 | exit 0 |
