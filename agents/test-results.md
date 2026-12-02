@@ -60,3 +60,5 @@ La CI GitHub de cette branche est enregistrée dans la PR, pas inventée ici. `n
 | `npm test` | local, 2026-12-02, sur `bd4069b` | exit 0 (conversion-path, i18n, positionnement, release-availability, live-offers inclus). |
 | `npm run validate` | local, 2026-12-02, sur `bd4069b` | exit 0 (`BOT-WOW validation PASS`). |
 | audit de non-recouvrement, fragments `getClientRects` | local (build `_site`) + origine deployee https://aveca.github.io/bot-wow/ | 32 pages/101 en conflit AVANT -> 0 APRES (101 pages x 2 viewports, visibilite reelle, `.mbar` exempte). Sur l'origine deployee : parcours de paiement (`buy` des 8 locales, cancel/thanks, refund, compare, index, faq, docs) x 2 viewports : 0 conflit. Aucun debordement horizontal a 320/390/1440px. |
+
+| audit de non-recouvrement COMPLET en production | apex https://bot-wow.com/, 2026-12-02T18:52Z, Chromium reel | 101 pages x 2 viewports (390x844, 1440x900) : 0 conflit de cibles, 0 debordement horizontal ; seules cibles < 44px/24px : simulateur `demo`/`companion`/`fr/demo` (exemption proprietaire du 2026-12-02) |
