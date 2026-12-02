@@ -114,7 +114,7 @@ p{margin:0 0 18px;color:var(--mut)}
 .section-head{text-align:center;max-width:700px;margin:0 auto 48px}
 .eyebrow{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.25em;
+  font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.25em;
   text-transform:uppercase;color:var(--gold);margin-bottom:18px;
   padding:8px 14px;border:1px solid var(--gold-line);border-radius:999px;
   background:var(--gold-dim);width:fit-content;

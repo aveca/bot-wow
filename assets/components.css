@@ -181,8 +181,8 @@
    marge interieure verticale, qui NE change pas la hauteur de ligne d'un
    element inline : la mise en page reste identique, seule la zone
    cliquable atteint 44px. */
-.nav-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
-footer li a{min-height:44px;display:inline-flex;align-items:center}
+.nav-links a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;padding:0 2px}
+footer li a{min-height:44px;min-width:44px;display:inline-flex;align-items:center}
 .mbar .mp{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center}
 .mbar a{min-height:44px;display:inline-flex;align-items:center}
 .center a:not(.btn):not(.radar-next-link),
@@ -193,6 +193,11 @@ p > a:only-child:not(.btn):not(.radar-next-link){padding:12px 6px}
    de ligne, donc sans decouper la phrase ni deplacer le texte. Un lien qui
    tient sur une ligne reste a la hauteur du texte (exception SC 2.5.8). */
 .qa .ans a{padding:3px 0}
+/* Langues : meme cible tactile que le reste de la navigation (44 x 44).
+   `display:inline-flex` est obligatoire, un element inline ignore
+   `min-width` : sans lui la largeur restait a 29 px (IT). */
+.langs a{display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px}
 
 /* Sur mobile, la navigation secondaire descend sous 44px : on la remonte. */
 @media (max-width:760px){
