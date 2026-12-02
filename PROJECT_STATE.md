@@ -325,3 +325,14 @@ Prochaine action : aucune — mission #38 closee. Prochaine mission #39.
 - Preuve : PR #253 https://github.com/aveca/bot-wow/pull/253 ; PR #255 https://github.com/aveca/bot-wow/pull/255 ; deploiement https://github.com/aveca/bot-wow/actions/runs/46933380643.
 
 Tests locaux reels (exit 0 chacun) sur `bd4069b` : `npx playwright test tests/e2e/tap-targets.spec.mjs` 203 passed / 203 skipped / 0 failed ; `npx playwright test` (suite complete) 711 passed / 203 skipped / 0 failed ; `npm test` exit 0 ; `npm run validate` exit 0 ; audit local de non-recouvrement 101 pages x 2 viewports : 32 pages en conflit avant -> 0 apres ; aucun debordement horizontal a 320/390/1440px.
+
+
+---
+
+## 2026-12-02 — BOTWOW-PWA-OFFLINE-SHELL-20261202-01
+
+PR #227 — intégrité du shell hors ligne et persistance du statut public. Base de synchronisation actuelle : `fca16882b0cbd19198048d05adddf9404d71ac3c`; la branche PWA était au `5e35af78c471e47ede8c38acfc4edad9a74ff85a` avant cette synchronisation.
+
+Défauts confirmés dans la PWA : CSS de thème et favicon absents du pré-cache initial ; cache générique de réponses GET same-origin ; activation qui supprimait les caches de toute l'origine ; statut API sauvegardé comme objet mais relu via un chargeur qui n'acceptait que les tableaux ; description de confidentialité niant la requête publique de statut.
+
+Correction ciblée sur la branche existante : shell complet (HTML, manifeste, icônes, theme.css, favicon), réseau d'abord avec repli cache, allowlist stricte, bypass `/api/`, nettoyage limité au namespace `botwow-mobile-shell-*`, chargeur d'objet pour restaurer le statut après reload et copie exacte sur les données locales / la requête de statut. Tests Playwright couvrent ces régressions. CI en attente sur le nouveau HEAD ; iOS Safari et Android Chrome restent non vérifiés. Aucun paiement, prix, checkout, Worker, secret, binding, D1, R2, DNS ou email modifié. Aucun déploiement.

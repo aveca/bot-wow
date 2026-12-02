@@ -23,3 +23,5 @@
 
 | 20261202-storefront-tap-targets | storefront-tap-targets,tap-targets.spec | done | PR #253 (merge `f604b476`) : 44px mobile / 24px desktop + texte 12px sur les 101 pages ; commits `1b67f03` + `2943fad` ; CI verte sur `2943fad` (validate, ui-quality, GitGuardian). |
 | 20261202-storefront-link-conflicts | storefront-link-conflicts | done | PR #255 (merge `9ed75fd`, commit `bd4069b`) : halo du correctif V10 qui recouvrait le lien voisin (23-25px, 32 pages/101, parcours de paiement) corrige par `display:inline-block;max-width:100%` sur 4 selecteurs ; regle de non-recouvrement ajoutee au spec (fragments getClientRects) ; CI verte sur `bd4069b` (runs `46932830520`, `46932832232`, dispatch manuel) ; deploye Pages run `46933380643` ; live verifie sur https://aveca.github.io/bot-wow/ (0 conflit) ; apex bot-wow.com NON VERIFIE (stamp f603946a, front Cloudflare en retard). |
+
+| BOTWOW-PWA-OFFLINE-SHELL-20261202-01 | docs-mobile-pwa-offline-shell | in-progress | PR #227 : shell hors ligne complet, cache allowlisté, caches tiers préservés, état API restauré après reload, copie privacy exacte ; CI en attente. |
