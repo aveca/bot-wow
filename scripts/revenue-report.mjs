@@ -119,7 +119,8 @@ export function createRemoteQuery(databaseName, {
 
   return (sql) => {
     assertSelectOnly(sql);
-    const prefixArgs = /(^|[\\/])npx(?:\.cmd)?$/i.test(wranglerBin)
+    const executableName = path.win32.basename(String(wranglerBin)).toLowerCase();
+    const prefixArgs = executableName === 'npx' || executableName === 'npx.cmd'
       ? ['--no-install', 'wrangler']
       : [];
     const args = [
