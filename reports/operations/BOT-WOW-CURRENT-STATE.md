@@ -4137,3 +4137,55 @@ Worker LIVE `botwow-api` v59 = build Mollie, aucun symbole Stripe -> `/api/strip
 
 1. Proprietaire : trancher l'ecart `*/product.html`, puis autoriser ou refuser la fusion de PR #249 dans `main` (seule condition de la visibilite internet du rendu).
 2. Execution : P1 SEO (#142/#160/#238) sur la meme branche, hors chemin financier, sans paiement, sans e-mail, sans deploiement.
+
+# 2026-12-02T19:45Z — Mission #247 (BOTWOW-STRIPE-FULFILLMENT-AUDIT-20261201-P0) : P1 SEO termine, CI verte sur le SHA exact, rien de deploye
+
+**Etat date de ce cycle.** Faits **[verifie]** = observees dans cette session (sortie d outil ou run CI) ; **[rapporte]** = reprises d un rapport anterieur.
+
+## Branche et commits
+
+| Element | Valeur | Preuve |
+|---|---|---|
+| Branche | `feat/growth-storefront-conversion-20261201` (worktree `C:\factory\worktrees\botwow-stripe-v2`) | `git branch --show-current` |
+| HEAD | `75d06ced024ae861d0ebaec8d3b6531132fa0915` | `git rev-parse HEAD` |
+| PR | #249, OPEN, tete = `75d06ce` | https://github.com/aveca/bot-wow/pull/249 |
+| Livrable de ce cycle | lot P1 SEO : 86 pages HTML + `sitemap.xml` + `tests/seo-social-cards.test.mjs` + `package.json` | `git show --stat 75d06ce` |
+| Perimetre | hors chemin financier : aucun prix, Payment Link, checkout, Worker, secret, binding, D1, R2, e-mail, deploiement | inventaire du diff |
+
+## Ce qui est termine et prouve [verifie]
+
+- **Ecart mesure** : 101 pages servies, 92 indexables, 9 `noindex`. Deux chantiers reellement ouverts apres inventaire des PR (#238 fermee, #160 couverte par PR #220, #142 BLOCKED_POLICY sur l automation) : cartes sociales `og:`/`twitter:` absentes ou partielles sur 62 pages indexables, titres FAQ anglais sur 6 locales.
+- **Cartes sociales** : 62 pages completees aux 7 balises de convention (reference `index.html`), 22 ensembles partiels completes, `twitter:card` passe a `summary_large_image` sur `guides/wow-fishing-route-planner/`. `og:title`/`og:description` recopies depuis `<title>`/meta description (aucune redaction inventee) ; 9 cartes redigees a la main avant le chantier conservees et epinglees dans le test.
+- **Titres FAQ** : fr, de, it, pl, pt-br, ru traduits (modele `es/faq.html`) ; `og:title` regeneres.
+- **Sitemaps** : `fr/buy.html` (bloc hreflang 9 langues) et `docs/commercial-reset-launcher/` ajoutes a `sitemap.xml` ; `sitemap-commercial.xml` laisse a une URL (bride par `tests/site-artifact.test.mjs`) ; 0 canonical indexable absent des sitemaps.
+- **Garde-fou** : `tests/seo-social-cards.test.mjs` cable dans `npm test` ; inventaire bride (101 pages / 92 indexables / 9 noindex, donc non vacuous par construction) ; surcharge `SITE_ROOT` pour le controle negatif.
+- **Non-vacuite** : 8 mutations (og:image retire, og:title forge, entree sitemap supprimee, titre FAQ reboote en anglais, og:description saccagee, twitter:card summary, page supprimee, og:url casse) -> 8/8 echecs attendus ; temoin non mute passe.
+
+## Resultats des tests sur `75d06ce` [verifie]
+
+- `npm test` -> exit 0 (chaine etendue du nouveau test)
+- `npx playwright test --reporter=line` -> **711 passed / 203 skipped / 0 failed**
+- `git diff --check` -> exit 0 ; `node scripts/check-agent-state.mjs` -> `AGENT STATE : OK`
+
+## CI GitHub Actions sur le SHA exact `75d06ced024ae861d0ebaec8d3b6531132fa0915` [verifie]
+
+| Check | Etat | Run |
+|---|---|---|
+| Validate Bot-Wow | SUCCESS | `46952895797` |
+| UI quality and visual evidence | SUCCESS | `46952905455` |
+
+Dispatch manuel obligatoire au push sur cette branche (pas de declenchement auto).
+
+## Ce qui n a PAS ete fait (garde-fous)
+
+- Aucun merge dans `main`, aucun deploiement, aucun preview Pages, aucun paiement, aucune carte, aucun e-mail, aucun secret, aucun binding, aucune ecriture D1/R2/Worker.
+- Pages `noindex` exclues (retours paiement inclus) ; aucun `alternate` hreflang invente ; collision `it/buy.html` = `pt-br/buy.html` laissee telle quelle ; ecart `*/product.html` des 5 locales toujours ouvert, non modifie.
+
+## Blocages (inchanges, aucun leve)
+
+Worker LIVE `botwow-api` v59 = build Mollie, aucun symbole Stripe -> `/api/stripe-webhook` 404 et `/api/access` 404 : un paiement Stripe reel ne creerait ni commande, ni licence, ni e-mail. C est le verrou principal de la visibilite internet ET des conversions, avec le humanGate de fusion de `main`, la conformite Blizzard, les droits runtime, la provenance R2 (2 executables hors manifeste), l identite vendeur et `RELEASE_STATUS` masque (fail-closed). Aucune date de trafic ou de conversion n est promise.
+
+## Prochaine action
+
+1. Proprietaire : trancher l ecart `*/product.html`, puis autoriser ou refuser la fusion de PR #249 dans `main` (seule condition de la visibilite internet du rendu).
+2. Execution : prochain lot hors chemin financier, ou attente du humanGate.
