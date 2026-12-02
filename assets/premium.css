@@ -356,6 +356,8 @@ footer li a:hover{transform:translateX(2px)}
 .radar-next-link{
   font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;
   color:var(--gold);text-decoration:none;white-space:nowrap;
+  /* Cible tactile : 44px de haut minimum (le lien nu ne faisait que 16px). */
+  min-height:44px;display:inline-flex;align-items:center;
   transition:color 180ms var(--ease-out),transform 180ms var(--ease-out);
 }
 .radar-next-link:hover{color:var(--gold2,#e2c866);transform:translateX(2px)}
@@ -1072,7 +1074,8 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .nav-right{flex-wrap:wrap; justify-content:flex-end; min-width:0; max-width:100%}
   .nav-right > a{white-space:normal; text-align:right}
   .langs{flex-wrap:wrap; justify-content:flex-end; max-width:100%}
-  .langs a{padding:4px 6px}
+  /* Les selecteurs de langue sont des cibles tactiles : 44px de haut. */
+  .langs a{min-height:44px;display:inline-flex;align-items:center;padding:4px 8px}
 }
 @media (max-width:400px){
   .cmptable th,.cmptable td{padding:10px 8px}
