@@ -147,7 +147,23 @@ try {
   assert.equal(report.telemetry.paymentFailed, 1, 'payment_failed processor event is counted separately');
   assert.equal(report.telemetry.paymentConfirmed, 0, 'test=1 must be excluded');
   assert.equal(report.telemetry.byCtaAndCheckout.length, 3);
-  assert.match(renderHuman(report), /payment_failed \(paiement processeur\): 1/);
+  const humanOutput = renderHuman(report);
+  assert.match(humanOutput, /payment_failed \(paiement processeur\): 1/);
+  assert.match(humanOutput, /--- par canal/);
+  assert.match(humanOutput, /canal=stripe devise=EUR commandes=2 statuts_paid=2 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
+  assert.match(humanOutput, /canal=bitcoin_manual devise=EUR commandes=1 statuts_paid=1 confirmees_webhook=0 paid_manuels_non_verifies=1 montant_webhook=EUR 0\.00/);
+  assert.match(humanOutput, /--- par offre/);
+  assert.match(humanOutput, /offre=planner devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 montant_webhook=EUR 20\.00/);
+  assert.match(humanOutput, /--- par langue/);
+  assert.match(humanOutput, /langue=en licences=2 commandes_confirmees_distinctes=1/);
+
+  const hostileOutput = renderHuman({
+    ...report,
+    parCanal: [{ provider: 'buyer@example.test', currency: 'EUR', orders: 1, paidStatus: 0, providerConfirmed: 0, manualPaid: 0, confirmedCents: 0 }],
+    parOffre: [{ product: 'buyer@example.test', currency: 'EUR', orders: 1, paidStatus: 0, providerConfirmed: 0, confirmedCents: 0 }],
+    parLangue: [{ lang: 'buyer@example.test', licenses: 0, providerConfirmedPaidOrders: 0 }],
+  });
+  assert.equal(hostileOutput.includes('buyer@example.test'), false, 'untrusted segment labels must be masked');
 
   const serialized = JSON.stringify(report);
   for (const secret of [
