@@ -7,7 +7,7 @@
 - synchronized merge commit: `09f1f2a19bfc69b4754f66647ae8a302d639d6b1`
 - pre-sync branch head: `5e35af78c471e47ede8c38acfc4edad9a74ff85a`
 - status: implementation and regression tests committed; CI pending on the current branch head
-- humanGate: false
+- humanGate: true for merge and production deployment; code/test work on the PR branch may proceed without a financial gate
 - moneyPath: false
 
 ## Defects corrected
