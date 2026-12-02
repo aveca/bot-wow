@@ -4088,18 +4088,16 @@ Checkout public fermé ; vente en attente des trois décisions (textes juridique
 
 ---
 
-# Mission Factory repair — CI de la PR #232 — 2026-11-29
+# 2026-12-02 — PR #245 : exclusion des artefacts locaux des assets Worker
 
-**Statut :** CORRIGÉ, TESTÉ en local, **CI VALIDÉE sur le SHA `01019db9fab08cfd9f3e881a1d7f4a452cfbf213`**, NON MERGÉ, NON DÉPLOYÉ.
+**Défaut directement revalidé sur main :** wrangler.toml définit [assets] directory = "./", donc la racine du dépôt est la source d'assets. Le fichier .assetsignore de main (blob 9584035c69f52266553fb84f9a72bada732cfb2c) exclut dist/ mais pas .git/ ni .wrangler/.
 
-**Cause racine prouvée :** `gh pr checks 232` donnait `validate` fail (run `46058705537`) et `ui-quality` fail (run `46058705536`) sur **la même** paire d'assertions de `scripts/validate.mjs` : `index.html : section commerciale id=buy introuvable` et `index.html : les deux offres doivent etre explicites`. Les deux jobs avaient checkout le commit de merge `ddd8051fd239105dabbe0a22bf79dcd87b389025` (merge de `cc1467a4a36a626b007fdd5797ed692bdf72ceaa` dans `main` `0d9de6d20fe85024dbd18ecc4269d3b530de2fa2`). La régression venait de `main` (refonte CRO `9a1c8e2`), pas de la PR #232 : `index.html` à `0d9de6d` n'a ni `id="buy"` ni les prix. Elle a été réparée sur `main` par `699bb35` (PR #233) ; le `main` courant `affbc2e77e681717e581146be8777e6991c53c9e` repasse validate et tests. Le commit `cc1467a4` portait en outre un BOM UTF-8 devant `dist/` dans `.assetsignore`.
+**Correctif existant poursuivi, sans branche concurrente :** PR #245, branche factory/job-cl-e654992da3a3aa83-1. Elle ajoute .git/ et .wrangler/ sans BOM, un test de régression de six assertions et l'appel du test dans npm test. L'ancien HEAD 411b450443121559ece7a60ea330934679cb1136 avait Validate et UI quality SUCCESS, mais reposait sur affbc2e et était 7 commits derrière main.
 
-**Correction :** branche isolée `factory/job-cl-e654992da3a3aa83-1` depuis `affbc2e` ; `.assetsignore` réécrit sans BOM avec `.git/` et `.wrangler/` ; nouveau test `tests/assets-ignore.test.mjs` (6 contrôles : présence, absence de BOM, règles exactes) câblé dans `npm test` via `package.json`.
+**Synchronisation :** PR #245 mise à jour par un merge commit non destructif dont les parents sont l'ancien HEAD et main f604b476f27d8f77fe2855748fe5be5ddec53c7c. Le diff applicatif reste limité à .assetsignore, tests/assets-ignore.test.mjs et package.json ; les registres d'état sont ajoutés pour le suivi. Aucun force-push.
 
-**Preuves locales (exit codes réels) :** `node tests/assets-ignore.test.mjs` = 0 (`ASSETS IGNORE : OK`) ; `npm run validate` = 0 (`BOT-WOW validation PASS`) ; `npm test` = 0 (suite complète, y compris le nouveau test) ; `git diff --check` = 0.
+**Validation locale requise :** issue #254 demande un dry-run Wrangler uniquement, sans upload ni déploiement, ainsi que les tests sur le nouveau HEAD. Aucun ACK de runner ni résultat Windows/CLI local n'est encore vérifié.
 
-**Garde-fous :** aucun prix, checkout, paiement, webhook, secret, binding, licence, D1/R2, migration ou déploiement modifié. Aucun merge sur `main`. Les artefacts non suivis préexistants (`artifacts/ui/`, `test-results/`) ont été préservés.
+**Garde-fous :** aucun Worker, Pages, secret, binding, checkout, prix, paiement, D1, R2, DNS ou déploiement modifié.
 
-**CI sur le SHA exact `01019db9fab08cfd9f3e881a1d7f4a452cfbf213` (PR https://github.com/aveca/bot-wow/pull/245) :** `validate` **pass** (run `46307387838`, 30 s) ; `ui-quality` **pass** (run `46307387874`, 3 min 7 s) ; `package-candidate` **pass** (run `46307387838`) ; GitGuardian Security Checks **pass** ; Devin Review **pass**. `gh pr checks 245 --watch` → exit 0, 0 échec.
-
-**Prochaine action :** revue/merge de la PR #245 par décision propriétaire explicite (PR #232 restée ouverte, non fusionnée).
+**Prochaine action :** obtenir la preuve réelle du dry-run Wrangler sur le nouveau HEAD, puis revue propriétaire de PR #245.

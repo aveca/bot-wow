@@ -126,6 +126,33 @@ check(`aucun lien vers un fichier inexistant (${pages.length} pages verifiees)`,
 check('aucune ancre interne morte', brokenAnchors.length === 0,
   `(${brokenAnchors.length} : ${brokenAnchors.slice(0, 6).join(' | ')})`);
 
+/* 4. Les attributs data-* qui portent une URL locale deviennent de vraies
+      references au runtime : assets/film.js:22-25 remplace le src de
+      img.pixel-sprite par la valeur de data-gif. Un data-gif faux produit
+      donc un 404 sur la page, invisible aux controles href/src ci-dessus.
+      Constat 2026-12-01 : 6 pages localisees (de, es, it, pl, pt-br, ru)
+      avaient data-gif="./assets/pixel/buddy.gif" alors que le gif vit a la
+      racine -> 404 sur /de/, /es/, ... en production, seul "/" etait bon. */
+const brokenDataUrls = [];
+for (const p of pages) {
+  const html = fs.readFileSync(path.join(REPO, p), 'utf8');
+  for (const m of html.matchAll(/\sdata-[a-z-]+="([^"]+)"/g)) {
+    const raw = m[1].trim();
+    if (!raw) continue;
+    if (/^(https?:|mailto:|tel:|data:|javascript:|#)/i.test(raw)) continue;
+    const clean = raw.split('?')[0].split('#')[0];
+    // seules les valeurs qui ressemblent a un chemin de fichier sont des URL
+    if (!/\.(png|gif|jpe?g|webp|avif|svg|mp4|webm|webmanifest|css|js|mjs|json|woff2?|html?|ico|txt)$/i.test(clean)) continue;
+    let key;
+    if (clean.startsWith('/')) key = path.posix.normalize(clean.slice(1));
+    else key = resolvePageTarget(p, clean);
+    if (!fs.existsSync(path.join(REPO, key))) brokenDataUrls.push(`${p} -> ${raw}`);
+  }
+}
+
+check('aucune URL locale morte dans un attribut data-*', brokenDataUrls.length === 0,
+  `(${brokenDataUrls.length} : ${brokenDataUrls.slice(0, 6).join(' | ')})`);
+
 /* L'ancre historique "#offre" doit exister sur les deux accueils : 74
    liens du site en dependent. */
 for (const home of ['index.html', 'fr/index.html']) {

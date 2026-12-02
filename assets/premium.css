@@ -356,6 +356,8 @@ footer li a:hover{transform:translateX(2px)}
 .radar-next-link{
   font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.04em;
   color:var(--gold);text-decoration:none;white-space:nowrap;
+  /* Cible tactile : 44px de haut minimum (le lien nu ne faisait que 16px). */
+  min-height:44px;display:inline-flex;align-items:center;
   transition:color 180ms var(--ease-out),transform 180ms var(--ease-out);
 }
 .radar-next-link:hover{color:var(--gold2,#e2c866);transform:translateX(2px)}
@@ -1057,7 +1059,7 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .hero{padding-top:28px}
   .hero-copy h1{font-size:clamp(28px,8vw,34px);line-height:1.08;margin-bottom:18px}
   :lang(fr) .hero-copy h1{font-size:clamp(27px,7.7vw,33px)}
-  .hero-copy .badge{font-size:11px;padding:6px 12px;margin-bottom:18px}
+  .hero-copy .badge{font-size:12px;padding:6px 12px;margin-bottom:18px}
   .hero-copy .lead{font-size:14.5px;line-height:1.6;margin-bottom:22px}
   .benefits{gap:10px;margin-bottom:22px}
   .benefit .b-body{font-size:13px}
@@ -1072,7 +1074,8 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .nav-right{flex-wrap:wrap; justify-content:flex-end; min-width:0; max-width:100%}
   .nav-right > a{white-space:normal; text-align:right}
   .langs{flex-wrap:wrap; justify-content:flex-end; max-width:100%}
-  .langs a{padding:4px 6px}
+  /* Les selecteurs de langue sont des cibles tactiles : 44px de haut. */
+  .langs a{min-height:44px;display:inline-flex;align-items:center;padding:4px 8px}
 }
 @media (max-width:400px){
   .cmptable th,.cmptable td{padding:10px 8px}
