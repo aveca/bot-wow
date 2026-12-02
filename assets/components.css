@@ -176,17 +176,28 @@
 }
 /* ============================================================ V9 — zones tactiles
    Navigation principale : 44px de haut minimum (cible tactile confortable).
-   Liens de pied de page : 34px minimum, au-dessus du minimum legal de 24px
-   (WCAG 2.2 SC 2.5.8) sans alourdir le pied de page. */
+   Liens de pied de page : 44px minimum (WCAG 2.2 SC 2.5.8 — cible tactile).
+   Les liens nus des lignes centrees (`.center a`) sont elargis par de la
+   marge interieure verticale, qui NE change pas la hauteur de ligne d'un
+   element inline : la mise en page reste identique, seule la zone
+   cliquable atteint 44px. */
 .nav-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 2px}
-footer li a{min-height:34px;display:inline-flex;align-items:center}
+footer li a{min-height:44px;display:inline-flex;align-items:center}
 .mbar .mp{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center}
 .mbar a{min-height:44px;display:inline-flex;align-items:center}
+.center a:not(.btn):not(.radar-next-link),
+p > a:only-child:not(.btn):not(.radar-next-link){padding:12px 6px}
+/* Reponses de FAQ : un lien qui se replie sur deux lignes mesure 41px
+   (deux fragments) et reste sous la barre des 44px. Marge interieure
+   VERTICALE seule : elle elargit la zone cliquable SANS changer la hauteur
+   de ligne, donc sans decouper la phrase ni deplacer le texte. Un lien qui
+   tient sur une ligne reste a la hauteur du texte (exception SC 2.5.8). */
+.qa .ans a{padding:3px 0}
 
 /* Sur mobile, la navigation secondaire descend sous 44px : on la remonte. */
 @media (max-width:760px){
   .nav-links a{min-height:44px;padding:0 4px}
-  footer li a{min-height:40px}
+  footer li a{min-height:44px}
   .dl-card a{min-height:34px;display:inline-flex;align-items:center}
 }
 
