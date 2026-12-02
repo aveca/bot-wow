@@ -5,6 +5,8 @@
 - **Branche** : `feat/growth-storefront-conversion-20261201`
 - **Base mesurée « avant »** : export de `HEAD` (`f867e1b9dd2029b5cb802eb7eed265a5e2eb66fe`) via `git archive`, servi sur `http://127.0.0.1:4174/`
 - **État mesuré « après »** : worktree (lot P2 non commité au moment de la mesure), servi sur `http://127.0.0.1:4173/`
+- **Lot P2** : commit `547bb7f8d8753b1a03587a96e5abd98db36e5869` (105 pages + assets)
+- **Correction de régression CI** : commit `1fc70c0406d0ca5aa67475b80206fddc189fa0d6` (§3bis)
 - **Aucun déploiement, aucun paiement, aucune modification du chemin d'achat** (webhook, prix, Payment Links, secrets, Worker, D1, R2, e-mail intacts).
 
 ---
@@ -167,8 +169,8 @@ stamp `559c62ef`, exit 0, « sécurité : aucun fichier interdit dans l'artefact
 | Statut | État | Preuve |
 |---|---|---|
 | CORRIGÉ (local) | oui | diffs §4 + mesures §2 |
-| TESTÉ (local) | oui | `npm test` exit 0 ; 35/35 mutations ; build `_site/` exit 0 |
-| CI | **partielle** | `Validate Bot-Wow` 46912516239 = success ; `UI quality and visual evidence` 46912523196 = **failure** sur la régression §3bis ; correction à repousser |
+| TESTÉ (local) | oui | `npm test` exit 0 ; 35/35 mutations ; build `_site/` exit 0 ; `npx playwright test` 526/526 |
+| CI | **verte sur `1fc70c0`** | `Validate Bot-Wow` [46924195317](https://github.com/aveca/bot-wow/actions/runs/46924195317) = success ; `UI quality and visual evidence` [46924201942](https://github.com/aveca/bot-wow/actions/runs/46924201942) = success, **526 passed** — les 3 tests qui avaient refusé `547bb7f` (`features.html` 1280 px desktop + mobile, `compare-fr`) passent sur le SHA corrigé |
 | DÉPLOYÉ | **non** | aucun déploiement autorisé dans cette mission |
 | LIVE VÉRIFIÉ | **non** | pages prod `bot-wow.com` non modifiées ; aperçus Pages désactivés (`preview_deployment_setting = none`) |
 | PAIEMENT / LIVRAISON | **non concerné** | aucun code checkout/webhook/licence/e-mail touché |
