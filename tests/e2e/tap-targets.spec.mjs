@@ -21,12 +21,16 @@
  *      elle aussi des cibles de 44px.
  *
  * EXCEPTION ASSUMEE ET DOCUMENTEE (WCAG 2.2 SC 2.5.8, exception "inline")
- * Les liens place DANS une phrase (FAQ : « contact support@bot-wow.com »,
- * « politique de remboursement ») restent a la hauteur de la ligne de texte.
- * Les agrandir decouperait la phrase en fausses cibles et provoquerait des
- * taps sur le mauvais lien. Ils sont donc exclus de la regle des 44px, mais
- * leur nombre est plafonne par page : une regression qui transformerait une
- * navigation entiere en liens inline echoue quand meme.
+ * Un lien place DANS une phrase (FAQ : « contact support@bot-wow.com »,
+ * « politique de remboursement ») partage sa ligne avec le texte de la
+ * phrase : sa hauteur est contrainte par la hauteur de ligne du texte, et
+ * l'agrandir decouperait la phrase en fausses cibles (taps sur le mauvais
+ * lien). Seuls ces liens-la sont exclus de la regle des 44px, et leur
+ * nombre reste plafonne par page.
+ * UN LIEN QUI PASSE A LA LIGNE n'est plus dans ce cas : il mesure 41px
+ * (deux fragments de ligne) et dispose de toute la largeur. Il doit
+ * atteindre 44px — la marge interieure verticale du CSS l'atteint sans
+ * changer la mise en page.
  */
 import { test, expect } from '@playwright/test';
 
@@ -35,8 +39,11 @@ const LOCALES = ['', 'fr/', 'de/', 'es/', 'pt-br/', 'ru/', 'it/', 'pl/'];
 
 const MOBILE = { width: 390, height: 844 };
 
-/* Liens inline dans une phrase : exception SC 2.5.8, pas une cible 44px. */
-const INLINE_EXEMPT = '.qa .ans a';
+/* Zone ou l'exception inline SC 2.5.8 s'applique : les reponses de FAQ.
+   Un lien qui tient sur UNE ligne est contraint par la hauteur de ligne du
+   texte de la phrase ; un lien qui se replie sur DEUX lignes ne l'est plus
+   (41px, seul sur ses lignes) : il doit atteindre 44px. */
+const INLINE_SCOPE = '.qa .ans a';
 /* Nombre maximum de liens inline acceptes par page (garde-fou). */
 const MAX_INLINE_EXEMPT = 4;
 
@@ -72,11 +79,13 @@ async function measureTargets(page) {
         text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40),
         width: Math.round(rect.width),
         height: Math.round(rect.height),
-        inline: el.matches(exemptSelector),
+        /* Exception inline : UN fragment de ligne = le lien est dans la
+           phrase. Deux fragments = il occupe ses lignes seul, 44px exigees. */
+        inline: el.matches(exemptSelector) && el.getClientRects().length === 1,
       });
     });
     return out;
-  }, INLINE_EXEMPT);
+  }, INLINE_SCOPE);
 }
 
 /** Textes visibles dont la police calculee est inferieure au plancher. */
