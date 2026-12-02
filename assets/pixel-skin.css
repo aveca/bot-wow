@@ -147,6 +147,15 @@ nav{
   box-shadow:var(--shadow);
 }
 .card{padding:22px 22px 8px}
+/* Cartes CLIQUABLES des dossiers `docs/` : `<a class="card">` est INLINE par
+   defaut, donc sa marge de 22px en haut debordait dans la carte voisine
+   (mesure du 2026-12-02, mobile 390x844, fragments getClientRects : 4 a 7px
+   de recouvrement entre deux cartes empilees). En boite atomique la marge
+   tient dans la carte : plus de recouvrement entre cibles, et un texte plus
+   long que la colonne se replie dans sa propre boite. Les cartes
+   `<article class="card">` des pages vitrine sont deja des blocs : hors
+   impact. */
+a.card{display:inline-block;max-width:100%}
 .card h3,.feat h3{color:var(--txt)}
 .card p,.feat p,.qa .ans{color:var(--mut)}
 .feats{gap:18px}
