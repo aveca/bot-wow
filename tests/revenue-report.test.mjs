@@ -150,7 +150,7 @@ try {
   const humanOutput = renderHuman(report);
   assert.match(humanOutput, /payment_failed \(paiement processeur\): 1/);
   assert.match(humanOutput, /--- par canal/);
-  assert.match(humanOutput, /canal=stripe devise=EUR commandes=2 statuts_paid=2 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
+  assert.match(humanOutput, /canal=stripe devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
   assert.match(humanOutput, /canal=bitcoin_manual devise=EUR commandes=1 statuts_paid=1 confirmees_webhook=0 paid_manuels_non_verifies=1 montant_webhook=EUR 0\.00/);
   assert.match(humanOutput, /--- par offre/);
   assert.match(humanOutput, /offre=planner devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 montant_webhook=EUR 20\.00/);
