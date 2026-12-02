@@ -312,3 +312,17 @@ NON VERIFIE: chemin de succes /api/subscribe (ecriture D1) non teste en producti
 Previsualisations Cloudflare : PR #229 ouverte, CI verte sur SHA exact `9d54500` (validate, ui-quality, GitGuardian, package-candidate). Preuves : https://github.com/aveca/bot-wow/pull/229.
 
 Prochaine action : aucune — mission #38 closee. Prochaine mission #39.
+
+## 2026-12-02 — PR #220 : shims Wrangler Windows
+
+- Task ID : `BOTWOW-REVENUE-WINDOWS-20261202-CMD` ; issue source : #160.
+- Branche : `fix/revenue-report-d1-readonly-20261124` ; base `main` : `f604b476f27d8f77fe2855748fe5be5ddec53c7c`.
+- Commit code : `d3436af1b24b2e5022cfb6cdacf858d044d2d076`.
+- Correction : les shims `.cmd/.bat` sont lancés via un wrapper temporaire et `cmd.exe /d /c`. Arguments quotés, `%%` pour les pourcentages dans le batch, delayed expansion désactivée, guillemets/retours à la ligne refusés, fenêtre masquée, nettoyage du dossier temporaire dans `finally`.
+- Tests synthétiques dans `tests/revenue-report.test.mjs` : `wrangler.cmd`, `npx.cmd`, chemins avec espaces, SQL avec `%`, rejet d'un chemin contenant un guillemet et nettoyage du wrapper.
+- CI sur le commit code : Validate #46858787168 SUCCESS ; UI quality #46858787269 SUCCESS (npm test, build, Chromium, Playwright réel, artefacts) ; GitGuardian #143382203951 SUCCESS.
+- Limite : la branche CI exécute sur Ubuntu ; le chemin Windows est couvert par test de construction du wrapper avec `platform: 'win32'`, pas par une exécution réelle sur Windows.
+- Production : Pages reste sur `f604b476f27d8f77fe2855748fe5be5ddec53c7c` (déploiement `5db8fdf0-cda4-4215-90cd-217c775bcbe3` SUCCESS). Preview du commit `d3436af` ignorée (`preview_deployments_disabled`). Worker `botwow-api` reste #59, version `b98cbd79-3cb9-4224-9462-38a5daf3e3b6`, 100 %.
+- Aucun SELECT D1 distant, aucune mutation D1/R2, aucun paiement/email, aucun changement Worker/secret/binding.
+- Statut : PR #220 reste Draft et non fusionnée ; issue #160 interdit le merge.
+- Prochaine action : revue propriétaire de PR #220 ; ne pas fusionner sans lever explicitement le gate de l'issue #160.

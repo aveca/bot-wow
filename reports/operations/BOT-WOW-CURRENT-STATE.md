@@ -4085,3 +4085,19 @@ Retrait de la section formulaire email signup + son `<script>` inline des 8 fich
 ## Prochaine action (globale inchangée)
 
 Checkout public fermé ; vente en attente des trois décisions (textes juridiques, provenance R2, profil Mollie dédié). PR #90 reste le seul correctif de credential Mollie. PR #209 reste ouverte, en attente de revue PR / décision propriétaire sur le déploiement.
+
+---
+
+## 2026-12-02 — BOTWOW-REVENUE-WINDOWS-20261202-CMD
+
+**PR #220 / issue #160 — support des shims Wrangler Windows.**
+
+- Branche `fix/revenue-report-d1-readonly-20261124`, base main `f604b476f27d8f77fe2855748fe5be5ddec53c7c`, commit code `d3436af1b24b2e5022cfb6cdacf858d044d2d076`.
+- `scripts/revenue-report.mjs` lance les shims `.cmd/.bat` via un wrapper temporaire et `cmd.exe /d /c`. Les pourcentages SQL sont doublés pour la syntaxe batch ; delayed expansion désactivée ; les arguments sont quotés ; le wrapper est supprimé après exécution.
+- Régressions synthétiques ajoutées au test de rapport pour `wrangler.cmd` et `npx.cmd`, chemins avec espaces, SQL `LIKE 'checkout_%'`, rejet des guillemets et nettoyage du fichier temporaire.
+- CI : Validate #46858787168 SUCCESS ; UI quality #46858787269 SUCCESS, Playwright réel inclus ; GitGuardian #143382203951 SUCCESS.
+- Vérification Windows réelle non effectuée : le runner CI est Ubuntu et le test simule la branche `win32`.
+- Pages production : SHA `f604b476f27d8f77fe2855748fe5be5ddec53c7c`, déploiement `5db8fdf0-cda4-4215-90cd-217c775bcbe3` SUCCESS. Preview de la branche ignorée car previews désactivées.
+- Worker `botwow-api` : version #59, `b98cbd79-3cb9-4224-9462-38a5daf3e3b6`, 100 % ; aucun déploiement Worker.
+- Aucune requête D1 distante, aucune mutation de production, aucun paiement/email.
+- PR #220 reste Draft, non fusionnée conformément au human gate de l'issue #160. Prochaine action : revue propriétaire.
