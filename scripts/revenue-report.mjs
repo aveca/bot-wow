@@ -377,8 +377,6 @@ export function renderHuman(report) {
     '',
     'NB : un statut paid manuel, un clic, une demande checkout ou un événement analytics ne sont pas une vente confirmée.',
     '    Un webhook fournisseur confirmé ne prouve pas à lui seul le règlement bancaire.',
-    '',
-    'NB : un statut paid manuel, un clic, une demande checkout ou un événement analytics ne sont pas une vente confirmée.',
   ];
   return lines.join('\n');
 }
