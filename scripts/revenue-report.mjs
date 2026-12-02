@@ -126,6 +126,32 @@ function one(query, sql) {
   return rows(query, sql)[0] || {};
 }
 
+function publicPagePathSqlExpression() {
+  let sitemap;
+  try {
+    sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
+  } catch {
+    return "'(other)'";
+  }
+
+  const paths = [...new Set([...sitemap.matchAll(/<loc>\\s*([^<]+?)\\s*<\\/loc>/gi)]
+    .map((match) => {
+      try {
+        const url = new URL(match[1].trim());
+        return url.origin === 'https://bot-wow.com' && !url.search && !url.hash
+          ? url.pathname
+          : null;
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean))];
+
+  if (!paths.length) return "'(other)'";
+  const literals = paths.map((value) => "'" + value.replace(/'/g, "''") + "'");
+  return `CASE WHEN page IN (${literals.join(', ')}) THEN page ELSE '(other)' END`;
+}
+
 export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite locale (lecture seule)' }) {
   if (typeof productionQuery !== 'function' || typeof analyticsQuery !== 'function') {
     throw new Error('Sources SQL absentes : le rapport refuse de fabriquer des zéros.');
@@ -227,10 +253,11 @@ export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite 
     GROUP BY event
     ORDER BY events DESC
   `);
+  const safeTelemetryPage = publicPagePathSqlExpression();
   const telemetryByCta = rows(analyticsQuery, `
     SELECT
       CASE WHEN event GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(event, 1, 40) END AS event,
-      CASE WHEN page LIKE '%?%' OR page LIKE '%@%' THEN '(other)' ELSE substr(page, 1, 80) END AS page,
+      ${safeTelemetryPage} AS page,
       CASE WHEN cta IS NULL THEN '(aucun)'
         WHEN cta GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(cta, 1, 40) END AS cta,
       COUNT(*) AS events,
@@ -239,7 +266,7 @@ export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite 
     WHERE test = 0
       AND ts >= (unixepoch('now') - 7 * 86400) * 1000
       AND (cta IS NOT NULL OR event LIKE 'checkout_%' OR event LIKE 'payment_%')
-    GROUP BY event, page, cta
+    GROUP BY event, ${safeTelemetryPage}, cta
     ORDER BY events DESC
     LIMIT 50
   `);
@@ -319,7 +346,7 @@ export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite 
       statutPaidManuel: 'bitcoin_manual n’est jamais compté comme paiement confirmé',
       revenu: 'webhook fournisseur confirmé ; ne prouve pas à lui seul le règlement bancaire',
       livraison: 'une ligne deliveries ne prouve pas la réception en boîte mail',
-      telemetry: 'un événement n’est pas une personne ; journey_id n’est pas nécessairement un visiteur unique',
+      telemetry: 'un événement n’est pas une personne ; journey_id n’est pas nécessairement un visiteur unique ; seuls les chemins canoniques du sitemap sont affichés, les autres sont agrégés sous (other)',
     },
   };
 }
