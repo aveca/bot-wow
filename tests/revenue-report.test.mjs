@@ -253,6 +253,50 @@ try {
   assert.equal(remoteCalls.includes('botwow-production'), true);
   assert.equal(remoteCalls.includes('botwow-analytics'), true);
 
+  const windowsShimCases = [
+    { bin: 'C:\\Program Files\\Cloudflare\\wrangler.cmd', usesNpx: false },
+    { bin: 'C:\\Program Files\\nodejs\\npx.cmd', usesNpx: true },
+  ];
+  for (const scenario of windowsShimCases) {
+    let invocation;
+    const windowsQuery = createRemoteQuery('botwow-production', {
+      runner: (bin, args, options) => {
+        invocation = { bin, args, options };
+        assert.equal(bin, 'cmd.exe');
+        assert.deepEqual(args.slice(0, 2), ['/d', '/c']);
+        assert.equal(args.length, 3);
+        const batchPath = args[2];
+        const batch = fs.readFileSync(batchPath, 'utf8');
+        assert.match(batch, /^@echo off\r\nsetlocal DisableDelayedExpansion\r\n/);
+        assert.ok(batch.includes('"' + scenario.bin + '"'));
+        assert.ok(batch.includes('"d1" "execute" "botwow-production"'));
+        assert.ok(batch.includes('"--command" "SELECT COUNT(*) AS count FROM orders WHERE status LIKE \'checkout_%%\'"'));
+        assert.equal(batch.includes('"--no-install" "wrangler"'), scenario.usesNpx);
+        return JSON.stringify({
+          success: true,
+          results: [{ success: true, results: [{ count: 1 }] }],
+          errors: [],
+        });
+      },
+      wranglerBin: scenario.bin,
+      platform: 'win32',
+      comspec: 'cmd.exe',
+    });
+    assert.deepEqual(
+      windowsQuery("SELECT COUNT(*) AS count FROM orders WHERE status LIKE 'checkout_%'"),
+      [{ count: 1 }],
+    );
+    assert.equal(invocation.options.windowsHide, true);
+    assert.equal(invocation.options.shell, undefined);
+    assert.equal(fs.existsSync(invocation.args[2]), false, 'temporary .cmd wrapper must be removed');
+  }
+
+  assert.throws(() => createRemoteQuery('botwow-production', {
+    runner: () => { throw new Error('runner must not be called'); },
+    wranglerBin: 'C:\\Tools\\bad".cmd',
+    platform: 'win32',
+  })('SELECT 1'), /wrapper Windows/);
+
   let missingWranglerError = '';
   const missingWranglerCode = main(['botwow-production', '--remote', '--confirm', '--json'], {
     CLOUDFLARE_ACCOUNT_ID: 'synthetic-account-only',

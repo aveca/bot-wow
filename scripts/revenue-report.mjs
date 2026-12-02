@@ -17,6 +17,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
@@ -69,18 +70,56 @@ export function parseWranglerRows(stdout) {
   throw new Error('Format JSON Wrangler inattendu : tableau `results` absent.');
 }
 
+function quoteWindowsBatchToken(value) {
+  const token = String(value);
+  if (/["\r\n]/.test(token)) {
+    throw new Error('Argument incompatible avec le wrapper Windows : guillemets et retours à la ligne sont interdits.');
+  }
+  // In a .cmd file, %% produces one literal percent. Delayed expansion is
+  // disabled in the wrapper so exclamation marks stay literal as well.
+  return '"' + token.replace(/%/g, '%%') + '"';
+}
+
+function runWrangler(runner, wranglerBin, args, options, {
+  platform = process.platform,
+  comspec = process.env.ComSpec || process.env.COMSPEC || 'cmd.exe',
+} = {}) {
+  if (platform !== 'win32') return runner(wranglerBin, args, options);
+
+  const command = [wranglerBin, ...args].map(quoteWindowsBatchToken).join(' ');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'botwow-wrangler-'));
+  const scriptPath = path.join(directory, 'run.cmd');
+  try {
+    // The shim is the final command: do not use CALL, which causes a second
+    // percent-expansion pass over the already-escaped SQL argument.
+    fs.writeFileSync(
+      scriptPath,
+      '@echo off\r\nsetlocal DisableDelayedExpansion\r\n' + command + '\r\n',
+      'utf8',
+    );
+    return runner(comspec, ['/d', '/c', scriptPath], {
+      ...options,
+      windowsHide: true,
+    });
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
 export function createRemoteQuery(databaseName, {
   runner = execFileSync,
   wranglerBin = process.env.WRANGLER_BIN || 'wrangler',
   cwd = ROOT,
+  platform = process.platform,
+  comspec = process.env.ComSpec || process.env.COMSPEC || 'cmd.exe',
 } = {}) {
   if (!READ_ONLY_DATABASES.has(databaseName)) {
-    throw new Error(`Base distante non autorisée : ${databaseName}`);
+    throw new Error('Base distante non autorisée : ' + databaseName);
   }
 
   return (sql) => {
     assertSelectOnly(sql);
-    const prefixArgs = /(^|[\/])npx(?:\.cmd)?$/i.test(wranglerBin)
+    const prefixArgs = /(^|[\\/])npx(?:\.cmd)?$/i.test(wranglerBin)
       ? ['--no-install', 'wrangler']
       : [];
     const args = [
@@ -90,22 +129,22 @@ export function createRemoteQuery(databaseName, {
     ];
     let stdout;
     try {
-      stdout = runner(wranglerBin, args, {
+      stdout = runWrangler(runner, wranglerBin, args, {
         cwd,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
         maxBuffer: 4 * 1024 * 1024,
-      });
+      }, { platform, comspec });
     } catch (error) {
       if (error?.code === 'ENOENT') {
-        throw new Error('Wrangler CLI introuvable dans PATH. Installez Wrangler localement ou définissez WRANGLER_BIN sur son chemin. Aucune requête D1 n’a été lancée.');
+        const missing = platform === 'win32' ? 'cmd.exe ou shim Wrangler' : 'Wrangler CLI';
+        throw new Error(missing + ' introuvable. Installez Wrangler localement ou définissez WRANGLER_BIN sur son chemin. Aucune requête D1 n’a été lancée.');
       }
       throw error;
     }
     return parseWranglerRows(stdout);
   };
 }
-
 function rows(query, sql) {
   const result = query(sql);
   if (!Array.isArray(result)) throw new Error('La requête SQL n’a pas retourné de lignes exploitables.');
