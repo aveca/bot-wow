@@ -17,3 +17,6 @@ Build Pages : `node scripts/build-site.mjs _site`, branche `main`, previews `non
 | Pages vitrine (GitHub Pages) | merge `9ed75fd` (PR #255) | run `46933380643` | 2026-12-02T17:27:39Z | stamp servi `b8fceb8c` sur https://aveca.github.io/bot-wow/ ; controles navigateur reels inclus dans le workflow ; apex bot-wow.com NON VERIFIE (stamp f603946a a 17:47Z) |
 
 | Apexe production `bot-wow.com` | 2026-12-02T18:52Z | stamp `b8fceb8c` confirme (etait `f603946a` a 18:05Z, propagation Cloudflare en retard de ~40 min) ; audit 101 pages x 2 viewports contre l'apexe : 0 conflit, 0 debordement ; residus uniquement simulateur (exemption proprietaire) |
+
+| GitHub Pages (source du front apex) | merge `fca16882b0cbd19198048d05adddf9404d71ac3c` (PR #258) | run `46949055345` | 2026-12-02T19:13:41Z | stamp servi `b8fceb8c` ; un dispatch manuel preliminaire `46948335092` a ete annule (doublon du run auto-declenche) |
+| Apexe production `bot-wow.com` — 5 locales offres | 2026-12-02T19:20Z (apres propagation) | stamp `b8fceb8c` | /de/buy /it/buy /pl/buy /pt-br/buy /ru/buy : HTTP 200, 2 liens Stripe desservis (Planner + Studio), prix 9,00 EUR / 29,00 EUR rendus, EULA Blizzard affichee, 2 boutons `pay-link`, 0 libelle d'attente ; audit non-recouvrement Chromium 5 pages x 2 viewports : 0 conflit, 0 cible sous le plancher, 0 debordement |

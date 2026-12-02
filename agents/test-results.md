@@ -62,3 +62,10 @@ La CI GitHub de cette branche est enregistrée dans la PR, pas inventée ici. `n
 | audit de non-recouvrement, fragments `getClientRects` | local (build `_site`) + origine deployee https://aveca.github.io/bot-wow/ | 32 pages/101 en conflit AVANT -> 0 APRES (101 pages x 2 viewports, visibilite reelle, `.mbar` exempte). Sur l'origine deployee : parcours de paiement (`buy` des 8 locales, cancel/thanks, refund, compare, index, faq, docs) x 2 viewports : 0 conflit. Aucun debordement horizontal a 320/390/1440px. |
 
 | audit de non-recouvrement COMPLET en production | apex https://bot-wow.com/, 2026-12-02T18:52Z, Chromium reel | 101 pages x 2 viewports (390x844, 1440x900) : 0 conflit de cibles, 0 debordement horizontal ; seules cibles < 44px/24px : simulateur `demo`/`companion`/`fr/demo` (exemption proprietaire du 2026-12-02) |
+
+| `npm run validate` | local, 2026-12-02, sur `4de5638` (5 buy pages locales) | exit 0, `BOT-WOW validation PASS` |
+| `npm test` | local, 2026-12-02, sur `4de5638` | exit 0 (conversion-path, i18n, positionnement, release-availability, live-offers inclus — 0 libelle d'attente sur les 5 pages) |
+| `npx playwright test` (suite complete) | local, 2026-12-02, sur `4de5638` | 711 passed / 203 skipped / 0 failed (exit 0), regle de non-recouvrement incluse sur les 101 pages buildées |
+| verification du contenu livre dans `_site` | local, 2026-12-02, sur `4de5638` | chaque page de/it/pl/pt-br/ru buy.html : exactement 2 liens Stripe (`buy.stripe.com/4g…`, `buy.stripe.com/e…`), `mbar` present, 2 boutons `pay-link`, 0 « waitlist » / « no paid offer » |
+| sondes HTTP apex + contenu | production https://bot-wow.com/, 2026-12-02T19:20Z | /de/buy /it/buy /pl/buy /pt-br/buy /ru/buy : HTTP 200 ×5, 2 liens Stripe desservis sur chaque page, titres localises, prix 9,00 EUR / 29,00 EUR, EULA Blizzard, 6 liens `legal/<locale>/`, stamp `b8fceb8c` |
+| audit de non-recouvrement, fragments `getClientRects` | apex https://bot-wow.com/, 2026-12-02T19:25Z, Chromium reel | 5 pages nouvelles x 2 viewports (390x844, 1440x900) : pages OK=10, 0 conflit, 0 cible sous le plancher (hors exemptions), 0 debordement |
