@@ -1059,7 +1059,7 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .hero{padding-top:28px}
   .hero-copy h1{font-size:clamp(28px,8vw,34px);line-height:1.08;margin-bottom:18px}
   :lang(fr) .hero-copy h1{font-size:clamp(27px,7.7vw,33px)}
-  .hero-copy .badge{font-size:11px;padding:6px 12px;margin-bottom:18px}
+  .hero-copy .badge{font-size:12px;padding:6px 12px;margin-bottom:18px}
   .hero-copy .lead{font-size:14.5px;line-height:1.6;margin-bottom:22px}
   .benefits{gap:10px;margin-bottom:22px}
   .benefit .b-body{font-size:13px}

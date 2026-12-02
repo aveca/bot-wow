@@ -185,8 +185,12 @@
 footer li a{min-height:44px;min-width:44px;display:inline-flex;align-items:center}
 .mbar .mp{min-height:44px;display:inline-flex;flex-direction:column;justify-content:center}
 .mbar a{min-height:44px;display:inline-flex;align-items:center}
+/* 14px et non 12px : l'audit du 2026-12-02 (101 pages du build, pas seulement
+   les 8 accueils) a mesure 41px sur les lignes en 13px — 12px de marge
+   supposaient une ligne de 20px. 14px atteint 45px pour toutes les tailles
+   de police rencontrees (13 a 16px). */
 .center a:not(.btn):not(.radar-next-link),
-p > a:only-child:not(.btn):not(.radar-next-link){padding:12px 6px}
+p > a:only-child:not(.btn):not(.radar-next-link){padding:14px 6px}
 /* Reponses de FAQ : un lien qui se replie sur deux lignes mesure 41px
    (deux fragments) et reste sous la barre des 44px. Marge interieure
    VERTICALE seule : elle elargit la zone cliquable SANS changer la hauteur
@@ -210,6 +214,33 @@ p > a:only-child:not(.btn):not(.radar-next-link){padding:12px 6px}
 @media (max-width:900px){
   .langs a{min-width:44px}
 }
+
+/* ============================================================ V10 — cibles tactiles, vitrine complete
+   L'audit du 2026-12-02 a porte sur les 101 pages du build (et plus seulement
+   les 8 accueils) : les patterns restes sous 44px sont listes ci-dessous.
+   Meme methode que V9 — elargir la zone cliquable SANS toucher a la mise en
+   page : marge interieure VERTICALE sur les elements inline (elle n'elargit
+   pas la boite de ligne), min-height sur les elements deja en boite. */
+/* 1. Lien d'action de l'en-tete : 26px. Flex-item d'une ligne de navigation
+      qui mesure deja 44px (selecteurs de langue) : la cible grandit sans
+      deplacer la barre. Couvre aussi le lien « Contact support » de compare. */
+.nav-right > a{min-height:44px;display:inline-flex;align-items:center}
+/* 2. Retour « <- Home » des pages internes : 21px. Deja inline-flex : la
+      boite grandit, le texte reste centre sur sa ligne. */
+.backlink2{min-height:44px;display:inline-flex;align-items:center}
+/* 3. Pied de page : lien nu de la ligne basse (20px, flex-item) et liens
+      juridiques en ligne dans l'etiquette .mono (17px). 14px de marge
+      atteignent 45px sur les plus petits (17px de ligne). */
+.foot-bottom a{padding:14px 0}
+/* 4. Liens nus du prose editorial : un lien dans une phrase qui n'est pas
+      seul dans son paragraphe (18-21px), le lien des cartes .feat (21px) et
+      les liens des encadres .callout (18-19px). 14px de marge atteignent
+      44px des 18px de ligne. Cette regle est plus specifique que `.center a`
+      (ci-dessus) : les liens des lignes centrees recoivent la meme marge
+      verticale, sans la marge horizontale. */
+p a:not(:only-child):not(.btn):not(.radar-next-link),
+.feat > a:not(.btn):not(.radar-next-link),
+.callout a:not(.btn):not(.radar-next-link){padding:14px 0}
 
 /* Sur mobile, la navigation secondaire descend sous 44px : on la remonte. */
 @media (max-width:760px){
