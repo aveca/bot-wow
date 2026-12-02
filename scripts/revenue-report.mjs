@@ -411,7 +411,7 @@ export function main(argv = process.argv.slice(2), env = process.env, deps = {})
       }
       const runner = deps.runWrangler || execFileSync;
       const productionQuery = createRemoteQuery(PRODUCTION_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'wrangler' });
-      const analyticsQuery = createRemoteQuery(ANALYTICS_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'npx' });
+      const analyticsQuery = createRemoteQuery(ANALYTICS_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'wrangler' });
       report = buildReport({
         productionQuery,
         analyticsQuery,
