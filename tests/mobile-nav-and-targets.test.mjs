@@ -11,6 +11,12 @@
  *      et AUCUNE feuille n'offrait d'alternative : les 5 destinations de la
  *      barre devenaient inaccessibles au doigt (`navLinksVisible: 0/5`).
  *   2. `.langs a` : 29,4 px de large et 31,2 px de haut au desktop.
+ *      CORRIGE EN DEUX TEMPS : une premiere passe avait impose 44 x 44 a TOUS
+ *      les liens de langue ; la CI a refuse le lot (run 46912523196) car les
+ *      12 liens elargis faisaient deborder `.nav-right` (scrollWidth 1339,9 px
+ *      sur un viewport de 1280, sur features.html et fr/compare.html). La
+ *      hauteur 44 px est conservee partout, la largeur 44 px seulement sous
+ *      900 px (navigation compacte) — D5/D6 verrouillent ce partage.
  *   3. pied de page : 3 liens sous 44 px (Terms = 42,8 x 44).
  *   4. `.price-wrap` sans `flex-wrap` : a 390 px les deux cartes tombaient a
  *      154 px de large et le montant (<b> 62 px, 147 px de large) debordait
@@ -160,11 +166,20 @@ check('D1 les liens de la barre ont une largeur minimale de 44 px',
   /\.nav-linksa\{min-height:44px;min-width:44px;/.test(squash(compCss)));
 check('D2 les liens de pied de page ont une largeur minimale de 44 px',
   /footerlia\{min-height:44px;min-width:44px;/.test(squash(compCss)));
-check('D3 le selecteur de langue atteint 44 x 44 px',
-  /\.langsa\{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px\}/.test(squash(compCss)));
+check('D3 le selecteur de langue atteint 44 px de haut (meme au desktop)',
+  /\.langsa\{display:inline-flex;align-items:center;justify-content:center;min-height:44px;/.test(squash(compCss)));
 check('D4 le selecteur de langue est inline-flex (sinon min-width serait ignore)',
   /\.langsa\{display:inline-flex/.test(squash(compCss)));
-check('D5 la presentation des montants n est PAS touchee par ce lot (.amt b reste a 62 px)',
+check('D5 la largeur 44 px du selecteur de langue est limitee a la navigation compacte (<= 900 px)',
+  /@media\(max-width:900px\)\{\.langsa\{min-width:44px\}\}/.test(squash(compCss)));
+/* Regression reelle detectee par la CI (run 46912523196) : imposer
+   `min-width:44px` aux 12 liens de langue elargissait `.nav-right` de ~50 px
+   et faisait deborder le document (1339,9 px de scrollWidth sur un viewport
+   de 1280, sur features.html et fr/compare.html). La hauteur 44 px suffit au
+   desktop (SC 2.5.8 exige 24 x 24) ; la largeur n est forcee que sous 900 px. */
+check('D6 AUCUNE largeur 44 px globale sur le selecteur de langue (cause de l overflow)',
+  !/\.langsa\{display:inline-flex;align-items:center;justify-content:center;min-width:44px/.test(squash(compCss)));
+check('D7 la presentation des montants n est PAS touchee par ce lot (.amt b reste a 62 px)',
   /\.price-card\.amtb\{font-size:62px;/.test(squash(siteCss)));
 
 /* ------------------------------------------------------------- E. prix empilable */

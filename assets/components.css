@@ -195,9 +195,21 @@ p > a:only-child:not(.btn):not(.radar-next-link){padding:12px 6px}
 .qa .ans a{padding:3px 0}
 /* Langues : meme cible tactile que le reste de la navigation (44 x 44).
    `display:inline-flex` est obligatoire, un element inline ignore
-   `min-width` : sans lui la largeur restait a 29 px (IT). */
+   `min-width` : sans lui la largeur restait a 29 px (IT).
+
+   `min-width:44px` n est PAS applique partout : sur les 12 liens de langue
+   (EN, FR, DE, ES, PT, RU, IT, PL, ...) il elargit `.nav-right` de ~50 px et
+   fait deborder le document — regression reelle, detectee par la CI
+   (`DIV.nav-right` right=1339,9 px sur un viewport de 1280, sur features.html
+   et fr/compare.html). La largeur n est donc forcee que dans la navigation
+   compacte (<= 900 px), ou le selecteur de langue porte a lui seul la
+   navigation ; au desktop on impose la HAUTEUR 44 px, ce qui suffit a
+   WCAG 2.2 SC 2.5.8 (cible de 24 x 24). */
 .langs a{display:inline-flex;align-items:center;justify-content:center;
-  min-width:44px;min-height:44px}
+  min-height:44px;padding:4px 8px}
+@media (max-width:900px){
+  .langs a{min-width:44px}
+}
 
 /* Sur mobile, la navigation secondaire descend sous 44px : on la remonte. */
 @media (max-width:760px){
