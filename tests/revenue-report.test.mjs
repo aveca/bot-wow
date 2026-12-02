@@ -158,6 +158,7 @@ try {
     { lang: 'fr', licenses: 1, providerConfirmedPaidOrders: 0 },
   ]);
   assert.equal(report.funnel.licencesDelivrees, 3);
+  assert.equal(report.funnel.licencesJointesAUneCommande, 3);
   assert.equal(report.funnel.activations, 1);
   assert.equal(report.funnel.livraisonsMarqueesEnvoyees, 1);
   assert.equal(report.funnel.livraisonsEnAttenteDeRejeu, 1);
@@ -179,10 +180,10 @@ try {
   assert.match(humanOutput, /paiements Stripe test exclus\s*: 1/);
   assert.match(humanOutput, /paiements Stripe mode inconnu\s*: 1/);
   assert.match(humanOutput, /--- par canal/);
-  assert.match(humanOutput, /canal=stripe devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
+  assert.match(humanOutput, /canal=stripe devise=EUR commandes=6 statuts_paid=4 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
   assert.match(humanOutput, /canal=bitcoin_manual devise=EUR commandes=1 statuts_paid=1 confirmees_webhook=0 paid_manuels_non_verifies=1 montant_webhook=EUR 0\.00/);
   assert.match(humanOutput, /--- par offre/);
-  assert.match(humanOutput, /offre=planner devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 montant_webhook=EUR 20\.00/);
+  assert.match(humanOutput, /offre=planner devise=EUR commandes=6 statuts_paid=4 confirmees_webhook=1 montant_webhook=EUR 20\.00/);
   assert.match(humanOutput, /--- par langue/);
   assert.match(humanOutput, /langue=en licences=2 commandes_confirmees_distinctes=1/);
 
@@ -197,7 +198,7 @@ try {
   const serialized = JSON.stringify(report);
   for (const secret of [
     'private-one@example.test', 'private-usd@example.test', 'SECRET-LICENSE-1', 'SECRET-DOWNLOAD-TOKEN',
-    'SECRET-MACHINE-ID', 'SECRET-LICENSE-TEST', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test', 'private-test@example.test', 'private-unknown@example.test', 'cs_test_mode', 'cs_unknown_mode', 'customer-jane-doe',
+    'SECRET-MACHINE-ID', 'SECRET-LICENSE-TEST', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test', 'private-test@example.test', 'private-unknown@example.test', 'cs_test_mode', 'cs_unknown_mode', paymentRef('cs_test_mode'), paymentRef('cs_confirmed'), 'customer-jane-doe',
   ]) assert.equal(serialized.includes(secret), false, `PII/secret leaked: ${secret}`);
 
   assert.throws(() => buildReport({
