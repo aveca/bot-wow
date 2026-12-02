@@ -10,7 +10,7 @@
 .hero-copy{max-width:580px}
 .badge{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:.3em;
+  font-family:var(--mono);font-size:12px;font-weight:800;letter-spacing:.3em;
   text-transform:uppercase;color:var(--cyan);margin-bottom:30px;
   padding:11px 20px;border:1px solid var(--cyan-line);border-radius:999px;
   background:var(--cyan-dim);width:fit-content;position:relative;
