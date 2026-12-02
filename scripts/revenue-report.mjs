@@ -330,6 +330,20 @@ export function renderHuman(report) {
   const formatAmounts = (items) => items.length
     ? items.map((row) => `${row.currency} ${(Number(row.cents || 0) / 100).toFixed(2)} (${row.count} paiements)`).join('; ')
     : 'aucun';
+  const safeLabel = (value) => {
+    const label = String(value ?? '');
+    if (['(aucune)', '(inconnu)', '(other)', '?'].includes(label)) return label;
+    return /^[A-Za-z0-9_-]{1,40}$/.test(label) ? label : '(other)';
+  };
+  const safeCurrency = (value) => /^[A-Z]{3}$/.test(String(value ?? '')) ? String(value) : '?';
+  const count = (value) => Number.isFinite(Number(value)) ? String(Number(value)) : '?';
+  const formatSegmentAmount = (currency, cents) => {
+    const amount = Number(cents);
+    return Number.isFinite(amount) ? `${safeCurrency(currency)} ${(amount / 100).toFixed(2)}` : 'indisponible';
+  };
+  const segmentLines = (items, render) => Array.isArray(items) && items.length
+    ? items.map((row) => `  ${render(row)}`)
+    : ['  aucun'];
   const lines = [
     '=== BOT-WOW — RAPPORT REVENUE (LECTURE SEULE) ===',
     `source                         : ${report.source}`,
@@ -353,6 +367,16 @@ export function renderHuman(report) {
     `checkout_created/failed       : ${t.checkoutCreated} / ${t.checkoutFailed}`,
     `payment_failed (paiement processeur): ${t.paymentFailed}`,
     `payment_confirmed/success     : ${t.paymentConfirmed} / ${t.paymentSuccess}`,
+    '',
+    '--- par canal (commandes et paiements confirmes) ---',
+    ...segmentLines(report.parCanal, (row) => `canal=${safeLabel(row.provider)} devise=${safeCurrency(row.currency)} commandes=${count(row.orders)} statuts_paid=${count(row.paidStatus)} confirmees_webhook=${count(row.providerConfirmed)} paid_manuels_non_verifies=${count(row.manualPaid)} montant_webhook=${formatSegmentAmount(row.currency, row.confirmedCents)}`),
+    '--- par offre (commandes et paiements confirmes) ---',
+    ...segmentLines(report.parOffre, (row) => `offre=${safeLabel(row.product)} devise=${safeCurrency(row.currency)} commandes=${count(row.orders)} statuts_paid=${count(row.paidStatus)} confirmees_webhook=${count(row.providerConfirmed)} montant_webhook=${formatSegmentAmount(row.currency, row.confirmedCents)}`),
+    '--- par langue (licences et commandes confirmees distinctes) ---',
+    ...segmentLines(report.parLangue, (row) => `langue=${safeLabel(row.lang)} licences=${count(row.licenses)} commandes_confirmees_distinctes=${count(row.providerConfirmedPaidOrders)}`),
+    '',
+    'NB : un statut paid manuel, un clic, une demande checkout ou un événement analytics ne sont pas une vente confirmée.',
+    '    Un webhook fournisseur confirmé ne prouve pas à lui seul le règlement bancaire.',
     '',
     'NB : un statut paid manuel, un clic, une demande checkout ou un événement analytics ne sont pas une vente confirmée.',
   ];
