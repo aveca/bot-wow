@@ -134,7 +134,7 @@ function publicPagePathSqlExpression() {
     return "'(other)'";
   }
 
-  const paths = [...new Set([...sitemap.matchAll(/<loc>\\s*([^<]+?)\\s*<\\/loc>/gi)]
+  const paths = [...new Set([...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)]
     .map((match) => {
       try {
         const url = new URL(match[1].trim());
