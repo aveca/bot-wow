@@ -70,7 +70,7 @@ export function parseWranglerRows(stdout) {
 
 export function createRemoteQuery(databaseName, {
   runner = execFileSync,
-  wranglerBin = process.env.WRANGLER_BIN || 'npx',
+  wranglerBin = process.env.WRANGLER_BIN || 'wrangler',
   cwd = ROOT,
 } = {}) {
   if (!READ_ONLY_DATABASES.has(databaseName)) {
@@ -87,12 +87,20 @@ export function createRemoteQuery(databaseName, {
       'd1', 'execute', databaseName,
       '--remote', '--json', '--command', String(sql).trim(),
     ];
-    const stdout = runner(wranglerBin, args, {
-      cwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-      maxBuffer: 4 * 1024 * 1024,
-    });
+    let stdout;
+    try {
+      stdout = runner(wranglerBin, args, {
+        cwd,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 4 * 1024 * 1024,
+      });
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        throw new Error('Wrangler CLI introuvable dans PATH. Installez Wrangler localement ou définissez WRANGLER_BIN sur son chemin. Aucune requête D1 n’a été lancée.');
+      }
+      throw error;
+    }
     return parseWranglerRows(stdout);
   };
 }
@@ -402,7 +410,7 @@ export function main(argv = process.argv.slice(2), env = process.env, deps = {})
         return 2;
       }
       const runner = deps.runWrangler || execFileSync;
-      const productionQuery = createRemoteQuery(PRODUCTION_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'npx' });
+      const productionQuery = createRemoteQuery(PRODUCTION_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'wrangler' });
       const analyticsQuery = createRemoteQuery(ANALYTICS_DB, { runner, wranglerBin: env.WRANGLER_BIN || 'npx' });
       report = buildReport({
         productionQuery,

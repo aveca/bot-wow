@@ -179,12 +179,13 @@ try {
   assert.throws(() => parseWranglerRows(JSON.stringify({ success: false, errors: [{ message: 'denied' }] })), /erreur D1/);
 
   const remoteCalls = [];
-  const fakeRunner = (_bin, args) => {
+  const fakeRunner = (bin, args) => {
     const database = args[args.indexOf('execute') + 1];
     const sql = args[args.indexOf('--command') + 1];
     assert.equal(args.includes('--remote'), true);
     assert.equal(args.includes('--json'), true);
-    assert.equal(args.includes('--no-install'), true);
+    assert.equal(bin, 'wrangler');
+    assert.equal(args.includes('--no-install'), false);
     assert.match(sql, /^SELECT\b/i);
     assert.equal(sql.includes(';'), false);
     remoteCalls.push(database);
@@ -205,6 +206,23 @@ try {
   assert.equal(JSON.parse(remoteOutput).funnel.commandesCreees, 1);
   assert.equal(remoteCalls.includes('botwow-production'), true);
   assert.equal(remoteCalls.includes('botwow-analytics'), true);
+
+  let missingWranglerError = '';
+  const missingWranglerCode = main(['botwow-production', '--remote', '--confirm', '--json'], {
+    CLOUDFLARE_ACCOUNT_ID: 'synthetic-account-only',
+  }, {
+    runWrangler: () => {
+      const error = new Error('spawn wrangler ENOENT');
+      error.code = 'ENOENT';
+      throw error;
+    },
+    stdout: () => {},
+    stderr: (value) => { missingWranglerError += value; },
+  });
+  assert.equal(missingWranglerCode, 1);
+  assert.match(missingWranglerError, /Wrangler CLI introuvable/);
+  assert.match(missingWranglerError, /WRANGLER_BIN/);
+  assert.match(missingWranglerError, /Aucune requête D1 n’a été lancée/);
 
   let callsWithoutConfirm = 0;
   const noConfirmCode = main(['botwow-production', '--remote', '--json'], {
