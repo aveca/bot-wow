@@ -2,6 +2,7 @@
 
 | date | décision | statut |
 |---|---|---|
+| 2026-12-02 | Le propriétaire lève la human gate qui retenait les Payment Links Stripe des 5 locales restantes derrière la PR #249 (« Ne pas fusionner ni déployer cette partie sans autorisation explicite du propriétaire »). `de/buy.html`, `it/buy.html`, `pl/buy.html`, `pt-br/buy.html`, `ru/buy.html` exposent l'offre complète, honnête et traduite : mêmes 2 liens LIVE déjà servis sur EN/FR/ES, prix inchangés 9,00 € / 29,00 € une fois, aucune nouvelle condition commerciale. PR #249 elle-même reste ouverte et non mergée (base `f604b476`, ~110 fichiers, en conflit avec `main` : la merger réverterait les corrections d'accessibilité). | livrée par PR #258, mergée `fca1688`, déployée et vérifiée LIVE sur `https://bot-wow.com/` le 2026-12-02 |
 | 2026-11-13 | Ne plus vendre ni promouvoir le client qui capture la fenêtre et envoie des clics. L’EULA Blizzard §1.C.2 l’interdit, y compris sur serveurs privés. Tant qu’un compagnon limité à l’information (notes, spots, itinéraire exécuté par le joueur) n’est pas livrable, le site ne propose qu’une liste d’attente. Le Payment Link LIVE existant n’est pas modifié et n’est plus affiché. | tenue sur la branche `cursor/compliant-companion-reposition-bd31`, pas encore en production |
 |---|---|---|
 | 2026-11-06 | L'hôte canonique est `https://bot-wow.com`. | tenue, canonical + Redirect Rule observée |
