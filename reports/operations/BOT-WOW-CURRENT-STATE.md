@@ -4085,3 +4085,55 @@ Retrait de la section formulaire email signup + son `<script>` inline des 8 fich
 ## Prochaine action (globale inchangée)
 
 Checkout public fermé ; vente en attente des trois décisions (textes juridiques, provenance R2, profil Mollie dédié). PR #90 reste le seul correctif de credential Mollie. PR #209 reste ouverte, en attente de revue PR / décision propriétaire sur le déploiement.
+
+
+---
+
+# 2026-12-02 — Mission #247 (BOTWOW-STRIPE-FULFILLMENT-AUDIT-20261201-P0) : P2 storefront termine, regression CI corrigee, origin/main fusionnee, CI verte sur le SHA exact
+
+**Etat date de ce cycle.** Faits **[verifie]** = observes dans cette session (sortie d'outil ou run CI) ; **[rapporte]** = repris d'un rapport anterieur.
+
+## Branche et commits
+
+| Element | Valeur | Preuve |
+|---|---|---|
+| Branche | `feat/growth-storefront-conversion-20261201` (worktree `C:\factory\worktrees\botwow-stripe-v2`) | `git branch --show-current` |
+| HEAD | `04535aa26d0f5c46e4d277006dc3baa0b368d03d` | `git log --oneline -1` |
+| PR | #249, OPEN | https://github.com/aveca/bot-wow/pull/249 |
+| Livrables de ce cycle | lot P2 `547bb7f` (117 fichiers) ; correctif de regression `1fc70c0` ; rapport avant/apres `f727e32` ; fusion de `origin/main` `f604b47` (PR #253) = merge `31226d7` ; etat agent `04535aa` | `git log --oneline -5` |
+| origin/main | `f604b47` | `git rev-parse origin/main` |
+
+## Ce qui est termine et prouve
+
+- **Lot P2 storefront** : menu mobile neuf (`assets/nav-menu.css` + `assets/nav-menu.js`, injection idempotente sur 105 pages, BOM/CRLF preserves), cibles tactiles 44 px, cartes de prix, `.eyebrow` 12 px, demonstration interactive prouvee par execution (6->3 spots, Balanced->Cautious, 69 s->35 s, svgShapes=31). Rapport : `reports/BOTWOW-STOREFRONT-P2-AVANT-APRES-20261201.md` (mesures avant/apres, 7 defauts chiffres) **[verifie]**.
+- **Regression CI du lot, detectee par la CI et corrigee par mesure** : `min-width:44px` sur `.langs a` elargissait `.nav-right` (mesure Playwright : right=1339,9 px sur viewport 1280, `/features.html` ; `Received 1446` sur `/fr/compare.html` en 1440) -> run ui-quality `46912523196` en echec. Correctif `1fc70c0` : largeur 44 px cantonnee a `max-width:900px`, hauteur 44 px seule au desktop (suffisant WCAG 2.2 SC 2.5.8) ; assertion garde-fou D6 + mutations M34/M35 (35/35 attrapees) **[verifie]**.
+- **Fusion de `origin/main` (`f604b47`, PR #253 cibles tactiles V10)** : 107 conflits resolus et verifies ligne a ligne (toute ligne de `main` absente de mon cote devait exister dans la base `4b5f8b3` ; seul le commentaire de `theme.css` a ete traite a la main). Re-stamp global `559c62ef` -> `5f5e66cb` (108 fichiers). Artefacts Playwright locaux (132 PNG) et `test-results/` exclus du commit **[verifie]**.
+
+## Resultats des tests (tous exit 0 sur `31226d7` / `04535aa`)
+
+- `npm test` -> exit 0 (74 suites, 0 echec, dont `mobile-nav-and-targets` 43 controles, `legacy-locales-reconciliation` 178 assertions, `commercial-consistency` garde-fou copy)
+- `npx playwright test` -> **711 passed / 0 failed / 203 skipped**, y compris les 406 tests du spec `tap-targets` venant de `main` (qui echouaient 91 fois avant fusion faute des regles CSS `1b67f03`/`2943fad`)
+- `node scripts/versionne-assets.mjs`, `node scripts/build-site.mjs`, `git diff --cached --check`, `check-agent-state.mjs` (`AGENT STATE : OK`) -> exit 0
+
+## CI GitHub Actions sur le SHA exact `31226d714253514e880125df91979cb5eeb94620` [verifie]
+
+| Check | Etat | Run |
+|---|---|---|
+| Validate Bot-Wow | SUCCESS | `46929384383` |
+| UI quality and visual evidence | SUCCESS | `46929389169` |
+
+Dispatch manuel obligatoire au push sur cette branche (pas de declenchement auto) ; run `46930649090` dispatch sur l'etat agent `04535aa`.
+
+## Ce qui n'a PAS ete fait (garde-fous)
+
+- Aucun merge dans `main`, aucun deploiement, aucun `preview` Pages, aucun paiement, aucune carte, aucun e-mail, aucun secret, aucun binding, aucune ecriture D1/R2/Worker.
+- Aucun prix, Payment Link, checkout, bouton d'achat durci, avertissement de vente supprime. L'ecart `*/product.html` des 5 locales reste ouvert et non modifie, a trancher par le proprietaire.
+
+## Blocages (inchanges, aucun leve)
+
+Worker LIVE `botwow-api` v59 = build Mollie, aucun symbole Stripe -> `/api/stripe-webhook` 404 et `/api/access` 404 : un paiement Stripe reel ne creerait ni commande, ni licence, ni e-mail. C'est le verrou principal de la visibilite internet ET des conversions, avec le humanGate de deploiement de `main`, la conformite Blizzard, les droits runtime, la provenance R2 (2 executables hors manifeste), l'identite vendeur et `RELEASE_STATUS` masque (fail-closed). Aucune date de traffic ou de conversion n'est promesse.
+
+## Prochaine action
+
+1. Proprietaire : trancher l'ecart `*/product.html`, puis autoriser ou refuser la fusion de PR #249 dans `main` (seule condition de la visibilite internet du rendu).
+2. Execution : P1 SEO (#142/#160/#238) sur la meme branche, hors chemin financier, sans paiement, sans e-mail, sans deploiement.
