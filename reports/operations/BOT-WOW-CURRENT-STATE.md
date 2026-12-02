@@ -1,5 +1,8 @@
 # BOT-WOW — État courant Factory V3
 
+**Mise a jour 2026-12-02T18:55Z — apex `bot-wow.com` propage et VERIFIE LIVE.** A 18:05Z le front Cloudflare servait encore le stamp `f603946a` (build precedent) alors que GitHub Pages servait deja `b8fceb8c` ; a 18:52Z l'apexe sert `b8fceb8c` (verifie sur `/`, `/buy` et `assets/components.css?v=b8fceb8c` : HTTP 200 avec la regle `p + p > a:only-child{display:inline-block`). Audit COMPLET contre l'apexe : 101 pages x 2 viewports (390x844 mobile, 1440x900 desktop), visibilite reelle, `.mbar` exempte — **0 conflit de cibles, 0 debordement horizontal**. Seules cibles sous le plancher restantes : `demo.html`, `companion.html`, `fr/demo.html` (perimetre simulateur, exemption proprietaire du 2026-12-02 deja encodee dans le spec). Le lot « conflits de zones cliquables » (PR #255) est donc DEPLOYE et LIVE VERIFIE sur l'apexe ; plus aucun blocage.
+
+
 **Etat court au 2026-12-02T18:05Z — lot « cibles tactiles » (PR #253) + lot « conflits de zones cliquables » (PR #255) : les deux TERMINES et publies sur `main`.**
 
 - CORRIGE : PR #253 (commits `1b67f03` + `2943fad`, merge `f604b476`) — 44px mobile / 24px desktop et texte 12px sur les 101 pages ; PR #255 (commit `bd4069b`, merge `9ed75fd`) — le halo du correctif V10 recouvrait le lien voisin de 23 a 25px des qu'une phrase se repliait (32 pages/101 en conflit reel, parcours de paiement en tete) ; cause racine unique : un lien inline garde la hauteur de sa ligne alors que son halo fait 28px ; correctif CSS seul `display:inline-block;max-width:100%` sur `p a:not(:only-child)` + `.callout a`, `p + p > a:only-child`, `.foot-bottom a`, `a.card`. Aucun prix, checkout, secret ; `legal/` et `docs/` intacts (apparence via la CSS partagee seulement).

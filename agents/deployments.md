@@ -15,3 +15,5 @@ Build Pages : `node scripts/build-site.mjs _site`, branche `main`, previews `non
 Écart restant : le Worker en service est `017882a`. L'identifiant Pages cité plus haut date d'avant le merge de la PR #129 et n'a pas été relu pendant ce déploiement.
 
 | Pages vitrine (GitHub Pages) | merge `9ed75fd` (PR #255) | run `46933380643` | 2026-12-02T17:27:39Z | stamp servi `b8fceb8c` sur https://aveca.github.io/bot-wow/ ; controles navigateur reels inclus dans le workflow ; apex bot-wow.com NON VERIFIE (stamp f603946a a 17:47Z) |
+
+| Apexe production `bot-wow.com` | 2026-12-02T18:52Z | stamp `b8fceb8c` confirme (etait `f603946a` a 18:05Z, propagation Cloudflare en retard de ~40 min) ; audit 101 pages x 2 viewports contre l'apexe : 0 conflit, 0 debordement ; residus uniquement simulateur (exemption proprietaire) |
