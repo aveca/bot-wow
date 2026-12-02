@@ -137,8 +137,8 @@ try {
   assert.equal(report.funnel.livraisonsMarqueesEnvoyees, 1);
   assert.equal(report.funnel.livraisonsEnAttenteDeRejeu, 1);
 
-  assert.equal(report.telemetry.events, 4);
-  assert.equal(report.telemetry.journeysDistincts, 1);
+  assert.equal(report.telemetry.events, 5);
+  assert.equal(report.telemetry.journeysDistincts, 2);
   assert.equal(report.telemetry.eventsSansJourneyId, 2);
   assert.equal(report.telemetry.pageViews, 2);
   assert.equal(report.telemetry.ctaClicks, 1);
