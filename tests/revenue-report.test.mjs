@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
   buildReport,
@@ -21,6 +22,7 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'botwow-revenue-report-'));
 const productionPath = path.join(temp, 'production.sqlite');
 const analyticsPath = path.join(temp, 'analytics.sqlite');
 const now = Date.now();
+const paymentRef = (id) => createHash('sha256').update('botwow-conversion-v1|' + id).digest('hex').slice(0, 16);
 
 function apply(db, relativePaths) {
   for (const relativePath of relativePaths) {
@@ -46,6 +48,8 @@ try {
     ['ord_mollie_failed', 'mollie', 'tr_failed', 'private-four@example.test', 2000, 'failed', '{"product":"planner"}'],
     ['ord_stripe_rejected', 'stripe', 'cs_rejected', 'private-five@example.test', 2000, 'rejected', '{"product":"planner"}'],
     ['ord_stripe_refunded', 'stripe', 'cs_refunded', 'private-six@example.test', 2900, 'refunded', '{"product":"studio"}'],
+    ['ord_stripe_test_mode', 'stripe', 'cs_test_mode', 'private-test@example.test', 900, 'paid', '{"product":"planner"}'],
+    ['ord_stripe_unknown_mode', 'stripe', 'cs_unknown_mode', 'private-unknown@example.test', 900, 'paid', '{"product":"planner"}'],
   ];
   for (const [id, provider, providerId, email, amount, status, metadata] of orders) {
     insertOrder.run(id, provider, providerId, email, amount, status, metadata, now - 1000, now - 1000);
@@ -59,6 +63,10 @@ try {
     .run('payment:cs_unverified', 'mollie', now);
   production.prepare('INSERT INTO webhook_events (id, provider, processed_at) VALUES (?, ?, ?)')
     .run('payment:manual-ref', 'bitcoin_manual', now);
+  production.prepare('INSERT INTO webhook_events (id, provider, processed_at) VALUES (?, ?, ?)')
+    .run('payment:cs_test_mode', 'stripe', now);
+  production.prepare('INSERT INTO webhook_events (id, provider, processed_at) VALUES (?, ?, ?)')
+    .run('payment:cs_unknown_mode', 'stripe', now);
   const insertLicense = production.prepare(`
     INSERT INTO licenses (key, order_id, email, lang, status, max_activations, created_at, updated_at)
     VALUES (?, ?, ?, ?, 'active', 1, ?, ?)
@@ -66,6 +74,7 @@ try {
   insertLicense.run('SECRET-LICENSE-1', 'ord_stripe_confirmed', 'private-one@example.test', 'en', now, now);
   // Two license rows for one provider-confirmed order must still count as one order.
   insertLicense.run('SECRET-LICENSE-2', 'ord_stripe_confirmed', 'private-one@example.test', 'en', now, now);
+  insertLicense.run('SECRET-LICENSE-TEST', 'ord_stripe_test_mode', 'private-test@example.test', 'fr', now, now);
   production.prepare(`
     INSERT INTO downloads (token, license_id, expires_at, count, max_count, created_at)
     VALUES (?, 1, ?, 2, 3, ?)
@@ -93,12 +102,19 @@ try {
     INSERT INTO events (ts, event, page, lang, cta, step, test, source, journey_id)
     VALUES (?, ?, ?, 'en', ?, ?, ?, ?, ?)
   `);
+  const insertPaymentProvenance = analytics.prepare(`
+    INSERT INTO events (ts, event, page, lang, step, ref, test, source)
+    VALUES (?, 'payment_confirmed', '/api/stripe-webhook', 'en', 'payment_confirmed', ?, ?, 'server')
+  `);
   insertEvent.run(now - 86400000, 'page_view', '/', null, null, 0, 'organic', 'journey-1');
   insertEvent.run(now - 86000000, 'cta_click', '/demo.html', 'demo-primary', null, 0, 'organic', 'journey-1');
   insertEvent.run(now - 85000000, 'checkout_requested', '/customer-jane-doe', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', null);
   insertEvent.run(now - 84000000, 'page_view', '/fr/', null, null, 0, 'direct', null);
   insertEvent.run(now - 83000000, 'payment_confirmed', '/api/stripe-webhook', null, 'payment_confirmed', 1, 'test', 'test-journey');
   insertEvent.run(now - 82000000, 'payment_failed', '/api/stripe-webhook', null, 'payment_failed', 0, 'stripe', 'journey-2');
+  insertPaymentProvenance.run(now - 81000000, paymentRef('cs_confirmed'), 0);
+  insertPaymentProvenance.run(now - 80000000, paymentRef('cs_usd'), 0);
+  insertPaymentProvenance.run(now - 79000000, paymentRef('cs_test_mode'), 1);
   analytics.close();
 
   const productionRO = new DatabaseSync(productionPath, { readOnly: true });
@@ -111,46 +127,57 @@ try {
   productionRO.close();
   analyticsRO.close();
 
-  assert.equal(report.funnel.commandesCreees, 7);
-  assert.equal(report.funnel.commandesStatutPaid, 4);
+  assert.equal(report.funnel.commandesCreees, 9);
+  assert.equal(report.funnel.commandesStatutPaid, 6);
   assert.equal(report.funnel.paiementsConfirmesParWebhook, 2);
   assert.deepEqual(report.funnel.montantsConfirmesParDevise, [
     { currency: 'EUR', count: 1, cents: 2000 },
     { currency: 'USD', count: 1, cents: 1000 },
   ]);
+  assert.equal(report.funnel.paiementsStripeTestExclus, 1);
+  assert.deepEqual(report.funnel.montantsStripeTestExclusParDevise, [
+    { currency: 'EUR', count: 1, cents: 900 },
+  ]);
+  assert.equal(report.funnel.paiementsStripeModeNonVerifie, 1, 'Stripe orders without test/live provenance fail closed');
+  assert.deepEqual(report.funnel.montantsStripeModeNonVerifieParDevise, [
+    { currency: 'EUR', count: 1, cents: 900 },
+  ]);
   assert.equal(report.funnel.statutsPaidManuelsNonVerifies, 1);
   assert.deepEqual(report.funnel.montantsStatutPaidManuelNonVerifiesParDevise, [
     { currency: 'EUR', count: 1, cents: 2000 },
   ]);
-  assert.equal(report.funnel.statutsPaidNonVerifies, 2);
+  assert.equal(report.funnel.statutsPaidNonVerifies, 4);
   assert.deepEqual(report.funnel.montantsStatutPaidNonVerifiesParDevise, [
-    { currency: 'EUR', count: 2, cents: 4900 },
+    { currency: 'EUR', count: 4, cents: 6700 },
   ]);
   assert.equal(report.funnel.commandesRejetees, 1);
   assert.equal(report.funnel.commandesEchoueesOuRejetees, 2);
   assert.equal(report.funnel.commandesRemboursees, 1);
   assert.deepEqual(report.parLangue, [
     { lang: 'en', licenses: 2, providerConfirmedPaidOrders: 1 },
+    { lang: 'fr', licenses: 1, providerConfirmedPaidOrders: 0 },
   ]);
-  assert.equal(report.funnel.licencesDelivrees, 2);
+  assert.equal(report.funnel.licencesDelivrees, 3);
   assert.equal(report.funnel.activations, 1);
   assert.equal(report.funnel.livraisonsMarqueesEnvoyees, 1);
   assert.equal(report.funnel.livraisonsEnAttenteDeRejeu, 1);
 
-  assert.equal(report.telemetry.events, 5);
+  assert.equal(report.telemetry.events, 7);
   assert.equal(report.telemetry.journeysDistincts, 2);
-  assert.equal(report.telemetry.eventsSansJourneyId, 2);
+  assert.equal(report.telemetry.eventsSansJourneyId, 4);
   assert.equal(report.telemetry.pageViews, 2);
   assert.equal(report.telemetry.ctaClicks, 1);
   assert.equal(report.telemetry.checkoutRequested, 1);
   assert.equal(report.telemetry.checkoutFailed, 0, 'checkout_failed remains a separate event');
   assert.equal(report.telemetry.paymentFailed, 1, 'payment_failed processor event is counted separately');
-  assert.equal(report.telemetry.paymentConfirmed, 0, 'test=1 must be excluded');
-  assert.equal(report.telemetry.byCtaAndCheckout.length, 3);
+  assert.equal(report.telemetry.paymentConfirmed, 2, 'only test=0 Stripe provenance events enter telemetry totals');
+  assert.equal(report.telemetry.byCtaAndCheckout.length, 4);
   assert.equal(report.telemetry.byCtaAndCheckout.some((row) => row.page === '/demo.html'), true, 'canonical public routes remain useful');
   assert.equal(report.telemetry.byCtaAndCheckout.some((row) => row.page === '(other)'), true, 'unknown paths are aggregated');
   const humanOutput = renderHuman(report);
   assert.match(humanOutput, /payment_failed \(paiement processeur\): 1/);
+  assert.match(humanOutput, /paiements Stripe test exclus\s*: 1/);
+  assert.match(humanOutput, /paiements Stripe mode inconnu\s*: 1/);
   assert.match(humanOutput, /--- par canal/);
   assert.match(humanOutput, /canal=stripe devise=EUR commandes=4 statuts_paid=2 confirmees_webhook=1 paid_manuels_non_verifies=0 montant_webhook=EUR 20\.00/);
   assert.match(humanOutput, /canal=bitcoin_manual devise=EUR commandes=1 statuts_paid=1 confirmees_webhook=0 paid_manuels_non_verifies=1 montant_webhook=EUR 0\.00/);
@@ -170,7 +197,7 @@ try {
   const serialized = JSON.stringify(report);
   for (const secret of [
     'private-one@example.test', 'private-usd@example.test', 'SECRET-LICENSE-1', 'SECRET-DOWNLOAD-TOKEN',
-    'SECRET-MACHINE-ID', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test', 'customer-jane-doe',
+    'SECRET-MACHINE-ID', 'SECRET-LICENSE-TEST', '192.0.2.10', 'private-agent', 'private body', 'private-source@example.test', 'private-test@example.test', 'private-unknown@example.test', 'cs_test_mode', 'cs_unknown_mode', 'customer-jane-doe',
   ]) assert.equal(serialized.includes(secret), false, `PII/secret leaked: ${secret}`);
 
   assert.throws(() => buildReport({
