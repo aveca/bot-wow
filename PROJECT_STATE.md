@@ -325,3 +325,14 @@ Prochaine action : aucune — mission #38 closee. Prochaine mission #39.
 - Preuve : PR #253 https://github.com/aveca/bot-wow/pull/253 ; PR #255 https://github.com/aveca/bot-wow/pull/255 ; deploiement https://github.com/aveca/bot-wow/actions/runs/46933380643.
 
 Tests locaux reels (exit 0 chacun) sur `bd4069b` : `npx playwright test tests/e2e/tap-targets.spec.mjs` 203 passed / 203 skipped / 0 failed ; `npx playwright test` (suite complete) 711 passed / 203 skipped / 0 failed ; `npm test` exit 0 ; `npm run validate` exit 0 ; audit local de non-recouvrement 101 pages x 2 viewports : 32 pages en conflit avant -> 0 apres ; aucun debordement horizontal a 320/390/1440px.
+
+
+---
+
+## 2026-12-02 — BOTWOW-PWA-OFFLINE-SHELL-20261202-01
+
+PR #227 — intégrité du shell hors ligne en cours. La PWA pré-cachait sa page, son manifeste et ses icônes, mais pas `assets/theme.css` ni le favicon. Son ancien gestionnaire de fetch mettait aussi en cache toute réponse GET same-origin et l'activation supprimait tous les caches de l'origine.
+
+Correctif ciblé sur la branche `agent/mobile/botwow-mobile-pwa-20261127` : pré-cacher CSS + favicon, rafraîchir les ressources du shell en réseau d'abord avec repli cache, limiter le cache à une allowlist, bypass explicite de `/api/`, et ne supprimer que les caches `botwow-mobile-shell-*`. Le favicon suit le stamp actuel de `main` (`b8fceb8c`).
+
+Tests de régression ajoutés : shell CSS/favicon disponible hors ligne, ressource non allowlistée non mise en cache, cache d'une autre application préservé. CI exacte en attente après publication de la branche. Aucun paiement, prix, checkout, Worker, secret, binding, D1, R2, DNS ou email modifié. Aucun déploiement.
