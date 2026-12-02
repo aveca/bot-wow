@@ -13,6 +13,7 @@ import {
   createRemoteQuery,
   main,
   parseWranglerRows,
+  renderHuman,
 } from '../scripts/revenue-report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -97,6 +98,7 @@ try {
   insertEvent.run(now - 85000000, 'checkout_requested', '/buy', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', null);
   insertEvent.run(now - 84000000, 'page_view', '/fr/', null, null, 0, 'direct', null);
   insertEvent.run(now - 83000000, 'payment_confirmed', '/api/stripe-webhook', null, 'payment_confirmed', 1, 'test', 'test-journey');
+  insertEvent.run(now - 82000000, 'payment_failed', '/api/stripe-webhook', null, 'payment_failed', 0, 'stripe', 'journey-2');
   analytics.close();
 
   const productionRO = new DatabaseSync(productionPath, { readOnly: true });
@@ -141,8 +143,11 @@ try {
   assert.equal(report.telemetry.pageViews, 2);
   assert.equal(report.telemetry.ctaClicks, 1);
   assert.equal(report.telemetry.checkoutRequested, 1);
+  assert.equal(report.telemetry.checkoutFailed, 0, 'checkout_failed remains a separate event');
+  assert.equal(report.telemetry.paymentFailed, 1, 'payment_failed processor event is counted separately');
   assert.equal(report.telemetry.paymentConfirmed, 0, 'test=1 must be excluded');
-  assert.equal(report.telemetry.byCtaAndCheckout.length, 2);
+  assert.equal(report.telemetry.byCtaAndCheckout.length, 3);
+  assert.match(renderHuman(report), /payment_failed \(paiement processeur\): 1/);
 
   const serialized = JSON.stringify(report);
   for (const secret of [
