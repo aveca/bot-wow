@@ -4,8 +4,9 @@
 - repository: `aveca/bot-wow`
 - branch: `agent/mobile/botwow-mobile-pwa-20261127`
 - current base main: `fca16882b0cbd19198048d05adddf9404d71ac3c`
+- synchronized merge commit: `09f1f2a19bfc69b4754f66647ae8a302d639d6b1`
 - pre-sync branch head: `5e35af78c471e47ede8c38acfc4edad9a74ff85a`
-- status: code and tests prepared; CI pending on the synchronized branch head
+- status: implementation and regression tests committed; CI pending on the current branch head
 - humanGate: false
 - moneyPath: false
 
@@ -48,4 +49,4 @@ No checkout, payment, webhook, fulfillment, licence, price, secrets, bindings, D
 - iOS Safari / Android Chrome: not verified.
 - Rollback: revert the targeted PWA correction commit on the PR branch; production unchanged.
 
-Next action: synchronize the existing PR branch with current main, then verify Validate and UI quality on the exact new PR head.
+Next action: verify Validate and UI quality on the exact branch HEAD `09f1f2a19bfc69b4754f66647ae8a302d639d6b1`. No local runtime was used.
