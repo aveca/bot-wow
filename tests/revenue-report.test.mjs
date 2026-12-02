@@ -94,8 +94,8 @@ try {
     VALUES (?, ?, ?, 'en', ?, ?, ?, ?, ?)
   `);
   insertEvent.run(now - 86400000, 'page_view', '/', null, null, 0, 'organic', 'journey-1');
-  insertEvent.run(now - 86000000, 'cta_click', '/demo', 'demo-primary', null, 0, 'organic', 'journey-1');
-  insertEvent.run(now - 85000000, 'checkout_requested', '/buy', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', null);
+  insertEvent.run(now - 86000000, 'cta_click', '/demo.html', 'demo-primary', null, 0, 'organic', 'journey-1');
+  insertEvent.run(now - 85000000, 'checkout_requested', '/customer-jane-doe', 'buy-planner', 'checkout_requested', 0, 'private-source@example.test', 'customer-jane-doe', null);
   insertEvent.run(now - 84000000, 'page_view', '/fr/', null, null, 0, 'direct', null);
   insertEvent.run(now - 83000000, 'payment_confirmed', '/api/stripe-webhook', null, 'payment_confirmed', 1, 'test', 'test-journey');
   insertEvent.run(now - 82000000, 'payment_failed', '/api/stripe-webhook', null, 'payment_failed', 0, 'stripe', 'journey-2');
@@ -147,6 +147,8 @@ try {
   assert.equal(report.telemetry.paymentFailed, 1, 'payment_failed processor event is counted separately');
   assert.equal(report.telemetry.paymentConfirmed, 0, 'test=1 must be excluded');
   assert.equal(report.telemetry.byCtaAndCheckout.length, 3);
+  assert.equal(report.telemetry.byCtaAndCheckout.some((row) => row.page === '/demo.html'), true, 'canonical public routes remain useful');
+  assert.equal(report.telemetry.byCtaAndCheckout.some((row) => row.page === '(other)'), true, 'unknown paths are aggregated');
   const humanOutput = renderHuman(report);
   assert.match(humanOutput, /payment_failed \(paiement processeur\): 1/);
   assert.match(humanOutput, /--- par canal/);
