@@ -17,6 +17,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
@@ -105,25 +106,51 @@ export function createRemoteQuery(databaseName, {
   };
 }
 
-const CONFIRMED_PAYMENT = `
-  o.status = 'paid'
-  AND o.provider IN ('stripe', 'mollie')
-  AND o.provider_id IS NOT NULL
-  AND EXISTS (
-    SELECT 1 FROM webhook_events w
-    WHERE w.id = 'payment:' || o.provider_id
-      AND w.provider = o.provider
-  )
-`;
-
 function rows(query, sql) {
   const result = query(sql);
   if (!Array.isArray(result)) throw new Error('La requête SQL n’a pas retourné de lignes exploitables.');
   return result.map((row) => ({ ...row }));
 }
 
+
 function one(query, sql) {
   return rows(query, sql)[0] || {};
+}
+
+// Must match worker/index.js hashPaymentReference(). Only the truncated hash
+// is compared with telemetry; raw Stripe session IDs never enter report output.
+function stripePaymentReference(paymentId) {
+  return createHash('sha256')
+    .update('botwow-conversion-v1|' + String(paymentId || ''))
+    .digest('hex')
+    .slice(0, 16);
+}
+
+function aggregateAmounts(items) {
+  const grouped = new Map();
+  for (const row of items) {
+    const currency = String(row.currency || '?').toUpperCase();
+    const current = grouped.get(currency) || { currency, count: 0, cents: 0 };
+    current.count += 1;
+    current.cents += Number(row.amount || 0);
+    grouped.set(currency, current);
+  }
+  return [...grouped.values()].sort((a, b) => a.currency.localeCompare(b.currency));
+}
+
+function mergeConfirmedMetrics(baseRows, confirmedRows, keyOf) {
+  const grouped = new Map();
+  for (const row of confirmedRows) {
+    const key = keyOf(row);
+    const current = grouped.get(key) || { count: 0, cents: 0 };
+    current.count += 1;
+    current.cents += Number(row.amount || 0);
+    grouped.set(key, current);
+  }
+  return baseRows.map((row) => {
+    const metric = grouped.get(keyOf(row)) || { count: 0, cents: 0 };
+    return { ...row, providerConfirmed: metric.count, confirmedCents: metric.cents };
+  });
 }
 
 function publicPagePathSqlExpression() {
@@ -152,140 +179,203 @@ function publicPagePathSqlExpression() {
   return `CASE WHEN page IN (${literals.join(', ')}) THEN page ELSE '(other)' END`;
 }
 
+
 export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite locale (lecture seule)' }) {
   if (typeof productionQuery !== 'function' || typeof analyticsQuery !== 'function') {
     throw new Error('Sources SQL absentes : le rapport refuse de fabriquer des zéros.');
   }
 
+  // Stripe does not persist livemode on orders. The webhook writes a truncated
+  // payment reference plus test=0/1 to first-party telemetry. Only an explicit,
+  // non-conflicting test=0 reference may qualify a Stripe order as confirmed.
+  // Missing/conflicting provenance fails closed and remains unverified.
+  const stripeProvenanceRows = rows(analyticsQuery, [
+    'SELECT ref, MIN(test) AS minTest, MAX(test) AS maxTest',
+    'FROM events',
+    "WHERE event IN ('payment_confirmed', 'conversion')",
+    "AND ref IS NOT NULL AND ref <> ''",
+    'GROUP BY ref',
+  ].join(' '));
+  const stripeModeByRef = new Map();
+  for (const row of stripeProvenanceRows) {
+    const ref = String(row.ref || '');
+    if (!/^[a-f0-9]{16}$/i.test(ref)) continue;
+    stripeModeByRef.set(ref, {
+      minTest: Number(row.minTest),
+      maxTest: Number(row.maxTest),
+    });
+  }
+
+  const safeProductExpression = "CASE WHEN json_valid(o.metadata) AND json_extract(o.metadata, '$.product') GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' WHEN json_valid(o.metadata) THEN COALESCE(substr(json_extract(o.metadata, '$.product'), 1, 40), '(inconnu)') ELSE '(inconnu)' END";
+  const providerConfirmedCandidates = rows(productionQuery, [
+    'SELECT o.id, o.provider, o.provider_id, o.amount,',
+    "UPPER(COALESCE(o.currency, '?')) AS currency,",
+    safeProductExpression + ' AS product',
+    'FROM orders o',
+    "WHERE o.status = 'paid' AND o.provider IN ('stripe', 'mollie')",
+    'AND o.provider_id IS NOT NULL',
+    'AND EXISTS (SELECT 1 FROM webhook_events w',
+    "WHERE w.id = 'payment:' || o.provider_id AND w.provider = o.provider)",
+  ].join(' '));
+
+  const confirmedOrderRows = [];
+  const stripeTestModeRows = [];
+  const stripeModeUnverifiedRows = [];
+  for (const row of providerConfirmedCandidates) {
+    if (row.provider === 'mollie') {
+      confirmedOrderRows.push(row);
+      continue;
+    }
+    const provenance = stripeModeByRef.get(stripePaymentReference(row.provider_id));
+    if (provenance && provenance.minTest === 0 && provenance.maxTest === 0) {
+      confirmedOrderRows.push(row);
+    } else if (provenance && provenance.minTest === 1 && provenance.maxTest === 1) {
+      stripeTestModeRows.push(row);
+    } else {
+      stripeModeUnverifiedRows.push(row);
+    }
+  }
+
+  const confirmedOrderIds = new Set(confirmedOrderRows.map((row) => String(row.id)));
+  const providerConfirmedByCurrency = aggregateAmounts(confirmedOrderRows);
+  const stripeTestModeByCurrency = aggregateAmounts(stripeTestModeRows);
+  const stripeModeUnverifiedByCurrency = aggregateAmounts(stripeModeUnverifiedRows);
+
   const ordersTotal = Number(one(productionQuery, 'SELECT COUNT(*) AS count FROM orders').count || 0);
   const byStatusRows = rows(productionQuery, 'SELECT status, COUNT(*) AS count FROM orders GROUP BY status ORDER BY status');
   const byStatus = Object.fromEntries(byStatusRows.map((row) => [row.status, Number(row.count || 0)]));
-  const providerConfirmedByCurrency = rows(productionQuery, `
-    SELECT UPPER(COALESCE(o.currency, '?')) AS currency,
-      COUNT(*) AS count, COALESCE(SUM(o.amount), 0) AS cents
-    FROM orders o
-    WHERE ${CONFIRMED_PAYMENT}
-    GROUP BY UPPER(COALESCE(o.currency, '?')) ORDER BY currency
-  `);
-  const manualPaidByCurrency = rows(productionQuery, `
-    SELECT UPPER(COALESCE(currency, '?')) AS currency,
-      COUNT(*) AS count, COALESCE(SUM(amount), 0) AS cents
-    FROM orders
-    WHERE status = 'paid' AND provider = 'bitcoin_manual'
-    GROUP BY UPPER(COALESCE(currency, '?')) ORDER BY currency
-  `);
-  const unverifiedPaidByCurrency = rows(productionQuery, `
-    SELECT UPPER(COALESCE(o.currency, '?')) AS currency,
-      COUNT(*) AS count, COALESCE(SUM(o.amount), 0) AS cents
-    FROM orders o
-    WHERE o.status = 'paid' AND NOT (${CONFIRMED_PAYMENT})
-    GROUP BY UPPER(COALESCE(o.currency, '?')) ORDER BY currency
-  `);
+  const manualPaidByCurrency = rows(productionQuery, [
+    "SELECT UPPER(COALESCE(currency, '?')) AS currency,",
+    'COUNT(*) AS count, COALESCE(SUM(amount), 0) AS cents',
+    'FROM orders',
+    "WHERE status = 'paid' AND provider = 'bitcoin_manual'",
+    "GROUP BY UPPER(COALESCE(currency, '?')) ORDER BY currency",
+  ].join(' '));
+  const paidOrderRows = rows(productionQuery, [
+    "SELECT id, UPPER(COALESCE(currency, '?')) AS currency, amount",
+    'FROM orders',
+    "WHERE status = 'paid'",
+  ].join(' '));
+  const unverifiedPaidByCurrency = aggregateAmounts(
+    paidOrderRows.filter((row) => !confirmedOrderIds.has(String(row.id))),
+  );
   const sumCount = (items) => items.reduce((total, row) => total + Number(row.count || 0), 0);
 
   const licenses = Number(one(productionQuery, 'SELECT COUNT(*) AS count FROM licenses').count || 0);
-  const licensesWithOrder = Number(one(productionQuery, `
-    SELECT COUNT(*) AS count FROM licenses l JOIN orders o ON o.id = l.order_id
-  `).count || 0);
-  const downloads = one(productionQuery, `
-    SELECT COUNT(*) AS count, COALESCE(SUM(count), 0) AS uses FROM downloads
-  `);
+  const licensesWithOrder = Number(one(productionQuery, [
+    'SELECT COUNT(*) AS count FROM licenses l JOIN orders o ON o.id = l.order_id',
+  ].join(' ')).count || 0);
+  const downloads = one(productionQuery, [
+    'SELECT COUNT(*) AS count, COALESCE(SUM(count), 0) AS uses FROM downloads',
+  ].join(' '));
   const activations = Number(one(productionQuery, 'SELECT COUNT(*) AS count FROM activations').count || 0);
   const deliveryRows = rows(productionQuery, 'SELECT status, COUNT(*) AS count FROM deliveries GROUP BY status ORDER BY status');
   const deliveries = Object.fromEntries(deliveryRows.map((row) => [row.status, Number(row.count || 0)]));
 
-  const byChannelRows = rows(productionQuery, `
-    SELECT
-      o.provider,
-      UPPER(COALESCE(o.currency, '?')) AS currency,
-      COUNT(*) AS orders,
-      SUM(CASE WHEN o.status = 'paid' THEN 1 ELSE 0 END) AS paidStatus,
-      SUM(CASE WHEN ${CONFIRMED_PAYMENT} THEN 1 ELSE 0 END) AS providerConfirmed,
-      SUM(CASE WHEN o.status = 'paid' AND o.provider = 'bitcoin_manual' THEN 1 ELSE 0 END) AS manualPaid,
-      COALESCE(SUM(CASE WHEN ${CONFIRMED_PAYMENT} THEN o.amount ELSE 0 END), 0) AS confirmedCents
-    FROM orders o
-    GROUP BY o.provider, UPPER(COALESCE(o.currency, '?'))
-    ORDER BY orders DESC
-  `);
-  const byOfferRows = rows(productionQuery, `
-    SELECT
-      CASE
-        WHEN json_valid(metadata) AND json_extract(metadata, '$.product') GLOB '*[^A-Za-z0-9_-]*' THEN '(other)'
-        WHEN json_valid(metadata) THEN COALESCE(substr(json_extract(metadata, '$.product'), 1, 40), '(inconnu)')
-        ELSE '(inconnu)'
-      END AS product,
-      UPPER(COALESCE(o.currency, '?')) AS currency,
-      COUNT(*) AS orders,
-      SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paidStatus,
-      SUM(CASE WHEN ${CONFIRMED_PAYMENT} THEN 1 ELSE 0 END) AS providerConfirmed,
-      COALESCE(SUM(CASE WHEN ${CONFIRMED_PAYMENT} THEN amount ELSE 0 END), 0) AS confirmedCents
-    FROM orders o
-    GROUP BY product, UPPER(COALESCE(o.currency, '?'))
-    ORDER BY orders DESC
-  `);
-  const byLangRows = rows(productionQuery, `
-    SELECT
-      COALESCE(l.lang, '(aucune)') AS lang,
-      COUNT(*) AS licenses,
-      COUNT(DISTINCT CASE WHEN ${CONFIRMED_PAYMENT} THEN o.id END) AS providerConfirmedPaidOrders
-    FROM licenses l
-    LEFT JOIN orders o ON o.id = l.order_id
-    GROUP BY l.lang
-    ORDER BY licenses DESC
-  `);
+  const byChannelBase = rows(productionQuery, [
+    'SELECT',
+    'o.provider,',
+    "UPPER(COALESCE(o.currency, '?')) AS currency,",
+    'COUNT(*) AS orders,',
+    "SUM(CASE WHEN o.status = 'paid' THEN 1 ELSE 0 END) AS paidStatus,",
+    "SUM(CASE WHEN o.status = 'paid' AND o.provider = 'bitcoin_manual' THEN 1 ELSE 0 END) AS manualPaid",
+    'FROM orders o',
+    "GROUP BY o.provider, UPPER(COALESCE(o.currency, '?'))",
+    'ORDER BY orders DESC',
+  ].join(' '));
+  const byChannelRows = mergeConfirmedMetrics(
+    byChannelBase,
+    confirmedOrderRows,
+    (row) => String(row.provider) + '|' + String(row.currency),
+  );
 
-  const telemetryTotals = one(analyticsQuery, `
-    SELECT
-      COUNT(*) AS events,
-      COUNT(DISTINCT journey_id) AS journeys,
-      SUM(CASE WHEN journey_id IS NULL OR journey_id = '' THEN 1 ELSE 0 END) AS missingJourneyEvents
-    FROM events
-    WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000
-  `);
-  const telemetryByEvent = rows(analyticsQuery, `
-    SELECT
-      CASE WHEN event GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(event, 1, 40) END AS event,
-      COUNT(*) AS events,
-      COUNT(DISTINCT journey_id) AS journeys,
-      SUM(CASE WHEN journey_id IS NULL OR journey_id = '' THEN 1 ELSE 0 END) AS missingJourneyEvents
-    FROM events
-    WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000
-    GROUP BY event
-    ORDER BY events DESC
-  `);
+  const byOfferBase = rows(productionQuery, [
+    'SELECT',
+    safeProductExpression + ' AS product,',
+    "UPPER(COALESCE(o.currency, '?')) AS currency,",
+    'COUNT(*) AS orders,',
+    "SUM(CASE WHEN o.status = 'paid' THEN 1 ELSE 0 END) AS paidStatus",
+    'FROM orders o',
+    "GROUP BY product, UPPER(COALESCE(o.currency, '?'))",
+    'ORDER BY orders DESC',
+  ].join(' '));
+  const byOfferRows = mergeConfirmedMetrics(
+    byOfferBase,
+    confirmedOrderRows,
+    (row) => String(row.product) + '|' + String(row.currency),
+  );
+
+  const byLangBase = rows(productionQuery, [
+    "SELECT COALESCE(l.lang, '(aucune)') AS lang, COUNT(*) AS licenses",
+    'FROM licenses l',
+    'GROUP BY l.lang',
+    'ORDER BY licenses DESC',
+  ].join(' '));
+  const licenseOrderRows = rows(productionQuery, [
+    "SELECT COALESCE(l.lang, '(aucune)') AS lang, o.id AS orderId",
+    'FROM licenses l',
+    'LEFT JOIN orders o ON o.id = l.order_id',
+  ].join(' '));
+  const confirmedOrdersByLang = new Map();
+  for (const row of licenseOrderRows) {
+    const orderId = String(row.orderId || '');
+    if (!orderId || !confirmedOrderIds.has(orderId)) continue;
+    const lang = String(row.lang || '(aucune)');
+    const orderIds = confirmedOrdersByLang.get(lang) || new Set();
+    orderIds.add(orderId);
+    confirmedOrdersByLang.set(lang, orderIds);
+  }
+  const byLangRows = byLangBase.map((row) => ({
+    ...row,
+    providerConfirmedPaidOrders: (confirmedOrdersByLang.get(String(row.lang)) || new Set()).size,
+  }));
+
+  const telemetryTotals = one(analyticsQuery, [
+    'SELECT COUNT(*) AS events,',
+    'COUNT(DISTINCT journey_id) AS journeys,',
+    "SUM(CASE WHEN journey_id IS NULL OR journey_id = '' THEN 1 ELSE 0 END) AS missingJourneyEvents",
+    'FROM events',
+    "WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000",
+  ].join(' '));
+  const telemetryByEvent = rows(analyticsQuery, [
+    'SELECT',
+    "CASE WHEN event GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(event, 1, 40) END AS event,",
+    'COUNT(*) AS events,',
+    'COUNT(DISTINCT journey_id) AS journeys,',
+    "SUM(CASE WHEN journey_id IS NULL OR journey_id = '' THEN 1 ELSE 0 END) AS missingJourneyEvents",
+    'FROM events',
+    "WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000",
+    'GROUP BY event',
+    'ORDER BY events DESC',
+  ].join(' '));
   const safeTelemetryPage = publicPagePathSqlExpression();
-  const telemetryByCta = rows(analyticsQuery, `
-    SELECT
-      CASE WHEN event GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(event, 1, 40) END AS event,
-      ${safeTelemetryPage} AS page,
-      CASE WHEN cta IS NULL THEN '(aucun)'
-        WHEN cta GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(cta, 1, 40) END AS cta,
-      COUNT(*) AS events,
-      COUNT(DISTINCT journey_id) AS journeys
-    FROM events
-    WHERE test = 0
-      AND ts >= (unixepoch('now') - 7 * 86400) * 1000
-      AND (cta IS NOT NULL OR event LIKE 'checkout_%' OR event LIKE 'payment_%')
-    GROUP BY event, ${safeTelemetryPage}, cta
-    ORDER BY events DESC
-    LIMIT 50
-  `);
-  const telemetryBySource = rows(analyticsQuery, `
-    SELECT CASE WHEN source IS NULL OR source = '' THEN '(inconnu)'
-      WHEN source GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(source, 1, 40) END AS source,
-      COUNT(*) AS events, COUNT(DISTINCT journey_id) AS journeys
-    FROM events
-    WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000
-    GROUP BY source ORDER BY events DESC
-  `);
-  const telemetryByLang = rows(analyticsQuery, `
-    SELECT CASE WHEN lang IS NULL OR lang = '' THEN '(inconnu)'
-      WHEN lang GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(lang, 1, 20) END AS lang,
-      COUNT(*) AS events, COUNT(DISTINCT journey_id) AS journeys
-    FROM events
-    WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000
-    GROUP BY lang ORDER BY events DESC
-  `);
+  const telemetryByCta = rows(analyticsQuery, [
+    'SELECT',
+    "CASE WHEN event GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(event, 1, 40) END AS event,",
+    safeTelemetryPage + ' AS page,',
+    "CASE WHEN cta IS NULL THEN '(aucun)' WHEN cta GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(cta, 1, 40) END AS cta,",
+    'COUNT(*) AS events, COUNT(DISTINCT journey_id) AS journeys',
+    'FROM events',
+    'WHERE test = 0',
+    "AND ts >= (unixepoch('now') - 7 * 86400) * 1000",
+    "AND (cta IS NOT NULL OR event LIKE 'checkout_%' OR event LIKE 'payment_%')",
+    'GROUP BY event, ' + safeTelemetryPage + ', cta',
+    'ORDER BY events DESC LIMIT 50',
+  ].join(' '));
+  const telemetryBySource = rows(analyticsQuery, [
+    "SELECT CASE WHEN source IS NULL OR source = '' THEN '(inconnu)' WHEN source GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(source, 1, 40) END AS source,",
+    'COUNT(*) AS events, COUNT(DISTINCT journey_id) AS journeys',
+    'FROM events',
+    "WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000",
+    'GROUP BY source ORDER BY events DESC',
+  ].join(' '));
+  const telemetryByLang = rows(analyticsQuery, [
+    "SELECT CASE WHEN lang IS NULL OR lang = '' THEN '(inconnu)' WHEN lang GLOB '*[^A-Za-z0-9_-]*' THEN '(other)' ELSE substr(lang, 1, 20) END AS lang,",
+    'COUNT(*) AS events, COUNT(DISTINCT journey_id) AS journeys',
+    'FROM events',
+    "WHERE test = 0 AND ts >= (unixepoch('now') - 7 * 86400) * 1000",
+    'GROUP BY lang ORDER BY events DESC',
+  ].join(' '));
   const eventCount = (name) => Number(telemetryByEvent.find((row) => row.event === name)?.events || 0);
 
   const failedOrRejected = (byStatus.failed || 0) + (byStatus.expired || 0)
@@ -303,6 +393,10 @@ export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite 
       commandesRemboursees: byStatus.refunded || 0,
       paiementsConfirmesParWebhook: sumCount(providerConfirmedByCurrency),
       montantsConfirmesParDevise: providerConfirmedByCurrency,
+      paiementsStripeTestExclus: sumCount(stripeTestModeByCurrency),
+      montantsStripeTestExclusParDevise: stripeTestModeByCurrency,
+      paiementsStripeModeNonVerifie: sumCount(stripeModeUnverifiedByCurrency),
+      montantsStripeModeNonVerifieParDevise: stripeModeUnverifiedByCurrency,
       statutsPaidManuelsNonVerifies: sumCount(manualPaidByCurrency),
       montantsStatutPaidManuelNonVerifiesParDevise: manualPaidByCurrency,
       statutsPaidNonVerifies: sumCount(unverifiedPaidByCurrency),
@@ -342,9 +436,9 @@ export function buildReport({ productionQuery, analyticsQuery, source = 'SQLite 
     parLangue: byLangRows,
     gardeFou: {
       ecriture: 'aucune (SQLite readOnly / Wrangler SELECT uniquement)',
-      donneesPersonnelles: 'aucune donnée personnelle ou ligne brute affichée',
+      donneesPersonnelles: 'aucune donnée personnelle ou ligne brute affichée ; les références Stripe restent hachées et internes',
       statutPaidManuel: 'bitcoin_manual n’est jamais compté comme paiement confirmé',
-      revenu: 'webhook fournisseur confirmé ; ne prouve pas à lui seul le règlement bancaire',
+      revenu: 'Mollie exige son webhook ; Stripe exige son webhook et une provenance telemetry test=0. Le mode test, absent ou conflictuel est exclu des montants confirmés. Un webhook ne prouve pas à lui seul le règlement bancaire.',
       livraison: 'une ligne deliveries ne prouve pas la réception en boîte mail',
       telemetry: 'un événement n’est pas une personne ; journey_id n’est pas nécessairement un visiteur unique ; seuls les chemins canoniques du sitemap sont affichés, les autres sont agrégés sous (other)',
     },
@@ -378,6 +472,8 @@ export function renderHuman(report) {
     `statuts paid (pas du cash prouve): ${f.commandesStatutPaid}`,
     `paiements confirmes par webhook: ${f.paiementsConfirmesParWebhook}`,
     `montants confirmes par webhook: ${formatAmounts(f.montantsConfirmesParDevise)} (pas une preuve bancaire)`,
+    `paiements Stripe test exclus  : ${f.paiementsStripeTestExclus} (${formatAmounts(f.montantsStripeTestExclusParDevise)})`,
+    `paiements Stripe mode inconnu : ${f.paiementsStripeModeNonVerifie} (${formatAmounts(f.montantsStripeModeNonVerifieParDevise)})`,
     `statuts paid manuels non verifies: ${f.statutsPaidManuelsNonVerifies} (${formatAmounts(f.montantsStatutPaidManuelNonVerifiesParDevise)})`,
     `statuts paid non verifies      : ${f.statutsPaidNonVerifies} (${formatAmounts(f.montantsStatutPaidNonVerifiesParDevise)})`,
     `commandes echouees/rejetees    : ${f.commandesEchoueesOuRejetees} (rejetees: ${f.commandesRejetees})`,
