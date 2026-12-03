@@ -1,3 +1,5 @@
+**Mise à jour 2026-12-02T19:10Z — PR #227 : intégrité du cache PWA et restauration du statut hors ligne.** La branche est synchronisée avec le `main` courant `fca16882` (PR #258 fusionnée). Follow-up : shell CSS/favicon pré-caché, cache strictement allowlisté, API same-origin bypass, caches tiers préservés, statut API objet restauré après reload et copie de confidentialité corrigée. Tests navigateur ajoutés ; CI en attente sur le nouveau HEAD. iOS Safari / Android Chrome non vérifiés. Aucun paiement, backend, Worker ou déploiement.
+
 # BOT-WOW — État courant Factory V3
 
 **État court au 2026-12-02T22:45Z — P0 « chemin de l'argent » : le Worker est PROUVÉ PRÊT PAR EXÉCUTION ; ce qui manque est côté Stripe. PR #265 (code seulement, non fusionnée).**
