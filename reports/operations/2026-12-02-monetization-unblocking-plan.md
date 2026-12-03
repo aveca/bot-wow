@@ -8,6 +8,8 @@
 > Convention de preuve (AGENTS.md) : **[V]** = directement vérifié (commande et sortie citées) · **[R]** = rapporté par une mission antérieure (lien fourni) · **[N]** = non encore vérifié.
 > **Aucune action de ce plan n'est déclarée exécutée.** Il liste des décisions à prendre et les preuves attendues de chacune.
 
+> **Rectification 2026-12-03T18:55Z (mission `BOTWOW-PWA-WORKER-20261203`, issue #247 — `issuecomment-7388528615` puis `issuecomment-7388670063`) :** deux conclusions de ce plan sont **méthodologiquement fausses** et sont corrigées sur place dans le tableau ci-dessous. (1) Un `404 not_found` obtenu sur une route POST-only (ex. `/api/stripe-webhook`) est la réponse **attendue** par le code de `main` pour une requête non conforme : il ne prouve pas l'absence de la route. La preuve valable de présence reste le `POST` documenté renvoyant 400 sur signature invalide. (2) Le Worker de télémétrie `botwow-telemetry` **est déployé** en production (version #6 du 2026-10-25, publication manuelle) sur `bot-wow.com/api/track` ; ce qui n'est pas déployé est la **nouvelle version** porteuse de `checkout_abandoned`. Les formulations « Worker de télémétrie non déployé » sont littéralement inexactes pour la version #6.
+
 ---
 
 ## 1. État de l'argent, mesuré aujourd'hui
@@ -19,9 +21,9 @@ Mesures directes du 2026-12-02T20:18Z (lecture seule : aucune session, aucun pai
 | Pages d'achat | 8 locales servent les 2 Payment Links LIVE | sondes `GET /xx/buy` HTTP 200, 2 liens, prix rendus **[V]** |
 | Bouton d'achat | lien Stripe direct, pas de formulaire, pas de checkout applicatif | `tests/live-offers.test.mjs` + sondes **[V]** |
 | Route `/api/checkout` | existe en production mais **n'est appelée par aucune page** | `POST {}` → **400 `invalid_email`** **[V]** |
-| Route `/api/stripe-webhook` (livraison automatique) | **absente du Worker en service** | `POST {}` → **404 `not_found`** **[V]** |
+| Route `/api/stripe-webhook` (livraison automatique) | **présence non prouvée par la méthode utilisée** — *rectification 2026-12-03T18:55Z, voir #247* | `POST {}` → **404 `not_found`** ; ce 404 est **indistingable** de la réponse attendue par `main` pour un `GET`/`POST` non conforme sur une route POST-only (`jsonError2`), donc il **ne prouve pas l'absence** de la route **[V pour la mesure, NON VÉRIFIÉ pour l'absence]** |
 | `/api/config` | produit fantôme `bot-wow-lifetime` 20 € qu'aucune page n'appelle | `GET` → `{"product":"bot-wow-lifetime","priceEur":20,"currency":"eur","bitcoin":{"enabled":true,"address":null}}` **[V]** |
-| Worker en service | `version 1.0.0` ; pas de routes Stripe (dérive source/LIVE) | `GET /health` **[V]** ; dérive documentée **[R]** |
+| Worker en service | `version 1.0.0` ; **routes POST-only non prouvées absentes** (une sonde `GET` renvoie leur 404 attendu) — *rectification 2026-12-03T18:55Z, voir #247* | `GET /health` **[V]** ; « dérive source/LIVE » **non établie par cette méthode** **[R à revérifier]** |
 | Paiements confirmés BOT-WOW | **0** ; 6 sessions Checkout ouvertes non payées, sans e-mail client ; 0 clic CTA sur 24 h | contrôle Stripe LIVE + D1 du 2026-11-11, blocage B-revenue **[R]** |
 | Nom de compte affiché sur Stripe | « bot » (« Payez en toute sécurité sur bot ») | sondes Stripe CHECKOUT du 2026-11-14 **[R]** — à revérifier |
 | Profil fiscal Stripe | `pending` (siège social manquant) | blocage B-legal **[R]** |
@@ -53,7 +55,7 @@ Mesures directes du 2026-12-02T20:18Z (lecture seule : aucune session, aucun pai
 
 ### Étape 3 — Automatiser la livraison après paiement (propriétaire : autorisation de déploiement Worker)
 
-- **A4 —** Déployer le Worker depuis `main` (le code source contient la route webhook Stripe signée ; la production répond 404 **[V]**). Requis côté propriétaire : secret `STRIPE_WEBHOOK_SECRET` configuré et décision sur `RELEASE_STATUS` (B-release-status).
+- **A4 —** Déployer le Worker depuis `main` (le code source contient la route webhook Stripe signée ; la production a répondu 404 à un `POST {}` — *rectification 2026-12-03T18:55Z : ce 404 ne prouve pas l'absence de la route, car un `GET`/`POST` non conforme sur une route POST-only renvoie exactement cette réponse ; la preuve de présence reste le `POST` documenté renvoyant 400 sur signature invalide*). Requis côté propriétaire : secret `STRIPE_WEBHOOK_SECRET` configuré et décision sur `RELEASE_STATUS` (B-release-status).
 - **A5 —** Aligner `/api/config` sur la réalité commerciale (aujourd'hui un produit fantôme `bot-wow-lifetime` 20 € qu'aucune page n'appelle **[V]**) : soit l'offre réelle (Planner/Studio), soit aucune offre — jamais une offre fantôme.
 - **Vérification demandable :** `POST /api/stripe-webhook` sans signature → 400 signature invalide (route présente) ; test sandbox existant `tests/delivery-replay.test.mjs` (Mollie/Resend/D1/R2 simulés) ; **puis** un paiement réel unique et remboursé, autorisé explicitement par le propriétaire.
 - **Statut :** [N].
