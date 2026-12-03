@@ -35,10 +35,11 @@ const pkg = JSON.parse(read('package.json'));
 const chain = pkg.scripts.test;
 
 // Allow-list documentee : tests volontairement hors du script npm test.
-// commercial-consistency.test.mjs : garde-fou EN/FR a repasser en CI
-// (rapport operationnel 2026-12-02-monetization-unblocking-plan.md).
+// VIDE depuis le 2026-12-03 : commercial-consistency.test.mjs a ete recable
+// (branch p3/locale-homepages-paid-offers-20261203, rapport operationnel
+// 2026-12-02-monetization-unblocking-plan.md). Tout nouveau fichier de test
+// doit donc rejoindre le script npm test des sa creation.
 const NOT_IN_CHAIN = new Set([
-  'commercial-consistency.test.mjs',
 ]);
 
 const files = fs.readdirSync(path.join(REPO, 'tests'))
