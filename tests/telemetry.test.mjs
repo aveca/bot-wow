@@ -5,6 +5,9 @@
  * La logique serveur est testee sans reseau : le Worker est importe et
  * appele avec un D1 simule, ce qui permet de verifier :
  *   - la validation stricte des evenements et de leurs proprietes ;
+ *   - la separation invalid_json (corps illisible) / invalid_event
+ *     (contrat invalide) : un diagnostic de sonde doit savoir les
+ *     distinguer, sinon il accuse le serveur a tort ;
  *   - le refus des charges malformees, trop grosses ou hors liste ;
  *   - la limitation de debit (429) ;
  *   - l'ecriture effective en base, avec les bonnes colonnes ;
@@ -168,6 +171,50 @@ console.log('=== TELEMETRIE : validation du point de collecte ===');
   check('validateEvent refuse une propriete non listee', validateEvent({ v: 1, event: 'cta_click', page: '/', lang: 'en', props: { email: 'a@b.c' } }) === null);
 }
 
+/* --- 7 bis. le contrat d'erreur separe corps illisible et contrat invalide --- */
+{
+  // Distinction operatoire, apprise par une sonde reelle : un corps dont les
+  // guillemets ont ete arraches en route (artefact de shell) est illisible et
+  // repond invalid_json — ce n'est PAS un evenement refuse. Un diagnostic qui
+  // lit invalid_json comme un refus d'evenement se trompe de cause. Les deux
+  // chemins sont donc verrouilles ici, et aucun n'ecrit en base.
+  const { db, state } = makeDb();
+  CURRENT_ENV = { ...BASE_ENV, TELEMETRY_DB: db };
+  const before = state.inserts.length;
+
+  const illisible = await handleTrack(req('{oops'), CURRENT_ENV);
+  const rIllisible = await illisible.json();
+  check('corps illisible -> 400 invalid_json',
+    illisible.status === 400 && rIllisible.error === 'invalid_json',
+    `(status ${illisible.status}, error ${rIllisible.error})`);
+
+  // guillemets arraches : un JSON valide arrive en corps corrompu, la cause
+  // est la sonde, pas l'evenement.
+  const arraches = await handleTrack(req('{event:checkout_abandoned,step:buy_form}'), CURRENT_ENV);
+  const rArraches = await arraches.json();
+  check('guillemets arraches -> 400 invalid_json (pas un refus d evenement)',
+    arraches.status === 400 && rArraches.error === 'invalid_json',
+    `(status ${arraches.status}, error ${rArraches.error})`);
+
+  // JSON lisible mais contrat incomplet (l'exemple exact de la sonde live) :
+  // le Worker doit repondre invalid_event, jamais invalid_json.
+  const incomplet = await handleTrack(req(JSON.stringify({ event: 'checkout_abandoned', step: 'buy_form' })), CURRENT_ENV);
+  const rIncomplet = await incomplet.json();
+  check('contrat incomplet -> 400 invalid_event',
+    incomplet.status === 400 && rIncomplet.error === 'invalid_event',
+    `(status ${incomplet.status}, error ${rIncomplet.error})`);
+
+  // evenement hors liste fermee : invalide aussi, meme code d'erreur.
+  const horsListe = await handleTrack(req(JSON.stringify({ v: 1, event: 'paiement_confirme', page: '/', lang: 'en' })), CURRENT_ENV);
+  const rHorsListe = await horsListe.json();
+  check('evenement hors liste -> 400 invalid_event',
+    horsListe.status === 400 && rHorsListe.error === 'invalid_event',
+    `(status ${horsListe.status}, error ${rHorsListe.error})`);
+
+  check('aucun corps rejete n est ecrit en base', state.inserts.length === before,
+    `(${state.inserts.length - before} insertions)`);
+}
+
 /* --- 8. journey_id + source : mesure du parcours commercial --- */
 {
   const { db, state } = makeDb();
@@ -221,6 +268,18 @@ console.log('=== TELEMETRIE : validation du point de collecte ===');
     res.status === 202 && row[1] === 'checkout_requested' && row[12] === okJid,
     `(status ${res.status}, event ${row[1]})`);
 
+  // checkout_abandoned est emis cote client (pagehide apres
+  // checkout_requested / checkout_start) et doit etre accepte cote serveur.
+  // Ce n'est jamais une conversion ; il mesure le desistement.
+  const resAbandoned = await handleTrack(req(JSON.stringify({
+    v: 1, event: 'checkout_abandoned', page: '/', lang: 'en',
+    props: { step: 'buy_form', journey_id: okJid, source: 'google' },
+  })), CURRENT_ENV);
+  const rowAbandoned = state.inserts[state.inserts.length - 1] || [];
+  check('checkout_abandoned accepte et stocke (abandon, pas conversion)',
+    resAbandoned.status === 202 && rowAbandoned[1] === 'checkout_abandoned' && rowAbandoned[12] === okJid,
+    `(status ${resAbandoned.status}, event ${rowAbandoned[1]})`);
+
   // un journey_id malforme est refuse (pas de fabrication).
   const bad = await handleTrack(req(JSON.stringify({
     v: 1, event: 'page_view', page: '/', lang: 'en', props: { journey_id: 'x'.repeat(80) },
@@ -236,7 +295,7 @@ console.log('=== TELEMETRIE : validation du point de collecte ===');
     page_view: {}, journey_view: {}, cta_click: { cta: 'hero-buy' },
     planner_mode: { mode: 'equilibre' }, ownership_view: { years: 1 },
     checkout_start: {}, checkout_requested: {}, offer_view: {},
-    demo_open: {}, checkout_error: {},
+    demo_open: {}, checkout_error: {}, checkout_abandoned: {},
   };
   for (const [name, extra] of Object.entries(emitted)) {
     const ev = validateEvent({ v: 1, event: name, page: '/', lang: 'en', props: { step: 'load', ...extra } });
