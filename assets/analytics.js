@@ -217,9 +217,16 @@
       seenEvents[key] = true;
     }
     var payload = build(event, props);
-    buffer.push(payload);
-    if (buffer.length > MAX_BUFFER) buffer.shift();
     send(payload);
+    /* L evenement vient d etre envoye un par un : le tampon est vide.
+       Le conserver ferait renvoyer toute la session par
+       botwowTrackFlush() a la sortie de page. La table D1 n a aucune
+       contrainte d unicite : chaque evenement (page_view, cta_click,
+       checkout_requested, checkout_abandoned...) serait alors stocke
+       deux fois et le tunnel mesure le double. La deduplication de
+       track() ne protege pas de ce renvoi : elle ne garde que les
+       appels a track(), pas le vidage du tampon. */
+    buffer.length = 0;
     /* Memoire du dernier evenement de parcours : sert a detecter un
        abandon d'entonnoir a la sortie de page (checkout_abandoned n'est
        jamais emis deux fois de suite). */
