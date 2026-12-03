@@ -213,6 +213,44 @@ test('mobile companion: service worker serves the page offline, honestly', async
 });
 
 /* ------------------------------------------------------------------ *
+ * 4 bis. Plancher de lisibilite : aucun texte visible sous 12px
+ * ------------------------------------------------------------------ */
+test('mobile companion: no visible text below the 12px floor', async ({ page }) => {
+  await stubStatusApi(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+
+  /* Meme regle que `tap-targets.spec.mjs` (MIN_FONT_SIZE = 12) : seul le
+     texte porte par l'element lui-meme, visible, avec sa police calculee.
+     Pourquoi ce test en double : l'audit generique couvre deja toutes les
+     pages du build, mais un echec la-bas ne dit pas que la page mobile est
+     en cause ni quelle regle CSS remonter. Ici le defaut est nomme.
+     Defaut constate le 2026-12-03 : `.pill` a 11,2px et `.eyebrow` a
+     10,88px (les deux passes a .78rem = 12,48px). */
+  const tiny = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('p,li,a,button,span,div,small,h1,h2,h3,label,td,th').forEach((el) => {
+      const own = Array.from(el.childNodes)
+        .filter((n) => n.nodeType === 3 && n.textContent.trim())
+        .map((n) => n.textContent.trim())
+        .join(' ');
+      if (!own) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const style = getComputedStyle(el);
+      if (style.visibility === 'hidden' || style.display === 'none') return;
+      if (Number(style.opacity) === 0) return;
+      const fontSize = Number.parseFloat(style.fontSize);
+      if (fontSize < 12) {
+        out.push(`${el.className || el.tagName} (${fontSize}px) "${own.slice(0, 40)}"`);
+      }
+    });
+    return out;
+  });
+  expect(tiny, 'textes visibles sous 12px sur la page mobile').toEqual([]);
+});
+
+/* ------------------------------------------------------------------ *
  * 5. Statut du service : relit l'API, et dit la verite quand elle echoue
  * ------------------------------------------------------------------ */
 test('mobile companion: status box reports the API answer', async ({ page }) => {

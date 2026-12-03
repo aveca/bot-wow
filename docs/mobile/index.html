@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- Jetons + styles de base du depot : assets/theme.css, 5,1 Ko. Pas
-     assets/style.css (130 Ko : hero, premium, pixel-skin...) : une page
+     assets/style.css?v=625a9dcd (130 Ko : hero, premium, pixel-skin...) : une page
      mobile n'a pas besoin de la vitrine, et chaque octet compte ici.
      Pas de ?v= sur ce lien : theme.css n'est pas dans la liste ASSETS de
      scripts/versionne-assets.mjs, donc un stamp ecrit a la main deriverait
@@ -21,7 +21,7 @@
      /assets/* (max-age=600, must-revalidate) borne la fraicheur a 10 min.
      Aucune police Google ici : une requete externe casserait le hors ligne. -->
 <link rel="stylesheet" href="../../assets/theme.css">
-<link rel="icon" href="../../assets/favicon.svg?v=b8fceb8c" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
 <style>
 /* ─────────────────────────────────────────────────────────────────────────────
    BOT-WOW mobile companion — feuille de route mobile-first.
@@ -75,8 +75,13 @@ a:hover{text-decoration:underline}
 }
 .app-bar .brand{font-weight:900;letter-spacing:.02em;color:var(--txt);font-size:.95rem}
 .app-bar .brand .dot{color:var(--gold)}
+/* Plancher de 12px : `tests/e2e/tap-targets.spec.mjs` refuse tout texte
+   visible < 12px, et l'exemption de dossier (`docs/`, `legal/`) ne couvre
+   QUE la hauteur des cibles, jamais la taille du texte. Une etiquette plus
+   petite que 12px fait donc echouer la QA complete (mesure du 2026-12-03 :
+   .pill a 11,2px et .eyebrow a 10,88px). */
 .pill{
-  font-size:.7rem;font-weight:700;letter-spacing:.06em;
+  font-size:.78rem;font-weight:700;letter-spacing:.06em;
   padding:3px 8px;border-radius:999px;
   border:1px solid var(--gold-line);color:var(--gold);background:var(--gold-dim);
 }
@@ -98,7 +103,7 @@ a:hover{text-decoration:underline}
   border-radius:var(--r);padding:16px;margin:0 0 14px;
 }
 .card--deep{background:var(--slate)}
-.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:6px}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-bottom:6px}
 .note{font-size:.82rem;color:var(--mut);margin:0}
 .hr{height:1px;background:var(--line);border:0;margin:14px 0}
 
