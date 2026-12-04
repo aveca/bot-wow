@@ -66,8 +66,17 @@ for (const path of LEGACY_PATHS) {
   const res = await workerMod.default.fetch(new Request('https://api.bot-wow.com/api/config', { method: 'GET' }), env, {});
   check('/api/config repond toujours 200', res.status === 200, '(status=' + res.status + ')');
   const data = await res.json();
-  check('/api/config annonce toujours 20 EUR', data.priceEur === 20, '(priceEur=' + data.priceEur + ')');
-  check('/api/config annonce le produit unique', data.product === 'bot-wow-lifetime', '(product=' + data.product + ')');
+  // 2026-12-03 : le modele historique « offre unique a 20 EUR » est retire.
+  // /api/config annonce l'offre d'entree reelle (Planner 9,00 EUR) et les
+  // deux offres vendues ; le produit fantome n'est plus expose.
+  check('/api/config annonce le prix d entree reel (9 EUR)',
+    data.priceEur === 9, '(priceEur=' + data.priceEur + ')');
+  check('/api/config n annonce plus le produit fantome bot-wow-lifetime',
+    data.product === 'bot-wow-planner-studio', '(product=' + data.product + ')');
+  check('/api/config expose les deux offres vendues',
+    Array.isArray(data.offers) && data.offers.length === 2 &&
+    data.offers.every((o) => o.amount === 900 || o.amount === 2900),
+    '(offres=' + JSON.stringify(data.offers) + ')');
 }
 
 /* ----- 4. Le prix serveur reste aligne sur le prix affiche ----- */

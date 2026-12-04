@@ -24,9 +24,20 @@
  *      separe decide par le proprietaire le 2026-12-02, non corrige ici ;
  *   3. `docs/` et `legal/` : dossiers verrouilles par la mission. La hauteur
  *      des cibles y est pre-existante et non modifiee ; largeur, texte,
- *      debordement et erreurs de page restent verifies ;
+ *      debordement, erreurs de page ET non-recouvrement restent verifies ;
  *   4. prix affiche `.demo-mobile-offer__price .in` : verrou prix, non corrige ;
  *   5. lien d'evitement visuellement cache (`.skip-link`).
+ *
+ * NON-RECOUVREMENT (regle ajoutee le 2026-12-02)
+ *   Une cible assez grande ne suffit pas : si deux cibles visibles se
+ *   recouvrent, c'est la derniere dessinee qui capte le clic et l'autre devient
+ *   inatteignable. Le correctif V10 (halo `padding:14px 0` sur les liens
+ *   inline) rendait justement le halo plus grand que la ligne : sur une
+ *   phrase qui se replie, ou deux paragraphes accolés, le halo de la ligne N
+ *   recouvrait celui de la ligne N+1 (mesure : 23 a 25px). La mesure se fait
+ *   donc sur les RECTANGLES DE FRAGMENTS (`getClientRects`), jamais sur la
+ *   boite englobante : un lien inline replie sur deux lignes a une bbox qui
+ *   couvre les deux lignes et masquerait un vrai recouvrement.
  */
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
@@ -127,6 +138,86 @@ async function measureTargets(page) {
   });
 }
 
+/** Paires de cibles visibles dont les aires cliquables se recouvrent.
+ *
+ *  Mesure par RECTANGLES DE FRAGMENTS (`getClientRects`) : c'est la seule
+ *  mesure qui voie un recouvrement partiel. `getBoundingClientRect` renvoie
+ *  l'enveloppe de tous les fragments, donc un lien inline replie sur deux
+ *  lignes produit une boite qui couvre les deux lignes — un faux negatif.
+ *
+ *  Exemptions, datees et documentees :
+ *   - `.mbar` (barre d'action mobile, `position:fixed` en bas d'ecran) :
+ *     artefact de defilement mesure le 2026-12-02. `body` porte
+ *     `padding-bottom:84px` qui reserve sa place, donc aucun contenu n'est
+ *     reellement inatteignable ;
+ *   - `.skip-link` : lien d'evitement visuellement cache (meme exclusion que
+ *     `measureTargets`) ;
+ *   - elements non visibles (details fermes, `display:none`, opacite nulle) :
+ *     controles par `checkVisibility`, sinon un `<details>` replie declenche
+ *     un faux positif — cas rencontre le 2026-12-02 sur les FAQ ;
+ *   - imbrication et contenance de fragments : un element dans un autre, ou
+ *     un fragment entierement contenu dans un autre, n'est pas un conflit
+ *     de voisinage ;
+ *   - seuil de 1px : le recouvrement doit etre reel, pas un arrondi.
+ */
+async function measureFragmentConflicts(page) {
+  return page.evaluate(({ selectorFnSource }) => {
+    const selectorOf = eval(selectorFnSource);
+    const isVisible = (el) => {
+      if (typeof el.checkVisibility === 'function') {
+        return el.checkVisibility({
+          contentVisibilityAuto: true,
+          opacityProperty: true,
+          visibilityProperty: true
+        });
+      }
+      const style = getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0;
+    };
+
+    const targets = [];
+    document.querySelectorAll('a,button,[role=button],input,select,textarea,summary').forEach((el) => {
+      if (!isVisible(el)) return;
+      if (el.closest('.skip-link') || el.closest('.mbar')) return;
+      const frags = Array.from(el.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      if (!frags.length) return;
+      targets.push({
+        el,
+        frags,
+        selector: selectorOf(el),
+        text: (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)
+      });
+    });
+
+    const conflicts = [];
+    for (let i = 0; i < targets.length; i++) {
+      for (let j = i + 1; j < targets.length; j++) {
+        const a = targets[i];
+        const b = targets[j];
+        /* Imbrication : un bouton dans un lien n'est pas un conflit. */
+        if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        let worst = 0;
+        for (const ra of a.frags) {
+          for (const rb of b.frags) {
+            const ox = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+            const oy = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+            if (ox <= 1 || oy <= 1) continue;
+            const contained =
+              (ra.left <= rb.left && ra.right >= rb.right && ra.top <= rb.top && ra.bottom >= rb.bottom) ||
+              (rb.left <= ra.left && rb.right >= ra.right && rb.top <= ra.top && rb.bottom >= ra.bottom);
+            if (contained) continue;
+            worst = Math.max(worst, Math.min(ox, oy));
+          }
+        }
+        if (worst > 1) {
+          conflicts.push(`${a.selector} (${a.text}) recouvre ${b.selector} (${b.text}) sur ${Math.round(worst)}px`);
+        }
+      }
+    }
+    return conflicts;
+  }, { selectorFnSource: SELECTOR_FN });
+}
+
 /** Textes visibles dont la police calculee est sous le plancher. */
 async function measureTinyText(page) {
   return page.evaluate(({ priceLockSelector, selectorFnSource }) => {
@@ -225,6 +316,18 @@ async function checkPage(page, pagePath, { enforceHeight }) {
   ).toEqual([]);
 
   await expectNoHorizontalOverflow(page);
+
+  /* 5. Aucune paire de cibles visibles ne se recouvre (regle ajoutee le
+      2026-12-02). Volontairement SANS exemption de dossier verrou : le
+      recouvrement est un defaut d'atteignabilite, et le correctif (halo
+      inline-block) vit dans le CSS partage — `docs/` comme `legal/` en
+      heritent. */
+  const conflicts = await measureFragmentConflicts(page);
+  expect(
+    conflicts,
+    `cibles qui se recouvrent sur /${pagePath} en ${enforceHeight ? 'mobile' : 'desktop'}`
+  ).toEqual([]);
+
   expect(errors, `erreurs de page sur /${pagePath}`).toEqual([]);
 }
 

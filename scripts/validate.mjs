@@ -25,6 +25,46 @@ for (const asset of ["./assets/style.css", "./assets/app.js"]) {
   if (!index.includes(asset)) failures.push(`index missing asset reference: ${asset}`);
 }
 
+// --- Metadonnees sociales : une image reelle, annoncee correctement -------
+// Une carte sociale sans image exploitable (dimensions absentes, fichier
+// manquant ou image trop petite) degrade chaque partage, sans erreur
+// visible au chargement de la page.
+// Controle verrou : og:image + twitter:image pointent le meme fichier, les
+// dimensions 1200x630 sont declarees, et le PNG livre fait vraiment 1200x630.
+const ogImage = index.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+const twitterImage = index.match(/<meta name="twitter:image" content="([^"]+)"/)?.[1];
+if (!ogImage) failures.push("index missing social image: og:image");
+if (!twitterImage) failures.push("index missing social image: twitter:image (Twitter falls back to og:image)");
+if (ogImage && twitterImage && ogImage !== twitterImage) {
+  failures.push("index: twitter:image must point at the same file as og:image");
+}
+if (ogImage) {
+  const meta = (p) => new RegExp(`<meta property="${p}" content="([^"]+)"`).exec(index)?.[1];
+  if (meta("og:image:type") !== "image/png") failures.push("index missing og:image:type image/png");
+  if (meta("og:image:width") !== "1200") failures.push("index missing og:image:width 1200");
+  if (meta("og:image:height") !== "630") failures.push("index missing og:image:height 630");
+  if (!meta("og:image:alt")) failures.push("index missing og:image:alt");
+  const rel = decodeURIComponent(new URL(ogImage).pathname).replace(/^\/+/, "");
+  const file = path.join(root, rel);
+  if (!fs.existsSync(file)) {
+    failures.push(`social image file missing on disk: ${rel}`);
+  } else {
+    const bytes = fs.readFileSync(file);
+    if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+      failures.push(`social image is not a valid PNG: ${rel}`);
+    } else if (bytes.length < 2048 || bytes.readUInt32BE(16) !== 1200 || bytes.readUInt32BE(20) !== 630) {
+      failures.push(`social image must be a 1200x630 PNG: ${rel}`);
+    }
+  }
+}
+
+// --- Description de la page d'accueil : borne SEO -------------------------
+const homeDescription = index.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "";
+if (!homeDescription.trim()) failures.push("index.html : meta description vide");
+if ([...homeDescription].length > 160) {
+  failures.push(`index.html : meta description trop longue (${[...homeDescription].length} > 160)`);
+}
+
 if (!workflow.includes("actions/deploy-pages@v4")) failures.push("Pages deploy action missing");
 if (!workflow.includes("actions/upload-pages-artifact@v3")) failures.push("Pages artifact action missing");
 if (/sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|password\\s*[:=]/i.test(index + app)) {

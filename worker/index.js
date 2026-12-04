@@ -1220,6 +1220,11 @@ __name(jsonResponse2, "jsonResponse");
 
 // src/bitcoin.ts
 var PRODUCT_METADATA_KEY2 = "bot-wow-lifetime";
+// 2026-12-03 : cle produit reelle annoncee par /api/config. L'ancienne
+// (« bot-wow-lifetime », 20 EUR) designait une reservation beta qui n'est
+// plus en vente ; elle induisait en erreur tout consommateur de l'API.
+// Les deux offres vendues sont Planner 900 et Studio 2900 centimes.
+var LIVE_PRODUCT_KEY = "bot-wow-planner-studio";
 var PRICE_EUR = 2e3;
 var PRICE_EUR_STR = "20.00";
 var BITCOIN_CHECKOUT_RATE_LIMIT = { max: 3, windowMs: 3e5 };
@@ -1554,10 +1559,19 @@ function safePaymentLink(value) {
 }
 __name(safePaymentLink, "safePaymentLink");
 async function handleConfigWithBitcoin(env2) {
+  // 2026-12-03 : le modele historique « offre unique bot-wow-lifetime a
+  // 20 EUR » n'est plus vendu. La vitrine vend deux offres, Planner 9,00 EUR
+  // et Studio 29,00 EUR, par liens Stripe LIVE (voir assets/payment-links.js).
+  // /api/config ne doit donc plus annoncer un produit fantome ni un prix
+  // obsolete : les deux champs singuliers heritagees sont realignes sur
+  // l'offre d'entree reelle, et `offers` reste la source de verite (les deux
+  // offres, telles que servies a la vitrine).
+  // Volontairement limite a cette route informative : PRICE_TABLE, le
+  // checkout et le flux Bitcoin ne sont pas touches (gate humain paie-ment).
   return jsonResponse3({
     contactEmail: env2.CONTACT_EMAIL,
-    product: PRODUCT_METADATA_KEY2,
-    priceEur: PRICE_EUR / 100,
+    product: LIVE_PRODUCT_KEY,
+    priceEur: PRICE_TABLE.planner.amount / 100,
     currency: "eur",
     automationForSale: false,
     offers: [

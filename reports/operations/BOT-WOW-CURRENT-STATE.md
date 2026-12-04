@@ -1,4 +1,33 @@
+**Mise à jour 2026-12-02T19:10Z — PR #227 : intégrité du cache PWA et restauration du statut hors ligne.** La branche est synchronisée avec le `main` courant `fca16882` (PR #258 fusionnée). Follow-up : shell CSS/favicon pré-caché, cache strictement allowlisté, API same-origin bypass, caches tiers préservés, statut API objet restauré après reload et copie de confidentialité corrigée. Tests navigateur ajoutés ; CI en attente sur le nouveau HEAD. iOS Safari / Android Chrome non vérifiés. Aucun paiement, backend, Worker ou déploiement.
+
 # BOT-WOW — État courant Factory V3
+
+**État court au 2026-12-02T22:45Z — P0 « chemin de l'argent » : le Worker est PROUVÉ PRÊT PAR EXÉCUTION ; ce qui manque est côté Stripe. PR #265 (code seulement, non fusionnée).**
+
+- CONSTAT : le chemin CLIENT → CHECKOUT STRIPE → PAIEMENT → WEBHOOK → COMMANDE D1 → LICENCE → E-MAIL est désormais prouvé **par exécution** et non plus par lecture de code. `tests/stripe-webhook-proof.test.mjs` importe le Worker `worker/index.js` **tel quel** (jamais modifié) avec une fausse D1 en mémoire reproduisant les contraintes `UNIQUE` de production (`webhook_events.id`, `orders.provider_id`) et refusant bruyamment toute requête SQL inattendue. 21 scénarios, **113 contrôles, exit 0** ; `npm test` complet exit 0 ; CI verte sur la tête `c40484d`.
+- LES DEUX TROUS BOUCHÉS : **signature absente** (400, aucune écriture — aucun test ne l'exerçait) et **double réception simultanée** (200 et 200, exactement 1 commande, 1 licence, 1 e-mail — seul le rejeu séquentiel était testé). Honnêteté : ce second scénario prouve l'entrelacement de deux requêtes du même événement signé et le garde-fou `UNIQUE`, **pas** du parallélisme réel (mock monothread, comme un Worker Cloudflare).
+- GARDE-FOUS CONFIRMÉS PAR EXÉCUTION : signature invalide ou périmée (> 300 s) → 400 **sans aucune écriture** ; montant ou devise incohérents → 400 « Amount mismatch » ; autre produit → 200 ignoré ; impayé → 200 sans livraison ; `STRIPE_WEBHOOK_SECRET` absent → **500 fail-closed** ; erreur D1 → 500 **sans faux succès HTTP**, verrou conservé puis reprise qui aboutit ; erreur Resend → commande et licence **durables**, livraison consignée `pending`, rejeu → **un seul** e-mail au total ; doublon et triple rejeu → une seule livraison ; session incomplète → relecture Stripe si `STRIPE_SECRET_KEY` présent, 500 explicite sinon.
+- COMPORTEMENT VEROUILLÉ QUI MÉRITE UNE DÉCISION PROPRIÉTAIRE (scénario 21) : une session Payment Link **sans** `metadata.price_key` ni libellé produit connu est **ignorée** (200, aucune commande, aucune licence). Le code ne devine pas l'offre. Conséquence : si un Payment Link vivant ne porte pas la métadonnée, un paiement réel peut être encaissé sans créer de commande. **À vérifier dans le dashboard Stripe** : `price_key=planner` sur `plink_1UbIoJRnrMmUAHDtGYXfbz3m` (9,00 €) et `price_key=studio` sur `plink_1UbIoKRnrMmUAHDtQnO7HFRk` (29,00 €).
+- MAILLON MANQUANT — CÔTÉ STRIPE (aucune action locale possible) : 16 `webhook_events` en D1 dont **0 Stripe**, 0 commande Stripe, 0 livraison ; `wrangler tail` connecté depuis 21:35Z à **0 requête entrante** ; le paiement live 9 € du 2026-12-02 reste signalé ouvert et impayé au dashboard. Hypothèses ouvertes, à lever par le propriétaire : (a) paiement jamais réellement confirmé par Stripe ; (b) endpoint webhook absent / désactivé / mal pointé / secret différent ; (c) mode test vs live.
+- ÉCART CONNU : `STRIPE_SECRET_KEY` est toujours absent du Worker déployé. Non bloquant pour le chemin Payment Link (l'événement `checkout.session.completed` porte déjà `amount_total`, `currency` et `payment_status`) ; requis uniquement si la session du webhook est incomplète. `/api/checkout` l'exige mais **aucune page vivante ne l'utilise** (8 pages vendent par lien Stripe direct).
+- STATUTS SÉPARÉS : CODE fait · PUSH fait · CI VALIDÉE (runs `46986207902` et `46986207786`, GitGuardian et Devin Review SUCCESS, PR #265 `MERGEABLE`) · DÉPLOYÉ **non** (interdit #247) · LIVE VÉRIFIÉ **non** (essais sur mock ; les seules preuves de production restent l'endpoint webhook 400 sur signature invalide = vivant, et le 0 événement Stripe en D1) · REVENU **non** (0 commande Stripe ; le paiement live 9 € de l'utilisateur reste à rembourser).
+- BLOCAGE : **oui, propriétaire uniquement** — réponses dashboard Stripe (endpoint ? actif ? tentatives de livraison ? mode live ? session 9 € payée ou non ? métadonnées des Payment Links ?) puis décision rejeu Stripe vs nouveau paiement test, et pose éventuelle de `STRIPE_SECRET_KEY`.
+- INTERDITS RESPECTÉS : aucun prix modifié (9 € / 29 €), aucun secret ni binding touché, aucune écriture D1/R2, aucun e-mail client, aucun paiement, aucun remboursement, aucun déploiement, aucune fusion. Le Worker de production n'a pas été modifié par cette PR.
+- Preuves : https://github.com/aveca/bot-wow/pull/265 · commit `36a6e0a5f239a43cc45b520f96f40136970a8eaa` · merge `c40484d02474a3fa2f37e0f041f355ff2ff2d1ad`.
+
+**Mise a jour 2026-12-02T18:55Z — apex `bot-wow.com` propage et VERIFIE LIVE.** A 18:05Z le front Cloudflare servait encore le stamp `f603946a` (build precedent) alors que GitHub Pages servait deja `b8fceb8c` ; a 18:52Z l'apexe sert `b8fceb8c` (verifie sur `/`, `/buy` et `assets/components.css?v=b8fceb8c` : HTTP 200 avec la regle `p + p > a:only-child{display:inline-block`). Audit COMPLET contre l'apexe : 101 pages x 2 viewports (390x844 mobile, 1440x900 desktop), visibilite reelle, `.mbar` exempte — **0 conflit de cibles, 0 debordement horizontal**. Seules cibles sous le plancher restantes : `demo.html`, `companion.html`, `fr/demo.html` (perimetre simulateur, exemption proprietaire du 2026-12-02 deja encodee dans le spec). Le lot « conflits de zones cliquables » (PR #255) est donc DEPLOYE et LIVE VERIFIE sur l'apexe ; plus aucun blocage.
+
+
+**Etat court au 2026-12-02T18:05Z — lot « cibles tactiles » (PR #253) + lot « conflits de zones cliquables » (PR #255) : les deux TERMINES et publies sur `main`.**
+
+- CORRIGE : PR #253 (commits `1b67f03` + `2943fad`, merge `f604b476`) — 44px mobile / 24px desktop et texte 12px sur les 101 pages ; PR #255 (commit `bd4069b`, merge `9ed75fd`) — le halo du correctif V10 recouvrait le lien voisin de 23 a 25px des qu'une phrase se repliait (32 pages/101 en conflit reel, parcours de paiement en tete) ; cause racine unique : un lien inline garde la hauteur de sa ligne alors que son halo fait 28px ; correctif CSS seul `display:inline-block;max-width:100%` sur `p a:not(:only-child)` + `.callout a`, `p + p > a:only-child`, `.foot-bottom a`, `a.card`. Aucun prix, checkout, secret ; `legal/` et `docs/` intacts (apparence via la CSS partagee seulement).
+- TESTE : `tests/e2e/tap-targets.spec.mjs` — regle de non-recouvrement ajoutee (rectangles de fragments `getClientRects`, elements visibles, exemptions datees `.mbar`/`.skip-link`, aucune exemption de dossier verrou) ; preuve red/green faite. Locaux sur `bd4069b` : tap-targets 203/203, suite complete 711 passed / 203 skipped, `npm test` exit 0, `npm run validate` exit 0.
+- CI VALIDEE : sur `bd4069b`, `validate` success (run `46932830520`) et `ui-quality` success (run `46932832232`) — dispatch manuel GitHub, les evenements push/PR n'ayant pas ete delivres ce jour-la pour aucune branche du depot.
+- DEPLOYE : GitHub Pages, merge `9ed75fd`, run `46933380643` success, stamp `b8fceb8c` servi sur https://aveca.github.io/bot-wow/ (deployment GitHub cree 2026-12-02T17:27:39Z).
+- LIVE VERIFIE : sur l'origine deployee uniquement. Audit de non-recouvrement (parcours de paiement : `buy` des 8 locales, cancel/thanks, refund, compare, index, faq, docs) x 2 viewports : 0 conflit ; aucun debordement horizontal.
+- NON VERIFIE / BLOCAGE residue : l'apexe https://bot-wow.com/ servait encore le stamp `f603946a` a 17:47Z (HTML et CSS), 25 minutes apres le merge et 20 minutes apres le deploiement GitHub Pages reussi — front Cloudflare en retard de deploiement. Aucun acces API Cloudflare dans cette session : ni verification live de l'apexe, ni action de deploiement de ma part. A traiter cote Cloudflare (projet Pages branche `main` a reconstruire), puis re-verifier l'apexe avec le meme audit 0 conflit.
+- Prochaine action : faire pointer / reconstruire le deploiement Cloudflare de `bot-wow.com` sur `main` (`9ed75fd`), verifier le stamp `b8fceb8c` et l'audit 0 conflit sur l'apexe. Residus secondaires (lots separes) : hauteur des cibles `docs/`/`legal/` (dossiers verrouilles), simulateur `demo`/`companion`/`modules`, `.langs a` 31px en desktop (minimum 24px respecte).
+
 
 **État court au 2026-11-11T17:10Z — PR #195 : correction CI à la racine.** `validate` et `ui-quality` échouaient sur **la même** assertion de `tests/agent-state-locks.test.mjs` : la section 6 lisait `Date.now()` et exigeait `legacyConflicts >= 5`, seuil codé en dur égal au nombre de verrous actifs **du jour**. La libération des 6 verrous expirés (`41516ae`) a fait tomber ce nombre à 1 : c'est le test qui a cassé, pas le code de production. Correction : `2c5cc166a524efe2b492c092bd9ee815a32bb4a0` sur `factory/corrections-20261111` — instant de référence figé (`NOW`), scénario construit sur une ligne **réelle** de `agents/locks.md` normalisée en verrou actif, invariant « au moins un faux positif » au lieu d'un compte codé en dur, + garde-fou anti-récurrence (section 8). Contrôles 36 → 43. Preuve : ancien test **FAIL 3/3** et nouveau test **PASS 3/3** sur 3 états de `agents/locks.md` (état réel / tous verrous libérés / `p0-payment-prep` expiré — la bombe à retardement du 2026-11-12) ; mutations `Date.now()` et seuil `>= 5` détectées. Aucun contrôle désactivé, aucun autre test touché, aucun code de production modifié ; aucun prix, checkout, secret, binding, déploiement ni suppression de donnée. PR #195 **ouverte, non mergée**. **CI VALIDÉE** sur le SHA exact `9f94ffa39d865530b1ed488c35a3638ac2c6e022` : `validate` success (run `43065917581`), `ui-quality` success (run `43065917655`), `package-candidate` pass, GitGuardian pass. Preuve et note anti-récurrence : https://github.com/aveca/bot-wow/pull/195#issuecomment-6802518356. **Prochaine action :** revue propriétaire de la PR #195 — ne pas merger.
 
@@ -4086,18 +4115,89 @@ Retrait de la section formulaire email signup + son `<script>` inline des 8 fich
 
 Checkout public fermé ; vente en attente des trois décisions (textes juridiques, provenance R2, profil Mollie dédié). PR #90 reste le seul correctif de credential Mollie. PR #209 reste ouverte, en attente de revue PR / décision propriétaire sur le déploiement.
 
+# 2026-12-03 — Mission #271 `BOTWOW-TELEMETRY-WORKER-20261202-ABANDON` : double envoi corrigé, contrat de test livré (PR #277 fusionnée), Worker NON déployé
+
+## Mission et périmètre
+
+Issue #271 : rendre la collecte de `checkout_abandoned` fonctionnelle, avec preuves de tests et de déploiement, sans toucher au système financier. Interdits respectés : aucun déploiement du Worker `botwow-telemetry` (human gate explicite), aucun secret/binding/credential modifié, aucun accès à `botwow-api`, checkout, Stripe, Mollie, prix, licences, délivrance, D1, R2, aucun paiement ni e-mail, **aucun POST de test en production**.
+
+## Statuts séparés (CODE → COMMIT → PUSH → PR → CI → MERGE → DEPLOY → LIVE → REVENUE)
+
+| Étape | Statut | Preuve |
+|---|---|---|
+| CODE | CORRIGÉ | `assets/analytics.js` : tampon vidé après l'envoi immédiat (`buffer.length = 0`) |
+| COMMIT | FAIT | `013843b` (correctif + test + stamps), `6eaeecb` (verrou + rapport) |
+| PUSH | FAIT | branche `p1/telemetry-worker-abandon-20261203` = `6eaeecb414770858a8aaabdef3dd9b3b5606e4ee` |
+| PR | FUSIONNÉE | https://github.com/aveca/bot-wow/pull/277 |
+| CI | VALIDÉE | PR : `validate` `47141047683`, `ui-quality` `47141048507`, `package-candidate`, GitGuardian — tous verts ; push merge `Validate Bot-Wow` `47141937760` success |
+| MERGE | FAIT | `f8efc3fae7ceae723e92d5aff6180ef1c0fe6fb6` (2026-12-03T15:43:12Z) |
+| DEPLOY | PAGES UNIQUEMENT | run `47141937271` success sur `f8efc3f` |
+| LIVE | VÉRIFIÉ | sondes GET ci-dessous |
+| REVENUE | AUCUN | aucune vente, aucun événement analytique présenté comme une vente |
+
+## Cause de l'écart source/production — démontrée, pas supposée
+
+L'écart sur `checkout_abandoned` est un **écart de publication**, pas un défaut du collecteur :
+
+- Worker LIVE = version #6 du 2026-10-25 (`bc13f3bc-0851-4eea-be8b-39053696b65f`, déploiement `34e5215a-e433-4bf8-99d5-9b728a4243cf`), publiée **avant** l'ajout de l'événement (PR #270).
+- Aucun workflow CI ne déploie `botwow-telemetry` : publication manuelle uniquement (`wrangler deploy -c telemetry-worker/wrangler.toml`).
+- Source intacte et complète : blob `53ff03279a51bb82ef12126b7fbaec2f4b117e1a`, `checkout_abandoned` présent ligne 46 de `EVENT_SPEC`. → **code source non réécrit**, conformément à la consigne.
+
+## Défaut réel découvert et corrigé (cause racine prouvée)
+
+`assets/analytics.js` émettait **chaque événement deux fois** : `track()` envoyait immédiatement (`send(payload)`) sans vider le tampon, donc `botwowTrackFlush()` au `pagehide` renvoyait toute la session ; la table D1 `events` n'a aucune contrainte d'unicité. Conséquence : **toutes les métriques d'entonnoir étaient gonflées ×2**, `checkout_abandoned` inclus.
+
+Preuve par sonde en sandbox DOM (hors dépôt, `navigator.sendBeacon` capturé) : session `page_view + checkout_requested + pagehide` = **6 émissions avant, 3 après** correction. Correctif minimal : une ligne + commentaire, aucune autre ligne modifiée.
+
+## Tests
+
+- Nouveau `tests/telemetry-checkout-abandoned-contract.test.mjs` — 70 contrôles, sans réseau ni production, collecteur importé avec D1 simulée + client exécuté en sandbox DOM :
+  - **Serveur (A1–A10)** : abandon valide accepté (202, colonnes correctes) ; abandon incomplet accepté avec `step=unknown` ; étape mal formée REFUSÉE (400, aucune écriture, 4 cas) ; événement inconnu refusé ; conversions navigateur (`payment_confirmed`, `delivery_sent`, …) REFUSÉES ; PII ignorées par liste fermée ; charge malformée / méthode / `content-type` ; limitation de débit ; déduplication prouvée CLIENT (2 POST identiques = 2 lignes).
+  - **Client (B1–B6)** : abandon = un seul événement portant l'étape du CTA ; fermeture normale sans abandon ; double `pagehide` sans réémission ; seul `pagehide` écouté ; paiement confirmé = événement serveur refusé depuis le navigateur ; unicité d'émission.
+- Câblé dans `package.json` (`test` + `test:telemetry`) ; garde-fou `tests/test-wiring-coverage.test.mjs` exit 0.
+- Local Windows : `npm test` exit 0 ; `npm run validate` exit 0 (`BOT-WOW validation PASS`) ; `node scripts/check-agent-state.mjs` `AGENT STATE : OK` ; `git diff --check` exit 0 ; 9 suites ciblées exit 0.
+- Stamp d'assets régénéré par la procédure du dépôt (`node scripts/versionne-assets.mjs`) : `7a683337` → `625a9dcd`, 106 fichiers, diff vérifié purement mécanique (seules les URL `?v=`).
+
+## LIVE vérifié (2026-12-03, après Pages `47141937271`)
+
+- `GET https://bot-wow.com/assets/analytics.js` → HTTP 200 : contient `buffer.length = 0`, ne contient plus `buffer.push(payload)`, contient toujours `checkout_abandoned`.
+- `/` et `/buy` → HTTP 200, stamps servis `625a9dcd` ; `analytics.js` importé par `app.js` et `demo.js` sous ce stamp.
+- Note : le run Pages du merge #276 (autre agent) avait échoué à l'étape `deploy-pages` (run `47138373596`) — incident transitoire d'infrastructure GitHub, sans lien avec cette mission ; le run suivant est passé.
+
+## Blocages restants (statuts distincts, non fermés par cette mission)
+
+- **Worker `botwow-telemetry` NON DÉPLOYÉ** — human gate explicite maintenu (interdiction #247, décision propriétaire, `agents/blockers.md` `B-telemetry-deploy`). Tant que la version #6 reste LIVE, `/api/track` refuse `checkout_abandoned` (400 `invalid_event`). Plan de publication complet livré, NON exécuté : `reports/operations/2026-12-03-telemetry-worker-publication-plan.md` (commande exacte, version précédente #6, rollback `wrangler rollback bc13f3bc-0851-4eea-be8b-39053696b65f`, vérifications post-déploiement dont POST de test marqué, critères de succès et de retour arrière).
+- **Données historiques D1 dupliquées** : les lignes déjà stockées avant le correctif restent doublées — toute statistique passée doit être divisée par deux ou recalculée.
+- **Surcompte résiduel connu de `checkout_abandoned`** (non corrigé, hors périmètre) : paiement sur domaine externe (`pagehide` émis avant le paiement) et changement d'onglet mobile. Seul l'événement serveur `payment_confirmed` distingue un paiement réel d'un abandon.
+
+## Non vérifié
+
+- Acceptation de `checkout_abandoned` par `/api/track` en production : aucune sonde POST en production dans cette mission (interdiction respectée) ; déduit de la version mesurée (#6), pas revérifié en direct.
+- Impact exact du double envoi sur les données historiques (recalcul D1 non effectué).
+- Chaîne Stripe P0 antérieure (0 webhook, `STRIPE_SECRET_KEY` absent, paiement 9 € à rembourser) : hors périmètre, non traitée. Métadonnées `price_key` des Payment Links : décision propriétaire, hors périmètre.
+
+## Prochaine action (une seule)
+
+Publier le Worker `botwow-telemetry` après décision explicite du propriétaire (ACK + tests du collecteur + plan de rollback déjà disponibles), puis vérifier en production qu'un `checkout_abandoned` marqué `test=1` est accepté (202) et que la ligne D1 est unique.
+
+## Verrou
+
+`agents/locks.md` : ligne `20261203-telemetry-worker-abandon` / scope `telemetry-worker,assets/analytics.js`, passée **done** (expiration 2026-12-06). Journaux partagés mis à jour : `agents/tasks.md`, `agents/test-results.md`, `agents/deployments.md`, `PROJECT_STATE.md`. Rapport publié sur #271.
+
 ---
 
 # 2026-12-02 — PR #245 : exclusion des artefacts locaux des assets Worker
 
 **Défaut directement revalidé sur main :** wrangler.toml définit [assets] directory = "./", donc la racine du dépôt est la source d'assets. Le fichier .assetsignore de main (blob 9584035c69f52266553fb84f9a72bada732cfb2c) exclut dist/ mais pas .git/ ni .wrangler/.
 
-**Correctif existant poursuivi, sans branche concurrente :** PR #245, branche factory/job-cl-e654992da3a3aa83-1. Elle ajoute .git/ et .wrangler/ sans BOM, un test de régression de six assertions et l'appel du test dans npm test. L'ancien HEAD 411b450443121559ece7a60ea330934679cb1136 avait Validate et UI quality SUCCESS, mais reposait sur affbc2e et était 7 commits derrière main.
+**Correctif existant poursuivi, sans branche concurrente :** PR #245, branche factory/job-cl-e654992da3a3aa83-1. Elle ajoute .git/ et .wrangler/ sans BOM, un test de régression de six assertions et l'appel du test dans npm test.
 
-**Synchronisation :** PR #245 mise à jour par un merge commit non destructif dont les parents sont l'ancien HEAD et main f604b476f27d8f77fe2855748fe5be5ddec53c7c. Le diff applicatif reste limité à .assetsignore, tests/assets-ignore.test.mjs et package.json ; les registres d'état sont ajoutés pour le suivi. Aucun force-push.
+**Synchronisation :** PR #245 mise à jour par un merge commit non destructif de `origin/main` `f3c099d` (aucun force-push). Le diff applicatif reste limité à .assetsignore, tests/assets-ignore.test.mjs et package.json ; 6 conflits documentaires résolus sans perte (preuve outillée contre les stages git : 0 ligne perdue, 0 marqueur restant).
 
-**Validation locale requise :** issue #254 demande un dry-run Wrangler uniquement, sans upload ni déploiement, ainsi que les tests sur le nouveau HEAD. Aucun ACK de runner ni résultat Windows/CLI local n'est encore vérifié.
+**Validation locale réelle (issue #254) :** dry-run Wrangler exécuté sur le HEAD synchronisé — `wrangler deploy --dry-run` exit 0 (`Read 2006 files`, `Total Upload: 141.41 KiB / gzip: 36.49 KiB`, `--dry-run: exiting now.`) ; `WRANGLER_LOG=debug` montre `Ignoring asset: .wrangler\tmp\...`. Tests réels : `git diff --check` 0, `node tests/assets-ignore.test.mjs` 0, `npm run validate` 0, `npm test` 0. Aucune installation de dépendance (versions locales déjà conformes aux déclarations).
 
-**Garde-fous :** aucun Worker, Pages, secret, binding, checkout, prix, paiement, D1, R2, DNS ou déploiement modifié.
+**Exclusion de `.git/` prouvée par expérience contrôlée hors dépôt :** dans le worktree lié, `.git` est un fichier de 68 octets, donc la règle `/.git/` (dossier) n'a rien à exclure ; deux répertoires identiques contenant un vrai `.git/` (pack 30 Mio) et `.wrangler/`, ne différant que par `.assetsignore` : PR #245 -> exit 0 `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; ancien `.assetsignore` de main -> exit 1 `ERROR Asset too large ... 30 MiB`.
 
-**Prochaine action :** obtenir la preuve réelle du dry-run Wrangler sur le nouveau HEAD, puis revue propriétaire de PR #245.
+**Garde-fous :** aucun Worker, Pages, secret, binding, checkout, prix, paiement, D1, R2, DNS ou déploiement modifié ; `wrangler.toml`, `worker/index.js`, `telemetry-worker/index.js`, `migrations/`, `assets/payment-links.js` octet pour octet identiques à `main`.
+
+**Prochaine action :** revue propriétaire de PR #245, puis fusion ; vérification CI sur le SHA poussé publiée sur l'issue #254.

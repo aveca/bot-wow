@@ -98,9 +98,18 @@ console.log('=== CARTE DES ROUTES API (sandbox, aucun paiement) ===');
 {
   const res = await call('/api/config');
   const body = await res.json();
-  check('GET /api/config expose le produit et le prix historique 20 EUR',
-    res.status === 200 && body.product === 'bot-wow-lifetime' && body.priceEur === 20 && body.currency === 'eur',
+  // 2026-12-03 : /api/config ne doit plus annoncer le produit fantome
+  // « bot-wow-lifetime » ni le prix obsolete 20 EUR (reservation beta
+  // retiree). Il expose l'offre d'entree reelle (Planner 9,00 EUR) et les
+  // deux offres vendues. Voir tests/api-config-live-offers.test.mjs.
+  check('GET /api/config annonce l offre reelle, pas le produit fantome 20 EUR',
+    res.status === 200 && body.product === 'bot-wow-planner-studio' && body.priceEur === 9 && body.currency === 'eur',
     `(${JSON.stringify(body)})`);
+  check('GET /api/configliste les deux offres vendues (Planner 9, Studio 29)',
+    Array.isArray(body.offers) && body.offers.length === 2 &&
+    body.offers[0].priceKey === 'planner' && body.offers[0].amount === 900 &&
+    body.offers[1].priceKey === 'studio' && body.offers[1].amount === 2900,
+    `(${JSON.stringify(body.offers)})`);
 }
 {
   const res = await call('/api/config', 'HEAD');
