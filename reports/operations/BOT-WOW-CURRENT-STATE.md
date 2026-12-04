@@ -4354,4 +4354,4 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 
 ## Prochaine action (une seule)
 Revue proprietaire de PR #249 puis fusion. Aucun deploiement, aucun secret, aucun binding, aucune donnee financiere a toucher au prealable. Defaut de fond restant pour son proprietaire : les 7 caracteres de controle dans le `agents/locks.md` de la PR #292.
-
+**Liens de preuve publies (2026-12-04) :** rapport de mission sur https://github.com/aveca/bot-wow/issues/291#issuecomment-7414100575 — preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/249#issuecomment-7414101098 — CI 2/2 SUCCESS sur `1a451f1` (`47348802904`, `47348802897`) et sur `b66a23d` (`47351216693`, `47351216705`) — PR #249 `MERGEABLE / CLEAN`, NON FUSIONNEE.
