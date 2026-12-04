@@ -4217,3 +4217,7 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 **Statuts séparés :** CORRIGÉ · TESTÉ · CI VALIDÉE · NON DÉPLOYÉ (aucun déploiement dans cette mission) · PR OUVERTE, en attente de revue propriétaire.
 
 **Prochaine action (une seule) :** revue propriétaire de PR #245, puis fusion. Aucun secret, binding, D1, R2, DNS, paiement ou prix touché.
+
+---
+
+**Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.

@@ -569,3 +569,7 @@ Correction ciblée sur la branche existante : shell complet (HTML, manifeste, ic
 - Contrôles locaux réels exit 0 : `git diff --check`, `node tests/assets-ignore.test.mjs` (6/6), `npm run validate`, `npm test` (62 blocs, `ASSETS IGNORE : OK`) ; aucune installation de dépendance.
 - CI verte sur le SHA poussé : `validate` `47246324271`, `ui-quality` `47246324510`, `package-candidate`, GitGuardian — tous SUCCESS ; PR #245 `mergeable=true`, `mergeable_state=clean`, 4 ahead / 0 behind.
 - Prochaine action unique : revue propriétaire de PR #245, puis fusion. Aucun déploiement, aucun secret, binding, D1, R2 ou DNS touché.
+
+---
+
+**Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
