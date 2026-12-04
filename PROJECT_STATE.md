@@ -573,3 +573,14 @@ Correction ciblée sur la branche existante : shell complet (HTML, manifeste, ic
 ---
 
 **Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
+
+---
+
+**Ajout 2026-12-04 — PR #245 FUSIONNÉE (revue propriétaire, issue #254).**
+
+- **FUSION PROPRIÉTAIRE 2026-12-04T03:12:27Z** : PR #245 fusionnée (méthode du dépôt : merge commit), merge commit `7343a8242e8a70c8228dd7703a6088b85379a382` (parents `f3c099d2b0f53ce0fe323aa37b45d5bb2347339b` + `f76e3e2e58404256bbed5510275fcf23533a25f1`), diff de 8 fichiers (+129 / −1).
+- Revue du diff final sur `f76e3e2` : `.assetsignore` sans BOM (`64 69 73`), règles `.git/` et `.wrangler/` présentes, test de régression `tests/assets-ignore.test.mjs` (6 assertions) câblé dans `npm test`, diff limité à `.assetsignore`, registres, `package.json` (chaîne `test`) et le nouveau test — **aucun** fichier financier ou Worker (`worker/`, `payments/`, `checkout/`, `migrations/`, `wrangler.toml`, `assets/`, `buy.html`, `_redirects`, `_headers`) dans le diff.
+- CI POST-FUSION sur `7343a824` : `Validate Bot-Wow` run `47257424767` SUCCESS (checks `validate` + `package-candidate`) ; `Deploy Bot-Wow to GitHub Pages` run `47257425221` SUCCESS (GitHub Pages deployment `8275562280`) ; check `Cloudflare Pages` `22af6516-5fb6-4cfd-8b80-f908c60aea2e` SUCCESS (« Deployed successfully », latest commit `7343a82`).
+- LIVE VÉRIFIÉ par sondes réelles en lecture seule : `https://bot-wow.com/` HTTP 200 (server `cloudflare`) et `https://aveca.github.io/bot-wow/` HTTP 200, stamp des assets `625a9dcd` **inchangé** (contenu de site identique au déploiement précédent) ; `/health` HTTP 200 `{"status":"ok","version":"1.0.0"}`.
+- AUCUN WORKER DÉPLOYÉ : aucun workflow ne déploie `botwow-api`/`botwow-telemetry` et cette mission n a lancé aucun `wrangler deploy` (dry-run uniquement, issue #254) ; la version Worker en service n a pas changé et n a pas été revérifiée dans ce cycle.
+- Prochaine action unique : validation sur appareils réels iOS/Android (hors périmètre de cette mission, NON VÉRIFIÉ). Blocages ouverts inchangés : Worker `botwow-telemetry` non déployé (#247), `checkout_abandoned` 400 `invalid_event`, webhook Stripe signé absent (404), `/api/config` sert encore `bot-wow-lifetime` 20 EUR.
