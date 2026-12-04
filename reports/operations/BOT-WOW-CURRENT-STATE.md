@@ -4201,3 +4201,19 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 **Garde-fous :** aucun Worker, Pages, secret, binding, checkout, prix, paiement, D1, R2, DNS ou déploiement modifié ; `wrangler.toml`, `worker/index.js`, `telemetry-worker/index.js`, `migrations/`, `assets/payment-links.js` octet pour octet identiques à `main`.
 
 **Prochaine action :** revue propriétaire de PR #245, puis fusion ; vérification CI sur le SHA poussé publiée sur l'issue #254.
+
+---
+
+# 2026-12-04 — Validation `BOTWOW-ASSETS-IGNORE-20261202-DRYRUN` : dry-run Wrangler réel, CI verte, PR #245 prête pour revue propriétaire
+
+**Livrable :** issue #254 (validation runtime en lecture seule). Branche `factory/job-cl-e654992da3a3aa83-1` synchronisée sur `main` `f3c099d` par merge sans force-push `42efbef5bcfe479158cf8a30191cb5c3c982b772` (parents `7217155` + `f3c099d`) ; diff applicatif limité à `.assetsignore`, `tests/assets-ignore.test.mjs` et `package.json`, registres documentaires à jour.
+
+**Preuves réelles (toutes exit 0) :** `git diff --check` ; `node tests/assets-ignore.test.mjs` (6/6, dont `.git/` et `.wrangler/`, aucun BOM) ; `npm run validate` ; `npm test` (62 blocs) ; `wrangler deploy --dry-run` — `Read 698 files`, `Total Upload: 141.41 KiB / gzip: 36.49 KiB`, `--dry-run: exiting now.`, aucun upload ni appel API. `WRANGLER_LOG=debug` : `Ignoring asset: .wrangler\tmp\...`.
+
+**Exclusion d'un vrai dossier `.git/` prouvée hors dépôt** (dans le worktree lié, `.git` est un fichier de 68 octets et la règle `/.git/` ne s'applique qu'aux dossiers) : deux répertoires identiques contenant un `.git/` réel (pack 30 Mio) et `.wrangler/`, ne différant que par `.assetsignore` — PR #245 → exit 0 `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; ancien `.assetsignore` de `main` → exit 1 `ERROR Asset too large ... 30 MiB`.
+
+**CI sur le SHA poussé :** Validate Bot-Wow `47246324271` SUCCESS (checks `validate` + `package-candidate`), UI quality and visual evidence `47246324510` SUCCESS, GitGuardian Security Checks SUCCESS. PR #245 : `mergeable=true`, `mergeable_state=clean`, 4 ahead / 0 behind.
+
+**Statuts séparés :** CORRIGÉ · TESTÉ · CI VALIDÉE · NON DÉPLOYÉ (aucun déploiement dans cette mission) · PR OUVERTE, en attente de revue propriétaire.
+
+**Prochaine action (une seule) :** revue propriétaire de PR #245, puis fusion. Aucun secret, binding, D1, R2, DNS, paiement ou prix touché.

@@ -559,3 +559,13 @@ Correction ciblée sur la branche existante : shell complet (HTML, manifeste, ic
 - Exclusion `.git/` et `.wrangler/` prouvée : `WRANGLER_LOG=debug` produit `Ignoring asset: .wrangler\tmp\...` et `Ignoring asset: .wrangler\state\state.bin` ; dans le worktree lié `.git` est un fichier de 68 octets (la règle `/.git/` ne s'applique qu'aux dossiers), d'où une expérience contrôlée HORS dépôt : deux répertoires identiques contenant un vrai `.git/` (pack de 30 Mio) et `.wrangler/`, ne différant que par `.assetsignore` — version PR #245 → exit 0 avec `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; ancien `.assetsignore` de main (blob `9584035c`) → exit 1 `ERROR Asset too large ... 30 MiB`, défaut d'origine reproduit puis corrigé.
 - Aucun déploiement, upload, secret/binding, paiement, mutation D1/R2 ou changement Worker/Pages. Aucun `wrangler` lancé sans `--dry-run`.
 - Prochaine action : revue propriétaire de PR #245, puis fusion ; la vérification CI sur le SHA poussé est publiée sur l'issue #254.
+
+---
+
+**Ajout 2026-12-04 — CLÔTURE de la validation `BOTWOW-ASSETS-IGNORE-20261202-DRYRUN` (issue #254, PR #245).** Branche poussée en fast-forward, sans force-push : merge `42efbef5bcfe479158cf8a30191cb5c3c982b772` (parents `7217155` + `f3c099d`), diff de 8 fichiers (+93 / -1).
+
+- Dry-run Wrangler réel sur ce HEAD : `wrangler deploy --dry-run` exit 0 — `Read 698 files`, `Total Upload: 141.41 KiB / gzip: 36.49 KiB`, `--dry-run: exiting now.` ; `WRANGLER_LOG=debug` produit `Ignoring asset: .wrangler\tmp\...`.
+- Exclusion d'un vrai dossier `.git/` prouvée hors dépôt : répertoire A (`.assetsignore` de PR #245) exit 0 avec `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; répertoire B (ancien `.assetsignore` de `main`, blob `9584035c`) exit 1 `ERROR Asset too large ... 30 MiB`.
+- Contrôles locaux réels exit 0 : `git diff --check`, `node tests/assets-ignore.test.mjs` (6/6), `npm run validate`, `npm test` (62 blocs, `ASSETS IGNORE : OK`) ; aucune installation de dépendance.
+- CI verte sur le SHA poussé : `validate` `47246324271`, `ui-quality` `47246324510`, `package-candidate`, GitGuardian — tous SUCCESS ; PR #245 `mergeable=true`, `mergeable_state=clean`, 4 ahead / 0 behind.
+- Prochaine action unique : revue propriétaire de PR #245, puis fusion. Aucun déploiement, aucun secret, binding, D1, R2 ou DNS touché.
