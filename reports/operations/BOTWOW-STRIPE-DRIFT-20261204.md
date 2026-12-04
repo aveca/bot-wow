@@ -3,7 +3,8 @@
 **Date du rapport :** 2026-12-04T05:15Z
 **Issue :** https://github.com/aveca/bot-wow/issues/247 (réutilisée, périmètre identique — `BOTWOW-STRIPE-FULFILLMENT-AUDIT-20261201-P0` ; aucune nouvelle issue créée)
 **ACK :** publié à l'ouverture sur #247 (`issuecomment-7401454558`)
-**Branche :** `docs/stripe-drift-20261204` (base `origin/main` `22d02fc88de4bb1b8d9669c0bd6fadfbb2949379`)
+**Branche :** `docs/stripe-drift-20261204` (base `origin/main` `22d02fc88de4bb1b8d9669c0bd6fadfbb2949379`), commit de clôture `a0882f1bf92a551e5f65b1603f7479b1447f5018`
+**PR documentaire :** https://github.com/aveca/bot-wow/pull/290 (ouverte, **non fusionnée** — aucune fusion automatique)
 **Verrou :** `20261204-stripe-drift` dans `agents/locks.md` (commit `fb6a64e`)
 **Nature :** diagnostic **LECTURE SEULE**. Aucun déploiement, aucun merge, aucune écriture D1/R2, aucun secret/binding modifié, aucun POST en production, aucun paiement, aucun e-mail.
 
@@ -13,7 +14,7 @@
 |---|---|
 | CODE applicatif modifié | **NON** (aucun fichier de code touché ; seuls documents créés) |
 | TESTÉ (local) | **OUI** — 6 suites vertes, `wrangler deploy --dry-run` exit 0 (build seulement) |
-| CI | voir PR documentaire (déclenchée sur le SHA poussé, aucun déploiement Worker) |
+| CI | **OUI — 4/4 SUCCESS sur `a0882f1bf92a551e5f65b1603f7479b1447f5018`** (`validate` [run 47274507633](https://github.com/aveca/bot-wow/actions/runs/47274507633), `ui-quality` [run 47274507575](https://github.com/aveca/bot-wow/actions/runs/47274507575), `package-candidate`, `GitGuardian Security Checks`) ; PR **#290** ouverte, `mergeable=MERGEABLE`, `mergeState=CLEAN`, **non fusionnée** (décision propriétaire) |
 | DÉPLOYÉ | **NON** — aucune commande `wrangler deploy` (dry-run uniquement) |
 | LIVE VÉRIFIÉ | **PARTIEL** — sondes GET + métadonnées Cloudflare lues en direct ; bundle déployé non extractible (405), POST de test interdits |
 | REVENU | **AUCUN** — 0 paiement Stripe confirmé en base ; rien présenté comme un revenu |
