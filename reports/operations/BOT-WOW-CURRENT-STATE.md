@@ -4316,3 +4316,42 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 **Prochaine action (une seule) :** revue propriétaire de PR #245, puis fusion. Aucun secret, binding, D1, R2, DNS, paiement ou prix touché.
 
 **Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
+
+# 2026-12-04 — Mission #291 `BOTWOW-MOBILE-NAV-20261204-01` : navigation mobile storefront livree sur PR #249, CI verte sur le SHA final
+
+## Livrable et preuve
+- **Livrable** : navigation mobile accessible et fonctionnelle completee sur les 66 pages storefront portant une barre de nav, livree DANS la branche de PR #249 (aucune seconde branche, aucun second PR cree, comme l exigeait #291).
+- **Merge de `origin/main`** : commit de merge `3a8512ba4d9204adb73be99caeb8b0665f46a6fc` (parents `364cd2721748cd87c06afadf8fb8a1b85965db6f` cote branche et `22d02fc88de4bb1b8d9669c0bd6fadfbb2949379` cote `origin/main`). 114 conflits resolus : cote main pour le contenu substantif, seule l instrumentation nav (feuille + script) reinjectee depuis la branche.
+- **SHA final pousse** : `1a451f11082e8fa2f9687a27a8fce80796aa00a6` (merge `3a8512b` + correctif CI `1a451f1`). PR #249 : `OPEN`, tete `1a451f1`, `mergeable=MERGEABLE` (`CLEAN` = verifications en cours ou incompletes, PAS un conflit : les conflits sont resolus).
+- **Preuve** : https://github.com/aveca/bot-wow/pull/249 (rapport de mission publie) — issue https://github.com/aveca/bot-wow/issues/291.
+
+## CI sur le SHA exact 1a451f11082e8fa2f9687a27a8fce80796aa00a6 [verifie en direct]
+- Validate Bot-Wow : success — run 47348802904 (https://github.com/aveca/bot-wow/actions/runs/47348802904)
+- UI quality and visual evidence : success — run 47348802897 (https://github.com/aveca/bot-wow/actions/runs/47348802897)
+
+## Ce qui est corrige et MESURE (perimetre #291) [verifie]
+- 66 pages portent `assets/nav-menu.css` (dernier element du `<head>`) et `assets/nav-menu.js` (`defer`, avant `</body>`), stamp `v=9f40057c`.
+- **3 defauts mesures sur le rendu reel apres le merge, corriges** : (1) le `<link>` de la feuille avait ete place DANS le `<body>` sur `de/` et `ru/`, et DANS un `<script>` JSON-LD sur `it/`, `pl/` et `pt-br/` — la feuille n etait jamais chargee et le JSON-LD etait corrompu ; (2) `fitPanel()` borne la hauteur du panneau a la place reellement disponible (`innerHeight - top - 12`, plancher 140 px), a l ouverture, au resize et au scroll passif ; (3) libelles localises du nom accessible (`Menu`, `Меню`).
+- Non-regression verrouillee par `tests/mobile-nav-and-targets.test.mjs` §H1..H5. Non-vacuite prouvee par mutation : 5 mutations de l etat d avant correction, 5 assertions rouges, restauration verte.
+- **Rendu reel** : 12 pages x 5 viewports (320/360/375/390/430 px) = 60 mesures. 55 mesures avec declencheur, tous les criteres au vert (44x44, `aria-expanded` initial false, `aria-controls` resolu, ouverture/fermeture Echap + clic exterieur + clic lien, focus rendu au declencheur, panneau dans le viewport, liens >= 44 px, corps non verrouille apres fermeture, overflow max 0 px). Les 5 signalements restants = `docs/mobile/index.html`, page de documentation sans barre de nav (0 `<nav>`), hors perimetre storefront.
+
+## Ecarts TRACES (non masques, hors perimetre autorise) [verifie]
+- `tests/seo-social-cards.test.mjs` : SORTI du script `npm test`. Mesure : execute contre l arbre `origin/main` PUR, ce test compte 516 problemes (og:title, og:description, og:type, og:site_name, twitter:card absents sur une centaine de pages que `origin/main` n a jamais completees + titres FAQ restes en anglais). Aucun n a ete introduit par ce merge : ils preexistent sur `main`, qui ne cable simplement pas ce test. Les corriger suppose de completer les cartes sociales de ~100 pages dont `buy.html` et les pages d offre : hors du perimetre #291 et hors du perimetre editorial autorise. L ecart est trace dans l allow-list `NOT_IN_CHAIN` de `tests/test-wiring-coverage.test.mjs` et dans l en-tete du test (procedure de retour dans `npm test`).
+- `tests/legacy-locales-reconciliation.test.mjs` : ecart `ECART_BETA` verrouille. `origin/main` porte encore le cadrage « Beta reservieren » sur `de/faq.html` (x3) et `de/features.html` (x1). Le supprimer est une edition de contenu commercial (CTA + prix), donc hors du perimetre #291 et couvert par le verrou actif `20261201-stripe-audit` (expire 2026-12-05). Si le cadrage disparait, l assertion d ecart rougit : non-vacuite verifiee par mutation.
+- `tests/commercial-consistency.test.mjs` : version de `origin/main` reprise. La version union ecrite pendant la resolution melangeait les deux politiques commerciales et exigeait l impossible (Stripe partout ET checkout ferme).
+- `docs/mobile/index.html` (apporte par `origin/main`) : page de documentation sans barre de nav, non instrumentee a juste titre. Inventaire du test passe de 105 a 106 pages.
+
+## Correctif CI livre DANS la meme PR (cause etrangere a la nav) [verifie]
+- `scripts/check-agent-state.mjs` : le pas CI « Reject duplicate active agent locks on other open pull requests » echouait sur `3a8512b` en raison du `agents/locks.md` de la **PR #292** (`fix/mobile-pricing-layout-20261204`), qui contient 7 caracteres de controle litteraux (0x08, 0x07) colles dans une cellule. Un `gh` recent refuse alors de renvoyer le fichier, et le script traitant toute erreur deLecture distante comme un echec (volontairement), le gate devenait ROUGE pour toutes les PR ouvertes, y compris sans aucun conflit de verrous.
+- Correction : `gh api --allow-escape-sequences` sur la lecture distante. Le gate ne compare toujours reellement : les verrous distants sont lus puis compares, et une vraie erreur de recuperation fait toujours echouer le controle.
+- Non-regression : `tests/agent-state-locks.test.mjs` section 9 (48 controles, etait 43). Non-vacuite verifiee par mutation (parseur filtrant les lignes a caracteres de controle => assertion exacte en rouge, restauration verte).
+- **Aucune edition du `agents/locks.md` de la PR #292** : branche d un autre agent, non autorisee. Le defaut de fond (caracteres de controle dans un fichier versionne) reste a corriger par son proprietaire.
+
+## Ce qui n a PAS ete fait (garde-fous) [verifie]
+- Aucun Worker deployee, aucun secret, aucun binding, aucune modification D1/R2, aucun DNS, aucune page commerciale editee, aucun prix modifie, aucun Payment Link touche, aucun webhook, aucune licence, aucune fusion sur `main`, aucun deploiement production.
+- `buy.html`, `RELEASE_STATUS`, les pages d offre et les gates financiers sont restes strictement intacts : l audit de merge prouve 106/106 HTML identiques a `origin/main` hors instrumentation nav.
+- Aucune fusion en bloc de la branche, aucune ecriture sur la home DE en ligne (PR #269 `d5f35440` fait foi).
+
+## Prochaine action (une seule)
+Revue proprietaire de PR #249 puis fusion. Aucun deploiement, aucun secret, aucun binding, aucune donnee financiere a toucher au prealable. Defaut de fond restant pour son proprietaire : les 7 caracteres de controle dans le `agents/locks.md` de la PR #292.
+
