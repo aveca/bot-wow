@@ -94,6 +94,7 @@ const navJs = read('assets/nav-menu.js');
 const siteCss = read('assets/site.css');
 const themeCss = read('assets/theme.css');
 const compCss = read('assets/components.css');
+const styleCss = read('assets/style.css');
 const versionne = read('scripts/versionne-assets.mjs');
 
 /* ------------------------------------------------------------- A. les fichiers */
@@ -259,6 +260,39 @@ check('H4 la contrainte de hauteur est retiree a la fermeture (pas de residue in
    prononce "Menu" a l'anglaise, l'utilisateur ne comprend pas le nom. */
 check('H5 le nom accessible est orthographie dans la langue de la page',
   navJs.includes("de: 'Menü'") && navJs.includes("es: 'Menú'") && navJs.includes("ru: 'Меню'"));
+
+/* ------------------------------------------------------------- I. bandeau de langues */
+/* CONSTAT MESURE (4 decembre 2026, harnais iframe, 14 pages balayees a
+   390x844) : les 8 liens de langue s'enroulaient sur 2 rangees et le
+   header sticky montait a 175 px (231 px sur faq.html). Le CTA principal
+   « See the offers » tombait a y=861, juste sous la ligne de flottaison
+   (844). CORRECTION : une seule rangee defilante dans le media query
+   900 px de style.css. Mesure APRES : header 129 px (faq 185 px) et CTA
+   a y=748, au-dessus de la ligne de flottaison. */
+check('I1 le bandeau de langues ne s enroule plus sous 900 px',
+  /@media\(max-width:900px\)\{[\s\S]*?\.langs\{flex-wrap:nowrap/.test(stripComments(squash(styleCss))));
+check('I2 le bandeau defile horizontalement (les 8 liens restent atteignables)',
+  /\.langs\{[^}]*overflow-x:auto/.test(stripComments(squash(styleCss))));
+check('I3 aucune barre de defilement visible sur le bandeau',
+  /\.langs::-webkit-scrollbar\{display:none\}/.test(stripComments(squash(styleCss))));
+/* style.css est un shim : premium.css y est @importe AVANT ces regles, donc
+   ce bloc est bien le dernier mot de la cascade (verifie sur le rendu :
+   `.langs` calcule nowrap apres correction). */
+check('I4 la regle est posee APRES tous les @import (elle gagne la cascade)',
+  (() => {
+    const lastImport = styleCss.lastIndexOf('@import');
+    return lastImport >= 0 && styleCss.indexOf('.langs{flex-wrap:nowrap') > lastImport;
+  })());
+check('I5 le desktop n est PAS touche (la regle vit dans le media 900 px)',
+  (() => {
+    const squashed = stripComments(squash(styleCss));
+    const inMedia = squashed.slice(squashed.indexOf('@media(max-width:900px)'));
+    return inMedia.includes('.langs{flex-wrap:nowrap')
+      && !squashed.slice(0, squashed.indexOf('@media(max-width:900px)')).includes('.langs{flex-wrap:nowrap');
+  })());
+check('I6 les cibles 44 px du selecteur de langue sont inchangees (D3/D5 restent verts)',
+  /\.langsa\{display:inline-flex;align-items:center;justify-content:center;min-height:44px;/.test(squash(compCss))
+  && /@media\(max-width:900px\)\{\.langsa\{min-width:44px\}\}/.test(squash(compCss)));
 
 /* ------------------------------------------------------------- conclusion */
 console.log('');

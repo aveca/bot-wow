@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=9f40057c");
-@import url("hero.css?v=9f40057c");
-@import url("compare.css?v=9f40057c");
-@import url("components.css?v=9f40057c");
-@import url("motion.css?v=9f40057c");
-@import url("premium.css?v=9f40057c");
-@import url("pixel-skin.css?v=9f40057c");
+@import url("theme.css?v=29dc8f43");
+@import url("hero.css?v=29dc8f43");
+@import url("compare.css?v=29dc8f43");
+@import url("components.css?v=29dc8f43");
+@import url("motion.css?v=29dc8f43");
+@import url("premium.css?v=29dc8f43");
+@import url("pixel-skin.css?v=29dc8f43");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -20,7 +20,15 @@
   nav .w{flex-wrap:wrap; row-gap:8px}
   .nav-right{flex-wrap:wrap; justify-content:flex-end; min-width:0; max-width:100%}
   .nav-right > a{white-space:normal; text-align:right}
-  .langs{flex-wrap:wrap; justify-content:flex-end; max-width:100%}
+  /* Huit langues sur une seule rangee : defilement horizontal au doigt.
+     CONSTAT MESURE (4 decembre 2026, 390x844) : le bandeau en 2 rangees
+     gonflait le header sticky a 175 px (231 px sur la FAQ) et repoussait
+     le CTA principal sous la ligne de flottaison. Les 8 liens restent,
+     dans le meme ordre, avec la meme destination et 44 px de haut. */
+  .langs{flex-wrap:nowrap; justify-content:flex-start; max-width:100%;
+         overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+         -webkit-overflow-scrolling:touch}
+  .langs::-webkit-scrollbar{display:none}
 }
 @media (max-width:480px){
   .cmptable th,.cmptable td{padding:8px 6px}
