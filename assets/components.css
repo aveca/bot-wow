@@ -230,17 +230,55 @@ p > a:only-child:not(.btn):not(.radar-next-link){padding:14px 6px}
 .backlink2{min-height:44px;display:inline-flex;align-items:center}
 /* 3. Pied de page : lien nu de la ligne basse (20px, flex-item) et liens
       juridiques en ligne dans l'etiquette .mono (17px). 14px de marge
-      atteignent 45px sur les plus petits (17px de ligne). */
-.foot-bottom a{padding:14px 0}
+      atteignent 45px sur les plus petits (17px de ligne).
+   Correction du 2026-12-02 : ces liens sont INLINE ; leur halo de 28px
+   debordait de ~24px sur la ligne voisine des que la ligne se repliait
+   (mesure : fragments getClientRects, mobile 390x844, 101 pages). En
+   `inline-block` la marge tient DANS la boite du lien : la ligne grandit
+   jusqu'a elle (48.8px en 13px), les halos voisins ne se recouvrent plus
+   et la cible reste >= 44px. `max-width:100%` laisse le texte se replier
+   dans sa propre boite plutôt que de deborder horizontalement. */
+.foot-bottom a{display:inline-block;max-width:100%;padding:14px 0}
 /* 4. Liens nus du prose editorial : un lien dans une phrase qui n'est pas
       seul dans son paragraphe (18-21px), le lien des cartes .feat (21px) et
       les liens des encadres .callout (18-19px). 14px de marge atteignent
       44px des 18px de ligne. Cette regle est plus specifique que `.center a`
       (ci-dessus) : les liens des lignes centrees recoivent la meme marge
       verticale, sans la marge horizontale. */
+/* Correction du 2026-12-02 (conflits de zones cliquables, parcours de
+      paiement en tete) : un lien INLINE garde la hauteur de sa ligne
+      (20.8px a 25.6px) alors que son halo fait 28px. Mesure sur les 101
+      pages du build (mobile 390x844, rectangles de fragments
+      getClientRects) : des que deux liens du meme paragraphe se replient
+      sur deux lignes, le halo de la ligne N recouvre de 23 a 25px celui de
+      la ligne N+1 et le second lien capte le clic du premier — buy.html,
+      fr/es/buy.html, index.html, compare.html, fr/compare.html,
+      fishing.html, getting-started.html. Un lien SEUL dans son paragraphe
+      (`p > a:only-child`, ci-dessus, et `.feat > a` : un seul lien par
+      carte) ne se recouvre qu'avec lui-meme : inoffensif, il garde la marge
+      inline. Pour les paragraphes a plusieurs liens, `display:inline-block`
+      rend le lien atomique : la marge tient dans sa boite, la ligne grandit
+      jusqu'a elle (48.8px en 13px), les voisins ne se recouvrent plus et la
+      cible reste >= 44px. `max-width:100%` laisse un lien plus long que la
+      colonne se replier dans sa propre boite plutôt que de faire deborder
+      la page. */
 p a:not(:only-child):not(.btn):not(.radar-next-link),
-.feat > a:not(.btn):not(.radar-next-link),
-.callout a:not(.btn):not(.radar-next-link){padding:14px 0}
+.callout a:not(.btn):not(.radar-next-link){display:inline-block;max-width:100%;padding:14px 0}
+.feat > a:not(.btn):not(.radar-next-link){padding:14px 0}
+/* 5. Meme cause, autre forme : deux paragraphes ACCOLES qui portent chacun
+      un lien seul. Pages de remboursement (`p.note` + `p.note`, separes par
+      un `margin-top:12px` inline que le CSS ne peut pas changer), pages
+      `cancel`/`thanks` (`p` nu dans `.prose`/`.w` : « support@bot-wow.com »
+      puis « Purchase status » / « Open the tool »). Les deux halos de 28px
+      se recouvaient de 3 a 5px (mesure du 2026-12-02, desktop 1440x900) :
+      le second lien captait le clic sur le bas du premier. Le lien du
+      SECOND paragraphe passe en boite atomique : son halo tient dans sa
+      ligne et ne remonte plus dans l'intervalle. Le premier garde la marge
+      inline (son halo deborde dans l'intervalle, qui fait au moins 12px).
+      Forme generale `p + p` plutot que `.note + .note` : la cause est le
+      voisinage de deux paragraphes a lien unique, pas leur classe — les
+      memes couples existent sans classe sur tout le parcours de paiement. */
+p + p > a:only-child{display:inline-block;max-width:100%}
 
 /* Sur mobile, la navigation secondaire descend sous 44px : on la remonte. */
 @media (max-width:760px){

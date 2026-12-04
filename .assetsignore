@@ -10,3 +10,9 @@ node_modules/
 package.json
 package-lock.json
 wrangler.toml
+# Local worktree artefacts: never public Worker assets.
+# .git/ holds the full repository history (68.3 MiB pack here), above the
+# 25 MiB per-file Worker limit; it broke `wrangler dev` and `deploy --dry-run`.
+# .wrangler/ is local Wrangler state (cache, logs, build output).
+.git/
+.wrangler/

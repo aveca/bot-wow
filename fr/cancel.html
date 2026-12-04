@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statut du paiement — BOT-WOW</title>
-<meta name="description" content="Cette page de retour ne vérifie aucun paiement et ne prouve aucune annulation. La visite de cette URL ne prouve pas un débit.">
+<meta name="description" content="Cette page de retour ne vérifie aucun paiement. Le checkout BOT-WOW est fermé.">
 <link rel="canonical" href="https://bot-wow.com/fr/cancel.html">
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/cancel.html">
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/cancel.html">
-<link rel="icon" href="../assets/favicon.svg?v=5f5e66cb" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=9f40057c" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=5f5e66cb">
-<link rel="stylesheet" href="../assets/style.css?v=5f5e66cb">
-<link rel="stylesheet" href="../assets/nav-menu.css?v=5f5e66cb">
+<link rel="stylesheet" href="../assets/site.css?v=9f40057c">
+<link rel="stylesheet" href="../assets/style.css?v=9f40057c">
 
 <meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=9f40057c">
 </head>
 <body>
 
@@ -36,9 +36,9 @@
   <div class="w">
     <a class="backlink2" href="./">← Accueil</a>
     <h1>Résultat du paiement <span class="grad">— non confirmé ici</span></h1>
-    <div class="callout" role="status" style="padding:22px 24px"><span><b>Le statut du paiement n'est pas confirmé ici.</b> La visite de cette URL ne vérifie pas si un débit a eu lieu et ne crée aucune licence. Un paiement pris par Stripe se règle dans votre compte Stripe, pas ici.</span></div>
+    <div class="callout" role="status" style="padding:22px 24px"><span><b>Le statut du paiement n’est pas confirmé ici.</b> La visite de cette URL ne vérifie pas si un débit a eu lieu et ne crée aucune licence. Le checkout BOT-WOW est actuellement fermé.</span></div>
 
-    <div class="prose"><h2>Ce qu'est cette page</h2><p>La démonstration navigateur utilise uniquement des données simulées. Elle ne constitue ni une release téléchargeable ni une intégration au jeu. Cette URL n'est qu'une adresse de retour du prestataire de paiement : elle ne prouve ni une annulation, ni un paiement, ni une livraison.</p><p>Si vous possédez un reçu du prestataire pour une transaction, contactez <a href="mailto:support@bot-wow.com">support@bot-wow.com</a> pour une question de statut. Les demandes de remboursement suivent la <a href="../legal/fr/refund.html">politique de remboursement</a> publiée.</p><p><a href="./buy.html">Statut d'achat</a></p></div>
+    <div class="prose"><h2>Aucun achat n’est disponible</h2><p>La démonstration navigateur utilise uniquement des données simulées. Elle ne constitue ni une release téléchargeable ni une intégration au jeu. N’effectuez aucun paiement tant que le checkout est fermé.</p><p>Si vous possédez déjà un reçu du prestataire pour une transaction antérieure, contactez <a href="mailto:support@bot-wow.com">support@bot-wow.com</a> pour une question de statut. Cette page ne prouve ni une annulation, ni un paiement, ni une livraison.</p><p><a href="./buy.html">Statut d’achat</a></p></div>
     </div>
   </div>
 </main>
@@ -52,6 +52,10 @@
   </div>
 </footer>
 
-<script src="../assets/nav-menu.js?v=5f5e66cb" defer></script>
+<!-- Parcours de retour : page_view est collecte ici pour mesurer les
+     abandons au checkout (page de retour, pas une conversion). -->
+<script src="../assets/analytics.js?v=9f40057c"></script>
+
+<script src="../assets/nav-menu.js?v=9f40057c" defer></script>
 </body>
 </html>

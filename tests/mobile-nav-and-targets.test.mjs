@@ -27,14 +27,30 @@
  * l'etat d'avant correction)
  * -------------------------------------------------------------------
  *  A. la feuille et le script du menu existent et portent les regles mesurees ;
- *  B. le HTML reinjecte les deux sur les 105 pages, a la bonne profondeur,
- *     la feuille en DERNIER (priorite de cascade) ;
+ *  B. le HTML reinjecte les deux sur les pages portant la barre de
+ *     navigation (66 pages), a la bonne profondeur, la feuille en DERNIER
+ *     (priorite de cascade). VERSIONNE le merge avec main : l'inventaire
+ *     total est passe de 105 a 106 pages (docs/mobile/index.html, arrive
+ *     avec main). Cette page de documentation ne porte AUCUNE balise de
+ *     navigation (0 <nav>, 0 .nav-links, 8 liens en flux) : la feuille et
+ *     le script n'y ont aucun effet et n'y sont donc pas injectes ;
+ *     l'inventaire des pages a instrumenter est la liste des pages a barre
+ *     de nav, pas la liste des fichiers HTML ;
  *  C. les deux fichiers sont stamps (computeStamp courant) ;
  *  D. les cibles tactiles : 44 x 44 sur nav, pied de page et langues ;
  *  E. le prix s'empile au lieu de deborder ;
  *  F. l'eyebrow atteint 12 px ;
  *  G. GARDE-FOU : sans JS le comportement d'avant est preserve (les liens
  *     restent masques sous 900 px), et aucune regle !important n'est ajoutee.
+ *  H. lot `20261204-mobile-nav` : trois defauts MESURES sur le rendu reel
+ *     apres le merge de main, corriges ici et verrouilles par ces assertions
+ *     (chacune echoue sur l'etat d'avant correction) :
+ *     - le <link> de la feuille avait ete place DANS le <body> sur de/ et
+ *       ru/, et DANS un <script> JSON-LD sur it/, pl/ et pt-br/ (la feuille
+ *       n'etait alors jamais chargee et le JSON-LD etait corrompu) ;
+ *     - le panneau debordait du viewport par le bas a 320 px (mesure : bas
+ *       du panneau a 597 px, et 658 px en espagnol, sur 568 px de haut) ;
+ *     - le nom accessible du bouton etait "Menu" sur les huit locales.
  *
  * NON-VACUITE : chaque groupe a ete verifie par mutation (retrait d'un
  * correctif -> l'assertion visee doit echouer). 33 mutations executees,
@@ -123,14 +139,18 @@ check('A19 nav-menu.js : AUCUN lien n est cree ni supprime par le script',
 /* ------------------------------------------------------------- B. l'injection */
 const { computeStamp } = await import('../scripts/versionne-assets.mjs');
 const expected = computeStamp(REPO);
-check('B1 toutes les pages suivies sont inventoriees', PAGES.length === 105, `(${PAGES.length})`);
+check('B1 toutes les pages suivies sont inventoriees', PAGES.length === 106, `(${PAGES.length})`);
 check('B2 66 pages portent la barre de navigation', navPages.length === 66, `(${navPages.length})`);
+/* Seules les pages a barre de navigation sont instrumentees : une feuille
+   et un script charges sur une page sans `.nav-links` seraient du poids
+   mort (deux requetes pour zero effet, le script sortant immediatement). */
+const INSTRUMENTED = navPages;
 
 /* On lit les VRAIES valeurs des attributs : un `includes()` serait trompe
    (la chaine "../assets/..." contient "./assets/..." a partir de son 2e
    caractere, donc un mauvais chemin passerait inapercu). */
 const dup = [], wrongPath = [], notLast = [], stale = [];
-for (const rel of PAGES) {
+for (const rel of INSTRUMENTED) {
   const html = read(rel);
   const depth = rel.split('/').length - 1;
   const up = depth === 0 ? './' : '../'.repeat(depth);
@@ -147,12 +167,12 @@ for (const rel of PAGES) {
     if (links.length && !links[links.length - 1].includes('nav-menu.css')) notLast.push(rel);
   }
 }
-check('B3 chaque page porte exactement une reference a chaque fichier', dup.length === 0, `(${dup.slice(0, 4).join(' | ')})`);
+check('B3 chaque page a barre de nav porte exactement une reference a chaque fichier', dup.length === 0, `(${dup.slice(0, 4).join(' | ')})`);
 check('B4 le chemin relatif suit EXACTEMENT la profondeur de la page', wrongPath.length === 0, `(${wrongPath.slice(0, 4).join(' | ')})`);
 check('B5 nav-menu.css est la DERNIERE feuille de style du <head> (priorite de cascade)',
   notLast.length === 0, `(${notLast.slice(0, 6).join(', ')})`);
 check('B6 le script est charge en defer (execute apres l analyse du HTML)',
-  PAGES.every((rel) => /<script src="[^"]*assets\/nav-menu\.js[^"]*"\s*defer><\/script>/.test(read(rel))));
+  INSTRUMENTED.every((rel) => /<script src="[^"]*assets\/nav-menu\.js[^"]*"\s*defer><\/script>/.test(read(rel))));
 
 /* ------------------------------------------------------------- C. le stamp */
 check('C1 nav-menu.css est declare dans la liste des assets versionnes',
@@ -204,6 +224,41 @@ check('G3 les destinations existantes gardent leur instrumentation (aucun lien r
 check('G4 l avertissement de vente honnete reste sur les 8 pages d achat',
   ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html']
     .every((rel) => /class="honest-note"/.test(read(rel))));
+
+/* ------------------------------------------------------------- H. lot 20261204 */
+check('H1 la feuille est dans le <head> (et non dans le <body>) de chaque page instrumentee',
+  navPages.every((rel) => {
+    const html = read(rel);
+    const cssIdx = html.search(/<link[^>]*nav-menu\.css/);
+    const headEnd = html.search(/<\/head>/i);
+    return cssIdx >= 0 && headEnd > 0 && cssIdx < headEnd;
+  }));
+/* Le defaut etait une injection DANS le JSON-LD : le lien cassait le JSON.
+   Un bloc parseable prouve que rien n'a ete injecte dedans. */
+check('H2 aucun bloc JSON-LD n est corrompu par une injection',
+  navPages.every((rel) => {
+    const html = read(rel);
+    const blocks = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)];
+    return blocks.every((m) => {
+      try { JSON.parse(m[1]); return true; } catch (e) { return false; }
+    });
+  }));
+/* A 320 px la barre mesure 175 px et non 96 px (son contenu s'enroule), et
+   la barre informative s'enroule aussi selon la langue : `calc(100vh - 96px)`
+   ne peut pas connaitre la hauteur reelle, le panneau depassait. Le JS mesure
+   la place disponible et la borne ; le defilement interne reste pour les
+   locales les plus longues. */
+check('H3 le panneau borne sa hauteur a la place reellement disponible',
+  /function fitPanel/.test(navJs) &&
+  /getBoundingClientRect\(\)\.top/.test(navJs) &&
+  /window\.innerHeight/.test(navJs) &&
+  /setProperty\('max-height'/.test(navJs));
+check('H4 la contrainte de hauteur est retiree a la fermeture (pas de residue inline)',
+  /removeProperty\('max-height'\)/.test(navJs));
+/* Orthographe locale du libelle d'interface : un lecteur d'ecran allemand
+   prononce "Menu" a l'anglaise, l'utilisateur ne comprend pas le nom. */
+check('H5 le nom accessible est orthographie dans la langue de la page',
+  navJs.includes("de: 'Menü'") && navJs.includes("es: 'Menú'") && navJs.includes("ru: 'Меню'"));
 
 /* ------------------------------------------------------------- conclusion */
 console.log('');

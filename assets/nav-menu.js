@@ -18,10 +18,15 @@
 
   /* Libelle du bouton, dans la langue de la page (`<html lang="..">`).
      Un "Menu" anglais sur les sept autres locales aurait ete un mensonge
-     d'affichage, pas un detail. */
+     d'affichage, pas un detail : un lecteur d'ecran en allemand prononce
+     "Menu" a l'anglaise, et l'utilisateur ne comprend pas le nom du bouton.
+     Orthographe locale usuelle (libelle d'interface, pas une traduction
+     marketing) : tréma en allemand et en espagnol, cyrillique en russe ;
+     l'italien, le portugais, le polonais et le francais ecrivent deja
+     "Menu", ces entrees restent donc inchangees. */
   var LABELS = {
-    en: 'Menu', fr: 'Menu', de: 'Menu', es: 'Menu',
-    it: 'Menu', pt: 'Menu', pl: 'Menu', ru: 'Menu'
+    en: 'Menu', fr: 'Menu', de: 'Menü', es: 'Menú',
+    it: 'Menu', pt: 'Menu', pl: 'Menu', ru: 'Меню'
   };
 
   function label() {
@@ -65,6 +70,24 @@
     function setOpen(open) {
       links.classList.toggle('is-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) fitPanel();
+      else links.style.removeProperty('max-height');
+    }
+
+    /* La barre qui porte le panneau n'a pas une hauteur fixe : a 320 px son
+       contenu s'enroule (mesure : 175 px au lieu de 96) et la barre
+       informative s'enroule aussi selon la langue (115 px en espagnol). Le
+       `max-height: calc(100vh - 96px)` de la feuille supposait 96 px : le
+       panneau depassait alors le viewport par le bas (mesure : bas du
+       panneau a 597 px, puis 658 px en espagnol, sur un ecran de 568 px).
+       On mesure donc la place reellement disponible sous le panneau et on
+       la borne ; le defilement interne du panneau reste la pour les locales
+       les plus longues. Aucun lien n'est masque : il est defilable. */
+    function fitPanel() {
+      if (!isOpen()) return;
+      var top = links.getBoundingClientRect().top;
+      var room = window.innerHeight - top - 12;
+      links.style.setProperty('max-height', Math.max(140, Math.round(room)) + 'px');
     }
 
     btn.addEventListener('click', function (event) {
@@ -101,5 +124,11 @@
     }
     if (wide.addEventListener) wide.addEventListener('change', onWide);
     else if (wide.addListener) wide.addListener(onWide);
+
+    /* La barre est `sticky` : au defilement elle remonte, la place disponible
+       sous le panneau augmente. On recalcule (rien n'est fait si le panneau
+       est ferme ; le listener est passif, le geste n'est pas intercepte). */
+    window.addEventListener('resize', fitPanel);
+    window.addEventListener('scroll', fitPanel, { passive: true });
   });
 })();
