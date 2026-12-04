@@ -102,8 +102,17 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
     //                    transformee en succes silencieux.
     let remote = '';
     try {
+      // `--allow-escape-sequences` : le contenu d'un `agents/locks.md` distant
+      // peut contenir des caractères de contrôle collés par erreur (octets
+      // 0x07/0x08 mesurés sur la PR #292). Un `gh` récent refuse alors de
+      // renvoyer le fichier ("the response contains terminal escape
+      // sequences"), ce qui faisait échouer CE contrôliste sur toutes les PR
+      // ouvertes — y compris celles sans aucun conflit de verrous. Le flag
+      // rend la lecture possible sans affaiblir la comparaison : les verrous
+      // distants sont toujours réellement lus puis comparés, et une vraie
+      // erreur de récupération (réseau, permissions) échoue toujours.
       remote = execFileSync('gh', [
-        'api', '-H', 'Accept: application/vnd.github.raw',
+        'api', '--allow-escape-sequences', '-H', 'Accept: application/vnd.github.raw',
         `/repos/${repo}/contents/agents/locks.md?ref=${encodeURIComponent(pr.headRefName)}`,
       ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
