@@ -32,3 +32,7 @@ captures/
 # Memoire locale du runner Factory V3 (queue des opportunites, fiches, runs) :
 # jamais versionnee.
 .ai/
+
+test-results/
+playwright-report/
+
