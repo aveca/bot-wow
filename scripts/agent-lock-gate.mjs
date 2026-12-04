@@ -16,6 +16,35 @@
  */
 
 /**
+ * Decodage de la reponse `contents` de l'API GitHub pour `agents/locks.md`.
+ *
+ * Le gate lit le fichier distant en JSON (`gh api /repos/.../contents/...`)
+ * et non en `Accept: application/vnd.github.raw` : `gh` refuse d'ecrire sur
+ * stdout un contenu portant des sequences d'echappement de terminal, ce qui
+ * transformait une simple corruption de fichier en ECHEC du gate (« lecture
+ * impossible »). Le JSON transporte le contenu en base64 : les caractères de
+ * contrôle ne sont pas des séquences d'échappement et le décodage restitue
+ * l'octet exact du fichier distant.
+ *
+ * Une charge utile sans `content` (fichier > 1 Mo, non inline) reste une
+ * ERREUR visible : elle n'est jamais muette en succès.
+ */
+export function decodeRemoteLocksPayload(payload) {
+  if (!payload || typeof payload !== "object") {
+    throw new Error("reponse contents inattendue (pas un objet JSON)");
+  }
+  if (typeof payload.content !== "string" || payload.content === "") {
+    throw new Error(
+      "contenu de agents/locks.md absent de la reponse (fichier non inline ?)",
+    );
+  }
+  if (payload.encoding && payload.encoding !== "base64") {
+    throw new Error(`encodage de contenu inattendu : ${payload.encoding}`);
+  }
+  return Buffer.from(payload.content, "base64").toString("utf8");
+}
+
+/**
  * Identite stable d'une ligne de verrou : `id + agent + branch`.
  * La branche est partie de l'identite car deux agents peuvent choisir le
  * meme id de verrou sur des branches differentes.

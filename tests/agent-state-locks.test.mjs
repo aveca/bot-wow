@@ -17,10 +17,14 @@
  *   4. conflits de scope local <-> PR : herite identique, identites distinctes,
  *      expire, done, released, local expire
  *   5. classement des erreurs de lecture distante (404 = absence, autre = erreur)
- *   6. lecture reelle de `agents/locks.md` : herite identique = 0 conflit,
+ *   6. decodage de la charge utile `contents` distante (JSON + base64) : une
+ *      corruption de caracteres de controle ou une sequence d'echappement de
+ *      terminal dans un `agents/locks.md` distant est LUE (plus un echec du
+ *      gate) ; une charge utile invalide reste une erreur visible
+ *   7. lecture reelle de `agents/locks.md` : herite identique = 0 conflit,
  *      identite differente = conflit reel
- *   7. le gate local (`scripts/check-agent-state.mjs`) termine en exit 0
- *   8. garde-fou anti-regression : le scenario d'identite reste vrai quel que
+ *   8. le gate local (`scripts/check-agent-state.mjs`) termine en exit 0
+ *   9. garde-fou anti-regression : le scenario d'identite reste vrai quel que
  *      soit le cycle de vie des verrous reels (verrous liberes ou expires) :
  *      aucun couplage a l'heure du runner ni au nombre de verrous actifs
  */
@@ -32,6 +36,7 @@ import path from "node:path";
 
 import {
   classifyRemoteFetchError,
+  decodeRemoteLocksPayload,
   findDuplicateScopes,
   findScopeConflicts,
   isLockActive,
@@ -279,9 +284,86 @@ console.log("=== 5. erreurs de lecture distante ===");
   );
 }
 
-// ── 6. Fichier de verrous reel du depot ─────────────────────────────────────
+// ── 6. Décodage de la charge utile `contents` distante (JSON + base64) ────────
+//
+// Régression réelle du 2026-12-04 (PR #292) : le gate lisait `agents/locks.md`
+// d'une autre PR ouverte avec `Accept: application/vnd.github.raw`. `gh`
+// refuse d'écrire sur stdout un contenu portant des SÉQUENCES D'ÉCHAPPEMENT de
+// terminal : la lecture échouait (« the response contains terminal escape
+// sequences »), `classifyRemoteFetchError` renvoyait `error`, et le pas CI
+// `Reject duplicate active agent locks` tombait en échec — alors que le fichier
+// distant, une fois lu, ne contenait AUCUN conflit de scope. Une simple
+// corruption de fichier rendait donc le gate aveugle et rouge.
 
-console.log("=== 6. agents/locks.md reel ===");
+console.log("=== 6. decodage de la charge utile distante ===")
+{
+  // Fichier distant corrompu : caractères de contrôle (0x07/0x08) ET vraie
+  // séquence d'échappement ANSI dans la cellule `result`.
+  const BELL = String.fromCharCode(7);
+  const ESC = String.fromCharCode(27);
+  const corrupted = [
+    "| id | scope | agent | branch | status | expires | result |",
+    "|---|---|---|---|---|---|---|",
+    `| 20261201-stripe-audit | stripe-fulfillment-audit-20261201 | aveca/OpenCode | feat/x | done | 2026-12-05T00:00:00Z | preuve${BELL}${ESC}[31m rouge${ESC}[0m |`,
+  ].join("\n");
+  const payload = {
+    encoding: "base64",
+    content: Buffer.from(corrupted, "utf8").toString("base64"),
+  };
+
+  // Le décodage restitue l'octet exact du fichier distant, y compris les
+  // caractères de contrôle et la séquence d'échappement (aucune exception).
+  const decoded = decodeRemoteLocksPayload(payload);
+  check(
+    "fichier distant corrompu decodé sans echec (sequences d'echappement comprises)",
+    decoded === corrupted,
+    JSON.stringify(decoded),
+  );
+
+  // ...et ce fichier corrompu est malgré tout analysable : pas de conflit
+  // inventé, la ligne est bien lue. C'est le résultat que le gate doit voir.
+  const { rows, problems } = parseLockTable(decoded, "PR distante", NOW);
+  check("ligne du fichier corrompu malgré tout lue", rows.length === 1, JSON.stringify(rows));
+  check(
+    "verrou distant corrompu sans conflit de scope inventé",
+    findScopeConflicts({ localRows: [], remoteRows: rows, prNumber: 249, now: NOW }).length === 0,
+  );
+
+  // Charge utile valide sans `encoding` explicite : le décodage reste tolérant.
+  check(
+    "encodage absent tolere (contenu base64)",
+    decodeRemoteLocksPayload({ content: payload.content }) === corrupted,
+  );
+
+  // Charge utile invalide = ERREUR VISIBLE, jamais un succès silencieux :
+  // un fichier non inline (> 1 Mo) ou une réponse inattendue ne doit pas
+  // passer pour « 0 verrou lu ».
+  const throws = (fn) => {
+    try {
+      fn();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  check(
+    "charge utile sans contenu = erreur visible",
+    throws(() => decodeRemoteLocksPayload({ encoding: "base64" })),
+  );
+  check(
+    "charge utile non objet = erreur visible",
+    throws(() => decodeRemoteLocksPayload(null)) &&
+      throws(() => decodeRemoteLocksPayload("[1,2]")),
+  );
+  check(
+    "encodage non base64 = erreur visible",
+    throws(() => decodeRemoteLocksPayload({ encoding: "utf8", content: payload.content })),
+  );
+}
+
+// ── 7. Fichier de verrous reel du depot ─────────────────────────────────────
+
+console.log("=== 7. agents/locks.md reel ===");
 {
   const markdown = readFileSync(path.join(ROOT, "agents", "locks.md"), "utf8");
   const { rows, problems } = parseLockTable(markdown, "agents/locks.md", NOW);
@@ -312,9 +394,9 @@ console.log("=== 6. agents/locks.md reel ===");
   check("le nouvel algorithme n'en signale aucun sur le meme fichier", scenario.inherited.length === 0);
 }
 
-// ── 7. Gate local : execution reelle ────────────────────────────────────────
+// ── 8. Gate local : execution reelle ────────────────────────────────────────
 
-console.log("=== 7. gate local ===");
+console.log("=== 8. gate local ===");
 {
   const out = execFileSync(process.execPath, [path.join(ROOT, "scripts", "check-agent-state.mjs")], {
     encoding: "utf8",
@@ -323,9 +405,9 @@ console.log("=== 7. gate local ===");
   check("gate local : AGENT STATE : OK", out.includes("AGENT STATE : OK"), out.trim());
 }
 
-// ── 8. Garde-fou : scenario independant du cycle de vie des verrous ─────────
+// ── 9. Garde-fou : scenario independant du cycle de vie des verrous ─────────
 
-console.log("=== 8. scenario independant du cycle de vie des verrous ===");
+console.log("=== 9. scenario independant du cycle de vie des verrous ===");
 {
   const markdown = readFileSync(path.join(ROOT, "agents", "locks.md"), "utf8");
   const { rows } = parseLockTable(markdown, "agents/locks.md", NOW);
