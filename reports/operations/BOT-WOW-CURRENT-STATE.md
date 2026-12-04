@@ -4183,3 +4183,41 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 ## Verrou
 
 `agents/locks.md` : ligne `20261203-telemetry-worker-abandon` / scope `telemetry-worker,assets/analytics.js`, passée **done** (expiration 2026-12-06). Journaux partagés mis à jour : `agents/tasks.md`, `agents/test-results.md`, `agents/deployments.md`, `PROJECT_STATE.md`. Rapport publié sur #271.
+
+---
+
+# 2026-12-02 — PR #245 : exclusion des artefacts locaux des assets Worker
+
+**Défaut directement revalidé sur main :** wrangler.toml définit [assets] directory = "./", donc la racine du dépôt est la source d'assets. Le fichier .assetsignore de main (blob 9584035c69f52266553fb84f9a72bada732cfb2c) exclut dist/ mais pas .git/ ni .wrangler/.
+
+**Correctif existant poursuivi, sans branche concurrente :** PR #245, branche factory/job-cl-e654992da3a3aa83-1. Elle ajoute .git/ et .wrangler/ sans BOM, un test de régression de six assertions et l'appel du test dans npm test.
+
+**Synchronisation :** PR #245 mise à jour par un merge commit non destructif de `origin/main` `f3c099d` (aucun force-push). Le diff applicatif reste limité à .assetsignore, tests/assets-ignore.test.mjs et package.json ; 6 conflits documentaires résolus sans perte (preuve outillée contre les stages git : 0 ligne perdue, 0 marqueur restant).
+
+**Validation locale réelle (issue #254) :** dry-run Wrangler exécuté sur le HEAD synchronisé — `wrangler deploy --dry-run` exit 0 (`Read 2006 files`, `Total Upload: 141.41 KiB / gzip: 36.49 KiB`, `--dry-run: exiting now.`) ; `WRANGLER_LOG=debug` montre `Ignoring asset: .wrangler\tmp\...`. Tests réels : `git diff --check` 0, `node tests/assets-ignore.test.mjs` 0, `npm run validate` 0, `npm test` 0. Aucune installation de dépendance (versions locales déjà conformes aux déclarations).
+
+**Exclusion de `.git/` prouvée par expérience contrôlée hors dépôt :** dans le worktree lié, `.git` est un fichier de 68 octets, donc la règle `/.git/` (dossier) n'a rien à exclure ; deux répertoires identiques contenant un vrai `.git/` (pack 30 Mio) et `.wrangler/`, ne différant que par `.assetsignore` : PR #245 -> exit 0 `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; ancien `.assetsignore` de main -> exit 1 `ERROR Asset too large ... 30 MiB`.
+
+**Garde-fous :** aucun Worker, Pages, secret, binding, checkout, prix, paiement, D1, R2, DNS ou déploiement modifié ; `wrangler.toml`, `worker/index.js`, `telemetry-worker/index.js`, `migrations/`, `assets/payment-links.js` octet pour octet identiques à `main`.
+
+**Prochaine action :** revue propriétaire de PR #245, puis fusion ; vérification CI sur le SHA poussé publiée sur l'issue #254.
+
+---
+
+# 2026-12-04 — Validation `BOTWOW-ASSETS-IGNORE-20261202-DRYRUN` : dry-run Wrangler réel, CI verte, PR #245 prête pour revue propriétaire
+
+**Livrable :** issue #254 (validation runtime en lecture seule). Branche `factory/job-cl-e654992da3a3aa83-1` synchronisée sur `main` `f3c099d` par merge sans force-push `42efbef5bcfe479158cf8a30191cb5c3c982b772` (parents `7217155` + `f3c099d`) ; diff applicatif limité à `.assetsignore`, `tests/assets-ignore.test.mjs` et `package.json`, registres documentaires à jour.
+
+**Preuves réelles (toutes exit 0) :** `git diff --check` ; `node tests/assets-ignore.test.mjs` (6/6, dont `.git/` et `.wrangler/`, aucun BOM) ; `npm run validate` ; `npm test` (62 blocs) ; `wrangler deploy --dry-run` — `Read 698 files`, `Total Upload: 141.41 KiB / gzip: 36.49 KiB`, `--dry-run: exiting now.`, aucun upload ni appel API. `WRANGLER_LOG=debug` : `Ignoring asset: .wrangler\tmp\...`.
+
+**Exclusion d'un vrai dossier `.git/` prouvée hors dépôt** (dans le worktree lié, `.git` est un fichier de 68 octets et la règle `/.git/` ne s'applique qu'aux dossiers) : deux répertoires identiques contenant un `.git/` réel (pack 30 Mio) et `.wrangler/`, ne différant que par `.assetsignore` — PR #245 → exit 0 `Ignoring asset: .git\objects\pack\pack-deadbeef.pack` ; ancien `.assetsignore` de `main` → exit 1 `ERROR Asset too large ... 30 MiB`.
+
+**CI sur le SHA poussé :** Validate Bot-Wow `47246324271` SUCCESS (checks `validate` + `package-candidate`), UI quality and visual evidence `47246324510` SUCCESS, GitGuardian Security Checks SUCCESS. PR #245 : `mergeable=true`, `mergeable_state=clean`, 4 ahead / 0 behind.
+
+**Statuts séparés :** CORRIGÉ · TESTÉ · CI VALIDÉE · NON DÉPLOYÉ (aucun déploiement dans cette mission) · PR OUVERTE, en attente de revue propriétaire.
+
+**Prochaine action (une seule) :** revue propriétaire de PR #245, puis fusion. Aucun secret, binding, D1, R2, DNS, paiement ou prix touché.
+
+---
+
+**Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
