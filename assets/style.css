@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=625a9dcd");
-@import url("hero.css?v=625a9dcd");
-@import url("compare.css?v=625a9dcd");
-@import url("components.css?v=625a9dcd");
-@import url("motion.css?v=625a9dcd");
-@import url("premium.css?v=625a9dcd");
-@import url("pixel-skin.css?v=625a9dcd");
+@import url("theme.css?v=cdac2d7b");
+@import url("hero.css?v=cdac2d7b");
+@import url("compare.css?v=cdac2d7b");
+@import url("components.css?v=cdac2d7b");
+@import url("motion.css?v=cdac2d7b");
+@import url("premium.css?v=cdac2d7b");
+@import url("pixel-skin.css?v=cdac2d7b");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -21,6 +21,47 @@
   .nav-right{flex-wrap:wrap; justify-content:flex-end; min-width:0; max-width:100%}
   .nav-right > a{white-space:normal; text-align:right}
   .langs{flex-wrap:wrap; justify-content:flex-end; max-width:100%}
+
+  /* ---------------------------------------------------------------------
+     BARRE DE NAVIGATION : les 5 destinations redeviennent atteignables au
+     doigt (defaut P2, MESURE sur le site en ligne le 4 decembre 2026 :
+     6 viewports x 13 pages).
+
+     AVANT : site.css porte `@media(max-width:900px){.nav-links{display:none}}`
+     et AUCUNE feuille n'offrait d'alternative — aucun bouton, aucun menu.
+     Les cinq destinations de la barre (Feature register, How it works,
+     Demo, FAQ, See Planner & Studio) mesurees a `navLinksVisible: 0/5` :
+     inaccessibles au doigt sur tout le mobile. Le pied de page ne compensait
+     qu'en partie (demo / features / product, jamais « How it works » ni la
+     page d'offres).
+
+     APRES : la barre reste visible et defile horizontalement sur sa propre
+     ligne, sous la ligne logo + langues. Aucun lien n'est cree, retire ni
+     reoriente ; seules la visibilite et la cible tactile changent. Aucun
+     fichier nouveau, aucun JavaScript : le stamp des assets ne depend donc
+     que de CE fichier, et le comportement sans JS est celui decrit ici.
+
+     `order:5` + `flex-basis:100%` donnent a la barre sa propre ligne entiere
+     (elle est un voisin de `.nav-right` dans `nav .w`, deja en flex-wrap).
+     `min-width:0` est OBLIGATOIRE : sans lui un enfant flex refuse de
+     descendre sous sa largeur de contenu et la page deborde (mesure : 514 px
+     de contenu pour 358 px de ligne a 390 px de viewport).
+     --------------------------------------------------------------------- */
+  .nav-links{
+    order:5; flex-basis:100%; min-width:0;
+    display:flex; flex-wrap:nowrap; gap:16px;
+    overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{white-space:nowrap; min-width:44px}
+
+  /* Garde-fou d'avenir : si un menu a BOUTON existe un jour (panneau pilote
+     par `aria-expanded`, bouton injecte comme voisin de `.nav-links`), c'est
+     lui qui reprend le relais et cette rangee permanente cede la place.
+     Specificite (0,2,0), EGLALE a celle de `.nav-links.is-open` : comme la
+     feuille d'un tel menu est chargee APRES ce shim, le panneau OUVERT garde
+     la priorite. Aucun `!important`, aucune regle existante reecrite. */
+  :has(.nav-toggle) > .nav-links{display:none}
 }
 @media (max-width:480px){
   .cmptable th,.cmptable td{padding:8px 6px}

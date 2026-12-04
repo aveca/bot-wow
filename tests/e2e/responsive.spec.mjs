@@ -90,15 +90,57 @@ for (const vp of viewports) {
    RESPONSIVE — mobile navigation
    ───────────────────────────── */
 
-test('responsive: mobile nav hides nav-links and shows lang switcher', async ({ page }, testInfo) => {
+test('responsive: mobile nav keeps its 5 destinations reachable and shows lang switcher', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  const response = await page.goto('/buy.html', { waitUntil: 'domcontentloaded' });
+  // Page canonique des CINQ destinations de la barre (Feature register,
+  // How it works, Demo, FAQ, See Planner & Studio). Les pages d'achat
+  // n'en portent que quatre : « How it works » est une ancre de l'accueil
+  // et « See Planner & Studio » y serait un lien vers elles-memes.
+  const response = await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
   expect(response && response.ok()).toBeTruthy();
 
-  // Sur mobile, les liens de nav sont caches (CSS @media max-width:900px)
+  // CONTRAT MESURE le 4 decembre 2026 sur le site en ligne : sous 900 px,
+  // `site.css` mettait `.nav-links` en `display:none` et AUCUNE feuille
+  // n'offrait d'alternative — aucun bouton, aucun menu, aucun panneau.
+  // Mesure : `navLinksVisible: 0/5` sur les 13 pages x 6 viewports : les
+  // cinq destinations etaient inaccessibles au doigt sur tout le mobile
+  // (le pied de page ne compensait qu'en partie). Ce test verrouillait le
+  // defaut comme un contrat ; il verrouille desormais la correction.
+  //
+  // ATTENDU : la barre reste visible ET chacune de ses cinq destinations
+  // reste atteignable. La rangee defile horizontalement, donc c'est la
+  // rangee qui depasse — jamais le document.
   const navLinks = page.locator('.nav-links');
-  await expect(navLinks).toBeHidden();
+  await expect(navLinks).toBeVisible();
+  await expect(navLinks).toHaveCount(1);
+
+  const links = navLinks.locator('a');
+  await expect(links).toHaveCount(5);
+
+  // Chaque destination est visible, nommee, et atteignable au doigt.
+  for (let i = 0; i < 5; i += 1) {
+    const link = links.nth(i);
+    await expect(link).toBeVisible();
+    await expect(link).not.toBeEmpty();
+    await link.scrollIntoViewIfNeeded();
+    await expect(link).toBeVisible();
+    const box = await link.boundingBox();
+    // WCAG 2.5.8 (Taille de la cible) impose 24 x 24 minimum.
+    expect(box && box.width, `cible ${i} trop etroite`).toBeGreaterThanOrEqual(24);
+    expect(box && box.height, `cible ${i} trop basse`).toBeGreaterThanOrEqual(24);
+  }
+
+  // La rangee est bien defilable : elle porte plus de contenu que sa largeur.
+  const row = await navLinks.evaluate((el) => ({
+    scroll: el.scrollWidth,
+    client: el.clientWidth
+  }));
+  expect(row.scroll).toBeGreaterThan(row.client);
+
+  // Corollaire : le DOCUMENT, lui, ne deborde pas (sinon `min-width:0`
+  // manque et c'est toute la page qui glisse).
+  await expectNoHorizontalOverflow(page);
 
   // Le switcher de langue reste accessible
   await expect(page.locator('.langs')).toBeVisible();
