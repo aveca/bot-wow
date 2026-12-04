@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { DIRS, FILES } from './build-site.mjs';
 import {
   classifyRemoteFetchError,
+  decodeRemoteLocksPayload,
   findScopeConflicts,
   parseLockTable,
   summarizeRemoteFetchError,
@@ -102,10 +103,14 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
     //                    transformee en succes silencieux.
     let remote = '';
     try {
-      remote = execFileSync('gh', [
-        'api', '-H', 'Accept: application/vnd.github.raw',
+      // Lecture en JSON + decodage base64 : `gh` refuse d'ecrire un contenu
+      // portant des sequences d'echappement de terminal, et une corruption
+      // distante ne doit pas rendre le gate incapable de lire le fichier.
+      const payload = execFileSync('gh', [
+        'api',
         `/repos/${repo}/contents/agents/locks.md?ref=${encodeURIComponent(pr.headRefName)}`,
       ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      remote = decodeRemoteLocksPayload(JSON.parse(payload));
     } catch (error) {
       if (classifyRemoteFetchError(error) === 'absent') continue;
       failures.push(
