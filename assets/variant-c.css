@@ -253,7 +253,15 @@
 }
 
 @media (max-width: 768px) {
-  .variant-c .hero__title { font-size: clamp(36px, 10vw, 64px); }
+  /* CORRECTION 2026-12-04 (mesure reelle, 8 viewports, mission P0 Factory V3)
+     Le plancher de 36 px imposait un titre de 184 px de haut a 320 px de
+     large. Consequence mesuree : le CTA du hero demarrait a 547 px sur un
+     ecran de 320x568, donc entierement sous la ligne de flottaison, et il
+     etait recouvert par la barre d achat fixe. Plancher ramene a 28 px : le
+     titre mesure alors ~143 px et le CTA remonte au-dessus du pli. Les
+     valeurs au-dela de 480 px restent inchangees (8,6 vw donne 64 px
+     a 768 px, identique a 10 vw). */
+  .variant-c .hero__title { font-size: clamp(28px, 8.6vw, 64px); }
   .variant-c .hero__lead { font-size: 17px; }
   /* Les trois preuves passent sur UNE ligne : empilées avec 48 px d'écart
      elles ajoutaient ~216 px de hauteur au hero sur mobile. */
@@ -263,4 +271,9 @@
 
 @media (max-width: 480px) {
   .hero.variant-c { padding: 44px 14px 56px; }
+  /* Meme cause que le titre : la regle de premium.css vise
+     `.pixel-hero-copy .hero__lead`, mais cette feuille est chargee APRES
+     premium.css a specificite egale : le chapo restait donc rendu a 17 px au
+     lieu des 14,5 px prévus (mesure cycle 2, 320 px : 245 px de haut). */
+  .variant-c .hero__lead { font-size: 14.5px; line-height: 1.6; }
 }
