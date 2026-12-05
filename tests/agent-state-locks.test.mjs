@@ -383,4 +383,78 @@ console.log("=== 8. scenario independant du cycle de vie des verrous ===");
   );
 }
 
+console.log("=== 9. lecture distante tolerante (regression PR #292) ===");
+{
+  // Contexte : le `agents/locks.md` de la PR #292 contient des caracteres de
+  // controle litteraux (0x07, 0x08) colles par erreur dans une cellule. Un
+  // `gh` recent refuse alors de renvoyer le fichier (« the response contains
+  // terminal escape sequences »), ce qui faisait echouer le pas CI
+  // « Reject duplicate active agent locks on other open pull requests » sur
+  // TOUTES les PR ouvertes, y compris sans aucun conflit de verrous.
+  //
+  // Correction (scripts/check-agent-state.mjs) : la lecture distante passe
+  // `--allow-escape-sequences` a `gh api`. Ces cas prouvent que la tolerance
+  // n'affaiblit PAS la detection : un conflit reel porte par un fichier
+  // contenant des caracteres de controle doit toujours etre signale.
+  const BEL = String.fromCharCode(7);
+  const BACKSPACE = String.fromCharCode(8);
+
+  const markdownWithControlChars = [
+    "| id | scope | agent | branch | status | expires | result |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    "| 20261107-autre | demo-scope | agent-y | branch-y | active | " +
+      FUTURE +
+      " | PR #292 merge commit " +
+      BACKSPACE +
+      "d6543a" +
+      BEL +
+      BEL +
+      " |",
+  ].join("\n");
+
+  const parsed = parseLockTable(markdownWithControlChars, "PR #292", NOW);
+  check(
+    "caracteres de controle : la ligne distante est quand meme parsée",
+    parsed.rows.length === 1,
+    JSON.stringify(parsed.problems),
+  );
+  check(
+    "caracteres de controle : aucun probleme de table signale",
+    parsed.problems.length === 0,
+    JSON.stringify(parsed.problems),
+  );
+  check(
+    "caracteres de controle : le scope distant est bien lu",
+    parsed.rows.length === 1 && parsed.rows[0].scopes.includes("demo-scope"),
+    JSON.stringify(parsed.rows[0] && parsed.rows[0].scopes),
+  );
+
+  const stillDetected = findScopeConflicts({
+    localRows: [row()],
+    remoteRows: parsed.rows,
+    prNumber: 292,
+    now: NOW,
+  });
+  check(
+    "caracteres de controle : un conflit reel reste detecte",
+    stillDetected.length === 1,
+    JSON.stringify(stillDetected),
+  );
+
+  // Controle negatif : SANS tolerance (fichier distant illisible donc aucune
+  // ligne lue), le meme conflit disparait. C'est exactement la regression du
+  // 2026-12-04 : le conflit n'etait pas compare, il etait injoignable.
+  const unreadable = findScopeConflicts({
+    localRows: [row()],
+    remoteRows: [],
+    prNumber: 292,
+    now: NOW,
+  });
+  check(
+    "contrôle negatif : fichier distant illisible = conflit masque",
+    unreadable.length === 0,
+    JSON.stringify(unreadable),
+  );
+}
+
 console.log(`AGENT STATE LOCKS: OK (${checks} contrôles)`);
