@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=625a9dcd");
-@import url("hero.css?v=625a9dcd");
-@import url("compare.css?v=625a9dcd");
-@import url("components.css?v=625a9dcd");
-@import url("motion.css?v=625a9dcd");
-@import url("premium.css?v=625a9dcd");
-@import url("pixel-skin.css?v=625a9dcd");
+@import url("theme.css?v=9f40057c");
+@import url("hero.css?v=9f40057c");
+@import url("compare.css?v=9f40057c");
+@import url("components.css?v=9f40057c");
+@import url("motion.css?v=9f40057c");
+@import url("premium.css?v=9f40057c");
+@import url("pixel-skin.css?v=9f40057c");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}

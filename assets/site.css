@@ -197,7 +197,7 @@ table.vs td.us .yes{filter:drop-shadow(0 0 6px rgba(47,224,138,.5))}
 @media(max-width:560px){.guarantee{flex-direction:column;text-align:center;padding:26px 20px}}
 
 /* ── pricing ── */
-.price-wrap{display:flex;justify-content:center}
+.price-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
 .price-card{width:min(480px,100%);background:linear-gradient(180deg,var(--panel2),#0b0e1c);border:1px solid rgba(255,194,75,.35);
   border-radius:24px;padding:38px 34px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(255,194,75,.08)}
 .price-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(100deg,var(--gold),var(--gold2));

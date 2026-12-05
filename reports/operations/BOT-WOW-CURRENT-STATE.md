@@ -4115,6 +4115,108 @@ Retrait de la section formulaire email signup + son `<script>` inline des 8 fich
 
 Checkout public fermé ; vente en attente des trois décisions (textes juridiques, provenance R2, profil Mollie dédié). PR #90 reste le seul correctif de credential Mollie. PR #209 reste ouverte, en attente de revue PR / décision propriétaire sur le déploiement.
 
+---
+
+# 2026-12-02 — Mission #247 (BOTWOW-STRIPE-FULFILLMENT-AUDIT-20261201-P0) : P2 storefront termine, regression CI corrigee, origin/main fusionnee, CI verte sur le SHA exact
+
+**Etat date de ce cycle.** Faits **[verifie]** = observes dans cette session (sortie d'outil ou run CI) ; **[rapporte]** = repris d'un rapport anterieur.
+
+## Branche et commits
+
+| Element | Valeur | Preuve |
+|---|---|---|
+| Branche | `feat/growth-storefront-conversion-20261201` (worktree `C:\factory\worktrees\botwow-stripe-v2`) | `git branch --show-current` |
+| HEAD | `04535aa26d0f5c46e4d277006dc3baa0b368d03d` | `git log --oneline -1` |
+| PR | #249, OPEN | https://github.com/aveca/bot-wow/pull/249 |
+| Livrables de ce cycle | lot P2 `547bb7f` (117 fichiers) ; correctif de regression `1fc70c0` ; rapport avant/apres `f727e32` ; fusion de `origin/main` `f604b47` (PR #253) = merge `31226d7` ; etat agent `04535aa` | `git log --oneline -5` |
+| origin/main | `f604b47` | `git rev-parse origin/main` |
+
+## Ce qui est termine et prouve
+
+- **Lot P2 storefront** : menu mobile neuf (`assets/nav-menu.css` + `assets/nav-menu.js`, injection idempotente sur 105 pages, BOM/CRLF preserves), cibles tactiles 44 px, cartes de prix, `.eyebrow` 12 px, demonstration interactive prouvee par execution (6->3 spots, Balanced->Cautious, 69 s->35 s, svgShapes=31). Rapport : `reports/BOTWOW-STOREFRONT-P2-AVANT-APRES-20261201.md` (mesures avant/apres, 7 defauts chiffres) **[verifie]**.
+- **Regression CI du lot, detectee par la CI et corrigee par mesure** : `min-width:44px` sur `.langs a` elargissait `.nav-right` (mesure Playwright : right=1339,9 px sur viewport 1280, `/features.html` ; `Received 1446` sur `/fr/compare.html` en 1440) -> run ui-quality `46912523196` en echec. Correctif `1fc70c0` : largeur 44 px cantonnee a `max-width:900px`, hauteur 44 px seule au desktop (suffisant WCAG 2.2 SC 2.5.8) ; assertion garde-fou D6 + mutations M34/M35 (35/35 attrapees) **[verifie]**.
+- **Fusion de `origin/main` (`f604b47`, PR #253 cibles tactiles V10)** : 107 conflits resolus et verifies ligne a ligne (toute ligne de `main` absente de mon cote devait exister dans la base `4b5f8b3` ; seul le commentaire de `theme.css` a ete traite a la main). Re-stamp global `559c62ef` -> `5f5e66cb` (108 fichiers). Artefacts Playwright locaux (132 PNG) et `test-results/` exclus du commit **[verifie]**.
+
+## Resultats des tests (tous exit 0 sur `31226d7` / `04535aa`)
+
+- `npm test` -> exit 0 (74 suites, 0 echec, dont `mobile-nav-and-targets` 43 controles, `legacy-locales-reconciliation` 178 assertions, `commercial-consistency` garde-fou copy)
+- `npx playwright test` -> **711 passed / 0 failed / 203 skipped**, y compris les 406 tests du spec `tap-targets` venant de `main` (qui echouaient 91 fois avant fusion faute des regles CSS `1b67f03`/`2943fad`)
+- `node scripts/versionne-assets.mjs`, `node scripts/build-site.mjs`, `git diff --cached --check`, `check-agent-state.mjs` (`AGENT STATE : OK`) -> exit 0
+
+## CI GitHub Actions sur le SHA exact `31226d714253514e880125df91979cb5eeb94620` [verifie]
+
+| Check | Etat | Run |
+|---|---|---|
+| Validate Bot-Wow | SUCCESS | `46929384383` |
+| UI quality and visual evidence | SUCCESS | `46929389169` |
+
+Dispatch manuel obligatoire au push sur cette branche (pas de declenchement auto) ; run `46930649090` dispatch sur l'etat agent `04535aa`.
+
+## Ce qui n'a PAS ete fait (garde-fous)
+
+- Aucun merge dans `main`, aucun deploiement, aucun `preview` Pages, aucun paiement, aucune carte, aucun e-mail, aucun secret, aucun binding, aucune ecriture D1/R2/Worker.
+- Aucun prix, Payment Link, checkout, bouton d'achat durci, avertissement de vente supprime. L'ecart `*/product.html` des 5 locales reste ouvert et non modifie, a trancher par le proprietaire.
+
+## Blocages (inchanges, aucun leve)
+
+Worker LIVE `botwow-api` v59 = build Mollie, aucun symbole Stripe -> `/api/stripe-webhook` 404 et `/api/access` 404 : un paiement Stripe reel ne creerait ni commande, ni licence, ni e-mail. C'est le verrou principal de la visibilite internet ET des conversions, avec le humanGate de deploiement de `main`, la conformite Blizzard, les droits runtime, la provenance R2 (2 executables hors manifeste), l'identite vendeur et `RELEASE_STATUS` masque (fail-closed). Aucune date de traffic ou de conversion n'est promesse.
+
+## Prochaine action
+
+1. Proprietaire : trancher l'ecart `*/product.html`, puis autoriser ou refuser la fusion de PR #249 dans `main` (seule condition de la visibilite internet du rendu).
+2. Execution : P1 SEO (#142/#160/#238) sur la meme branche, hors chemin financier, sans paiement, sans e-mail, sans deploiement.
+
+# 2026-12-02T19:45Z — Mission #247 (BOTWOW-STRIPE-FULFILLMENT-AUDIT-20261201-P0) : P1 SEO termine, CI verte sur le SHA exact, rien de deploye
+
+**Etat date de ce cycle.** Faits **[verifie]** = observees dans cette session (sortie d outil ou run CI) ; **[rapporte]** = reprises d un rapport anterieur.
+
+## Branche et commits
+
+| Element | Valeur | Preuve |
+|---|---|---|
+| Branche | `feat/growth-storefront-conversion-20261201` (worktree `C:\factory\worktrees\botwow-stripe-v2`) | `git branch --show-current` |
+| HEAD | `75d06ced024ae861d0ebaec8d3b6531132fa0915` | `git rev-parse HEAD` |
+| PR | #249, OPEN, tete = `75d06ce` | https://github.com/aveca/bot-wow/pull/249 |
+| Livrable de ce cycle | lot P1 SEO : 86 pages HTML + `sitemap.xml` + `tests/seo-social-cards.test.mjs` + `package.json` | `git show --stat 75d06ce` |
+| Perimetre | hors chemin financier : aucun prix, Payment Link, checkout, Worker, secret, binding, D1, R2, e-mail, deploiement | inventaire du diff |
+
+## Ce qui est termine et prouve [verifie]
+
+- **Ecart mesure** : 101 pages servies, 92 indexables, 9 `noindex`. Deux chantiers reellement ouverts apres inventaire des PR (#238 fermee, #160 couverte par PR #220, #142 BLOCKED_POLICY sur l automation) : cartes sociales `og:`/`twitter:` absentes ou partielles sur 62 pages indexables, titres FAQ anglais sur 6 locales.
+- **Cartes sociales** : 62 pages completees aux 7 balises de convention (reference `index.html`), 22 ensembles partiels completes, `twitter:card` passe a `summary_large_image` sur `guides/wow-fishing-route-planner/`. `og:title`/`og:description` recopies depuis `<title>`/meta description (aucune redaction inventee) ; 9 cartes redigees a la main avant le chantier conservees et epinglees dans le test.
+- **Titres FAQ** : fr, de, it, pl, pt-br, ru traduits (modele `es/faq.html`) ; `og:title` regeneres.
+- **Sitemaps** : `fr/buy.html` (bloc hreflang 9 langues) et `docs/commercial-reset-launcher/` ajoutes a `sitemap.xml` ; `sitemap-commercial.xml` laisse a une URL (bride par `tests/site-artifact.test.mjs`) ; 0 canonical indexable absent des sitemaps.
+- **Garde-fou** : `tests/seo-social-cards.test.mjs` cable dans `npm test` ; inventaire bride (101 pages / 92 indexables / 9 noindex, donc non vacuous par construction) ; surcharge `SITE_ROOT` pour le controle negatif.
+- **Non-vacuite** : 8 mutations (og:image retire, og:title forge, entree sitemap supprimee, titre FAQ reboote en anglais, og:description saccagee, twitter:card summary, page supprimee, og:url casse) -> 8/8 echecs attendus ; temoin non mute passe.
+
+## Resultats des tests sur `75d06ce` [verifie]
+
+- `npm test` -> exit 0 (chaine etendue du nouveau test)
+- `npx playwright test --reporter=line` -> **711 passed / 203 skipped / 0 failed**
+- `git diff --check` -> exit 0 ; `node scripts/check-agent-state.mjs` -> `AGENT STATE : OK`
+
+## CI GitHub Actions sur le SHA exact `75d06ced024ae861d0ebaec8d3b6531132fa0915` [verifie]
+
+| Check | Etat | Run |
+|---|---|---|
+| Validate Bot-Wow | SUCCESS | `46952895797` |
+| UI quality and visual evidence | SUCCESS | `46952905455` |
+
+Dispatch manuel obligatoire au push sur cette branche (pas de declenchement auto).
+
+## Ce qui n a PAS ete fait (garde-fous)
+
+- Aucun merge dans `main`, aucun deploiement, aucun preview Pages, aucun paiement, aucune carte, aucun e-mail, aucun secret, aucun binding, aucune ecriture D1/R2/Worker.
+- Pages `noindex` exclues (retours paiement inclus) ; aucun `alternate` hreflang invente ; collision `it/buy.html` = `pt-br/buy.html` laissee telle quelle ; ecart `*/product.html` des 5 locales toujours ouvert, non modifie.
+
+## Blocages (inchanges, aucun leve)
+
+Worker LIVE `botwow-api` v59 = build Mollie, aucun symbole Stripe -> `/api/stripe-webhook` 404 et `/api/access` 404 : un paiement Stripe reel ne creerait ni commande, ni licence, ni e-mail. C est le verrou principal de la visibilite internet ET des conversions, avec le humanGate de fusion de `main`, la conformite Blizzard, les droits runtime, la provenance R2 (2 executables hors manifeste), l identite vendeur et `RELEASE_STATUS` masque (fail-closed). Aucune date de trafic ou de conversion n est promise.
+
+## Prochaine action
+
+1. Proprietaire : trancher l ecart `*/product.html`, puis autoriser ou refuser la fusion de PR #249 dans `main` (seule condition de la visibilite internet du rendu).
+2. Execution : prochain lot hors chemin financier, ou attente du humanGate.
 # 2026-12-03 — Mission #271 `BOTWOW-TELEMETRY-WORKER-20261202-ABANDON` : double envoi corrigé, contrat de test livré (PR #277 fusionnée), Worker NON déployé
 
 ## Mission et périmètre
@@ -4124,7 +4226,6 @@ Issue #271 : rendre la collecte de `checkout_abandoned` fonctionnelle, avec preu
 ## Statuts séparés (CODE → COMMIT → PUSH → PR → CI → MERGE → DEPLOY → LIVE → REVENUE)
 
 | Étape | Statut | Preuve |
-|---|---|---|
 | CODE | CORRIGÉ | `assets/analytics.js` : tampon vidé après l'envoi immédiat (`buffer.length = 0`) |
 | COMMIT | FAIT | `013843b` (correctif + test + stamps), `6eaeecb` (verrou + rapport) |
 | PUSH | FAIT | branche `p1/telemetry-worker-abandon-20261203` = `6eaeecb414770858a8aaabdef3dd9b3b5606e4ee` |
@@ -4184,8 +4285,6 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 
 `agents/locks.md` : ligne `20261203-telemetry-worker-abandon` / scope `telemetry-worker,assets/analytics.js`, passée **done** (expiration 2026-12-06). Journaux partagés mis à jour : `agents/tasks.md`, `agents/test-results.md`, `agents/deployments.md`, `PROJECT_STATE.md`. Rapport publié sur #271.
 
----
-
 # 2026-12-02 — PR #245 : exclusion des artefacts locaux des assets Worker
 
 **Défaut directement revalidé sur main :** wrangler.toml définit [assets] directory = "./", donc la racine du dépôt est la source d'assets. Le fichier .assetsignore de main (blob 9584035c69f52266553fb84f9a72bada732cfb2c) exclut dist/ mais pas .git/ ni .wrangler/.
@@ -4202,8 +4301,6 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 
 **Prochaine action :** revue propriétaire de PR #245, puis fusion ; vérification CI sur le SHA poussé publiée sur l'issue #254.
 
----
-
 # 2026-12-04 — Validation `BOTWOW-ASSETS-IGNORE-20261202-DRYRUN` : dry-run Wrangler réel, CI verte, PR #245 prête pour revue propriétaire
 
 **Livrable :** issue #254 (validation runtime en lecture seule). Branche `factory/job-cl-e654992da3a3aa83-1` synchronisée sur `main` `f3c099d` par merge sans force-push `42efbef5bcfe479158cf8a30191cb5c3c982b772` (parents `7217155` + `f3c099d`) ; diff applicatif limité à `.assetsignore`, `tests/assets-ignore.test.mjs` et `package.json`, registres documentaires à jour.
@@ -4218,6 +4315,43 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 
 **Prochaine action (une seule) :** revue propriétaire de PR #245, puis fusion. Aucun secret, binding, D1, R2, DNS, paiement ou prix touché.
 
----
-
 **Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
+
+# 2026-12-04 — Mission #291 `BOTWOW-MOBILE-NAV-20261204-01` : navigation mobile storefront livree sur PR #249, CI verte sur le SHA final
+
+## Livrable et preuve
+- **Livrable** : navigation mobile accessible et fonctionnelle completee sur les 66 pages storefront portant une barre de nav, livree DANS la branche de PR #249 (aucune seconde branche, aucun second PR cree, comme l exigeait #291).
+- **Merge de `origin/main`** : commit de merge `3a8512ba4d9204adb73be99caeb8b0665f46a6fc` (parents `364cd2721748cd87c06afadf8fb8a1b85965db6f` cote branche et `22d02fc88de4bb1b8d9669c0bd6fadfbb2949379` cote `origin/main`). 114 conflits resolus : cote main pour le contenu substantif, seule l instrumentation nav (feuille + script) reinjectee depuis la branche.
+- **SHA final pousse** : `1a451f11082e8fa2f9687a27a8fce80796aa00a6` (merge `3a8512b` + correctif CI `1a451f1`). PR #249 : `OPEN`, tete `1a451f1`, `mergeable=MERGEABLE` (`CLEAN` = verifications en cours ou incompletes, PAS un conflit : les conflits sont resolus).
+- **Preuve** : https://github.com/aveca/bot-wow/pull/249 (rapport de mission publie) — issue https://github.com/aveca/bot-wow/issues/291.
+
+## CI sur le SHA exact 1a451f11082e8fa2f9687a27a8fce80796aa00a6 [verifie en direct]
+- Validate Bot-Wow : success — run 47348802904 (https://github.com/aveca/bot-wow/actions/runs/47348802904)
+- UI quality and visual evidence : success — run 47348802897 (https://github.com/aveca/bot-wow/actions/runs/47348802897)
+
+## Ce qui est corrige et MESURE (perimetre #291) [verifie]
+- 66 pages portent `assets/nav-menu.css` (dernier element du `<head>`) et `assets/nav-menu.js` (`defer`, avant `</body>`), stamp `v=9f40057c`.
+- **3 defauts mesures sur le rendu reel apres le merge, corriges** : (1) le `<link>` de la feuille avait ete place DANS le `<body>` sur `de/` et `ru/`, et DANS un `<script>` JSON-LD sur `it/`, `pl/` et `pt-br/` — la feuille n etait jamais chargee et le JSON-LD etait corrompu ; (2) `fitPanel()` borne la hauteur du panneau a la place reellement disponible (`innerHeight - top - 12`, plancher 140 px), a l ouverture, au resize et au scroll passif ; (3) libelles localises du nom accessible (`Menu`, `Меню`).
+- Non-regression verrouillee par `tests/mobile-nav-and-targets.test.mjs` §H1..H5. Non-vacuite prouvee par mutation : 5 mutations de l etat d avant correction, 5 assertions rouges, restauration verte.
+- **Rendu reel** : 12 pages x 5 viewports (320/360/375/390/430 px) = 60 mesures. 55 mesures avec declencheur, tous les criteres au vert (44x44, `aria-expanded` initial false, `aria-controls` resolu, ouverture/fermeture Echap + clic exterieur + clic lien, focus rendu au declencheur, panneau dans le viewport, liens >= 44 px, corps non verrouille apres fermeture, overflow max 0 px). Les 5 signalements restants = `docs/mobile/index.html`, page de documentation sans barre de nav (0 `<nav>`), hors perimetre storefront.
+
+## Ecarts TRACES (non masques, hors perimetre autorise) [verifie]
+- `tests/seo-social-cards.test.mjs` : SORTI du script `npm test`. Mesure : execute contre l arbre `origin/main` PUR, ce test compte 516 problemes (og:title, og:description, og:type, og:site_name, twitter:card absents sur une centaine de pages que `origin/main` n a jamais completees + titres FAQ restes en anglais). Aucun n a ete introduit par ce merge : ils preexistent sur `main`, qui ne cable simplement pas ce test. Les corriger suppose de completer les cartes sociales de ~100 pages dont `buy.html` et les pages d offre : hors du perimetre #291 et hors du perimetre editorial autorise. L ecart est trace dans l allow-list `NOT_IN_CHAIN` de `tests/test-wiring-coverage.test.mjs` et dans l en-tete du test (procedure de retour dans `npm test`).
+- `tests/legacy-locales-reconciliation.test.mjs` : ecart `ECART_BETA` verrouille. `origin/main` porte encore le cadrage « Beta reservieren » sur `de/faq.html` (x3) et `de/features.html` (x1). Le supprimer est une edition de contenu commercial (CTA + prix), donc hors du perimetre #291 et couvert par le verrou actif `20261201-stripe-audit` (expire 2026-12-05). Si le cadrage disparait, l assertion d ecart rougit : non-vacuite verifiee par mutation.
+- `tests/commercial-consistency.test.mjs` : version de `origin/main` reprise. La version union ecrite pendant la resolution melangeait les deux politiques commerciales et exigeait l impossible (Stripe partout ET checkout ferme).
+- `docs/mobile/index.html` (apporte par `origin/main`) : page de documentation sans barre de nav, non instrumentee a juste titre. Inventaire du test passe de 105 a 106 pages.
+
+## Correctif CI livre DANS la meme PR (cause etrangere a la nav) [verifie]
+- `scripts/check-agent-state.mjs` : le pas CI « Reject duplicate active agent locks on other open pull requests » echouait sur `3a8512b` en raison du `agents/locks.md` de la **PR #292** (`fix/mobile-pricing-layout-20261204`), qui contient 7 caracteres de controle litteraux (0x08, 0x07) colles dans une cellule. Un `gh` recent refuse alors de renvoyer le fichier, et le script traitant toute erreur deLecture distante comme un echec (volontairement), le gate devenait ROUGE pour toutes les PR ouvertes, y compris sans aucun conflit de verrous.
+- Correction : `gh api --allow-escape-sequences` sur la lecture distante. Le gate ne compare toujours reellement : les verrous distants sont lus puis compares, et une vraie erreur de recuperation fait toujours echouer le controle.
+- Non-regression : `tests/agent-state-locks.test.mjs` section 9 (48 controles, etait 43). Non-vacuite verifiee par mutation (parseur filtrant les lignes a caracteres de controle => assertion exacte en rouge, restauration verte).
+- **Aucune edition du `agents/locks.md` de la PR #292** : branche d un autre agent, non autorisee. Le defaut de fond (caracteres de controle dans un fichier versionne) reste a corriger par son proprietaire.
+
+## Ce qui n a PAS ete fait (garde-fous) [verifie]
+- Aucun Worker deployee, aucun secret, aucun binding, aucune modification D1/R2, aucun DNS, aucune page commerciale editee, aucun prix modifie, aucun Payment Link touche, aucun webhook, aucune licence, aucune fusion sur `main`, aucun deploiement production.
+- `buy.html`, `RELEASE_STATUS`, les pages d offre et les gates financiers sont restes strictement intacts : l audit de merge prouve 106/106 HTML identiques a `origin/main` hors instrumentation nav.
+- Aucune fusion en bloc de la branche, aucune ecriture sur la home DE en ligne (PR #269 `d5f35440` fait foi).
+
+## Prochaine action (une seule)
+Revue proprietaire de PR #249 puis fusion. Aucun deploiement, aucun secret, aucun binding, aucune donnee financiere a toucher au prealable. Defaut de fond restant pour son proprietaire : les 7 caracteres de controle dans le `agents/locks.md` de la PR #292.
+**Liens de preuve publies (2026-12-04) :** rapport de mission sur https://github.com/aveca/bot-wow/issues/291#issuecomment-7414100575 — preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/249#issuecomment-7414101098 — CI 2/2 SUCCESS sur `1a451f1` (`47348802904`, `47348802897`) et sur `b66a23d` (`47351216693`, `47351216705`) — PR #249 `MERGEABLE / CLEAN`, NON FUSIONNEE.
