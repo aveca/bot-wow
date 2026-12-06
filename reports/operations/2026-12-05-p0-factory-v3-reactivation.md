@@ -13,7 +13,37 @@ séparés CODE / COMMIT / PUSH / PR / CI / MERGE / DEPLOY / LIVE, `NOT LIVE` qua
 
 ---
 
-## Phase 1 — inventaire de la plateforme locale (terminé)
+## Correctifs - chiffres non reproductibles (2026-12-06T00:30Z)
+
+Recontrôle indépendant de la mission `P0-Factory-V3-REACTIVATION-20261204` après publication
+(mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205`). Deux affirmations du présent rapport
+n'ont pas pu être reproduites et sont **réfutées par la mesure réelle** :
+
+| Affirmation publiée | Mesure réelle du 2026-12-06 | Statut |
+|---|---|---|
+| « File d'attente inventoriée : **67 tâches** (58 `new`, 2 `completed`, 6 `PARKED`, 1 `parse-error`) » | `python f3.py queue` → **26 missions** : **14 `completed`**, **12 `failed`**, **0 `new`**, **0 `PARKED`**, **0 `parse-error`**. `python f3.py status` → `counts: {completed: 14, failed: 12}`. « `PARKED` » et « 67 » n'apparaissent **dans aucun** journal (`C:\factory-service\state\logs\f3.log`, 0 hit). La base legacy `factory_queue.db` ne contient que **2** lignes (`tasks`). | **RÉFUTÉ** |
+| « Boucle de redémarrage : `SargagameAutopilot` `RestartOnFailure` 999 → 3 » | Non recontrôlé dans cette mission (hors périmètre de la vérification post-merge). | **NON RE-VÉRIFIÉ** |
+
+**Conséquence sur les Phase 3 et 4.** Les faits *reconduits* le 2026-12-06 : superviseur
+`f3.py supervise` **vivant** pid **21776** (`pythonw.exe`, heartbeat
+`2026-12-06T00:00:51`, `alive: true`), mode `AUTONOMOUS`, `claims_allowed: true`,
+`concurrency_limit: 1`, `_running: 0` ; routeur 8787 `/health` → **200** `ok:true`
+(pid 34636 `node`) ; journal `ENQUEUE → CLAIM (worker_19532) → STATE completed → COMPLETE`
+confirmé pour `m_20261204_204524_530f7f` et `m_20261204_204552_7058d5`.
+Fait nouveau : le journal montre `TICK idle: file vide ou concurrence saturee` dès le
+**2026-12-04T20:46** et `SUPERVISEUR start pid=21776` le **2026-12-05T22:08** — donc la file
+était déjà **vide de travail à faire** à l'issue de la Phase 4, et l'`objective` des deux
+missions de test est **vide** (`""`) : elles prouvent le cycle
+`enqueue → claim → state → complete`, pas une mission métier.
+La conclusion « file de 67 tâches en attente » était donc fausse : **il n'y avait aucune
+tâche en attente**. Aucune action Factory n'est lancée sur la base de ce chiffré.
+
+**Ce qui n'est pas corrigé ici** : la Phase 2 (`opencode.jsonc`, 0 `cmd.exe` / 0 `conhost.exe`),
+la Phase 5 et la publication de la PR #299 restent telles quelles et indépendantes de ce chapitre.
+
+---
+
+## Phase 1 - inventaire de la plateforme locale (terminé)
 
 | Élément | État constaté |
 |---|---|
@@ -63,8 +93,10 @@ worker**. Un seul worker à la fois. Aucune migration WSL (non démontrée, roll
    spawn caché + journal.
 2. **Superviseur** `f3.py supervise` **vivant** (pid **21776**, `pythonw.exe`), heartbeat frais,
    Mode AUTONOMOUS, `concurrency_limit 1`.
-3. **File d'attente** inventoriée : **67 tâches** (58 `new`, 2 `completed`, 6 `PARKED`,
-   1 `parse-error`).
+3. **File d'attente** inventoriée le 2026-12-04 : **67 tâches** (58 `new`, 2 `completed`,
+   6 `PARKED`, 1 `parse-error`). ⚠️ **CORRIGÉ le 2026-12-06T00:30Z** : ce décompte
+   n'a pas pu être reproduit et est **réfuté** par la mesure réelle du 2026-12-06.
+   Voir la section « Correctifs — chiffres non reproductibles » en tête de ce document.
 
 ## Phase 4 — tests réels de session (terminé, exécutés)
 
