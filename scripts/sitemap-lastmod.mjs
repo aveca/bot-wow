@@ -1,0 +1,50 @@
+// Synchronisation idempotente des <lastmod> des sitemaps avec la date reelle
+// du dernier commit git de chaque fichier source (aucune date inventee).
+// Usage : node scripts/sitemap-lastmod.mjs            (applique)
+//         node scripts/sitemap-lastmod.mjs --check    (verifie sans ecrire, exit 1 si desynchronise)
+// Aucun deploiement, aucun effet de bord hors fichiers sitemap.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+
+const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml'];
+const checkOnly = process.argv.includes('--check');
+
+// URL publiee -> chemin fichier local (ex: https://bot-wow.com/fr/ -> fr/index.html)
+function urlToFile(u) {
+  let p = u.replace('https://bot-wow.com/', '');
+  if (p === '' || p === u) return 'index.html';
+  if (p.endsWith('/')) return p + 'index.html';
+  return p;
+}
+
+function gitDate(file) {
+  try {
+    const d = execSync(`git log -1 --format=%cs -- "${file}"`, { encoding: 'utf8' }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  } catch { return null; }
+}
+
+let changed = 0, checked = 0, unknown = 0;
+for (const name of SITEMAPS) {
+  if (!existsSync(name)) { console.log('ABSENT ' + name); continue; }
+  const xml = readFileSync(name, 'utf8');
+  const out = xml.replace(/(<url>)([\s\S]*?)(<\/url>)/g, (block, open, inner, close) => {
+    const loc = (inner.match(/<loc>\s*([^<]+?)\s*<\/loc>/) || [])[1];
+    if (!loc) return block;
+    checked++;
+    const file = urlToFile(loc);
+    if (!existsSync(file)) { unknown++; return block; }
+    const date = gitDate(file);
+    if (!date) { unknown++; return block; }
+    let next = inner.replace(/\s*<lastmod>[^<]*<\/lastmod>/g, '');
+    // Format canonique sitemap : <loc> puis <lastmod>
+    next = next.replace(/(<loc>\s*[^<]+?\s*<\/loc>)/, `$1\n    <lastmod>${date}</lastmod>`);
+    if (next !== inner) changed++;
+    return open + next + close;
+  });
+  if (!checkOnly && out !== xml) writeFileSync(name, out);
+  else if (checkOnly && out !== xml) console.log('DESYNC ' + name);
+}
+console.log((checkOnly ? 'CHECK ' : 'APPLY ') + `urls=${checked} lastmodEcrits=${changed} fichiersSansDate=${unknown}`);
+if (checkOnly && changed > 0) process.exit(1);
+process.exit(0);
