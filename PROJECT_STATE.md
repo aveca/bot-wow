@@ -1,5 +1,14 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-06T01:00Z — mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205` : BLOQUÉ EN ATTENTE DU MERGE PROPRIÉTAIRE. Aucune validation live possible. `NOT LIVE`.**
+
+- **PR #299 et #300 toujours OPEN** (`mergedAt: null`, `mergeCommit: null`). `origin/main` = `c8aaa6d` (3 commits CI-only, aucun fichier du site touché → la référence « avant » `22d02fc` reste valide).
+- **Production mesurée pré-merge** : `https://bot-wow.com/` → HTTP 200 (Cloudflare), stamp `assets/app.js?v=625a9dcd` = build `22d02fc`. **Le correctif mobile n'est pas en production.** → `LIVE : NOT LIVE`.
+- **Navigateur réel inaccessible** : 8 processus `msedge`, aucun port CDP ouvert (9222/9223) → `Request timed out`, clic manuel « Connect to Playwright » requis. Contrôle mobile live = `NOT_VERIFIED`.
+- **§5 livré** : runbook d'élévation UAC pour `SargaFactory-Supervisor` (`reports/operations/2026-12-06-sargafactory-supervisor-uac-runbook.md`) — défaut prouvé (`supervisor.cjs` absent, `LastResult=1`), XML vérifié puis réparé (mojibake), commande d'élévation exacte + contrôle + rollback. Aucune autre tâche touchée, aucun service redémarré.
+- **§6** : brief original introuvable sur disque → périmètre Phase 6 **demandé, non inventé**.
+- **Correctif de preuve publié** : le chiffre « file 67 tâches » est réfuté (26 missions réelles). Voir l'entrée `CORRECTIF 2026-12-06T00:30Z` ci-dessous.
+
 **CORRECTIF 2026-12-06T00:30Z — deux chiffres du rapport `P0-Factory-V3-REACTIVATION-20261204` sont RÉFUTÉS par re-mesure réelle (mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205`) : la file Factory n'a jamais contenu 67 tâches.**
 
 - **Mesure réelle du 2026-12-06** : `python C:\factory-service\v3\f3.py queue` → **26 missions** : 14 `completed`, 12 `failed`, **0 `new`**, **0 `PARKED`**, **0 `parse-error`** ; `python f3.py status` → `counts {completed: 14, failed: 12}`. « `PARKED` » et « 67 » : **0 occurrence** dans `C:\factory-service\state\logs\f3.log` ; la base legacy `factory_queue.db` ne contient que **2** lignes.
