@@ -9,6 +9,8 @@
 - **Statuts séparés** : CODE fait · COMMIT `e7a05cd` fait · PUSH fait · PR #299 OPEN · PR #300 OPEN (SHA `12a76e0`) · CI VALIDÉE sur les deux · **MERGE : non** · **DEPLOY : non** · **LIVE : NOT LIVE**.
 - **Prochaine action unique** : fusion par le propriétaire de #299 puis #300, puis vérification live de l'apex mobile après déploiement Cloudflare Pages.
 
+**Preuve navigateur réel 2026-12-06T02:10Z (§4)** : e2e Playwright en vrai Chromium sur le build local du correctif (`f09e7327`, commit `e7a05cd`) — `npx playwright test tests/e2e/checkout-flow.spec.mjs tests/e2e/responsive.spec.mjs tests/e2e/accessibility.spec.mjs` → **exit 0, 394 passed, 0 failed (1min30s)**. Couvert exactement : barre `.mbar` masquée au repos puis visible après sortie du CTA (390×844 EN+FR), CTA visible, prix honnêtes lisibles, **0 appel `/api/checkout`** (aucun paiement), 0 overflow horizontal sur 320/375/391/430/768/1280, desktop 1440×900 barre attachée. Étiquette : **navigateur réel + build local du PR**, le domaine live sert toujours `625a9dcd` → `LIVE : NOT LIVE`. MCP Playwright distant en timeout : mesures cross-origin `NOT_VERIFIED`.
+
 **Mise à jour 2026-12-06T00:30Z — CORRECTIF (mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205`) : le chiffre « file Factory 67 tâches (58 new / 2 completed / 6 PARKED / 1 parse-error) » publié le 2026-12-05 est RÉFUTÉ.**
 
 - Re-mesure réelle : `python C:\factory-service\v3\f3.py queue` → **26 missions** (14 `completed`, 12 `failed`, **0 `new`**, 0 `PARKED`, 0 `parse-error`) ; `f3.py status` → `counts {completed: 14, failed: 12}` ; 0 occurrence de `PARKED`/`67` dans `f3.log` ; `factory_queue.db` = 2 lignes seulement. **Il n'y avait aucune tâche en attente** (`TICK idle: file vide` dès 2026-12-04T20:46).
