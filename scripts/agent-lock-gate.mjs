@@ -126,25 +126,6 @@ export function classifyRemoteFetchError(error) {
 }
 
 /**
- * Decode le champ `content` (base64) de l'API contents de GitHub.
- *
- * Les versions recentes de `gh` refusent d'ecrire des sequences de terminal
- * brutes (`Accept: application/vnd.github.raw`) : un `agents/locks.md` distant
- * contenant des octets de controle fait alors echouer le gate pour une raison
- * de transport, pas de verrou. La reponse JSON, elle, echappe ces octets et le
- * decodage base64 les restitue tels quels : la comparaison des verrous reste
- * exactement la meme.
- */
-export function decodeRemoteLocksContent(encoded) {
-  if (typeof encoded !== "string") throw new Error("contenu distant absent");
-  const compact = encoded.replace(/\s+/g, "");
-  if (!compact || compact === "null") throw new Error("contenu distant vide");
-  const decoded = Buffer.from(compact, "base64").toString("utf8");
-  if (!decoded) throw new Error("contenu distant vide");
-  return decoded;
-}
-
-/**
  * Message court, sans secret, pour une erreur de lecture distante.
  */
 export function summarizeRemoteFetchError(error) {

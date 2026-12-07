@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url';
 import { DIRS, FILES } from './build-site.mjs';
 import {
   classifyRemoteFetchError,
-  decodeRemoteLocksContent,
   findScopeConflicts,
   parseLockTable,
   summarizeRemoteFetchError,
@@ -101,18 +100,12 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
     //                    ni une erreur, ni une preuve de conflit).
     //   - autre erreur : elle reste VISIBLE. Elle ne doit jamais etre
     //                    transformee en succes silencieux.
-    // Le contenu est demandé en JSON puis décodé depuis sa base64 : avec
-    // `Accept: application/vnd.github.raw`, les `gh` récents refusent d'écrire
-    // un fichier distant contenant des octets de contrôle (PR #249) et font
-    // échouer le gate avant même la comparaison des verrous.
     let remote = '';
     try {
-      const content = execFileSync('gh', [
-        'api',
+      remote = execFileSync('gh', [
+        'api', '-H', 'Accept: application/vnd.github.raw',
         `/repos/${repo}/contents/agents/locks.md?ref=${encodeURIComponent(pr.headRefName)}`,
-        '--jq', '.content // ""',
       ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-      remote = decodeRemoteLocksContent(content);
     } catch (error) {
       if (classifyRemoteFetchError(error) === 'absent') continue;
       failures.push(
