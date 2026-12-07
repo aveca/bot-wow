@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml'];
@@ -76,6 +77,47 @@ check('tous les locs ont un lastmod', Object.keys(lastmods).length === locs.leng
   locs.filter(u => !lastmods[u]).join(', '));
 check('lastmod formates AAAA-MM-JJ', Object.values(lastmods).every(d => /^\d{4}-\d{2}-\d{2}$/.test(d)),
   Object.entries(lastmods).filter(([, d]) => !/^\d{4}-\d{2}-\d{2}$/.test(d)).map(([u, d]) => u + '=' + d).join(', '));
+
+// 5bis) JUSTESSE des lastmod : la date doit etre celle du dernier commit git du
+// fichier source (aucune date inventee, aucune date perimee).
+// Defaut mesure le 2026-12-06 : sitemap-guides.xml portait 2026-12-02 pour un
+// guide modifie le 2026-12-06 (commit 70654ae6). Le garde-fou de PRESENTE
+// (section 5) passait : la derive etait donc silencieuse. Cause racine : le
+// script de synchronisation n'avait pas ete relance apres les cycles 3 et 5,
+// et son controle --check n'etait cable nulle part.
+// Limite honnete : actions/checkout@v4 sans fetch-depth produit un clone peu
+// profond, ou `git log -- <fichier>` est vide pour tout fichier que le dernier
+// commit n'a pas touche. Ces URL sont comptees separement et affichees : un
+// controle saute ne doit jamais ressembler a un controle reussi.
+const gitDate = (file) => {
+  try {
+    const d = execSync('git log -1 --format=%cs -- "' + file + '"', {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+  } catch { return null; }
+};
+const isTracked = (file) => {
+  try {
+    return execSync('git ls-files -- "' + file + '"', {
+      cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim().length > 0;
+  } catch { return false; }
+};
+let verifies = 0, nonVerifiables = 0;
+const stale = [], nonVersiones = [];
+for (const u of locs) {
+  const file = urlToFile(u);
+  if (!fs.existsSync(path.join(ROOT, file))) continue;
+  const d = gitDate(file);
+  if (!d) { if (isTracked(file)) nonVerifiables += 1; else nonVersiones.push(u); continue; }
+  verifies += 1;
+  if (lastmods[u] !== d) stale.push(u + ' (lastmod=' + (lastmods[u] || 'absent') + ', git=' + d + ')');
+}
+check('chaque lastmod verifiable egale la date git du fichier source', stale.length === 0, stale.join(', '));
+check('aucun loc sans fichier suivi par git', nonVersiones.length === 0, nonVersiones.join(', '));
+console.log('  ..   lastmod verifies=' + verifies + ' | non verifiables (clone peu profond)=' + nonVerifiables);
+if (verifies === 0) console.log('  ..   ATTENTION : aucune date git disponible (clone peu profond ?) : le controle de justesse est NEUTRALISE sur ce poste.');
 
 // 6) regressions specifiques (orphelines mesurees en prod avant correctif)
 check('fr/buy.html est un loc du sitemap', locSet.has('https://bot-wow.com/fr/buy.html'));
