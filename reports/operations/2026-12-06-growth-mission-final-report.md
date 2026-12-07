@@ -272,3 +272,128 @@ La non-régression demandée en reprise n'a pas été un simple constat de stabi
 *Rédigé à partir du journal horodaté (`8h-journal.md`, C0→C33) et des preuves
 conservées. Statuts tenus séparés jusqu'au bout : CODE / COMMIT / PUSH / PR /
 CI / MERGE / DEPLOY / LIVE.*
+
+---
+
+## ADDENDUM 5 - 2026-12-07 ~12:44 locale (16:44Z) : audit CRO réel de la page d'achat RU, 6 défauts mesurés et corrigés, CI verte
+
+*Cet addendum complète le rapport initial (C0→C32), l'addendum 4 (C33) et le
+journal C0→C34. Aucune métrique, aucun témoignage, aucune fonctionnalité n'est
+inventé ; chaque chiffre ci-dessous est une mesure au navigateur, dans un
+fichier de preuve conservé.*
+
+### Contexte et périmètre (reinventorié AVANT d'écrire, pas supposé)
+
+- `buy.html` et `assets/style.css` sont revendiqués par les PR #299 #295 #292
+  #243 #67 #65 #53 #30 ; `assets/analytics.js` par #67 ; `assets/*.css` sont des
+  règles par défaut non modifiables ici.
+- **`ru/buy.html` était la SEULE page de vente libre** (106/106 autres
+  revendiquées). Le correctif est donc écrit **en `<style>` inline local**,
+  après les feuilles de style — précédent existant dans le dépôt
+  (`positionnement.html:8`), **stamp des assets inchangé** (`625a9dcd` vérifié
+  après build).
+- Non-duplication : la PR #292 contient déjà, pour `buy.html`, l'empilement
+  `.price-wrap{flex-direction:column}` ≤760 px + carte 100 %/560 px + `.mbar`
+  compact + `body{padding-bottom:88px}`. Les **mêmes valeurs** ont été reprises
+  dans `ru/buy.html` pour rester cohérentes avant et après la fusion humaine.
+
+### Les 6 défauts, mesurés au navigateur réel puis corrigés
+
+Sonde : Chromium local, matrice 320×720 / 375×812 / 390×844 / 1440×900,
+**lecture seule, aucun paiement**. Preuves :
+`cro/AVANT-ru-matrix.json` (+ captures `AVANT-ru-*.png`) et
+`cro/APRES-ru-matrix.json` (+ captures `APRES-ru-*.png`), sondes
+`cro/cro-ru-before.cjs` et `cro/cro-ru-after.cjs` rejouables.
+
+| # | Défait mesuré (AVANT) | Corrigé (APRÈS, même sonde) |
+|---|---|---|
+| 1 | Cartes d'offre **côte à côte** en mobile : **127 px** de large à 320 px, listes d'inclusion **43 px**, boutons 76×56 | Empilées : **194 px** à 320 px (+53 %), **241 px** à 375, **253 px** à 390 ; listes **150 / 197 / 209 px** ; boutons **150 / 197 / 209 px** de large |
+| 2 | **Inversion** : le bouton Studio **297 px AU-DESSUS** de celui de Planner en mobile | Ordre corrigé : Planner au-dessus, delta 297 px → 0 ; à 390 px Planner y=2471 et Studio y=3030 |
+| 3 | Desktop : boutons de paiement non alignés, **89 px** d'écart (Studio au-dessus) | Alignés : même haut, y=2109 à 1440×900, **0 px d'écart** |
+| 4 | Ancre `#planner` : titre à **112 px** sous une nav de **129 px** = **17 px cachés** sous la nav sticky | Titre **visible à 152 px** (nav 129), sur `scrollIntoView` **et sur le clic réel** du CTA du hero |
+| 5 | Hero rogné de **14 px** à droite à 320 px, **sans ascenseur** (`body` a `overflow-x:hidden`, 9 éléments dépassaient) | `minmax(0,1fr)` sous 900 px : **overflow 9 → 0** à 320 px, 1 → 0 à 375 et 390 ; `scrollWidth == innerWidth` |
+| 6 | `#demo` et `#before-buying` (objections) **APRÈS** les boutons de paiement (à 320 px : demo y=2895, before-buying y=3744, premier bouton y=2584) | Les deux sections sont **AVANT** le premier `a.pay-link`, texte inchangé |
+
+### La découverte mise en évidence (défaut 4) : le défilement fluide décale l'ancre
+
+La marge de défilement ne se règle pas à la hauteur de la nav : mesuré au
+navigateur, à **390×844 comme à 1440×900**, stable après 1,2 s et stabilisation
+stricte (3 échantillons au 1/10 de pixel, sondes `ancre-probe.cjs` /
+`ancre-probe2.cjs`) :
+
+- clic réel sur le CTA du hero, avec le défilement fluide du site
+  (`html{scroll-behavior:smooth}`, `assets/theme.css`) : le titre atterrit
+  **16 px AU-DESSUS** de la marge demandée (**119,81 px** pour une marge de
+  136 px ; avant correction, à 112 px sous une nav de 129 px, il était
+  **caché**) ;
+- le même clic avec `scroll-behavior:auto` : atterrissage **exactement** sur la
+  marge (**135,81 px**).
+
+Conclusion utilisée : la marge locale est **152 px = 129 px de nav + 16 px de
+fluide**, et non 129 px. Une corrélation n'est pas déduite d'une cause : les
+deux parcours ont été mesurés séparément, et c'est la différence entre les deux
+qui désigne le défilement fluide.
+
+### Trois erreurs de ma part, corrigées sans desserrer une assertion
+
+1. `test.skip(fn)` posé hors d'un `describe` : les **12 tests partaient en
+   « skipped »** sans bruit — remplacé par `test.use({ viewport })` par
+   describe, déterministe.
+2. Égalité stricte des hauts de cartes échouant à 1-2 px : la cause mesurée est
+   un **état transitoire** de chargement des polices (delta de 6 px à +250 ms,
+   0 px à partir de +700 ms — sondes `desk-precis*.cjs`). Correctif : attendre
+   la **stabilisation réelle** (`document.fonts.ready` + 3 mesures identiques)
+   avant de mesurer, puis tolérance d'1 px documentée par la mesure.
+3. Un `edit` échoué par échappement JSON de mon propre utilitaire de lecture —
+   refait avec le texte exact du fichier.
+
+### Tests, portes locales, CI
+
+- Nouveau test : `tests/e2e/ru-buy-offer-layout.spec.mjs`, 5 tests × 2 projets
+  = **12 exécutions, 12 passed** (empilement et ordre, intégrité des liens
+  Stripe et des prix lus jamais ouverts, alignement desktop, ordre document,
+  CTA hero → titre visible, 0 débordement à 320 px).
+- Portes locales : `npm test` OK · `scripts/validate.mjs` **PASS** ·
+  `npm run audit:css` → 13 feuilles, **14 blocs inline analysés**, 66 tokens,
+  **0 token non défini** · `tests/e2e/tap-targets.spec.mjs` **205 passed /
+  205 skipped par conception** · `git diff --check` vide · artefacts e2e
+  restaurés avant commit.
+- **Le garde-fou de `lastmod` a mordu une troisième fois — et il a raison** :
+  CI **rouge** sur `validate` ET `ui-quality` après `6cc88882`. Journal de CI
+  lu avant toute hypothèse : `COUVERTURE SITEMAP : 1 ECHEC(S)`, reproduit en
+  local : `ru/buy.html` portait `<lastmod>2026-12-03</lastmod>` alors que sa
+  date git était **2026-12-07** (dérive réelle de 4 jours, créée par ce
+  correctif lui-même). Correctif : **1 ligne** dans `sitemap.xml` →
+  `2026-12-07` (`d148c997`) ; aucune des 6 PR ouvertes ne touche un fichier
+  sitemap. `tests/sitemap-coverage.test.mjs` → **COUVERTURE SITEMAP : OK
+  (93 URLs, 102 pages publiees)**.
+- **CI sur `d148c997` : VERTE** — `validate` pass 30 s, `ui-quality` pass
+  2 min 59 s, `package-candidate` pass, `GitGuardian` pass, `Devin Review`
+  pass (examen complet non exécuté : essai expiré, crédits épuisés). Tous les
+  SHA poussés de `seo/sitemap-coverage-20261206` sont verts.
+
+### Ce que la comparaison honnête exclut, et pourquoi
+
+- **Le champ « erreurs » n'est pas comparé tel quel** : sur le LIVE, l'AVANT
+  affichait « AUCUNE » ; sur le build local servi par un serveur statique,
+  l'APRÈS affiche `404 /api/track` et un CORS vers `api.bot-wow.com` — ce sont
+  des **artefacts du serveur local, pas des défauts de page**. Les comparer
+  directement aurait produit un faux défaut.
+- **Largeur de carte à 320 px, cause mesurée et affichée** : la carte fait bien
+  100 % de `.price-wrap`, mais ce conteneur (194 px) est borné par la structure
+  `.w` préexistante (deux conteneurs imbriqués, padding 20 px, marges auto
+  centrées — sonde `cro/card-width.cjs`). Hors périmètre, et déjà couverte par
+  #292 pour `buy.html` : **non touchée, documentée**.
+- **Barre fixe `.mbar` (cul-de-sac mesuré, non corrigeable ici)** : à 390 px
+  elle pointe vers `#buy` (y=777) alors que le premier bouton Stripe est à
+  y=2471 — environ 1 700 px de défilement après le saut. `assets/site.css` est
+  revendiqué par #299 : **documenté pour le fusionneur**, non modifié.
+
+### Ce qui n'a pas changé
+
+- **0 amélioration de cette mission en production** : prod toujours au stamp
+  `625a9dcd`. Les 6 défauts ci-dessus existent encore sur le domaine public.
+- Aucun paiement, prix, checkout, webhook, secret, Worker, D1, R2, DNS touché.
+  **NOT MERGED, NOT DEPLOYED, NOT LIVE.**
+- Commits publiés : `6cc88882` (correctif + test e2e) et `d148c997`
+  (lastmod). Aucune fusion faite par l'agent, aucun force-push.
