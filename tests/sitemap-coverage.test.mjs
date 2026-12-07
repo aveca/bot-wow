@@ -104,12 +104,16 @@ for (const sm of SITEMAPS) {
   }
 }
 
-// 8) un seul style de fin de ligne par sitemap (evite les fichiers melanges)
+// 8) un seul style de fin de ligne par sitemap (evite les fichiers melanges).
+// Le depot stocke les sitemaps en LF et certains clients de checkout les
+// materialisent en CRLF : un style homogene est acceptable, le MELANGE ne
+// l'est pas (il traversait ce garde-fou en n'acceptant que le CRLF pur).
 for (const sm of SITEMAPS) {
   const raw = fs.readFileSync(path.join(ROOT, sm), 'utf8');
   const lf = (raw.match(/\n/g) || []).length;
   const crlf = (raw.match(/\r\n/g) || []).length;
-  check('fins de ligne homogenes : ' + sm, lf === crlf, '(LF=' + lf + ' CRLF=' + crlf + ')');
+  const style = crlf === 0 ? 'LF' : (lf === crlf ? 'CRLF' : 'MELANGE');
+  check('fins de ligne homogenes : ' + sm, style !== 'MELANGE', '(LF=' + lf + ' CRLF=' + crlf + ' style=' + style + ')');
 }
 
 if (failures > 0) {
