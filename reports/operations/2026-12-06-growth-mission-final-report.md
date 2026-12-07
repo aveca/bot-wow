@@ -78,6 +78,7 @@ CI sur PR #305 :
 | `8cedab0f` | pass 29 s | pass 3 m 44 s | pass | pass | pass |
 | `70654ae6` | pass 32 s | pass 2 m 59 s | pass 13 s | pass 50 s | pass |
 | `a8e7d0d5` | pass 24 s | pass 2 m 57 s | pass 11 s | pass 14 s | pass |
+| `564a4f45` | pass 39 s | pass 3 m 32 s | pass 11 s | pass 1 s | pass |
 
 `ui-quality` est le job qui exécute la suite Playwright réelle ; les trois
 SHA passent. Le passage de `bc9e4d06` (hreflang) avait été **rouge**, cause
