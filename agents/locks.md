@@ -1,6 +1,6 @@
 # Verrous
 
-Un scope `active` dont `expires` est dans le futur est pris. Ne pas le reprendre.
+Un scope `active` dont `expires` est dans le futur est pris. Ne pas le reprendre. Un verrou `active` dont `expires` est passé est libre : le considérer comme `released` (le code `scripts/agent-lock-gate.mjs` l'ignore déjà — un scope expiré ne bloque plus). `result` : un lien, ≤ 200 caractères — pas de récit.
 
 | id | scope | agent | branch | status | expires | result |
 |---|---|---|---|---|---|---|
