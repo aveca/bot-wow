@@ -1,5 +1,16 @@
 # BOT-WOW — état partagé
 
+## État vivant (2026-12-07)
+
+- **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).
+- **Offre en vente (décision fondateur 2026-12-07) :** Planner 9 € une fois / Studio 29 € une fois, clé envoyée par e-mail après revue manuelle. Liens Stripe inchangés. Pas de promesse de délai 24 h.
+- **Support :** `botwow@outlook.com` (remplace `support@bot-wow.com` sur les pages ; le Worker `/api/config` sert encore l'ancienne adresse + le produit fantôme `bot-wow-lifetime` 20 € — déploiement Worker sous gate humain séparé).
+- **PR #308 ouverte :** miroir du contrat `.ai/muse/` (docs uniquement, non mergée).
+- **Branche locale `align/offer-planner-9-studio-29-20261207` :** alignement de l'offre + unification de l'e-mail support, tests verts localement, non poussée au 2026-12-07 18:03 -04.
+- **Règle de merge (2026-12-07 18:38) :** merge quand tests + CI verts sur le SHA exact, sans redemander, pour toutes les modifications des sites ; argent, prix/offres et secrets restent sous gate humain.
+
+> Le reste de ce fichier est une **archive historique** (entrées datées, la plus récente en tête) — ne pas le lire comme vérité courante. Les 5 marqueurs `## Verite courante` / `## Achat ferme` / `## Routes API` / `## Livraison sandbox` / `## Prochaine action` ci-dessous sont conservés car `scripts/check-agent-state.mjs` les exige ; leur contenu est périmé.
+
 **Ajout 2026-12-03T23:59Z — CLÔTURE de la mission `BOTWOW-PWA-RESYNC-BD6543A-20261203` (issue #225, PR #227) : PR #227 FUSIONNÉE, DÉPLOYÉE, LIVE VÉRIFIÉE.**
 
 - **MERGE exécuté (agent, autorisation explicite de la mission) : PR #227 fusionnée par `gh api -X PUT .../pulls/227/merge` (`merge_method=merge`) → merge commit `308fd425646b5261e5978437e94b87705666a660`, parents `bd6543a` + `8143a8f`, `merged_at` 2026-12-03T23:52:05Z, PR `state=closed` / `merged=true`.** Conditions vérifiées AVANT fusion : `mergeable=true`, `mergeable_state=clean`, CI **4/4 SUCCESS sur le SHA exact `8143a8f`** (`validate`, `ui-quality`, `package-candidate`, GitGuardian — check-runs du SHA de tête), périmètre `origin/main...8143a8f` = 25 fichiers dont **aucun fichier sensible** (`buy.html` racine et locales, `worker/`, `telemetry-worker/`, `migrations/`, `wrangler.toml`, `assets/payment-links.js`, `_redirects`, `_headers` **octet par octet identiques à `main`**).
