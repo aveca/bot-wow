@@ -10,10 +10,10 @@ Do not start a task scope that is `active` and unexpired in `agents/locks.md` or
 2. Do not ask the user to repeat context or redo completed P0–P0.7 diagnostics when reports and proof links already exist.
 3. Do not reconfigure Cloudflare secrets merely because the secret values are masked. The presence of a `secret_text` binding name and the functional validity of its value are different questions.
 4. Never create `ADMIN_PASSWORD` without evidence that the current code requires it; the observed admin binding is `ADMIN_PASSWORD_HASH`.
-5. Do not run `wrangler secret put`, modify secrets/bindings, or deploy Worker/Pages without evidence of a specific defect and explicit user authorization.
+5. Do not run `wrangler secret put`, modify secrets/bindings, or deploy/update a production Worker without specific explicit authorization. A static Cloudflare Pages deployment is covered by the standing owner authorization in the Governance section below only when the change is reversible, all exact-SHA release gates pass, rollback is available, and no issue-specific hold applies. This narrow Pages authorization does not cover Workers, DNS, D1/R2, payments, secrets, or other infrastructure mutations.
 6. Do not claim that a change is in production because it exists in a branch or PR. Verify deployed code directly through Cloudflare after an authorized deployment.
 7. For download delivery changes, inspect the existing [PR #19](https://github.com/aveca/bot-wow/pull/19) before making edits. Avoid duplicate competing fixes.
-8. Keep R2 release-object mutations, production changes, and real payment/email actions prohibited unless the user explicitly authorizes a specific action.
+8. Keep R2 release-object mutations, Worker changes/deployments, production data changes, and real payment/email actions prohibited unless the user explicitly authorizes that specific action. Safe static Cloudflare Pages releases follow only the narrow standing authorization and delivery gates in the Governance section; any stricter issue-specific gate prevails.
 9. At task completion, update the current-state document with dated evidence, exact commit IDs, report/PR links, remaining blockers, and one next action. Publish the update to GitHub, not only to local disk.
 10. If the current-state file is missing from the starting branch, look for its open documentation PR or branch before asking the user to reconstruct the context.
 
@@ -122,7 +122,7 @@ BLOCAGE: oui/non — <raison>
 - Ne jamais inventer de résultats, métriques ou fonctionnalités.
 - Pas de force-push, réécriture d'historique, suppression de données ou exposition de secrets.
 - Les règles locales concernant paiements, données, sécurité et production priment.
-- Pas de migration destructive, merge sur branche par défaut ou déploiement de production sans autorisation explicite.
+- Toute migration destructive, mutation de données de production, action Worker/infrastructure ou opération financière/sensible exige une autorisation spécifique. La fusion sur la branche par défaut et le déploiement statique Cloudflare Pages réversible sont couverts par l'autorisation permanente du propriétaire uniquement dans le périmètre de la section « Gouvernance », après réussite de tous les contrôles liés au SHA et avec rollback disponible. Tout blocage plus strict défini par une issue ou une politique de livraison reste prioritaire.
 - Un commit documentaire ne doit pas déclencher un déploiement applicatif inutile : utiliser `paths-ignore: ['AGENTS.md']` dans les workflows de déploiement concernés, sans désactiver la CI utile.
 
 
