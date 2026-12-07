@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /**
  * governance-autonomy-policy.test.mjs — garde-fou de la règle permanente
- * d'autonomie (décision du propriétaire du 2026-12-03).
+ * d'autonomie (décisions du propriétaire du 2026-12-03, du 2026-12-07 18:01
+ * et du 2026-12-07 18:38 : la règle de merge quand les contrôles sont verts
+ * sur le SHA exact vaut pour toutes les modifications des sites, sans
+ * redemander).
  *
  * La règle est écrite dans AGENTS.md, section « Gouvernance : autonomie de
  * décision et d'exécution ». Ce test vérifie que les clauses clés restent
@@ -74,20 +77,22 @@ check(
   /r[eè]gles de s[eé]curit[eé].*prioritaires/.test(section)
 );
 
-// Pas de contradiction avec le protocole de collaboration existant
+// Le protocole ChatGPT/OpenCode est retiré (2026-12-07) : la boucle de
+// contrôle est la PR GitHub + la CI sur le SHA exact.
 check(
-  'le protocole ChatGPT/OpenCode reste present',
-  agents.includes('## ChatGPT ↔ OpenCode : protocole de collaboration')
+  'le protocole ChatGPT/OpenCode est retire (boucle PR + CI)',
+  !agents.includes('## ChatGPT ↔ OpenCode : protocole de collaboration')
+  && agents.includes('## Boucle de contrôle (PR + CI)')
 );
 check(
   'le standard de preuve reste present',
   agents.includes('## Evidence standard')
 );
 
-// Cohérence : la date de décision du propriétaire est tracable
+// Cohérence : la règle de merge du 2026-12-07 18:38 est tracée
 check(
-  'décision du propriétaire datée (2026-12-03)',
-  /2026-12-03/.test(section)
+  'règle de merge du 2026-12-07 18:38 (sans redemander, toutes modifications)',
+  /2026-12-07 18:38/.test(section) && /sans redemander/.test(section)
 );
 
 console.log(failures === 0 ? '\nGOUVERNANCE AUTONOMIE : OK' : `\nGOUVERNANCE AUTONOMIE : ${failures} ECHEC(S)`);
