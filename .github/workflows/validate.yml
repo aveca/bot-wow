@@ -14,7 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
+        # fetch-depth: 0 = historique COMPLET. tests/sitemap-coverage.test.mjs
+        # compare chaque <lastmod> a la date du dernier commit git du fichier
+        # source. Avec le defaut (profondeur 1), `git log -1 -- <fichier>`
+        # renvoie la date du commit HEAD pour N'IMPORTE quel fichier : le
+        # controle de justesse devenait inutilisable (92 faux positifs, run
+        # 47737503994). Un controle qui echoue a droit apprend a ignorer le rouge.
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
