@@ -8,38 +8,6 @@ Missions couvertes par ce rapport :
 Les deux partagent le même journal horodaté (`8h-journal.md`), la même règle de
 preuve et les mêmes interdits.
 
-## ADDENDUM 4 - 2026-12-06 ~23:10 : vérification de non-régression, 2 défauts trouvés, 2 commits corrigés
-
-La non-régression demandée en reprise n'a pas été un simple constat de stabilité : elle a trouvé **deux** défauts, dont un **dans le garde-fou que je venais d'écrire**. Tous deux sont corrigés à la cause racine et prouvés dans les deux sens. Aucun n'est déployé.
-
-### Défaut 1 - dérive réelle sur la branche elle-même
-
-- `node scripts/sitemap-lastmod.mjs --check` → **exit 1**, `DESYNC sitemap-guides.xml` : `https://bot-wow.com/guides/wow-fishing-route-planner/` portait `<lastmod>2026-12-02</lastmod>` alors que son fichier source datait du **2026-12-06** (commit `70654ae6`, cycles 3 et 5 de cette même branche). Le script de synchronisation n'avait pas été relancé après ces deux commits.
-- **Cause du silence** : le garde-fou existant ne testait que la présence et le format du `lastmod`, jamais sa justesse, et le mode `--check` du script n'était câblé nulle part.
-- **Correctif** : une ligne dans `sitemap-guides.xml` (2026-12-02 → 2026-12-06, date issue de `git log -1 --format=%cs`, **aucune date inventée**) + la vérification de justesse câblée dans `npm test` → commit `9253160a`.
-
-### Défaut 2 - mon propre garde-fou échouait à tort en CI (rouge sur 92 URL justes)
-
-- CI **rouge** sur `validate` et `ui-quality` (run 47737503994). Journal lu avant toute hypothèse : `git=2026-12-07` pour **92 des 93 URL**, y compris `index.html`, `buy.html`, `legal/terms.html` — fichiers que `9253160a` n'a jamais touchés. La même date pour 92 fichiers intacts est la signature d'une comparaison cassée, pas de 92 défauts.
-- **Cause racine, reproduite en condition réelle** : `actions/checkout@v4` **sans `fetch-depth`** clone à profondeur 1 ; avec un seul commit, le filtre de chemin de `git log -1 -- <fichier>` est inopérant et git renvoie la **date du commit HEAD pour n'importe quel fichier suivi**. Reproduit par `git clone --no-local --depth 1 file:///...` : `is-shallow-repository=true`, 1 commit, date artificielle constatée. Mon checkout local n'est pas peu profond (504 commits) → vert local, rouge CI : **le vert local ne valait rien pour ce contrôle précis**.
-- **Mon erreur avouée** : la première version du garde-fou affirmait qu'un clone peu profond donnait un `git log` **vide**. C'est faux : il donne une **date plausible mais fausse**. Le contrôle n'était donc pas neutralisé, il était **bruyant** — il échouait sur 92 `lastmod` **justes**. Un garde-fou qui crie au loup apprend à ignorer le rouge, et la vraie dérive (défaut 1) serait alors passée inaperçue.
-- **Correctif** : détection du clone peu profond **avant** comparaison (`git rev-parse --is-shallow-repository`) et neutralisation **explicite** — le contrôle est affiché comme **SAUTÉ, non PASSÉ** ; + `fetch-depth: 0` sur les checkout des jobs qui exécutent `npm test` (`validate.yml`, `ui-quality.yml` ; `pages.yml` non concerné, non touché). Aucun test désactivé, aucune assertion desserrée → commit `e0c34b27`.
-
-### Preuves (les deux sens, les deux environnements)
-
-- Local, historique complet : défaut réel réintroduit → **FAIL** nommant l'URL et les deux dates, exit 1 ; `<lastmod>` supprimé → FAIL exit 1 ; restauré par le script → **93 URL vérifiées contre git**, `COUVERTURE SITEMAP : OK`, exit 0.
-- **Vrai** clone peu profond profondeur 1 (condition CI exacte) : contrôle **explicitement neutralisé**, 93 URL affichées, **aucun faux positif**, exit 0.
-- `npm test` exit 0 ; `scripts/validate.mjs` 0 ; `sitemap-lastmod --check` 0 ; `sitemap-coverage` 0 ; `hreflang-sync --check` 0 ; `internal-linking-coverage` 0 ; `test-wiring-coverage` 0 ; `git diff --check` 0. 3 fichiers, aucun HTML, aucun asset, aucun artefact.
-- **Périmètre sûr** : aucune des 6 PR ouvertes (#292 #295 #299 #300 #301 #303) ne touche `.github/workflows/` — vérifié par PR via l'API GitHub.
-- **Piège méthodologique évité** : un exit 1 venait de ma propre commande (nom de script erroné `validate-project.mjs` → `MODULE_NOT_FOUND` ; le script réel est `scripts/validate.mjs`). Un exit code n'est pas un défaut : **toujours lire la sortie**.
-
-### Ce qui n'a pas changé
-
-- **Toujours 0 amélioration en production** : prod au stamp `625a9dcd`. Sondes LIVE reprises : `/sitemap-guides.xml` 200, `lastmod = 2026-11-28` (branche : 2026-12-06 — la production est encore plus en retard que la dérive locale) ; `/sitemap.xml` 200, 88 `<loc>`, 0 `<lastmod>` ; `/guides/wow-fishing-route-planner/` 200, `og:image` ABSENT ; `/thanks.html` 308 → `/thanks`, 0 police, 0 analytics.
-- Aucun paiement, prix, checkout, webhook, secret, Worker, D1, R2 ou DNS touché. **NOT MERGED, NOT DEPLOYED, NOT LIVE.**
-
-
----
 
 ## DURÉE RÉELLE (jamais de « 8 h » prétendu)
 
@@ -235,6 +203,7 @@ un `<loc>` manuel de la branche qui est absent.
    21776, routeur 8787) non redémarrés.
 5. Limite de runtime : une session ne couvre pas 8 h continues (voir DURÉE).
 
+
 ## OPPORTUNITÉS RELEVÉES, NON TRAITÉES
 
 - Les **13 pages** restantes à bloc og complet sans `og:image`
@@ -255,6 +224,48 @@ un `<loc>` manuel de la branche qui est absent.
 restantes. Ensuite seulement : déploiement, puis re-mesure LIVE attendue
 (`lastmod` présents, 91–92 `<loc>`, `og:image` sur le guide, police +
 analytics sur `/thanks`).
+
+## ADDENDUM 4 - 2026-12-06 ~23:10 : vérification de non-régression, 2 défauts trouvés, 2 commits corrigés
+
+La non-régression demandée en reprise n'a pas été un simple constat de stabilité : elle a trouvé **deux** défauts, dont un **dans le garde-fou que je venais d'écrire**. Tous deux sont corrigés à la cause racine et prouvés dans les deux sens. Aucun n'est déployé.
+
+### Défaut 1 - dérive réelle sur la branche elle-même
+
+- `node scripts/sitemap-lastmod.mjs --check` → **exit 1**, `DESYNC sitemap-guides.xml` : `https://bot-wow.com/guides/wow-fishing-route-planner/` portait `<lastmod>2026-12-02</lastmod>` alors que son fichier source datait du **2026-12-06** (commit `70654ae6`, cycles 3 et 5 de cette même branche). Le script de synchronisation n'avait pas été relancé après ces deux commits.
+- **Cause du silence** : le garde-fou existant ne testait que la présence et le format du `lastmod`, jamais sa justesse, et le mode `--check` du script n'était câblé nulle part.
+- **Correctif** : une ligne dans `sitemap-guides.xml` (2026-12-02 → 2026-12-06, date issue de `git log -1 --format=%cs`, **aucune date inventée**) + la vérification de justesse câblée dans `npm test` → commit `9253160a`.
+
+### Défaut 2 - mon propre garde-fou échouait à tort en CI (rouge sur 92 URL justes)
+
+- CI **rouge** sur `validate` et `ui-quality` (run 47737503994). Journal lu avant toute hypothèse : `git=2026-12-07` pour **92 des 93 URL**, y compris `index.html`, `buy.html`, `legal/terms.html` — fichiers que `9253160a` n'a jamais touchés. La même date pour 92 fichiers intacts est la signature d'une comparaison cassée, pas de 92 défauts.
+- **Cause racine, reproduite en condition réelle** : `actions/checkout@v4` **sans `fetch-depth`** clone à profondeur 1 ; avec un seul commit, le filtre de chemin de `git log -1 -- <fichier>` est inopérant et git renvoie la **date du commit HEAD pour n'importe quel fichier suivi**. Reproduit par `git clone --no-local --depth 1 file:///...` : `is-shallow-repository=true`, 1 commit, date artificielle constatée. Mon checkout local n'est pas peu profond (504 commits) → vert local, rouge CI : **le vert local ne valait rien pour ce contrôle précis**.
+- **Mon erreur avouée** : la première version du garde-fou affirmait qu'un clone peu profond donnait un `git log` **vide**. C'est faux : il donne une **date plausible mais fausse**. Le contrôle n'était donc pas neutralisé, il était **bruyant** — il échouait sur 92 `lastmod` **justes**. Un garde-fou qui crie au loup apprend à ignorer le rouge, et la vraie dérive (défaut 1) serait alors passée inaperçue.
+- **Correctif** : détection du clone peu profond **avant** comparaison (`git rev-parse --is-shallow-repository`) et neutralisation **explicite** — le contrôle est affiché comme **SAUTÉ, non PASSÉ** ; + `fetch-depth: 0` sur les checkout des jobs qui exécutent `npm test` (`validate.yml`, `ui-quality.yml` ; `pages.yml` non concerné, non touché). Aucun test désactivé, aucune assertion desserrée → commit `e0c34b27`.
+
+### Preuves (les deux sens, les deux environnements)
+
+- Local, historique complet : défaut réel réintroduit → **FAIL** nommant l'URL et les deux dates, exit 1 ; `<lastmod>` supprimé → FAIL exit 1 ; restauré par le script → **93 URL vérifiées contre git**, `COUVERTURE SITEMAP : OK`, exit 0.
+- **Vrai** clone peu profond profondeur 1 (condition CI exacte) : contrôle **explicitement neutralisé**, 93 URL affichées, **aucun faux positif**, exit 0.
+- `npm test` exit 0 ; `scripts/validate.mjs` 0 ; `sitemap-lastmod --check` 0 ; `sitemap-coverage` 0 ; `hreflang-sync --check` 0 ; `internal-linking-coverage` 0 ; `test-wiring-coverage` 0 ; `git diff --check` 0. 3 fichiers, aucun HTML, aucun asset, aucun artefact.
+- **Périmètre sûr** : aucune des 6 PR ouvertes (#292 #295 #299 #300 #301 #303) ne touche `.github/workflows/` — vérifié par PR via l'API GitHub.
+- **Piège méthodologique évité** : un exit 1 venait de ma propre commande (nom de script erroné `validate-project.mjs` → `MODULE_NOT_FOUND` ; le script réel est `scripts/validate.mjs`). Un exit code n'est pas un défaut : **toujours lire la sortie**.
+
+### Ce qui n'a pas changé
+
+- **Toujours 0 amélioration en production** : prod au stamp `625a9dcd`. Sondes LIVE reprises : `/sitemap-guides.xml` 200, `lastmod = 2026-11-28` (branche : 2026-12-06 — la production est encore plus en retard que la dérive locale) ; `/sitemap.xml` 200, 88 `<loc>`, 0 `<lastmod>` ; `/guides/wow-fishing-route-planner/` 200, `og:image` ABSENT ; `/thanks.html` 308 → `/thanks`, 0 police, 0 analytics.
+- Aucun paiement, prix, checkout, webhook, secret, Worker, D1, R2 ou DNS touché. **NOT MERGED, NOT DEPLOYED, NOT LIVE.**
+
+
+### Commits publiés et résultat CI (vérifié, pas supposé)
+
+- Correction des 2 défauts : `9253160a` (dérive `lastmod` + garde-fou de justesse câblé) et `e0c34b27` (clone peu profond neutralisé + `fetch-depth: 0`).
+- Documentation (cet addendum) : `649aa61d`, tête de branche `seo/sitemap-coverage-20261206`, local = distant vérifiés.
+- CI sur `e0c34b27` : **VERTE** — `validate` pass, `ui-quality` pass, `package-candidate` pass, `gh pr checks 305` exit 0.
+- CI sur `649aa61d` : voir `gh pr checks 305` (résultat à reporter tel quel).
+- Le rouge intermédiaire sur `9253160a` (92 faux positifs) est **la preuve** que le garde-fou de justesse, mal câblé, aurait été nuisible : il est maintenant soit mordu, soit explicitement neutralisé — jamais faux.
+
+*Addendum rédigé à partir du journal C33 et des sorties de commandes conservées.*
+
 
 ---
 
