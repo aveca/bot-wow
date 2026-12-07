@@ -44,6 +44,29 @@
     }
   }
   </script>
+  <!-- Identite du site + mesure first-party, ajoutes le 2026-12-07.
+       Cette page est la SEULE page de vitrine possedee par la mission de
+       croissance (les 105 autres sont revendiquees par des PR ouvertes),
+       et c est une page destinee a etre partagee : mesure faite au
+       navigateur reel le 2026-12-07 sur le build local du depot —
+         0 <script src*="analytics.js">, 0 evenement emis, 0 requete de
+           mesure : la page ne comptait AUCUNE visite, alors que ses pages
+         soeurs (thanks.html, success.html, cancel.html, product.html,
+         buy.html) chargent assets/analytics.js ;
+         0 CTA porte data-track="cta_click" : les trois boutons (demo,
+         compagnon, fiche produit) etaient invisibles dans l'entonnoir,
+         donc impossible de savoir si ce guide amene des visiteurs vers
+         la demo et le compagnon — exactement la question de croissance
+         que ce guide est cense servir ;
+         0 <link rel="icon"> : Chrome demandait /favicon.ico, qui repond
+         404 sur ce site (l'icone du depot est assets/favicon.svg) : une
+         erreur console a chaque visite, et un onglet sans icone.
+       Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
+       assets.mjs sur le contenu actuel des assets : aucun asset n'est
+       modifie ici, le stamp ne change pas, donc aucune des 104 pages qui
+       le portent en dur n'est reecrite (piege deja mesure au cycle 35). -->
+  <link rel="icon" href="../../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
+  <script src="../../assets/analytics.js?v=625a9dcd"></script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -180,9 +203,14 @@
         <h2>Try the planner</h2>
         <p>Inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
         <div class="cta">
-          <a class="button" href="../../demo.html">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html">Open the browser companion</a>
-          <a class="button secondary" href="../../product.html">Read the product page</a>
+          <!-- data-track="cta_click" + data-cta-id : la convention du depot
+               (product.html, buy.html, index.html). assets/analytics.js
+               ecoute les clics par delegation sur [data-track] ; rien d'autre
+               a cabler. Les trois ids distinguent les trois destinations dans
+               l'entonnoir (demo / compagnon / fiche produit). -->
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion">Open the browser companion</a>
+          <a class="button secondary" href="../../product.html" data-track="cta_click" data-cta-id="guide-product">Read the product page</a>
         </div>
       </section>
 
