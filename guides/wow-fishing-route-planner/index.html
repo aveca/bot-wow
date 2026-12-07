@@ -115,6 +115,10 @@
     th { color:var(--muted); font-size:.85rem; }
     .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
     .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    /* Bloc de CTA intermediaire (cycle 3, 2026-12-07). Memes jetons que le reste de la page. */
+    .cta-mid { margin-top:42px; padding:18px 20px 20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .cta-mid p { max-width:720px; margin:0; color:#d5e0eb; }
+    .cta-mid .cta { margin-top:14px; }
     .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06201d; text-decoration:none; font-weight:800; }
     .button.secondary { background:transparent; color:var(--accent); }
     details { margin:10px 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
@@ -205,6 +209,38 @@
           <li><h3>Follow the route manually</h3><p>Keep the route visible, then travel and fish yourself. The companion does not capture the game screen, send clicks or control a character. If you want the list on a phone, the <a href="../../docs/mobile/">mobile companion</a> keeps the spots, the route and the margin you typed on that device.</p></li>
         </ol>
       </section>
+
+      <!-- CTA de proximite, ajoute le 2026-12-07 (cycle de conversion).
+           Defaut mesure au navigateur reel le 2026-12-07 sur le build
+           local du depot, a 375x812 comme a 1440x900 : la page compte
+           5516 px de haut, et son SEUL bloc de CTA (les 3 boutons de
+           « Try the planner ») commence a 4464 px, soit 3846 px de
+           defilement avant le premier bouton visible, a 81 % du
+           document. Un visiteur qui arrive par une ancre du sommaire
+           (#when-it-helps, #four-steps, #example, #margin — toutes
+           avant 76 % de la page) n a AUCUN appel a l action sur son
+           chemin : il doit defiler les 3/4 de la page pour rencontrer
+           le premier bouton.
+           Correctif : un second bloc de CTA, place juste apres les
+           quatre etapes (le moment ou le lecteur connait la methode et
+           peut agir), avec 2 boutons (demo simulee + compagnon ; la
+           fiche produit reste dans le bloc du bas et dans la nav). Les
+           deux data-cta-id sont DISTINCTS de ceux du bloc du bas
+           (guide-demo-steps / guide-companion-steps) : reutiliser les
+           memes ids ferait compacter deux moments d entonnoir
+           differents en un seul evenement deduplique (analytics.js
+           deduplique par event|page|cta), et la question de croissance
+           « ou le guide convertit » serait sans reponse.
+           Aucun nouvel asset, aucune image, aucune promesse ajoutee :
+           le texte dit exactement ce que fait la demo (donnees
+           simulees) et le compagnon (vos coordonnees). -->
+      <div class="cta-mid">
+        <p>The four steps above are the whole method: your spots, your numbers, your own judgement. Try them with simulated data first, then enter your own coordinates in the browser companion.</p>
+        <div class="cta">
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo-steps">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion-steps">Open the browser companion</a>
+        </div>
+      </div>
 
       <section id="example">
         <h2>Example: three spots entered by hand</h2>

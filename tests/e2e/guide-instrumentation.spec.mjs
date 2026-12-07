@@ -79,15 +79,20 @@ test.describe('guide fishing route planner - instrumentation', () => {
     }
   });
 
-  test('guide: the three CTAs are marked cta_click with distinct ids', async ({ page }) => {
+  test('guide: the five CTAs are marked cta_click with distinct ids', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
     await page.goto(GUIDE, { waitUntil: 'domcontentloaded' });
     const ctas = page.locator('[data-track="cta_click"]');
-    await expect(ctas).toHaveCount(3);
+    await expect(ctas).toHaveCount(5);
     const ids = await ctas.evaluateAll((els) => els.map((el) => el.getAttribute('data-cta-id')));
-    expect(ids).toEqual(['guide-demo', 'guide-companion', 'guide-product']);
+    // Deux blocs, dans l ordre du document : le bloc intermediaire (cycle 3,
+    // apres les quatre etapes) precede le bloc du bas (cycle 1). Ids
+    // distincts : analytics.js deduplique par event|page|cta, donc deux
+    // moments d entonnoir ne peuvent pas partager un id sans etre
+    // comptes comme un seul.
+    expect(ids).toEqual(['guide-demo-steps', 'guide-companion-steps', 'guide-demo', 'guide-companion', 'guide-product']);
 
     expect(pageErrors, 'aucune exception JS non rattrapee').toHaveLength(0);
   });
@@ -106,9 +111,9 @@ test.describe('guide fishing route planner - instrumentation', () => {
     await page.goto(GUIDE, { waitUntil: 'domcontentloaded' });
     await expect.poll(() => events.some((item) => item.event === 'page_view')).toBeTruthy();
 
-    // Les trois CTA pointent hors du guide : on neutralise la navigation
+    // Les cinq CTA pointent hors du guide : on neutralise la navigation
     // SANS toucher a la mesure (meme methode que commercial-reset.spec.mjs).
-    for (const id of ['guide-demo', 'guide-companion', 'guide-product']) {
+    for (const id of ['guide-demo', 'guide-companion', 'guide-product', 'guide-demo-steps', 'guide-companion-steps']) {
       const cta = page.locator(`[data-cta-id="${id}"]`);
       await cta.evaluate((element) => {
         element.addEventListener('click', (event) => event.preventDefault(), { once: true });
