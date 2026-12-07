@@ -122,7 +122,7 @@ BLOCAGE: oui/non — <raison>
 - Ne jamais inventer de résultats, métriques ou fonctionnalités.
 - Pas de force-push, réécriture d'historique, suppression de données ou exposition de secrets.
 - Les règles locales concernant paiements, données, sécurité et production priment.
-- Toute migration destructive, mutation de données de production, action Worker/infrastructure ou opération financière/sensible exige une autorisation spécifique. La fusion sur la branche par défaut et le déploiement statique Cloudflare Pages réversible sont couverts par l'autorisation permanente du propriétaire uniquement dans le périmètre de la section « Gouvernance », après réussite de tous les contrôles liés au SHA et avec rollback disponible. Tout blocage plus strict défini par une issue ou une politique de livraison reste prioritaire.
+- Toute migration destructive, mutation de données de production, action Worker/infrastructure ou opération financière/sensible exige une autorisation spécifique. La fusion sur la branche par défaut et le déploiement statique Cloudflare Pages réversible sont couverts par l'autorisation permanente du propriétaire uniquement dans le périmètre de la section « Gouvernance », après réussite de tous les contrôles liés au SHA et avec rollback disponible. Tout blocage plus strict défini par une issue ou une politique de livraison reste prioritaire. Stricter issue-specific holds remain binding.
 - Un commit documentaire ne doit pas déclencher un déploiement applicatif inutile : utiliser `paths-ignore: ['AGENTS.md']` dans les workflows de déploiement concernés, sans désactiver la CI utile.
 
 
