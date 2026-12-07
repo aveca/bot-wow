@@ -397,3 +397,126 @@ qui désigne le défilement fluide.
   **NOT MERGED, NOT DEPLOYED, NOT LIVE.**
 - Commits publiés : `6cc88882` (correctif + test e2e) et `d148c997`
   (lastmod). Aucune fusion faite par l'agent, aucun force-push.
+
+---
+
+## ADDENDUM 6 - 2026-12-07 ~13:35 locale (17:35Z) : le périmètre de correction est saturé, 0 page commerciale libre sur 106 — non-régression complète, blocage de fusion prouvé
+
+*Cet addendum fait suite à l'addendum 5 (cycle 34). Il ne corrige rien : il
+prouve, chiffres à l'appui, pourquoi aucun correctif CRO supplémentaire n'est
+écrivable dans ce dépôt sans duplication, et il livre la vérification de
+non-régression demandée par la procédure de reprise. Aucune métrique, aucun
+résultat de test n'est supposé.*
+
+### 1. Correction de ma propre erreur de méthode (à lire avant les chiffres)
+
+Au cycle 34, j'avais conclu « `ru/buy.html` et `positionnement.html` sont les
+seules pages libres ». Cette conclusion était **fausse**, et elle provenait
+d'un outil, pas d'un raisonnement : `gh pr view --json files` est **limité à
+100 fichiers par défaut**, et seules 6 des PR que j'avais inventoriées
+dépassaient cette limite :
+
+| PR | fichiers annoncés | fichiers visibles | fichiers cachés |
+|---|---|---|---|
+| #244 | 340 | 100 | **240** |
+| #249 | 274 | 100 | **174** |
+| #299 | 123 | 100 | 23 |
+| #292 | 117 | 100 | 17 |
+| #243 | 109 | 100 | 9 |
+| #295 | 108 | 100 | 8 |
+
+L'inventaire a donc été **refait en paginant l'API REST**
+(`gh api pulls/N/files?per_page=100&page=n` jusqu'à épuisement), sur les 40 PR
+ouvertes : 1349 occurrences, 482 fichiers distincts.
+
+### 2. Le résultat : 0 page commerciale libre, et ce n'est pas un choix
+
+Sur les **106 pages HTML source** du dépôt :
+
+- **106 / 106 sont revendiquées** par au moins une PR ouverte ;
+- `positionnement.html`, que je croyais libre, est **modifiée par la PR #249**
+  (`status=modified, +2/-0`) ;
+- 627 fichiers au total, 482 revendiqués, 205 libres — mais les 205 libres
+  sont des `.mjs` de scripts et de tests, des `.md`, des images, des `.sql` :
+  aucune page de vente.
+
+Toucher un asset partagé est également bloqué, et la preuve est mécanique et
+non déduite : `scripts/build-site.mjs` calcule un stamp unique dérivé du
+**contenu de tous les assets** (`computeStamp(ROOT)` puis `applyStamp`), et
+**104 des 106 HTML source contiennent ce stamp en dur**. Modifier
+`assets/theme.css` — libre de toute PR — changerait donc le stamp et
+réécrirait 104 pages, c'est-à-dire entrerait en conflit avec #244 (340
+fichiers) et #249 (274 fichiers). C'est exactement le piège que le correctif
+du cycle 34 avait évité en restant en `<style>` inline local (stamp inchangé,
+vérifié : `625a9dcd`).
+
+### 3. Diagnostic structurel du blocage (calculé, pas estimé)
+
+Intersections de fichiers entre PR ouvertes, sur listes complètes :
+
+```
+#249 <-> #244 : 242 fichiers communs   [MERGEABLE / MERGEABLE]
+#292 <-> #249 : 113                    [CONFLICTING / MERGEABLE]
+#244 <-> #243 : 109                    [MERGEABLE / CONFLICTING]
+#299 <-> #249 : 108                    [MERGEABLE / MERGEABLE]
+#292 <-> #244 : 108                    [CONFLICTING / MERGEABLE]
+#299 <-> #295 : 107                    [MERGEABLE / MERGEABLE]
+... (107 à 106 fichiers communs pour toutes les paires du bloc)
+```
+
+Concentration cumulée : `#249` = 842, `#244` = 812, `#292` = 694, `#243` = 666,
+`#299` = 659, `#295` = 657, `#67` = 361, `#303` = 269.
+
+**Lecture honnête** : `mergeable` est évalué contre `main` aujourd'hui ; il ne
+prédit pas l'état après la fusion d'une autre PR du même bloc. Les 7 PR
+massives réécrivent les mêmes pages vitrine : en fusionner une rend les autres
+conflictuelles. Les 8 PR sans aucun chevauchement sont des PR de documentation
+d'un seul fichier (#56 #55 #52 #49 #47 #45, plus #196 et #194) : fusionnables
+sans risque, mais sans effet sur la croissance.
+
+**Conclusion** : le dépôt est verrouillé par son propre arrière-plan de PR.
+Aucun correctif commercial supplémentaire n'est écrit ici sans duplication ni
+conflit. Le défaut n'est pas dans le code de la page : il est dans
+l'empilement des branches.
+
+### 4. Vérification de non-régression demandée par la reprise (exécutée, réelle)
+
+Arbre de travail nettoyé au préalable (`artifacts/ui` et `test-results/`
+restaurés, `git status --short` vide avant de commencer) :
+
+| Porte | Commande exacte | Résultat réel |
+|---|---|---|
+| Tests statiques | `npm test` | **exit 0**, 70+ suites, dont `COUVERTURE SITEMAP : OK (93 URLs, 102 pages publiees)`, `MAILLAGE INTERNE : OK`, `POSITIONNEMENT SANS PAIEMENT : OK`, `CHEMIN DE L'ARGENT (WORKER RÉEL) : OK — 113 controles passent` |
+| E2E | `npm run test:e2e` | **755 passed, 205 skipped** (skips = exécutions d'un projet sur le viewport de l'autre, par conception), **exit 0**, 1,8 min |
+| Validation | `node scripts/validate.mjs` | **BOT-WOW validation PASS**, exit 0 |
+| Audit CSS | `npm run audit:css` | 13 feuilles, **14 blocs inline analysés**, 66 tokens, **0 token non défini**, exit 0 |
+
+Aucune régression. Les artefacts e2e régénérés par le run ont été restaurés
+après mesure (`git checkout -- artifacts/ui`, `git clean -f -d -- artifacts/ui
+test-results`), arbre de travail rendu propre.
+
+### 5. Sondes LIVE en lecture seule : les correctifs n'existent toujours pas
+
+| URL | Statut | Fait mesuré |
+|---|---|---|
+| `/thanks` | 200 | **0 police, 0 `analytics.js`** → le défaut du cycle 5 est **toujours en production** |
+| `/sitemap.xml` | 200 | **88 `<loc>`, 0 `<lastmod>`** → le travail du cycle 1 n'est **pas déployé** |
+| `/sitemap-fr.xml` | **404** | toujours cassé (déjà constaté, hors périmètre) |
+| `/sitemap-guides.xml` | 200 | 1 `<loc>`, 1 `<lastmod>` |
+| `/`, `/buy`, `/fr/buy` | 200 | `og:image` présent (image de base, pas celle des PR #301/#303) |
+| `/positionnement` | 200 | page **déployée et accessible** malgré son `noindex,nofollow` |
+| `/assets/pixel/og-botwow.png` | 200 | 4715 octets (4724 à la sonde précédente : variation de compression, sans impact) |
+
+Détail méthodologique : `og:image` présent sur ces trois URL **ne contredit
+pas** les PR #301/#303, qui concernent les pages localisées
+(`fr/features`, `fr/product`, `fr/compare`…) et les dimensions 1200×630 ; ces
+pages n'ont pas été sondées ici et restent NON VÉRIFIÉES.
+
+**Prod toujours au stamp `625a9dcd`. NOT MERGED, NOT DEPLOYED, NOT LIVE.**
+
+### 6. Ce que cet addendum ne fait pas
+
+- Il ne ferme pas la mission : la mission est **bloquée**, pas terminée. Les
+  défauts CRO mesurés au cycle 34 existent toujours en production.
+- Il n'ajoute aucun correctif, aucun test échouant, aucune CI rouge.
+- Il ne touche aucun verrou, aucun secret, aucun prix, aucun paiement.
