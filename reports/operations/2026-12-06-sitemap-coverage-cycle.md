@@ -98,3 +98,55 @@ Fusion propriétaire de la PR de ce cycle, puis sonde live « après » : vérif
 ### Prochaine action unique
 
 Fusion propriétaire de la PR #305, puis sonde live « après » : vérifier que `https://bot-wow.com/sitemap.xml` porte les 3 nouvelles URLs, des `<lastmod>` et les annotations hreflang complètes, puis contrôler que `https://bot-wow.com/guides/wow-fishing-route-planner/` contient bien le lien vers `/docs/mobile/`. Reste à faire après fusion de #299 : donner un lien entrant au guide et à `docs/commercial-reset-launcher/`, et retirer les 2 exceptions du test.
+
+---
+
+## Addendum 3 — 2026-12-06 21:31 locale : cycle 5, apercu de partage du guide (commit `70654ae6`)
+
+*Sujet :* `guides/wow-fishing-route-planner/index.html` — la page du depot concue pour etre partagee.
+
+### Constat mesure (102 pages publiees analysees)
+
+Audit outille du bloc Open Graph sur les 102 pages HTML publiees : `guides/wow-fishing-route-planner/index.html` etait la **seule** page du depot a porter un bloc og **complet** (`og:type`, `og:site_name`, `og:title`, `og:description`, `og:url`) mais **aucun `og:image`**, et a annoncer `<meta name="twitter:card" content="summary">` — la petite carte, celle qui n'affiche **pas** d'image. Mesure reproduite ici : `og-complete-gap.cjs` (repertorie les 102 pages et les 13 ecarts restants).
+
+Consequence reelle : chaque lien partage depuis ce guide s'affichait **sans image** sur tous les reseaux, alors que le depot possede un asset 1200x630 deja servi sur 16 autres pages (`index.html`, les accueils localises, les pages buy). C'est aussi la page d'acquisition organique a qui le cycle 3 vient de donner son premier lien interne : elle etait donc invisible au seul endroit ou un lien partage se montre.
+
+### Ce qui est verifie, pas affirme
+
+- **Image locale** : signature PNG + entete IHDR lues dans les octets (offsets 16 et 20, big-endian) = **1200x630, 4724 octets**. Les `og:image:width/height` ne sont donc pas recopies : ils sont l'entete reelle du fichier.
+- **Image LIVE** (GET reel sur le domaine public, sans cache) : **HTTP 200**, `content-type: image/png`, `content-length: 4724`, **4724 octets recus**, en-tete PNG **1200x630**, `cache-control: public, max-age=14400`. L'URL annoncee est en https absolu (une relative est ignoree par les reseaux).
+- **`og:image:alt` octet pour octet identique** a celui d'`index.html` et des 16 pages portant deja le meme asset : l'image est le meme personnage pixel-art, une description differente aurait ete inventee.
+- **`twitter:card` = `summary_large_image`** (celle qui affiche l'image), `twitter:image` sur le meme asset, `twitter:image:alt` present.
+
+### Correctif
+
+`70654ae6` — 3 fichiers, 18 lignes : bloc `og:image` (`og:image`, `og:image:secure_url`, `og:image:type`, `og:image:width`, `og:image:height`, `og:image:alt`) + carte Twitter (`twitter:card` de `summary` vers `summary_large_image`, `twitter:image`, `twitter:image:alt`), alignes sur le motif deja present dans `index.html`. **Aucun texte de page, aucun prix, aucune promesse, aucun artefact paiement/Worker/D1/R2/secret touche.** Fins de ligne preservees : **CRLF avant et apres** (203 CRLF, 0 LF isolee, pas de BOM).
+
+### Non-duplication des PR ouvertes
+
+`#301` (companion/compare/demo/faq/features/product) et `#303` (vitrines localisees) couvrent **entre elles les 13 pages restantes** a bloc og complet sans `og:image` : `compare.html`, `modules.html`, `product.html`, `de/product.html`, `es/product.html`, `fr/compare.html`, `fr/features.html`, `fr/modules.html`, `fr/product.html`, `it/product.html`, `pl/product.html`, `pt-br/product.html`, `ru/product.html`. Apres ce correctif : **0 page** hors ces deux PR. La liste d'exceptions est ecrite dans le test et **doit etre videe** a leur fusion ; le test l'affiche a chaque execution pour qu'elle ne soit pas oubliee en silence.
+
+### Test de non-regression
+
+`tests/guide-share-preview.test.mjs` (nouveau, cable dans `package.json`) — **17 assertions** : asset PNG reel 1200x630 et non placeholder ; `og:image` en https absolu, **unique** ; `secure_url`/`type`/`width`/`height`/`alt` ; carte Twitter `summary_large_image` avec `twitter:image` sur le meme asset et `twitter:image:alt` ; alt identique a celui d'`index.html` ; et **garde-fou global** (aucune page publiee a bloc og complet sans `og:image` hors #301/#303). Preuve negative : guide restaure a son etat git HEAD -> **13 echecs, exit 1**, dont le garde-fou global qui nomme exactement `guides/wow-fishing-route-planner/index.html`.
+
+### Portes et mesures reelles
+
+| Controle | Resultat |
+|---|---|
+| `validate`, `legacy-landing`, `i18n-hreflang`, `site-artifact`, `link-check`, `internal-linking-coverage`, `sitemap-coverage`, `return-page-measurement`, `test-wiring-coverage` | exit 0 |
+| `git diff --check` | exit 0 |
+| `npm test` | exit 0 |
+| `npx playwright test` (suite e2e complete, Chromium reel — ce que lance le job `ui-quality`) | **743 passed / 0 failed** |
+| `npx playwright test tests/e2e/tap-targets.spec.mjs` | 205 passed / 0 failed |
+| Build artefact `node scripts/build-site.mjs _site` | exit 0 |
+
+### Verification navigateur reel
+
+Page builds, servie par le serveur du depot (`scripts/serve.mjs 8099 _site`, la commande utilisee par la CI) aux 4 viewports **320x720, 375x812, 390x844, 1440x900** : titre, `lang`, `h1` et le lien interne vers `docs/mobile` **inchanges** ; le DOM expose `og:image`/`secure_url`/`type`/1200x630/`alt`, `twitter:card=summary_large_image`, `twitter:image`, `twitter:image:alt` **aux quatre viewports** ; **pas de debordement** (`scrollWidth == clientWidth`) ; **0 erreur console, 0 requete echouee**. Note honnete : une premiere sonde signalait un element au-dela du bord droit — c'est le **lien d'evitement d'accessibilite hors ecran** (`left:-9999px`), pas un debordement.
+
+### Etat
+
+**CI PR #305 VERTE sur 70654ae6 : validate 32s, ui-quality 2m59s, package-candidate 13s, GitGuardian 50s, Devin Review — tous pass**
+
+Toujours **NON FUSIONNE, NON DEPLOYE, NON LIVE** : la production reste au stamp `625a9dcd`.
