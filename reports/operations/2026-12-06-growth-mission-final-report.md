@@ -501,7 +501,7 @@ test-results`), arbre de travail rendu propre.
 |---|---|---|
 | `/thanks` | 200 | **0 police, 0 `analytics.js`** → le défaut du cycle 5 est **toujours en production** |
 | `/sitemap.xml` | 200 | **88 `<loc>`, 0 `<lastmod>`** → le travail du cycle 1 n'est **pas déployé** |
-| `/sitemap-fr.xml` | **404** | toujours cassé (déjà constaté, hors périmètre) |
+| `/sitemap-fr.xml` | **404** | **NON-DÉFAUT, corrige mon rapport initial** : ce fichier n'existe dans aucun dépôt (les trois sitemaps sont `sitemap.xml`, `sitemap-commercial.xml`, `sitemap-guides.xml`), `robots.txt` LIVE et local ne le référencent pas, et `git grep` ne trouve son nom que dans mes propres rapports. Aucun crawler ne le découvre : le 404 est attendu, ce n'est pas un défaut de déploiement |
 | `/sitemap-guides.xml` | 200 | 1 `<loc>`, 1 `<lastmod>` |
 | `/`, `/buy`, `/fr/buy` | 200 | `og:image` présent (image de base, pas celle des PR #301/#303) |
 | `/positionnement` | 200 | page **déployée et accessible** malgré son `noindex,nofollow` |
