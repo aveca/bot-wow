@@ -95,8 +95,18 @@ for (const from of pages) {
 /* 5. Exceptions documentees : orphelines connues, a corriger des que les
       PR ouvertes qui modifient leurs pages cibles seront fusionnees. */
 const EXCEPTIONS = new Map([
-  ['guides/wow-fishing-route-planner/index.html',
-    'aucun hub ne pointe encore vers lui ; docs/index.html, index.html et faq.html sont modifies par la PR #299 (bump de stamp) -> lien a ajouter apres fusion'],
+
+/* 2026-12-07 (cycle guides 2) : l'exception du guide planner est LEVEE.
+   Le guide guides/wow-fishing-route-planner/ avait ete liste ici faute de
+   hub : docs/index.html, index.html et faq.html sont modifies par la PR
+   #299 (bump de stamp), donc aucun lien entrant ne pouvait y etre ajoute
+   dans ce cycle. La page guides/fish-without-a-bot/ creee aujourd'hui est
+   justement son vis-a-vis : elle renvoie vers le planner dans la FAQ
+   ("Does it move or click for my character?"), dans sa section
+   "Try the planner" et dans son pied de page. Le guide n'est donc plus
+   orphelin et l'entree d'exception devenait fausse. Le test 3 ci-dessus
+   continue de couvrir la page : si ce lien disparait, elle redevient
+   orpheline et "aucune page indexable orpheline hors exceptions" echoue. */
   ['docs/commercial-reset-launcher/index.html',
     'aucune page publiee ne pointe vers lui ; les hubs sont modifies par la PR #299 -> lien a ajouter apres fusion'],
 ]);

@@ -7,7 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml'];
+/* 2026-12-07 (cycle guides 2) : un 4e sitemap, un par guide.
+   tests/site-artifact.test.mjs impose que sitemap-guides.xml ne contienne
+   QUE le canonical du premier guide (« contient uniquement le canonical du
+   guide », verrou par les PR #65 et #53) : un 2e guide ne peut donc pas y
+   entrer. Chaque guide a desormais son sitemap dedie, reference dans
+   robots.txt et copie par scripts/build-site.mjs (FILES). */
+const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'sitemap-guides-fish-without-a-bot.xml'];
 const EXCLUDED_DIRS = new Set(['_site', 'node_modules', '.git', 'artifacts', 'api', 'worker', 'tests', 'scripts', 'migrations', 'backups', 'ab']);
 
 let failures = 0;
