@@ -43,6 +43,42 @@ test.describe('guide fishing route planner - instrumentation', () => {
       .toMatch(/^\.\.\/\.\.\/assets\/favicon\.svg\?v=[0-9a-z._-]+$/);
   });
 
+  test('guide: table of contents links land on their real sections', async ({ page }) => {
+    // Cycle 2 (2026-12-07) : defaut mesure AVANT — 0 sommaire, 0 ancre sur
+    // une page de plus de 5000 px a 10 sections. Verifie ici, par de VRAIS
+    // clics (aucune interception : c est la navigation par fragment du
+    // navigateur qui doit fonctionner), que chaque entree du sommaire
+    // atteint une section existante et visible.
+    await page.goto(GUIDE, { waitUntil: 'domcontentloaded' });
+
+    const toc = page.locator('nav.toc');
+    await expect(toc).toBeVisible();
+    const entrees = await toc.locator('a[href^="#"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    expect(entrees.length).toBe(7);
+
+    for (const cible of entrees) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(300);
+      // Clic reel : pas de preventDefault ici, contrairement aux CTA
+      // sortants (qui quitteraient la page).
+      await toc.locator(`a[href="${cible}"]`).click();
+      await expect.poll(() => page.evaluate(() => window.location.hash), { timeout: 5000 }).toBe(cible);
+      // La page utilise scroll-behavior:smooth : le hash change avant la
+      // fin du defilement. On attend donc la position STABLE de la section
+      // visee (atterrissage reel), pas seulement le hash.
+      await expect.poll(() => page.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const b = el.getBoundingClientRect();
+        return b.top >= 0 && b.top < window.innerHeight;
+      }, cible), { timeout: 8000, message: cible + ' : la section visee doit atterrir dans le viewport' }).toBe(true);
+      // Et elle doit exister (une ancre vers une section absente ne
+      // defilerait pas du tout : c est le defaut que link-check traque).
+      const existe = await page.evaluate((sel) => !!document.querySelector(sel), cible);
+      expect(existe, cible + ' : la section ancree doit exister').toBe(true);
+    }
+  });
+
   test('guide: the three CTAs are marked cta_click with distinct ids', async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
