@@ -26,6 +26,7 @@ console.log('=== GOUVERNANCE : AUTONOMIE PERMANENTE ===');
 
 const agents = read('AGENTS.md');
 const section = agents.split('## Gouvernance : autonomie')[1]?.split('\n## ')[0] || '';
+const contract = read('AUTONOMY_CONTRACT.md');
 
 check(
   'AGENTS.md contient la section de gouvernance permanente',
@@ -88,6 +89,33 @@ check(
 check(
   'décision du propriétaire datée (2026-12-03)',
   /2026-12-03/.test(section)
+);
+
+
+ // Les autorisations permanentes doivent rester bornées et cohérentes avec les gates historiques.
+check(
+  'autorisation propriétaire permanente datée et bornée reconnue par le contrat canonique',
+  /standing owner authorization/i.test(contract) && /exact scope/i.test(contract) && /issue-specific hold/i.test(contract)
+);
+check(
+  'Pages statiques couvertes seulement par autorisation permanente et gates SHA/rollback',
+  /static Cloudflare Pages deployment is covered by the standing owner authorization/i.test(agents) && /exact-SHA release gates pass/i.test(agents) && /rollback is available/i.test(agents)
+);
+check(
+  'Worker et infrastructure conservent une autorisation spécifique',
+  /production Worker without specific explicit authorization/i.test(agents) && /Workers, DNS, D1\/R2/i.test(agents)
+);
+check(
+  'les holds spécifiques à une issue restent prioritaires',
+  /stricter issue-specific gate prevails/i.test(agents) && /issue-specific holds remain binding/i.test(agents)
+);
+check(
+  'aucune interdiction générale contradictoire Worker/Pages ne subsiste',
+  !/deploy Worker\/Pages without evidence.*explicit user authorization/i.test(agents)
+);
+check(
+  'aucune interdiction générale contradictoire merge/deploy ne subsiste',
+  !/merge sur branche par défaut ou déploiement de production sans autorisation explicite/i.test(agents)
 );
 
 console.log(failures === 0 ? '\nGOUVERNANCE AUTONOMIE : OK' : `\nGOUVERNANCE AUTONOMIE : ${failures} ECHEC(S)`);
