@@ -77,6 +77,12 @@
        (fallback Windows) mesurait 44px. La hauteur posee ne depend plus
        d'aucune metrique de police. */
     footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+    /* Lien inline de contenu (etape 4, ajoute le 2026-12-07) : mesure a 19px
+       de haut, sous le minimum de 44px de tap-targets.spec.mjs. Meme
+       correctif que le pied de page et les liens de navigation : hauteur
+       posee, independante des metriques de police (poste local 44px /
+       runner CI 43px). */
+    .steps a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
     @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
   </style>
 </head>
