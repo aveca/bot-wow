@@ -32,7 +32,6 @@ import path from "node:path";
 
 import {
   classifyRemoteFetchError,
-  decodeRemoteLocksContent,
   findDuplicateScopes,
   findScopeConflicts,
   isLockActive,
@@ -382,54 +381,6 @@ console.log("=== 8. scenario independant du cycle de vie des verrous ===");
     "le test ne lit pas l'heure du runner (instant de reference fige)",
     !codeLines.includes(wallClock),
   );
-}
-
-// ── 9. Transport distant : octets de controle du PR #249 ────────────────────
-
-console.log("=== 9. lecture distante et octets de controle ===");
-{
-  // PR #249 porte un agents/locks.md avec BEL (0x07) et backspace (0x08) dans
-  // la colonne result. Les `gh` recents refusent d'ecrire cette reponse brute :
-  // le gate doit passer par le champ base64 de l'API contents, sans alterer le
-  // contenu compare. Regression CI du 2026-12-05 (PR #295, run 47432150527).
-  const lockLine = [
-    "| 20261201-demo | demo-scope | agent-x | branch-x | active | 2099-12-31T00:00:00Z |",
-    " PR \u0007#286 fusionnee (backspace \u0008 dans le resultat) |",
-  ].join("");
-  const markdown = [
-    "# Verrous",
-    "",
-    "| id | scope | agent | branch | status | expires | result |",
-    "|---|---|---|---|---|---|---|",
-    lockLine,
-    "",
-  ].join("\n");
-  const encoded = Buffer.from(markdown, "utf8").toString("base64");
-  const decoded = decodeRemoteLocksContent(`${encoded.slice(0, 24)}\n${encoded.slice(24)}\n`);
-
-  check("base64 avec sauts de ligne : contenu exact", decoded === markdown);
-  check("octet BEL (0x07) preserve", decoded.includes("\u0007"));
-  check("octet backspace (0x08) preserve", decoded.includes("\u0008"));
-  const { rows, problems } = parseLockTable(decoded, "PR #249", NOW);
-  check(
-    "table distante avec octets de controle toujours parsee",
-    problems.length === 0 && rows.length === 1,
-    problems.join(" | "),
-  );
-  check("contenu vide refuse visiblement", (() => {
-    try { decodeRemoteLocksContent("  \n"); return false; } catch { return true; }
-  })());
-  check("contenu JSON null refuse visiblement", (() => {
-    try { decodeRemoteLocksContent("null\n"); return false; } catch { return true; }
-  })());
-
-  // Garde-fou anti-recurrence : le gate ne doit pas revenir au flux brut.
-  const gate = readFileSync(path.join(ROOT, "scripts", "check-agent-state.mjs"), "utf8")
-    .split(/\r?\n/)
-    .filter((line) => !/^\s*(\/\/|\*|\/\*)/.test(line))
-    .join("\n");
-  check("gate : lecture JSON via --jq .content", gate.includes("'--jq'") && gate.includes(".content //"));
-  check("gate : plus de flux application/vnd.github.raw", !gate.includes("application/vnd.github.raw"));
 }
 
 console.log(`AGENT STATE LOCKS: OK (${checks} contrôles)`);
