@@ -82,6 +82,36 @@ check('fr/buy.html est un loc du sitemap', locSet.has('https://bot-wow.com/fr/bu
 check('docs/commercial-reset-launcher/ est un loc', locSet.has('https://bot-wow.com/docs/commercial-reset-launcher/'));
 check('sitemap.xml porte des lastmod', /<lastmod>/.test(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')));
 
+// 7) annotations hreflang : le sitemap recopie exactement celles des pages.
+// Defaut mesure sur la base : 10 entrees ne portaient que 2 des 9 annotations
+// (70 annotations manquantes) ; des annotations contradictoires sont ignorees.
+const pageAlternates = (file) => {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  return [...html.matchAll(/<link[^>]+rel="alternate"[^>]+hreflang="([^"]+)"[^>]*href="([^"]+)"/g)].map(m => m[1] + '=' + m[2]);
+};
+for (const sm of SITEMAPS) {
+  const xml = fs.readFileSync(path.join(ROOT, sm), 'utf8');
+  for (const block of xml.match(/<url>[\s\S]*?<\/url>/g) || []) {
+    const loc = (block.match(/<loc>\s*([^<]+?)\s*<\/loc>/) || [])[1];
+    if (!loc) continue;
+    const file = urlToFile(loc);
+    if (!fs.existsSync(path.join(ROOT, file))) continue;
+    const smAlts = [...block.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map(m => m[1] + '=' + m[2]);
+    const pgAlts = pageAlternates(file);
+    check('hreflang identiques page/sitemap : ' + loc,
+      smAlts.length === pgAlts.length && pgAlts.every(a => smAlts.includes(a)),
+      '(sitemap ' + smAlts.length + ' / page ' + pgAlts.length + ')');
+  }
+}
+
+// 8) un seul style de fin de ligne par sitemap (evite les fichiers melanges)
+for (const sm of SITEMAPS) {
+  const raw = fs.readFileSync(path.join(ROOT, sm), 'utf8');
+  const lf = (raw.match(/\n/g) || []).length;
+  const crlf = (raw.match(/\r\n/g) || []).length;
+  check('fins de ligne homogenes : ' + sm, lf === crlf, '(LF=' + lf + ' CRLF=' + crlf + ')');
+}
+
 if (failures > 0) {
   console.log('COUVERTURE SITEMAP : ' + failures + ' ECHEC(S)');
   process.exit(1);

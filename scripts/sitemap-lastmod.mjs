@@ -8,6 +8,10 @@ import { execSync } from 'node:child_process';
 
 const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml'];
 const checkOnly = process.argv.includes('--check');
+// Style de fin de ligne du fichier (les sitemaps du depot sont en CRLF) :
+// l'insurrection doit respecter le style existant pour rester idempotente
+// et ne pas melanger CRLF et LF dans un meme fichier.
+const eolOf = (file) => (/\r\n/.test(readFileSync(file, 'utf8')) ? '\r\n' : '\n');
 
 // URL publiee -> chemin fichier local (ex: https://bot-wow.com/fr/ -> fr/index.html)
 function urlToFile(u) {
@@ -28,6 +32,7 @@ let changed = 0, checked = 0, unknown = 0;
 for (const name of SITEMAPS) {
   if (!existsSync(name)) { console.log('ABSENT ' + name); continue; }
   const xml = readFileSync(name, 'utf8');
+  const eol = eolOf(name);
   const out = xml.replace(/(<url>)([\s\S]*?)(<\/url>)/g, (block, open, inner, close) => {
     const loc = (inner.match(/<loc>\s*([^<]+?)\s*<\/loc>/) || [])[1];
     if (!loc) return block;
@@ -36,9 +41,9 @@ for (const name of SITEMAPS) {
     if (!existsSync(file)) { unknown++; return block; }
     const date = gitDate(file);
     if (!date) { unknown++; return block; }
-    let next = inner.replace(/\s*<lastmod>[^<]*<\/lastmod>/g, '');
+    let next = inner.replace(/[ \t]*<lastmod>[^<]*<\/lastmod>(\r?\n)?/g, '');
     // Format canonique sitemap : <loc> puis <lastmod>
-    next = next.replace(/(<loc>\s*[^<]+?\s*<\/loc>)/, `$1\n    <lastmod>${date}</lastmod>`);
+    next = next.replace(/(<loc>\s*[^<]+?\s*<\/loc>)(\r?\n)/, `$1$2    <lastmod>${date}</lastmod>$2`);
     if (next !== inner) changed++;
     return open + next + close;
   });
