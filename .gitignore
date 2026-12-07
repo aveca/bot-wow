@@ -30,5 +30,10 @@ captures/
 .audit/
 
 # Memoire locale du runner Factory V3 (queue des opportunites, fiches, runs) :
-# jamais versionnee.
-.ai/
+# jamais versionnee — SAUF le contrat commun Muse (.ai/muse/), versionne.
+# .ai/muse/ contient le contrat d'agent partage avec aveca/sargagame
+# (README.md, agent-contract.md, mission-template.md, coordination.md,
+# locks.md). .ai/autopilot/ reste un etat runtime local, ignore.
+.ai/*
+!.ai/muse/
+.ai/autopilot/
