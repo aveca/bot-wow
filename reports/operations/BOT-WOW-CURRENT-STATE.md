@@ -3,7 +3,7 @@
 - `main` = `a99e852e` ; production Cloudflare Pages mesurée le 2026-12-08 : déploiement `157b9af1-d0bd-464b-8085-76c2e78e2ef6` sur `a99e852` (stamp servi `74633577`) → le site LIVE correspond à `main` au moment de la mesure.
 - Défaut prouvé : `site.css` masque `.nav-links` sous 900 px et le CTA sous 520 px, sans déclencheur mobile. Correctif : lot navigation de PR #249 isolé **sans** les Payment Links (human gate), 66 pages instrumentées, stamp `68759a32`, `tests/mobile-nav.test.mjs` câblé + `tests/e2e/mobile-nav.spec.mjs`.
 - Preuve de périmètre : après normalisation des stamps et retrait des 2 balises nav-menu, toutes les pages HTML sont identiques à `origin/main` ; 8 `buy.html` avec leurs 2 liens Stripe et l'avertissement honnête.
-- Tests locaux réels : `npm test` 0, `npm run validate` 0, `audit:css` 0, `build-site` 0, Playwright 16/16 × 3. **CI à suivre sur #316. MERGE : non (agent). DEPLOY : non. LIVE : NOT LIVE.**
+- Tests locaux réels : `npm test` 0, `npm run validate` 0, `audit:css` 0, `build-site` 0, Playwright 16/16 × 3. **CI VALIDÉE sur `1e8b64f0`** (validate, ui-quality, package-candidate, GitGuardian). **MERGE : non (agent). DEPLOY : non. LIVE : NOT LIVE.**
 
 **Mise à jour 2026-12-06T01:00Z — mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205` : BLOQUÉ EN ATTENTE DU MERGE. Aucune validation live. `NOT LIVE`.**
 

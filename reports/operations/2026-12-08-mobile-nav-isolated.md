@@ -63,7 +63,7 @@ Stripe et leur avertissement de vente honnête.
 
 - CORRIGÉ : oui (branche).
 - TESTÉ : oui (ci-dessus).
-- CI : à valider sur le HEAD final de #316.
+- CI : **VALIDÉE sur `1e8b64f0`** — `validate` SUCCESS, `ui-quality` SUCCESS (3m48s), `package-candidate` SUCCESS, GitGuardian SUCCESS.
 - MERGE : non (agent) — le propriétaire fusionne.
 - DEPLOY : non.
 - LIVE : non vérifié (le correctif n'est pas en production).
