@@ -96,10 +96,10 @@ check('guide relie la démo, le compagnon et la fiche produit',
 const enHome = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const frHome = fs.readFileSync(path.join(out, 'fr/index.html'), 'utf8');
 check('EN : offres 9 € et 29 €, pas de Payment Link sur l’accueil',
-  /9,00 €/.test(enHome) && /29,00 €/.test(enHome) && /mailto:support@bot-wow.com/.test(enHome) &&
+  /9,00 €/.test(enHome) && /29,00 €/.test(enHome) && /mailto:botwow@outlook.com/.test(enHome) &&
   !/buy\.stripe\.com/.test(enHome));
 check('FR : offres 9 € et 29 €, pas de Payment Link sur l’accueil',
-  /9,00 €/.test(frHome) && /29,00 €/.test(frHome) && /mailto:support@bot-wow.com/.test(frHome) &&
+  /9,00 €/.test(frHome) && /29,00 €/.test(frHome) && /mailto:botwow@outlook.com/.test(frHome) &&
   !/buy\.stripe\.com/.test(frHome));
 check('EN : aucune promesse de livraison immédiate par e-mail',
   !/Immediately by email:\s*download link/i.test(enHome));
@@ -121,9 +121,9 @@ check('FR : serveurs privés dans le bandeau ou le corps',
 const enBuy = fs.readFileSync(path.join(out, 'buy.html'), 'utf8');
 const frBuy = fs.readFileSync(path.join(out, 'fr/buy.html'), 'utf8');
 check('EN buy : liens LIVE Planner et Studio',
-  /mailto:support@bot-wow.com/.test(enBuy) && enBuy.includes('https://buy.stripe.com/4gM4gB62W4749MO78C63K01') && enBuy.includes('https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02'));
+  /mailto:botwow@outlook.com/.test(enBuy) && enBuy.includes('https://buy.stripe.com/4gM4gB62W4749MO78C63K01') && enBuy.includes('https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02'));
 check('FR buy : liens LIVE Planner et Studio',
-  /mailto:support@bot-wow.com/.test(frBuy) && frBuy.includes('https://buy.stripe.com/4gM4gB62W4749MO78C63K01') && frBuy.includes('https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02'));
+  /mailto:botwow@outlook.com/.test(frBuy) && frBuy.includes('https://buy.stripe.com/4gM4gB62W4749MO78C63K01') && frBuy.includes('https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02'));
 check('FR buy : pas d’ancien avertissement de fermeture',
   !/n'achetez pas tant que la livraison n'est pas confirmée/i.test(frBuy));
 
