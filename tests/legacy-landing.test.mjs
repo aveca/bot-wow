@@ -105,7 +105,7 @@ check('thanks.html ne confirme ni paiement ni accès depuis l’URL',
   /does not confirm payment or create access/i.test(thanks) &&
   /ne confirme pas le paiement et ne crée pas d’accès/i.test(thanks));
 check('thanks.html garde un canal support accessible',
-  /mailto:support@bot-wow.com/.test(thanks));
+  /mailto:botwow@outlook.com/.test(thanks));
 
 console.log('');
 console.log(failures === 0 ? 'OFFRE UNIQUE + RETOUR PAIEMENT : OK' : 'OFFRE UNIQUE + RETOUR PAIEMENT : ' + failures + ' ECHEC(S)');

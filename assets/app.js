@@ -5,11 +5,11 @@
    - achat : le montant et la devise sont fixés côté serveur, le navigateur
      n'envoie que l'e-mail.
 */
-import { planRound } from './route-planner.js?v=625a9dcd';
-import './analytics.js?v=625a9dcd';
-import './journey.js?v=625a9dcd';
-import './session.js?v=625a9dcd';
-import './film.js?v=625a9dcd';
+import { planRound } from './route-planner.js?v=74633577';
+import './analytics.js?v=74633577';
+import './journey.js?v=74633577';
+import './session.js?v=74633577';
+import './film.js?v=74633577';
 
 // La classe `js` est posee des le chargement du module : sans JavaScript,
 // le CSS n'applique aucune masquee (page 100% lisible). Elle est posee
@@ -131,13 +131,13 @@ async function startCheckout(email) {
   const isFr = checkoutLang === 'fr';
   const T = isFr
     ? { pending: 'Redirection…',
-        fail: 'Le paiement n’a pas pu être lancé (%1) — réessayez, ou écrivez à support@bot-wow.com : la licence peut être délivrée à la main.',
+        fail: 'Le paiement n’a pas pu être lancé (%1) — réessayez, ou écrivez à botwow@outlook.com : la licence peut être délivrée à la main.',
         waitOk: 'Merci ! Votre demande est enregistrée. Le support vous répond et peut délivrer la licence manuellement.',
-        waitErr: 'Envoi impossible (%1) — réessayez ou écrivez à support@bot-wow.com.' }
+        waitErr: 'Envoi impossible (%1) — réessayez ou écrivez à botwow@outlook.com.' }
     : { pending: 'Redirecting…',
-        fail: 'Payment could not be started (%1) — try again, or email support@bot-wow.com and we will issue the licence manually.',
+        fail: 'Payment could not be started (%1) — try again, or email botwow@outlook.com and we will issue the licence manually.',
         waitOk: 'Thank you! Your request is registered. Support answers and can issue the licence manually.',
-        waitErr: 'Could not register (%1) — try again or email support@bot-wow.com.' };
+        waitErr: 'Could not register (%1) — try again or email botwow@outlook.com.' };
   err.textContent = '';
   ok.textContent = '';
   btn.disabled = true;
@@ -212,7 +212,7 @@ async function wireWaitlist() {
       if (out) {
         out.textContent = sent
           ? (isFr ? 'Merci ! Votre demande est enregistrée — le support vous répond.' : 'Thank you! Your request is registered — support will answer you.')
-          : (isFr ? 'Envoi impossible (%1) — réessayez ou écrivez à support@bot-wow.com.' : 'Could not register (%1) — try again or email support@bot-wow.com.').replace('%1', lastError);
+          : (isFr ? 'Envoi impossible (%1) — réessayez ou écrivez à botwow@outlook.com.' : 'Could not register (%1) — try again or email botwow@outlook.com.').replace('%1', lastError);
       }
     });
   }
@@ -530,31 +530,48 @@ function wireCompareAccordion() {
 function wireActionBar() {
   const bar = document.querySelector('.mbar');
   if (!bar) return;
-  const hero = document.querySelector('.hero');
-  // Mobile : la barre est toujours visible (CSS), aucune classe requise.
-  if (window.matchMedia('(max-width: 760px)').matches) {
-    bar.classList.add('is-on');
-    return;
-  }
-  if (!hero || !('IntersectionObserver' in window)) {
-    // Sans observateur : on garde la barre visible des que l'on quitte le
-    // haut de la page (repli sur le scroll, jamais l'inverse).
+  /* CORRECTION 2026-12-04 (mesure reelle, 8 viewports, mission P0 Factory V3)
+     Mesures du cycle 1 puis du cycle 2 sur le build local (127.0.0.1:4174) :
+     a 320x640 la barre d achat etait FORCEE visible au repos, elle mesurait
+     85 px (top 555, bottom 640) et le CTA du hero occupait 549-616 px.
+     `elementFromPoint` au centre et au bord inferieur du bouton renvoyait
+     `div.mbar.is-on` : 62 px du bouton etaient recouverts, donc
+     incliquables. La classe etait posee sans condition ICI, et le CSS
+     (site.css / pixel-skin.css) affichait `.mbar` sous 760 px quel que soit
+     `is-on` : deux defauts de meme cause, « la barre est permanente sur
+     mobile ».
+
+     Regle retenue, identique sur mobile et sur desktop : la barre ne se
+     montre que lorsque le CTA du hero a quitte l ecran. Aucune information
+     n est perdue au repos — le hero porte le prix (.hero__price) et les
+     tarifs (.topbar), et la barre affiche le meme prix reel. */
+  const cta = document.querySelector('.hero__cta');
+  const target = cta || document.querySelector('.hero');
+  const show = () => bar.classList.add('is-on');
+  const hide = () => bar.classList.remove('is-on');
+  if (!target) { show(); return; }
+  if (!('IntersectionObserver' in window)) {
+    // Repli sans observateur : mesure au scroll et au redimensionnement.
     const onScroll = () => {
-      if (window.scrollY > (hero ? hero.offsetHeight : 600)) bar.classList.add('is-on');
-      else bar.classList.remove('is-on');
+      const r = target.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+      if (visible / Math.max(1, r.height) > 0.15) hide();
+      else show();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
     return;
   }
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      // Le hero n'est plus (ou peu) visible -> la barre apparait.
-      if (e.isIntersecting && e.intersectionRatio > 0.15) bar.classList.remove('is-on');
-      else bar.classList.add('is-on');
+      // Le CTA du hero est encore bien visible -> la barre se taire.
+      if (e.isIntersecting && e.intersectionRatio > 0.15) hide();
+      else show();
     }
   }, { threshold: [0, 0.15, 0.5] });
-  io.observe(hero);
+  io.observe(target);
 }
 
 /* ------------------------------------------------------------- boot */

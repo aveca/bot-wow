@@ -46,12 +46,34 @@ test('reservation page navigation never calls internal checkout', async ({ page 
   expect(checkoutRequests).toEqual([]);
 });
 
-test('reservation: mobile sticky bar remains visible with price and delivery terms', async ({ page }, testInfo) => {
+/* CORRECTION 2026-12-04 (mesure reelle, 8 viewports, mission P0 Factory V3) :
+   l ancienne regle rendait `.mbar` visible EN PERMANENCE sous 760 px. Mesure au
+   centre et au bord inferieur du CTA du hero : `elementFromPoint` renvoyait
+   `div.mbar.is-on`, 62 px du bouton etaient donc incliquables. La regle est
+   desormais unique desktop/mobile : la barre n apparait que lorsque le CTA du
+   hero a quitte l ecran. Ce test verifie les DEUX etats, pas seulement l un. */
+test('reservation: mobile sticky bar stays hidden while the hero CTA is on screen, then shows the price and delivery terms', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [lang, route, label] of [['en', '/buy.html', 'beta reservation'], ['fr', '/fr/buy.html', 'réservation bêta']]) {
     const response = await page.goto(route, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok(), route).toBeTruthy();
     const mbar = page.locator('.mbar');
+    // 1. au repos le CTA du hero est a l ecran : la barre doit etre masquee,
+    //    sinon elle le recouvre et il devient incliquable.
+    await expect(page.locator('.hero__cta').first()).toBeVisible();
+    await expect(mbar).toBeHidden();
+    // 2. le contenu reste honnete (prix reel + conditions), meme masque.
+    await expect(mbar).toContainText('9,00 €');
+    await expect(mbar).toContainText(/Planner/i);
+    // 3. une fois le CTA du hero HORS ecran, la barre revient au dessus du
+    //    contenu (defilement explicite : le CTA doit etre entierement sorti,
+    //    sinon aucun etat intermediaire n est verifiable).
+    await page.evaluate(() => {
+      const cta = document.querySelector('.hero__cta');
+      if (!cta) return;
+      const r = cta.getBoundingClientRect();
+      window.scrollBy({ top: r.bottom + 24, behavior: 'instant' });
+    });
     await expect(mbar).toBeVisible();
     await expect(mbar).toContainText('9,00 €');
     await expect(mbar).toContainText(/Planner/i);

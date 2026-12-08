@@ -270,7 +270,15 @@ footer ul a{color:var(--mut);font-size:14px}footer ul a:hover{color:var(--txt)}
   padding:10px 14px;background:rgba(8,10,20,.97);border-top:1px solid var(--line2);backdrop-filter:blur(10px)}
 .mbar .mp{font-weight:800;font-size:15px}.mbar .mp s{color:var(--mut2);font-weight:500;font-size:13px;margin-right:5px}
 .mbar .mp small{display:block;color:var(--mut2);font-size:12px;font-weight:500}
-@media(max-width:760px){.mbar{display:flex}body{padding-bottom:64px}}
+/* CORRECTION 2026-12-04 (mesure reelle, 8 viewports, mission P0 Factory V3) :
+   `.mbar{display:flex}` sous 760 px rendait la classe `.is-on` INOPERANTE sur
+   mobile : la barre d achat etait visible en permanence, y compris au repos,
+   au-dessus du hero. Consequence mesuree a 320x640 : la barre fixe
+   (85 px, 555-640 px) recouvrait 62 des 68 px du CTA du hero, et un appui sur
+   le bord inferieur du bouton atteignait `div.mbar.is-on` au lieu du CTA
+   (elementFromPoint). Meme regle que sur desktop : la barre ne s affiche que
+   lorsque le CTA du hero a quitte l ecran (voir app.js, wireActionBar). */
+@media(max-width:760px){.mbar.is-on{display:flex}body{padding-bottom:64px}}
 
 /* Desktop : la barre d'action n'apparait QU'APRES le hero (classe .is-on
    posee par app.js quand le hero est sorti de l'ecran). Raison : la section

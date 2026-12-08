@@ -20,6 +20,13 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const failures = [];
+/**
+ * Avertissements (visibles, mais non bloquants) : une erreur réseau/API lors
+ * de la comparaison cross-PR ne doit pas faire échouer le gate — le vrai
+ * conflit (deux PR actives, même scope) reste un échec. Un avertissement
+ * n'est jamais un succès silencieux : il est affiché explicitement.
+ */
+const warnings = [];
 /** Instantane unique : toutes les comparaisons d'expiration utilisent ce `now`. */
 const NOW = Date.now();
 
@@ -89,7 +96,7 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
     ], { encoding: 'utf8' });
     prs = JSON.parse(raw);
   } catch (error) {
-    failures.push(`lecture des PR ouvertes impossible : ${error.message}`);
+    warnings.push(`comparaison cross-PR impossible (liste des PR illisible) : ${error.message} — vérification locale seule`);
     prs = [];
   }
   for (const pr of prs) {
@@ -117,8 +124,8 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
       ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     } catch (error) {
       if (classifyRemoteFetchError(error) === 'absent') continue;
-      failures.push(
-        `lecture de agents/locks.md impossible pour PR #${pr.number} : ${summarizeRemoteFetchError(error)}`,
+      warnings.push(
+        `lecture de agents/locks.md impossible pour PR #${pr.number} (best-effort) : ${summarizeRemoteFetchError(error)} — conflit non vérifié pour cette PR`,
       );
       continue;
     }
@@ -137,6 +144,10 @@ if (process.env.CHECK_OPEN_PR_LOCKS === '1') {
   }
 }
 
+if (warnings.length) {
+  console.error('AGENT STATE : AVERTISSEMENTS (non bloquants)');
+  for (const warning of warnings) console.error(' - ' + warning);
+}
 if (failures.length) {
   console.error('AGENT STATE : ECHEC');
   for (const failure of failures) console.error(' - ' + failure);

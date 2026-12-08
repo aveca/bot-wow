@@ -91,7 +91,7 @@ check('fr/faq.html : désaveu explicite du remboursement automatique',
 for (const [name, html] of [['faq.html', FAQ_EN], ['fr/faq.html', FAQ_FR]]) {
   check(`${name} : politique de remboursement publiée référencée`,
     /refund policy|politique (publiée|de remboursement)/i.test(html));
-  check(`${name} : support joignable`, html.includes('mailto:support@bot-wow.com'));
+  check(`${name} : support joignable`, html.includes('mailto:botwow@outlook.com'));
 }
 
 console.log(failures === 0 ? '\nCOHERENCE COMMERCIALE : OK' : `\nCOHERENCE COMMERCIALE : ${failures} ECHEC(S)`);
