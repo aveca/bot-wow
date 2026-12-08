@@ -60,7 +60,7 @@ for (const [locale, htmlLang, legacyCopy] of LOCALES) {
   check(`${locale}/index.html : data-price-key planner/studio`, home.includes('data-price-key="planner"') && home.includes('data-price-key="studio"'));
   check(`${locale}/index.html : CTA nav/footer vers ./buy.html`, home.includes('href="./buy.html"'));
 
-  check(`${locale}/index.html : support mailto conservé`, home.includes('mailto:support@bot-wow.com'));
+  check(`${locale}/index.html : support mailto conservé`, home.includes('mailto:botwow@outlook.com'));
   check(`${locale}/index.html : gif local correct`, home.includes('data-gif="../assets/pixel/buddy.gif"'));
   check(`${locale}/index.html : pas de lien Stripe en dur`, !home.includes('buy.stripe.com/'));
   check(`${locale}/index.html : ne charge pas payment-links.js`, !home.includes('payment-links.js'));

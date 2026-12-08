@@ -1055,6 +1055,23 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .hero-copy .lead{order:4}
 }
 
+/* CORRECTION 2026-12-04 (mission P0 Factory V3, cycle UX 2) : la regle
+   ci-dessus ciblait .hero-copy, classe ABSENTE de index.html (le hero reel
+   utilise .pixel-hero-copy, index.html ligne 73). Le CTA restait donc apres
+   le chapo ET l'encadre legal : sur un ecran de 320x640 il commence a 1034 px,
+   soit sous plus de trois ecrans. Meme intention, appliquee au markup reel.
+   L'ordre du DOM n'est pas modifie, seul l'ordre visuel change. */
+@media (max-width:760px){
+  .pixel-hero-copy{display:flex;flex-direction:column;align-items:stretch}
+  .pixel-hero-copy > *{order:9}
+  .pixel-hero-copy .eyebrow{order:1}
+  .pixel-hero-copy .hero__title{order:2}
+  .pixel-hero-copy .hero__cta{order:3;margin-bottom:22px}
+  .pixel-hero-copy .hero__price{order:4}
+  .pixel-hero-copy .hero__lead{order:5}
+  .pixel-hero-copy .scope-callout{order:6}
+}
+
 @media (max-width:480px){
   .hero{padding-top:28px}
   .hero-copy h1{font-size:clamp(28px,8vw,34px);line-height:1.08;margin-bottom:18px}
@@ -1064,6 +1081,17 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
   .benefits{gap:10px;margin-bottom:22px}
   .benefit .b-body{font-size:13px}
   .hero-cta .btn{min-height:48px}
+}
+
+/* CORRECTION 2026-12-04 (cycle UX 3) : les regles de typographie responsive
+   ci-dessus visaient .hero-copy, classe absente de index.html. Transposees
+   ici pour le markup reel (.pixel-hero-copy), puis DEPLACEES dans
+   variant-c.css (charge apres premium.css via style.css, specificite egale :
+   la regle de premium etait donc inerte). Ne restent ici que les regles que
+   variant-c.css ne porte pas. */
+@media (max-width:480px){
+  .pixel-hero-copy .eyebrow{font-size:12px;padding:6px 12px;margin-bottom:18px}
+  .pixel-hero-copy .hero__cta .btn{min-height:48px}
 }
 
 /* Eight language links must wrap inside the viewport. */
