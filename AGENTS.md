@@ -42,6 +42,8 @@ Sans nouvelle validation, l'agent peut :
 - corriger un échec et recommencer dans le périmètre autorisé ;
 - mesurer les résultats lorsque les données sont disponibles et choisir la prochaine amélioration.
 
+Un hold plus strict propre à une issue ou à une politique de livraison prévaut toujours sur cette autorisation permanente. Stricter issue-specific holds remain binding. Cette autorisation permanente ne couvre que les merges et les releases statiques Cloudflare Pages réversibles ; elle ne couvre pas Workers, DNS, D1/R2, paiements, secrets ou toute autre mutation d'infrastructure.
+
 ### 2. Actions nécessitant encore une autorisation spécifique
 
 Arrêt obligatoire avant toute action qui :

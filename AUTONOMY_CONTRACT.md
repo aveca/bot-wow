@@ -42,6 +42,8 @@ Autonomous by default does NOT mean unrestricted or unsafe. Stop and request spe
 
 Prepare code, tests, isolated branches, impact analysis, and rollback plan while waiting. Never bypass a denylist, policy refusal, or missing permission through another channel.
 
+A standing owner authorization is explicit when it is documented by the repository owner with a date and a bounded scope. It may satisfy the approval requirement only inside that exact scope. It never overrides a stricter issue-specific hold, a repository delivery gate, a platform/legal restriction, or a missing runtime permission. If the authorization's scope or provenance is unclear, fail closed.
+
 ## Delivery gates
 A production delivery is eligible only when:
 - the repository and change category are explicitly enabled by the current delivery policy;
