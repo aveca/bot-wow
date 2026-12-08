@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WoW Fishing Guides | Route Planner & Manual Routine — BOT-WOW</title>
+  <meta name="description" content="Two practical guides for planning fishing in World of Warcraft by hand: build a route from spots you choose, and keep a manual routine without automation.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://bot-wow.com/guides/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BOT-WOW">
+  <meta property="og:title" content="WoW Fishing Guides | Route Planner & Manual Routine — BOT-WOW">
+  <meta property="og:description" content="Two practical guides for planning fishing by hand: build a route from spots you choose, and keep a manual routine without automation.">
+  <meta property="og:url" content="https://bot-wow.com/guides/">
+  <!-- Aperçu de partage : même asset 1200x630 et même texte alternatif que
+       les pages qui le portent déjà (une description différente pour le même
+       asset serait inventée). -->
+  <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "WoW Fishing Guides: Route Planner and Manual Routine",
+    "url": "https://bot-wow.com/guides/",
+    "description": "Index of the BOT-WOW fishing guides: planning a route from user-entered coordinates, and fishing manually without automation.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "BOT-WOW",
+      "url": "https://bot-wow.com/"
+    }
+  }
+  </script>
+  <!-- Hub des guides, créé le 2026-12-07 (mission OPENCODE-BOTWOW-WOW-EXPERIENCE-20261207).
+       DÉFAUT MESURÉ AU NAVIGATEUR RÉEL, EN LECTURE SEULE, SUR https://bot-wow.com/ :
+       GET /guides/ renvoyait 404 aux quatre viewports (360x780, 390x844, 430x932,
+       1440x900) — aucune page d'index pour la section, et la page 404 servie sur
+       ce chemin était NON STYLÉE (fond transparent : le 404.html référence ses
+       feuilles par chemin relatif, donc /guides/assets/site.css renvoie 404).
+       Les deux guides publiés (/guides/wow-fishing-route-planner/ et
+       /guides/fish-without-a-bot/) n'avaient aucun hub, et aucune page du site ne
+       pointait vers eux hors du guide lui-même.
+       Cette page naît instrumentée (leçon du cycle 1 : une page sans mesure est
+       invisible dans l'entonnoir), avec ses liens entrants depuis les deux guides
+       (exigence de tests/internal-linking-coverage.test.mjs) et son entrée sitemap
+       dédiée (tests/site-artifact.test.mjs interdit un 2e <loc> dans
+       sitemap-guides.xml, verrou des PR #65/#53 — d'où sitemap-guides-index.xml).
+       Aucun guide n'est annoncé qui n'existe pas : la section liste les deux pages
+       réellement publiées, avec leur description réelle. -->
+  <link rel="icon" href="../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
+  <script src="../assets/analytics.js?v=625a9dcd"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--accent); }
+    a:focus-visible, summary:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .skip { position:absolute; left:-9999px; top:8px; z-index:10; padding:10px 14px; background:var(--gold); color:#17202a; border-radius:8px; }
+    .skip:focus { left:12px; }
+    header { border-bottom:1px solid var(--line); background:#0b1725; }
+    nav, main, footer { width:min(1080px,calc(100% - 40px)); margin-inline:auto; }
+    nav { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { color:var(--ink); text-decoration:none; font-weight:900; letter-spacing:.06em; min-height:44px; display:inline-flex; align-items:center; }
+    .brand span { color:var(--accent); }
+    .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
+    .navlinks a { display:inline-flex; align-items:center; min-height:44px; text-decoration:none; color:var(--muted); }
+    .navlinks a:hover { color:var(--ink); }
+    .eyebrow { color:var(--accent); font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:13px; margin:34px 0 8px; }
+    h1 { font-size:clamp(30px,5vw,44px); line-height:1.15; margin:0 0 14px; }
+    h2 { font-size:clamp(21px,3vw,27px); margin:38px 0 12px; }
+    .lead { color:var(--muted); font-size:18px; max-width:70ch; margin:0 0 22px; }
+    .notice { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--gold); border-radius:10px; padding:14px 16px; margin:0 0 8px; }
+    .cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); margin:8px 0 4px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .card h3 { margin:0; font-size:19px; line-height:1.3; }
+    .card p { margin:0; color:var(--muted); }
+    .cta { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 20px; border-radius:10px; background:var(--accent); color:#06231d; font-weight:800; text-decoration:none; border:0; cursor:pointer; }
+    .cta:hover { filter:brightness(1.08); }
+    .cta-row { display:flex; flex-wrap:wrap; gap:12px; margin:6px 0 4px; }
+    .cta-row .cta { flex:1 1 200px; }
+    ul.limits { margin:6px 0 0; padding-left:20px; color:var(--muted); }
+    ul.limits li { margin:6px 0; }
+    footer { border-top:1px solid var(--line); margin-top:44px; padding:24px 0 36px; color:var(--muted); font-size:13px; }
+    footer a { color:var(--accent); }
+    /* Cible tactile du pied de page : regle DEJA utilisee par les deux guides
+       (guides/wow-fishing-route-planner/index.html et
+       guides/fish-without-a-bot/index.html, correctif du 2026-12-02). Mesure
+       du 2026-12-07 : sans elle, les 4 liens inline du pied de page mesurent
+       19px de haut et tap-targets.spec.mjs refuse la page en mobile (44px). */
+    footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="/">BOT<span>-WOW</span></a>
+      <div class="navlinks">
+        <a href="../product.html">Product</a>
+        <a href="../demo.html">Simulated demo</a>
+        <a href="../companion.html">Browser companion</a>
+        <a href="../faq.html">FAQ</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article>
+      <p class="eyebrow">Guides</p>
+      <h1>WoW fishing guides, for players who plan by hand</h1>
+      <p class="lead">Two practical guides cover the two questions players actually ask: how to build a route from spots you have recorded yourself, and how to keep fishing well without automation. Both are written for manual play — you enter the coordinates and the prices, and you follow the route yourself.</p>
+
+      <div class="notice">
+        <strong>Important:</strong> BOT-WOW is a manual browser planner. It does not connect to World of Warcraft, discover in-game locations, read your character or move it. You enter the coordinates and prices; you follow the route yourself.
+      </div>
+
+      <section id="available-guides">
+        <h2>The two guides available today</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Plan a WoW fishing route from spots you choose</h3>
+            <p>Plan a WoW fishing route from coordinates you enter yourself. Compare spot order and calculate margin from observed prices — no game connection or automation. Covers when a manual planner helps, the four planning steps, a worked three-spot example and the common questions.</p>
+            <a class="cta" data-track="cta_click" data-cta-id="hub-guide-planner" href="./wow-fishing-route-planner/">Read the route planner guide</a>
+          </article>
+          <article class="card">
+            <h3>Fishing in WoW without a bot</h3>
+            <p>Fishing in World of Warcraft does not need automation. A manual four-move routine: pick your spots, time a session, follow your own order and log the margins you observed. Includes the honest limits of a manual routine and the ban-risk question, answered the same way on every page.</p>
+            <a class="cta" data-track="cta_click" data-cta-id="hub-guide-nobot" href="./fish-without-a-bot/">Read the manual fishing routine</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="next">
+        <h2>Where to go next</h2>
+        <div class="cta-row">
+          <a class="cta" data-track="cta_click" data-cta-id="hub-demo" href="../demo.html">Open the simulated demo</a>
+          <a class="cta" data-track="cta_click" data-cta-id="hub-product" href="../product.html">See the planner plans</a>
+          <a class="cta" data-track="cta_click" data-cta-id="hub-faq" href="../faq.html">Read the FAQ</a>
+        </div>
+      </section>
+
+      <section id="limits">
+        <h2>What BOT-WOW does not do</h2>
+        <ul class="limits">
+          <li>No connection to World of Warcraft, and no reading of your character.</li>
+          <li>No automatic discovery of fishing spots: you choose the places and enter their coordinates.</li>
+          <li>No live Auction House prices: the margin calculation uses the buy and sell prices you type in.</li>
+          <li>No automation of any kind — no clicks, no movement, no background play.</li>
+        </ul>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../product.html">Product</a> · <a href="../demo.html">Demo</a> · <a href="../faq.html">FAQ</a></p>
+  </footer>
+</body>
+</html>

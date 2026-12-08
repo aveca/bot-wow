@@ -12,7 +12,23 @@
   <meta property="og:title" content="WoW Fishing Route Planner | Manual Spots &amp; Routes — BOT-WOW">
   <meta property="og:description" content="Plan a route from coordinates you enter yourself. Compare spot order and calculate margin from observed prices. No game connection or automation.">
   <meta property="og:url" content="https://bot-wow.com/guides/wow-fishing-route-planner/">
-  <meta name="twitter:card" content="summary">
+  <!-- Apercu de partage : ce guide est la page du depot concue pour etre
+       partagee (un visiteur l'envoie a sa guilde / a un ami pour preparer
+       une route). Sans og:image, le lien partage s'affichait sans image sur
+       tous les reseaux, alors que le depot possede un asset 1200x630 deja
+       servi (assets/pixel/og-botwow.png). Meme asset, memes dimensions et
+       meme texte alternatif que les 16 pages qui le portent deja
+       (index.html, les accueils localises, les pages buy) : une description
+       d'image differente serait inventee, l'asset etant le meme. -->
+  <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -28,6 +44,29 @@
     }
   }
   </script>
+  <!-- Identite du site + mesure first-party, ajoutes le 2026-12-07.
+       Cette page est la SEULE page de vitrine possedee par la mission de
+       croissance (les 105 autres sont revendiquees par des PR ouvertes),
+       et c est une page destinee a etre partagee : mesure faite au
+       navigateur reel le 2026-12-07 sur le build local du depot —
+         0 <script src*="analytics.js">, 0 evenement emis, 0 requete de
+           mesure : la page ne comptait AUCUNE visite, alors que ses pages
+         soeurs (thanks.html, success.html, cancel.html, product.html,
+         buy.html) chargent assets/analytics.js ;
+         0 CTA porte data-track="cta_click" : les trois boutons (demo,
+         compagnon, fiche produit) etaient invisibles dans l'entonnoir,
+         donc impossible de savoir si ce guide amene des visiteurs vers
+         la demo et le compagnon — exactement la question de croissance
+         que ce guide est cense servir ;
+         0 <link rel="icon"> : Chrome demandait /favicon.ico, qui repond
+         404 sur ce site (l'icone du depot est assets/favicon.svg) : une
+         erreur console a chaque visite, et un onglet sans icone.
+       Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
+       assets.mjs sur le contenu actuel des assets : aucun asset n'est
+       modifie ici, le stamp ne change pas, donc aucune des 104 pages qui
+       le portent en dur n'est reecrite (piege deja mesure au cycle 35). -->
+  <link rel="icon" href="../../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
+  <script src="../../assets/analytics.js?v=625a9dcd"></script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -53,7 +92,20 @@
     h3 { margin:0 0 8px; font-size:1.1rem; }
     .lead { max-width:760px; color:#d5e0eb; font-size:clamp(1.1rem,2.4vw,1.35rem); }
     .notice { margin:28px 0 38px; padding:18px 20px; border:1px solid #3b665f; border-left:4px solid var(--accent); border-radius:12px; background:#0e2028; }
-    section { margin-top:42px; }
+    /* Sommaire interne (cycle 2, 2026-12-07). Aucun nouveau jeton : les
+       couleurs sont celles deja definies par la page. Les liens font
+       44 px de haut minimum comme les autres cibles tactiles du depot
+       (lecon du correctif du pied de page du 2026-12-02). La marge de
+       defilement evite qu une ancre arrive collee au bord superieur
+       apres scroll-behavior:smooth (la page n a pas d en-tete sticky,
+       20 px suffisent ; les pages a nav sticky du depot utilisent 112 px
+       pour la meme raison). */
+    .toc { margin:28px 0 6px; padding:16px 20px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .toc-title { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .toc ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+    .toc li a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; color:var(--ink); text-decoration:none; }
+    .toc li a:hover, .toc li a:focus-visible { color:var(--accent); text-decoration:underline; }
+    section { margin-top:42px; scroll-margin-top:20px; }
     .steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0; list-style:none; counter-reset:step; }
     .steps li { counter-increment:step; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
     .steps li::before { content:counter(step,decimal-leading-zero); display:block; margin-bottom:8px; color:var(--gold); font-weight:900; letter-spacing:.08em; }
@@ -63,6 +115,10 @@
     th { color:var(--muted); font-size:.85rem; }
     .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
     .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    /* Bloc de CTA intermediaire (cycle 3, 2026-12-07). Memes jetons que le reste de la page. */
+    .cta-mid { margin-top:42px; padding:18px 20px 20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .cta-mid p { max-width:720px; margin:0; color:#d5e0eb; }
+    .cta-mid .cta { margin-top:14px; }
     .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06201d; text-decoration:none; font-weight:800; }
     .button.secondary { background:transparent; color:var(--accent); }
     details { margin:10px 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
@@ -77,7 +133,13 @@
        (fallback Windows) mesurait 44px. La hauteur posee ne depend plus
        d'aucune metrique de police. */
     footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
-    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
+    /* Lien inline de contenu (etape 4, ajoute le 2026-12-07) : mesure a 19px
+       de haut, sous le minimum de 44px de tap-targets.spec.mjs. Meme
+       correctif que le pied de page et les liens de navigation : hauteur
+       posee, independante des metriques de police (poste local 44px /
+       runner CI 43px). */
+    .steps a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } .toc ol { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -103,23 +165,84 @@
         <strong>Important:</strong> BOT-WOW is a manual browser planner. It does not connect to World of Warcraft, discover in-game locations, read your character or move it. You enter the coordinates and prices; you follow the route yourself.
       </div>
 
-      <section>
+      <!-- Sommaire interne, ajoute le 2026-12-07 (cycle de croissance).
+           Defaut mesure au navigateur reel le 2026-12-07 sur le build
+           local du depot, a 375x812 comme a 1440x900 : cette page mesure
+           plus de 5000 px de haut sur 10 sections, et proposait 0 sommaire
+           et 0 ancre — aucune des 7 questions traitees (quand un plan
+           manuel sert, les 4 etapes, la marge, ce que l outil ne fait
+           PAS, l essai, la FAQ) n etait atteignable autrement qu en
+           defilant. Un visiteur qui cherche la reponse « est-ce que ca
+           se connecte au jeu ? » devait traverser toute la page, alors
+           que la section existe (et repond non).
+           Les 7 ancres pointent vers des sections reelles : le test
+           tests/link-check.test.mjs du depot refuse une ancre #id
+           absente de la page cible, et la spec e2e verifie en plus
+           l atterrissage reel. Cibles de 44px minimum comme les autres
+           liens tactiles du depot (lecon du correctif du pied de page
+           2026-12-02). -->
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#when-it-helps">When a manual planner helps</a></li>
+          <li><a href="#four-steps">Plan a route in four steps</a></li>
+          <li><a href="#example">Three spots entered by hand</a></li>
+          <li><a href="#margin">Calculate margin from observed prices</a></li>
+          <li><a href="#limits">What BOT-WOW does not do</a></li>
+          <li><a href="#try">Try the planner</a></li>
+          <li><a href="#questions">Common questions</a></li>
+        </ol>
+      </nav>
+
+      <section id="when-it-helps">
         <h2>When a manual fishing route planner helps</h2>
         <p>If you already keep notes about fishing spots, a route planner can make those notes easier to compare. Instead of deciding from memory each time, you can enter the places you want to visit, give each one a name and review a geometric order before you start.</p>
         <p>This approach is useful when you want to organise a short list of familiar locations, compare a few possible stops or keep your own notes alongside the route. It is not a live map of Azeroth and it cannot tell you whether a spot is currently safe, reachable or productive.</p>
       </section>
 
-      <section>
+      <section id="four-steps">
         <h2>How to plan a route in four steps</h2>
         <ol class="steps">
           <li><h3>Record the spots yourself</h3><p>Write down a name and a pair of coordinates for each place. Use one consistent coordinate system for the whole list. BOT-WOW does not read the game map or collect locations for you.</p></li>
           <li><h3>Enter your coordinates</h3><p>Add the coordinates to the browser companion. The planner compares straight-line Euclidean distances between the numbers you entered; it does not calculate an in-game path.</p></li>
           <li><h3>Review the proposed order</h3><p>Use the suggested order as a planning aid. Terrain, water, flight paths, transport, obstacles, server rules and changing conditions are outside the geometric calculation, so use your own judgement.</p></li>
-          <li><h3>Follow the route manually</h3><p>Keep the route visible, then travel and fish yourself. The companion does not capture the game screen, send clicks or control a character.</p></li>
+          <li><h3>Follow the route manually</h3><p>Keep the route visible, then travel and fish yourself. The companion does not capture the game screen, send clicks or control a character. If you want the list on a phone, the <a href="../../docs/mobile/">mobile companion</a> keeps the spots, the route and the margin you typed on that device.</p></li>
         </ol>
       </section>
 
-      <section>
+      <!-- CTA de proximite, ajoute le 2026-12-07 (cycle de conversion).
+           Defaut mesure au navigateur reel le 2026-12-07 sur le build
+           local du depot, a 375x812 comme a 1440x900 : la page compte
+           5516 px de haut, et son SEUL bloc de CTA (les 3 boutons de
+           « Try the planner ») commence a 4464 px, soit 3846 px de
+           defilement avant le premier bouton visible, a 81 % du
+           document. Un visiteur qui arrive par une ancre du sommaire
+           (#when-it-helps, #four-steps, #example, #margin — toutes
+           avant 76 % de la page) n a AUCUN appel a l action sur son
+           chemin : il doit defiler les 3/4 de la page pour rencontrer
+           le premier bouton.
+           Correctif : un second bloc de CTA, place juste apres les
+           quatre etapes (le moment ou le lecteur connait la methode et
+           peut agir), avec 2 boutons (demo simulee + compagnon ; la
+           fiche produit reste dans le bloc du bas et dans la nav). Les
+           deux data-cta-id sont DISTINCTS de ceux du bloc du bas
+           (guide-demo-steps / guide-companion-steps) : reutiliser les
+           memes ids ferait compacter deux moments d entonnoir
+           differents en un seul evenement deduplique (analytics.js
+           deduplique par event|page|cta), et la question de croissance
+           « ou le guide convertit » serait sans reponse.
+           Aucun nouvel asset, aucune image, aucune promesse ajoutee :
+           le texte dit exactement ce que fait la demo (donnees
+           simulees) et le compagnon (vos coordonnees). -->
+      <div class="cta-mid">
+        <p>The four steps above are the whole method: your spots, your numbers, your own judgement. Try them with simulated data first, then enter your own coordinates in the browser companion.</p>
+        <div class="cta">
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo-steps">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion-steps">Open the browser companion</a>
+        </div>
+      </div>
+
+      <section id="example">
         <h2>Example: three spots entered by hand</h2>
         <p>The coordinates below are illustrative values only. They are not real in-game locations or a recommended fishing route.</p>
         <div class="table-wrap">
@@ -135,14 +258,14 @@
         <p class="muted">The planner can compare the straight-line distances between these entries. The result is a geometric suggestion, not a guarantee of the shortest journey through the game world.</p>
       </section>
 
-      <section>
+      <section id="margin">
         <h2>Calculate margin from prices you observed</h2>
         <p>If you want to compare the economics of a fishing session, enter the buy price, sell price and quantity yourself. BOT-WOW uses only those inputs:</p>
         <p class="formula">Margin = (sell price − buy price) × quantity</p>
         <p>It does not read live Auction House prices, supply, demand, catch rates or sale history. Check the market yourself and update the numbers when they change.</p>
       </section>
 
-      <section>
+      <section id="limits">
         <h2>What BOT-WOW does not do</h2>
         <ul>
           <li>It does not connect to a World of Warcraft client or addon.</li>
@@ -154,28 +277,33 @@
         <p>World of Warcraft is a trademark of Blizzard Entertainment. BOT-WOW is independent and is not affiliated with or endorsed by Blizzard Entertainment.</p>
       </section>
 
-      <section>
+      <section id="try">
         <h2>Try the planner</h2>
         <p>Inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
         <div class="cta">
-          <a class="button" href="../../demo.html">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html">Open the browser companion</a>
-          <a class="button secondary" href="../../product.html">Read the product page</a>
+          <!-- data-track="cta_click" + data-cta-id : la convention du depot
+               (product.html, buy.html, index.html). assets/analytics.js
+               ecoute les clics par delegation sur [data-track] ; rien d'autre
+               a cabler. Les trois ids distinguent les trois destinations dans
+               l'entonnoir (demo / compagnon / fiche produit). -->
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion">Open the browser companion</a>
+          <a class="button secondary" href="../../product.html" data-track="cta_click" data-cta-id="guide-product">Read the product page</a>
         </div>
       </section>
 
-      <section>
+      <section id="questions">
         <h2>Common questions</h2>
         <details><summary>Does BOT-WOW connect to World of Warcraft?</summary><p>No. It is a browser information tool and uses coordinates that you enter yourself.</p></details>
         <details><summary>Does it find fishing spots automatically?</summary><p>No. You choose the places and enter their coordinates manually.</p></details>
         <details><summary>Does it use live Auction House prices?</summary><p>No. The margin calculation uses the buy and sell prices you type in.</p></details>
-        <details><summary>Does it move or click for my character?</summary><p>No. You follow the proposed route and play manually.</p></details>
+        <details><summary>Does it move or click for my character?</summary><p>No. You follow the proposed route and play manually. If you are comparing this with automation that plays for you, <a href="../fish-without-a-bot/">the manual fishing routine without a bot</a> explains why players keep to a routine they run themselves.</p></details>
       </section>
     </article>
   </main>
 
   <footer>
-    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a></p>
+    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../">Guides</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a></p>
   </footer>
 </body>
 </html>

@@ -3,208 +3,336 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <!-- Page d'accueil (EN default, FR sous /fr/) -->
   <url><loc>https://bot-wow.com/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
-      <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/"/>
-      <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/"/>
-      <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/"/>
-      <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
-      <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
+</url>
 
   <!-- Pages principales (bilingues) -->
   <url><loc>https://bot-wow.com/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
-      <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/features.html"/>
-      <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/features.html"/>
-      <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/features.html"/>
-      <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
-      <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/features.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/features.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
+</url>
   <url><loc>https://bot-wow.com/fishing.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/fishing.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/fishing.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/demo.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/demo.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/getting-started.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/getting-started.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/getting-started.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/compatibility.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/compatibility.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compatibility.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/roadmap.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/roadmap.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/roadmap.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/modules.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/modules.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
-      <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/product.html"/>
-      <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/product.html"/>
-      <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/product.html"/>
-      <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
-      <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/product.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/product.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/product.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
+</url>
   <url><loc>https://bot-wow.com/compare.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/compare.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compare.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
+</url>
 
   <!-- Page d'achat (bilingue) -->
   <url><loc>https://bot-wow.com/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
-      <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
+</url>
+  <url><loc>https://bot-wow.com/fr/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
+</url>
 
   <url><loc>https://bot-wow.com/fr/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
+</url>
   <url><loc>https://bot-wow.com/fr/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/features.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/features.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/features.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
+</url>
   <url><loc>https://bot-wow.com/fr/fishing.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/fishing.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/fishing.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/demo.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/demo.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/getting-started.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/getting-started.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/getting-started.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/compatibility.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/compatibility.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compatibility.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/roadmap.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/roadmap.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/roadmap.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/modules.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/modules.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/product.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/product.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/product.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
+</url>
   <url><loc>https://bot-wow.com/fr/compare.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/compare.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compare.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/fr/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/es/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
+</url>
 
   <!-- Documentation (bilingue, EN sous docs/, FR sous docs/fr/) -->
   <url><loc>https://bot-wow.com/docs/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/index.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/index.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/install.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/install.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/install.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/changelog.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/known-issues.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/license.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/license.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/license.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/fr/index.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/index.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/index.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/fr/install.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/install.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/install.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/fr/changelog.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/fr/known-issues.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/docs/fr/license.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/license.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/license.html"/>
+</url>
+  <url><loc>https://bot-wow.com/docs/mobile/</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url><loc>https://bot-wow.com/docs/commercial-reset-launcher/</loc>
+    <lastmod>2026-12-03</lastmod>
   </url>
 
   <!-- Pages légales (bilingues) -->
   <url><loc>https://bot-wow.com/legal/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
+</url>
   <url><loc>https://bot-wow.com/legal/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
+</url>
   <url><loc>https://bot-wow.com/legal/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
+</url>
   <url><loc>https://bot-wow.com/legal/fr/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
+</url>
   <url><loc>https://bot-wow.com/legal/fr/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
+</url>
   <url><loc>https://bot-wow.com/legal/fr/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
-  </url>
+    <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://bot-wow.com/legal/es/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/legal/pt-br/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://bot-wow.com/legal/ru/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
+</url>
 
   <!-- Résultat de paiement : volontairement EXCLU (noindex, follow) -->
   <url><loc>https://bot-wow.com/de/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -214,8 +342,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/es/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -225,8 +354,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pt-br/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -236,8 +366,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/ru/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -247,8 +378,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/it/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -258,8 +390,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pl/</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -269,8 +402,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/de/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -280,8 +414,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/es/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -291,8 +426,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pt-br/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -302,8 +438,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/ru/buy.html</loc>
+    <lastmod>2026-12-07</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -313,8 +450,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/it/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -324,8 +462,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pl/buy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html"/>
@@ -335,8 +474,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/de/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -346,8 +486,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/es/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -357,8 +498,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pt-br/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -368,8 +510,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/ru/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -379,8 +522,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/it/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -390,8 +534,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pl/features.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html"/>
@@ -401,8 +546,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/de/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -412,8 +558,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/es/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -423,8 +570,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pt-br/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -434,8 +582,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/ru/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -445,8 +594,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/it/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -456,8 +606,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pl/product.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/product.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/product.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/product.html"/>
@@ -467,8 +618,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/product.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/product.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/product.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/de/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -478,8 +630,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/es/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -489,8 +642,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pt-br/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -500,8 +654,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/ru/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -511,8 +666,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/it/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -522,8 +678,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/pl/faq.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html"/>
@@ -533,8 +690,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/de/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -544,8 +702,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/es/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -555,8 +714,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pt-br/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -566,8 +726,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/ru/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -577,8 +738,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/it/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -588,8 +750,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pl/terms.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/terms.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/terms.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/terms.html"/>
@@ -599,8 +762,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/terms.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/terms.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/terms.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/de/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -610,8 +774,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/es/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -621,8 +786,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pt-br/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -632,8 +798,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/ru/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -643,8 +810,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/it/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -654,8 +822,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pl/privacy.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/privacy.html"/>
@@ -665,8 +834,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/privacy.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/privacy.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/de/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -676,8 +846,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/es/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -687,8 +858,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pt-br/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -698,8 +870,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/ru/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -709,8 +882,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/it/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -720,8 +894,9 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
+</url>
   <url><loc>https://bot-wow.com/legal/pl/refund.html</loc>
+    <lastmod>2026-12-03</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/legal/refund.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/legal/fr/refund.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/legal/de/refund.html"/>
@@ -731,6 +906,8 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://bot-wow.com/legal/it/refund.html"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://bot-wow.com/legal/pl/refund.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund.html"/>
-  </url>
-  <url><loc>https://bot-wow.com/companion.html</loc></url>
+</url>
+  <url><loc>https://bot-wow.com/companion.html</loc>
+    <lastmod>2026-12-03</lastmod>
+</url>
 </urlset>
