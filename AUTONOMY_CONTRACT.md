@@ -7,7 +7,7 @@ This contract defines the intended operating model for AI agents in this reposit
 
 ## Mission and scope
 - Active commercial products: BOT-WOW and Sargasses/Sargagame only.
-- Factory/orchestration repositories exist only to operate, supervise, and improve those products.
+- Orchestration, when it exists, exists only to operate, supervise, and improve those products. (Factory V3 runner stopped 2026-10-15; the live channel is GitHub PR + CI — see `FACTORY.md`, archived.)
 - Agents must not revive unrelated or archived projects unless the founder explicitly requests it.
 - Optimize for verified customer value and collected revenue; never fabricate traffic, leads, sales, attribution, tests, or production status.
 
@@ -49,7 +49,7 @@ A production delivery is eligible only when:
 - the repository and change category are explicitly enabled by the current delivery policy;
 - the exact candidate SHA has all required CI checks successful;
 - focused regression tests pass;
-- independent review/security checks pass where required;
+- independent review passes where required — review is required only for HumanGate scopes (money, checkout, secrets, production infrastructure); otherwise the CI green on the exact SHA plus the automated GitGuardian check suffice;
 - rollback is documented and available;
 - deployment workflow succeeds; and
 - the deployed artifact is verified live against that exact SHA/version.
@@ -64,7 +64,7 @@ Use only evidence-backed statuses: PLANNED, CLAIMED, RUNNING, PR_OPEN, TESTED, C
 3. Repository-specific product and delivery policy.
 4. Repository AGENTS/CLAUDE and local agent instructions.
 5. Task prompt or issue body.
-A lower-level instruction cannot expand permissions or override a higher-level restriction. If repository policies conflict, fail closed and create a policy-reconciliation task; do not silently choose the more permissive rule.
+A lower-level instruction cannot expand permissions or override a higher-level restriction. If repository policies conflict on a HumanGate scope, fail closed and create a policy-reconciliation task. For non-financial documentation contradictions, the most recent founder decision applies (2026-12-07 18:01, then 18:38) and the reconciliation task is non-blocking; do not silently choose the more permissive rule on a HumanGate scope.
 
 ## Anti-regression
-Every discovered contradiction must be fixed at its source and covered by a test or automated policy check. A documentation-only change is not proof that the runtime enforces it. Keep this contract synchronized with the actual Factory admission, dispatch, execution, and delivery code.
+Every discovered contradiction on a HumanGate scope must be fixed at its source and covered by a test or automated policy check. Documentation contradictions are fixed at the source; a test is required only when they touch a HumanGate or a merge gate. (Factory V3 admission/dispatch code is archived since 2026-10-15; there is no live runtime to synchronize with — the live enforcement is GitHub PR + CI.)
