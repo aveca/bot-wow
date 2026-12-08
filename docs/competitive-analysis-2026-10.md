@@ -153,7 +153,7 @@ n'a pas de concurrent direct équivalent chez WRobot ni PixelBuddy.
 | **Interface** | Rétro-pixel très aboutie, 16 langues, appli smartphone | GUI .NET, radar 3D | — | **À construire (web) — démo de carte interactive** |
 | **Tarif** | essai 48 h 1,99 €, abonnements 30/90 j, par sessions | abonnement + licences 1 an / + clé pro (historique) | 30 j pré-payé **9,90 €**, 90 j **24,90 €**, profils premium gratuits | **Licence à vie 20 € (offre de lancement)** |
 | **Livraison** | téléchargement + clé, MAJ à chaque patch | téléchargement + clé | licence + profils | **ZIP versionné + manifeste SHA-256 + licence par machine** |
-| **Support** | Discord, tickets, docs, avis « < 24 h » | Forums, API .NET | Discord + e-mail | **e-mail support@bot-wow.com + documentation d'installation** |
+| **Support** | Discord, tickets, docs, avis « < 24 h » | Forums, API .NET | Discord + e-mail | **e-mail botwow@outlook.com + documentation d'installation** |
 | **Preuves affichées** | 437 avis, captures d'interface, badge 2021 | démo, trial key « TRIAL », 10 ans d'antériorité | — | **chiffres de simulation explicitement étiquetés ; mesures réelles publiées dans les notes de version** |
 | **Opportunité pour nous** | Son offre pêche est critiquée par ses propres avis ; privé interdit ; pas de mémoire de bancs ; prix/entrée心里 | Cible exactement notre marché (privé) mais produit legacy/obsolète, orienté mémoire | Modèle de prix bas à l(unit 30 j) → pression tarifaire possible | **Différenciation : le seul produit dont la promesse centrale est « la pêche qui apprend ses spots »**,orienté serveur privé, prix bas, licence à vie sans abonnement** |
 
