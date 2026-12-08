@@ -1,3 +1,10 @@
+**Mise à jour 2026-12-08 (cycle 2) — mission `BOTWOW-GROWTH-CONTINUOUS-20261208` : `/api/access` N'EST PAS 404, le blocage P1 était un faux diagnostic. PR #317.**
+
+- **Mesure réelle :** `GET /api/access` → 404 par contrat de méthode (la route n'accepte que POST). `POST` non-JSON → `400 invalid_json` ; clé synthétique → `404 invalid_key` (la requête D1 s'exécute) ; clé vide → `400 missing_key` ; `OPTIONS` → 204 + CORS `bot-wow.com` ; `POST /api/stripe-webhook` sans signature → 400. L'activation Companion n'est donc pas bloquée par une route absente.
+- **Drift Worker réel :** déploiement LIVE `cbd8957e` du 2026-12-02 (source `main f604b47`) → `/api/config` sert encore `bot-wow-lifetime` 20 € et `support@bot-wow.com`. Correctif = déploiement Worker, **human gate**, non effectué.
+- **Livré :** `tests/companion-access-contract.test.mjs` (câblé dans `npm test`) verrouille le contrat access + la cohérence `companion.html`/`wrangler.toml`. Non-vacuité : route désactivée → 7 échecs ; restaurée → OK.
+- **Tests locaux :** `npm test` 0 · `npm run validate` 0. **CI à suivre sur #317. MERGE : non. DEPLOY : non. LIVE : inchangé.**
+
 **Mise à jour 2026-12-06T01:00Z — mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205` : BLOQUÉ EN ATTENTE DU MERGE. Aucune validation live. `NOT LIVE`.**
 
 - **PR #299 (code) et PR #300 (docs) toujours OPEN** : `mergedAt: null`, `mergeCommit: null`. `origin/main` = `c8aaa6d` (3 commits CI-only sur le gate des verrous, **aucun fichier du site**).

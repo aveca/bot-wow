@@ -11,6 +11,14 @@
 
 > Le reste de ce fichier est une **archive historique** (entrées datées, la plus récente en tête) — ne pas le lire comme vérité courante. Les 5 marqueurs `## Verite courante` / `## Achat ferme` / `## Routes API` / `## Livraison sandbox` / `## Prochaine action` ci-dessous sont conservés car `scripts/check-agent-state.mjs` les exige ; leur contenu est périmé.
 
+**Ajout 2026-12-08 (cycle 2) — mission `BOTWOW-GROWTH-CONTINUOUS-20261208` : correction du faux blocage `/api/access` (#247) et contrat exécutable anti-récurrence. PR #317.**
+
+- **Faux blocage corrigé :** le « 404 `/api/access` » venait d'un **GET** sur une route qui n'accepte que **POST**. Sondes réelles : POST non-JSON → `400 invalid_json` ; clé synthétique → `404 invalid_key` (la requête D1 s'exécute) ; clé vide → `400 missing_key` ; GET → 404 par contrat ; OPTIONS → 204 + CORS bot-wow.com ; POST `/api/stripe-webhook` sans signature → 400 (route présente).
+- **Drift Worker réel :** déploiement LIVE `cbd8957e` du 2026-12-02 (source `main f604b47`), 6 jours en retard sur `a99e852` → `/api/config` sert encore `bot-wow-lifetime` 20 € et `support@bot-wow.com` avec `offers[].url: null`. **Correctif = déploiement Worker, human gate**, non effectué.
+- **Livré :** `tests/companion-access-contract.test.mjs` câblé dans `npm test` (contrat access 200/400/404/429, GET 404 attendu, CORS, cohérence `companion.html` ↔ `wrangler.toml`). Non-vacuité par mutation : route désactivée → 7 échecs ; restaurée → OK.
+- **Tests locaux réels :** `npm test` exit 0 · `npm run validate` exit 0.
+- **Statuts :** CORRIGÉ (diagnostic) · TESTÉ oui · CI à suivre sur #317 · **MERGE : non (agent)** · **DEPLOY : non** · **LIVE : inchangé**. Rapport : `reports/operations/2026-12-08-companion-access-contract.md`.
+
 **Ajout 2026-12-07 — unification du contact support vers botwow@outlook.com (boîte Microsoft connectée, compte botwow@outlook.com) : l'adresse visible `support@bot-wow.com` est remplacée par `botwow@outlook.com` sur toutes les pages visiteurs. Branche locale `align/offer-planner-9-studio-29-20261207` (même branche que l'alignement offre A), aucun push / merge / déploiement (travail local uniquement).**
 
 - **Faits :** `support@bot-wow.com` apparaissait dans 83 fichiers HTML (369 occurrences au total dans le dépôt) alors que `botwow@outlook.com` était déjà l'adresse utilisée dans `docs/commercial-reset/qualification.html` et citée dans l'entrée 2026-12-03 ci-dessous comme adresse visible côté servi — le site était incohérent. Aucun verrou actif non expiré dans `agents/locks.md` ne couvrait ce périmètre (les entrées `active` sont toutes expirées au 2026-11-12 / 2026-11-16).
