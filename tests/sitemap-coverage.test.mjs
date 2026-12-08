@@ -12,8 +12,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
    QUE le canonical du premier guide (« contient uniquement le canonical du
    guide », verrou par les PR #65 et #53) : un 2e guide ne peut donc pas y
    entrer. Chaque guide a desormais son sitemap dedie, reference dans
-   robots.txt et copie par scripts/build-site.mjs (FILES). */
-const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'sitemap-guides-fish-without-a-bot.xml'];
+   robots.txt et copie par scripts/build-site.mjs (FILES).
+   2026-12-07 (mission WOW-EXPERIENCE, cycle hub guides) : 5e sitemap,
+   sitemap-guides-index.xml, pour le hub guides/ cree apres le defaut mesure
+   au navigateur reel (GET /guides/ = 404 + page 404 non stylee). Meme
+   contrainte : la page va dans son propre fichier, reference dans robots.txt
+   et copie par scripts/build-site.mjs. */
+const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'sitemap-guides-fish-without-a-bot.xml', 'sitemap-guides-index.xml'];
 const EXCLUDED_DIRS = new Set(['_site', 'node_modules', '.git', 'artifacts', 'api', 'worker', 'tests', 'scripts', 'migrations', 'backups', 'ab']);
 
 let failures = 0;
