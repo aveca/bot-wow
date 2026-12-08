@@ -25,8 +25,6 @@ Label facts as one of: directly verified (with link/tool result), reported in an
 
 Cette section complète les consignes existantes ; elle ne les remplace pas. Les règles de sécurité, les interdictions absolues (paiements, secrets, données clients, R2/D1, Worker) et les gates humains restent prioritaires. Sur le périmètre **non financier**, cette section vaut autorisation explicite et permanente du propriétaire : l'IA choisit la meilleure solution, l'exécute, la teste, la publie et en vérifie le résultat. Les clauses d'autorisation explicite des sections existantes (notamment la règle 5 des « Session-resumption rules » et l'interdiction de merge/déploiement de « Efficacité et sécurité ») s'appliquent désormais au seul périmètre financier ou sensible, où le gate humain reste requis. Un compte rendu n'est pas une demande d'autorisation.
 
-Un hold plus strict propre à une issue ou à une politique de livraison prévaut toujours sur cette autorisation permanente. Stricter issue-specific holds remain binding. Cette autorisation permanente ne couvre que les merges et les releases statiques Cloudflare Pages réversibles ; elle ne couvre pas Workers, DNS, D1/R2, paiements, secrets ou toute autre mutation d'infrastructure.
-
 **Règle du 2026-12-07 18:38 : cette règle de merge vaut pour toutes les modifications des sites, sans redemander au fondateur** — merge quand les contrôles sont verts sur le SHA exact, rollback possible ; seuls l'argent réel, les prix et offres, les secrets et les autorisations réservées au fondateur nécessitent une demande.
 
 ### 1. Autorisations permanentes (sans validation supplémentaire)
@@ -43,6 +41,8 @@ Sans nouvelle validation, l'agent peut :
 - déployer sur Cloudflare Pages lorsque le changement est sûr, testé et réversible, puis vérifier le résultat réellement publié ;
 - corriger un échec et recommencer dans le périmètre autorisé ;
 - mesurer les résultats lorsque les données sont disponibles et choisir la prochaine amélioration.
+
+Un hold plus strict propre à une issue ou à une politique de livraison prévaut toujours sur cette autorisation permanente. Stricter issue-specific holds remain binding. Cette autorisation permanente ne couvre que les merges et les releases statiques Cloudflare Pages réversibles ; elle ne couvre pas Workers, DNS, D1/R2, paiements, secrets ou toute autre mutation d'infrastructure.
 
 ### 2. Actions nécessitant encore une autorisation spécifique
 
