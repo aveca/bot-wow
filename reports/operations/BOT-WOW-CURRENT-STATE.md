@@ -4259,7 +4259,7 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 
 ## État court au 2026-12-08 — réponse factuelle issue #247 (recheck worktree propre)
 
-Mission `mission-cl-df88e74b8ad9c497-2` (type `respond`). Branche isolée `factory/job-cl-df88e74b8ad9c497-2` (base `origin/main` `2dc9f70776f3d91629da1be679315160511a32e9`), commit `1ee2fc1a938be59734371e1b5affd439fb5a8ac4`, PR documentaire #312, réponse publiée sur https://github.com/aveca/bot-wow/issues/247#issuecomment-7516972039 .
+Mission `mission-cl-df88e74b8ad9c497-2` (type `respond`). Branche isolée `factory/job-cl-df88e74b8ad9c497-2` (base `origin/main` `2dc9f70776f3d91629da1be679315160511a32e9`), commit du rapport `1ee2fc1a938be59734371e1b5affd439fb5a8ac4`, HEAD final `c93b58085655c4c87030160566bc9e8fd7031df1`, PR documentaire #312, réponse publiée sur https://github.com/aveca/bot-wow/issues/247#issuecomment-7516972039 .
 
 - **Directement vérifié** : dans `worker/index.js` au SHA de base, `handleStripeWebhook` ×4, `createStripeCheckoutSession` ×4, `STRIPE_WEBHOOK_SECRET` ×2, `api/stripe-webhook` ×15, `checkout.session.completed` ×1, `STRIPE_SECRET_KEY` ×4, `api/access` ×1, `api/mollie-webhook` ×0 ; `CANONICAL_WEBHOOK_URL` en `worker/index.js:444`.
 - **Tests réels (worktree propre)** : `git diff --check` → exit 0 ; `npm test` → exit 0 (chaîne complète). Les exit 2 / exit 1 annoncés dans le commentaire du 2026-12-08T12:25:08Z sont reproduits dans le worktree partagé (conflits `UU` et stamps préexistants) ; ils ne décrivent pas un défaut du code de `main`.
