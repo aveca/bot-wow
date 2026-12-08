@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <!-- Jetons + styles de base du depot : assets/theme.css, 5,1 Ko. Pas
-     assets/style.css?v=f09e7327 (130 Ko : hero, premium, pixel-skin...) : une page
+     assets/style.css?v=c4d13ecf (130 Ko : hero, premium, pixel-skin...) : une page
      mobile n'a pas besoin de la vitrine, et chaque octet compte ici.
      Pas de ?v= sur ce lien : theme.css n'est pas dans la liste ASSETS de
      scripts/versionne-assets.mjs, donc un stamp ecrit a la main deriverait
@@ -21,7 +21,7 @@
      /assets/* (max-age=600, must-revalidate) borne la fraicheur a 10 min.
      Aucune police Google ici : une requete externe casserait le hors ligne. -->
 <link rel="stylesheet" href="../../assets/theme.css">
-<link rel="icon" href="../../assets/favicon.svg?v=f09e7327" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon.svg?v=c4d13ecf" type="image/svg+xml">
 <style>
 /* ─────────────────────────────────────────────────────────────────────────────
    BOT-WOW mobile companion — feuille de route mobile-first.
@@ -293,7 +293,7 @@ ul.plain .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   <section class="card" aria-labelledby="h-support">
     <div class="eyebrow" id="h-support">Support</div>
     <h2>Support</h2>
-    <p class="note">The tracked address is <a href="mailto:support@bot-wow.com" id="mail-link">support@bot-wow.com</a>. No support request is sent by this page: the button below only prepares an email in your own mail app.</p>
+    <p class="note">The tracked address is <a href="mailto:botwow@outlook.com" id="mail-link">botwow@outlook.com</a>. No support request is sent by this page: the button below only prepares an email in your own mail app.</p>
     <form id="support-form" novalidate>
       <label class="field" for="s-subject"><span>Subject</span>
         <input id="s-subject" maxlength="80" autocomplete="off"></label>
@@ -505,7 +505,7 @@ $('support-form').addEventListener('submit', (ev) => {
   const subject = $('s-subject').value.trim() || 'BOT-WOW mobile companion';
   const body = $('s-body').value.trim();
   if (!body) { $('support-msg').textContent = 'Write what you need first — nothing is prepared empty.'; return; }
-  const href = `mailto:support@bot-wow.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const href = `mailto:botwow@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   $('mail-link').setAttribute('href', href);
   $('support-msg').textContent = 'Draft prepared. Your mail app opens it; BOT-WOW does not send the support email.';
   tracker.unshift({ at: stamp(), subject });
@@ -540,7 +540,7 @@ async function probe() {
     const res = await fetch(API, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const cfg = await res.json();
-    showApi({ kind: 'live', at: stamp(), detail: detail(cfg.contactEmail || 'support@bot-wow.com') });
+    showApi({ kind: 'live', at: stamp(), detail: detail(cfg.contactEmail || 'botwow@outlook.com') });
   } catch (err) {
     const reason = err && err.name === 'TypeError' ? 'network' : String(err && err.message || err);
     showApi(previous

@@ -5,11 +5,11 @@
    - achat : le montant et la devise sont fixés côté serveur, le navigateur
      n'envoie que l'e-mail.
 */
-import { planRound } from './route-planner.js?v=f09e7327';
-import './analytics.js?v=f09e7327';
-import './journey.js?v=f09e7327';
-import './session.js?v=f09e7327';
-import './film.js?v=f09e7327';
+import { planRound } from './route-planner.js?v=c4d13ecf';
+import './analytics.js?v=c4d13ecf';
+import './journey.js?v=c4d13ecf';
+import './session.js?v=c4d13ecf';
+import './film.js?v=c4d13ecf';
 
 // La classe `js` est posee des le chargement du module : sans JavaScript,
 // le CSS n'applique aucune masquee (page 100% lisible). Elle est posee
@@ -131,13 +131,13 @@ async function startCheckout(email) {
   const isFr = checkoutLang === 'fr';
   const T = isFr
     ? { pending: 'Redirection…',
-        fail: 'Le paiement n’a pas pu être lancé (%1) — réessayez, ou écrivez à support@bot-wow.com : la licence peut être délivrée à la main.',
+        fail: 'Le paiement n’a pas pu être lancé (%1) — réessayez, ou écrivez à botwow@outlook.com : la licence peut être délivrée à la main.',
         waitOk: 'Merci ! Votre demande est enregistrée. Le support vous répond et peut délivrer la licence manuellement.',
-        waitErr: 'Envoi impossible (%1) — réessayez ou écrivez à support@bot-wow.com.' }
+        waitErr: 'Envoi impossible (%1) — réessayez ou écrivez à botwow@outlook.com.' }
     : { pending: 'Redirecting…',
-        fail: 'Payment could not be started (%1) — try again, or email support@bot-wow.com and we will issue the licence manually.',
+        fail: 'Payment could not be started (%1) — try again, or email botwow@outlook.com and we will issue the licence manually.',
         waitOk: 'Thank you! Your request is registered. Support answers and can issue the licence manually.',
-        waitErr: 'Could not register (%1) — try again or email support@bot-wow.com.' };
+        waitErr: 'Could not register (%1) — try again or email botwow@outlook.com.' };
   err.textContent = '';
   ok.textContent = '';
   btn.disabled = true;
@@ -212,7 +212,7 @@ async function wireWaitlist() {
       if (out) {
         out.textContent = sent
           ? (isFr ? 'Merci ! Votre demande est enregistrée — le support vous répond.' : 'Thank you! Your request is registered — support will answer you.')
-          : (isFr ? 'Envoi impossible (%1) — réessayez ou écrivez à support@bot-wow.com.' : 'Could not register (%1) — try again or email support@bot-wow.com.').replace('%1', lastError);
+          : (isFr ? 'Envoi impossible (%1) — réessayez ou écrivez à botwow@outlook.com.' : 'Could not register (%1) — try again or email botwow@outlook.com.').replace('%1', lastError);
       }
     });
   }
