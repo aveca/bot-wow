@@ -72,6 +72,7 @@ Stripe et leur avertissement de vente honnête.
 
 - Appareils physiques iOS/Android non testés (émulation Chromium).
 - La vérification live n'est possible qu'après fusion + déploiement Cloudflare Pages.
+- **Défaut préexistant mesuré, hors périmètre de ce lot** : à 320 px, la table de compatibilité `.cmptable` (section reveal) atteint `right=341` pour un viewport de 320 (largeur 309 px décalée), par intermittence selon le moment du reveal. Indépendant du menu (mesuré avant/après ouverture) ; non corrigé ici (une seule amélioration par cycle) ; le test e2e vérifie donc l'absence de débordement du document à partir de 360 px et, à 320 px, la containment du déclencheur et du panneau du menu.
 
 ## Risques et rollback
 
