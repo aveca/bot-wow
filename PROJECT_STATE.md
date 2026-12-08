@@ -2,14 +2,23 @@
 
 ## État vivant (2026-12-07)
 
-- **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).
+- **Branche par défaut :** `main`, HEAD `a99e852e` (2026-12-08, merge #303).
 - **Offre en vente (décision fondateur 2026-12-07) :** Planner 9 € une fois / Studio 29 € une fois, clé envoyée par e-mail après revue manuelle. Liens Stripe inchangés. Pas de promesse de délai 24 h.
-- **Support :** `botwow@outlook.com` (remplace `support@bot-wow.com` sur les pages ; le Worker `/api/config` sert encore l'ancienne adresse + le produit fantôme `bot-wow-lifetime` 20 € — déploiement Worker sous gate humain séparé).
+- **Support :** `botwow@outlook.com` (remplace `support@bot-wow.com` sur les pages ; le Worker `/api/config` sert encore l'ancienne adresse + le produit fantôme `bot-wow-lifetime` 20 € — déploiement Worker sous gate humain séparé). Mesure LIVE du 2026-12-08 : `/api/config` rend toujours `contactEmail: support@bot-wow.com` et `product: bot-wow-lifetime` 20 € (offres planner/studio présentes mais `url: null`) ; **`/api/access` = 404 sur le Worker déployé** (activation Companion impossible en production tant que le Worker de `main` n'est pas déployé).
 - **PR #308 ouverte :** miroir du contrat `.ai/muse/` (docs uniquement, non mergée).
-- **Branche locale `align/offer-planner-9-studio-29-20261207` :** alignement de l'offre + unification de l'e-mail support, tests verts localement, non poussée au 2026-12-07 18:03 -04.
+- **Branche `align/offer-planner-9-studio-29-20261207` :** poussée et fusionnée via **PR #310** (2026-12-08T00:07:28Z) — alignement de l'offre + unification de l'e-mail support.
+- **PR #316 ouverte (2026-12-08) :** lot navigation mobile isolé de #249 (menu mobile, 66 pages, aucun Payment Link).
 - **Règle de merge (2026-12-07 18:38) :** merge quand tests + CI verts sur le SHA exact, sans redemander, pour toutes les modifications des sites ; argent, prix/offres et secrets restent sous gate humain.
 
 > Le reste de ce fichier est une **archive historique** (entrées datées, la plus récente en tête) — ne pas le lire comme vérité courante. Les 5 marqueurs `## Verite courante` / `## Achat ferme` / `## Routes API` / `## Livraison sandbox` / `## Prochaine action` ci-dessous sont conservés car `scripts/check-agent-state.mjs` les exige ; leur contenu est périmé.
+
+**Ajout 2026-12-08 — mission `BOTWOW-GROWTH-CONTINUOUS-20261208` : navigation mobile isolée de PR #249 (issue #291). PR #316 ouverte, CI à suivre, `NOT LIVE`.**
+
+- **Défaut prouvé sur `main` (`a99e852`) :** `site.css` masque `.nav-links` sous 900 px et `.nav-right .btn` sous 520 px, sans aucun déclencheur de remplacement → les 5 destinations de la barre sont inaccessibles au doigt (`navLinksVisible: 0/5` mesuré à l'origine). Aucune page de `main` ne charge `nav-menu`.
+- **Correctif unique :** lot navigation de #249 repris tel quel (`assets/nav-menu.css`, `assets/nav-menu.js`) SANS les Payment Links LIVE qui bloquent #249 (human gate), + `scripts/mobile-nav-insert.js` idempotent (66 pages à barre de nav, 8 locales) + stamp `68759a32` + `tests/mobile-nav.test.mjs` câblé dans `npm test` + `tests/e2e/mobile-nav.spec.mjs`.
+- **Périmètre commercial inchangé (prouvé) :** contrôle page par page après normalisation du stamp et retrait des 2 balises nav-menu → **toutes les pages HTML identiques à `origin/main`** ; les 8 `buy.html` gardent leurs 2 liens Stripe et l'avertissement de vente honnête. Aucun prix, offre, CTA, checkout, Worker, secret, binding, D1/R2, DNS touché.
+- **Tests locaux réels :** `npm test` exit 0 · `npm run validate` exit 0 · `npm run audit:css` exit 0 · `node scripts/build-site.mjs _site` exit 0 (stamp `68759a32`) · `node tests/mobile-nav.test.mjs` OK · Playwright `tests/e2e/mobile-nav.spec.mjs` 16/16 × 3 exécutions · `git diff --check` exit 0.
+- **Statuts :** CORRIGÉ oui · TESTÉ oui · CI en cours sur #316 · **MERGE : non (agent)** · **DEPLOY : non** · **LIVE : non vérifié**. Rapport : `reports/operations/2026-12-08-mobile-nav-isolated.md`.
 
 **Ajout 2026-12-07 — unification du contact support vers botwow@outlook.com (boîte Microsoft connectée, compte botwow@outlook.com) : l'adresse visible `support@bot-wow.com` est remplacée par `botwow@outlook.com` sur toutes les pages visiteurs. Branche locale `align/offer-planner-9-studio-29-20261207` (même branche que l'alignement offre A), aucun push / merge / déploiement (travail local uniquement).**
 
