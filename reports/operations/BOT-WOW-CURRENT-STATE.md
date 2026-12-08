@@ -4254,3 +4254,17 @@ Publier le Worker `botwow-telemetry` après décision explicite du propriétaire
 ---
 
 **Liens de preuve (2026-12-04) :** rapport de mission publie sur https://github.com/aveca/bot-wow/issues/254#issuecomment-7398460062 · preuve publiee sur la PR https://github.com/aveca/bot-wow/pull/245#issuecomment-7398475890 · CI SUCCESS sur `00b1f56` : `47247385015` (validate + package-candidate), `47247385171` (ui-quality), GitGuardian.
+
+---
+
+## État court au 2026-12-08 — réponse factuelle issue #247 (recheck worktree propre)
+
+Mission `mission-cl-df88e74b8ad9c497-2` (type `respond`). Branche isolée `factory/job-cl-df88e74b8ad9c497-2` (base `origin/main` `2dc9f70776f3d91629da1be679315160511a32e9`), commit `1ee2fc1a938be59734371e1b5affd439fb5a8ac4`, PR documentaire #312, réponse publiée sur https://github.com/aveca/bot-wow/issues/247#issuecomment-7516972039 .
+
+- **Directement vérifié** : dans `worker/index.js` au SHA de base, `handleStripeWebhook` ×4, `createStripeCheckoutSession` ×4, `STRIPE_WEBHOOK_SECRET` ×2, `api/stripe-webhook` ×15, `checkout.session.completed` ×1, `STRIPE_SECRET_KEY` ×4, `api/access` ×1, `api/mollie-webhook` ×0 ; `CANONICAL_WEBHOOK_URL` en `worker/index.js:444`.
+- **Tests réels (worktree propre)** : `git diff --check` → exit 0 ; `npm test` → exit 0 (chaîne complète). Les exit 2 / exit 1 annoncés dans le commentaire du 2026-12-08T12:25:08Z sont reproduits dans le worktree partagé (conflits `UU` et stamps préexistants) ; ils ne décrivent pas un défaut du code de `main`.
+- **CI** : PR #312, 4/4 checks SUCCESS sur le SHA exact (`validate`, `ui-quality`, `package-candidate`, GitGuardian).
+- **Rapporté, non rejoué** : endpoint Stripe actif et événements signés reçus, aucun `checkout.session.completed`, 0 commande/licence/livraison Stripe ; chaîne webhook → commande → licence → livraison → `/api/access` jamais exercée en réel.
+- **Non vérifié** : Dashboard Stripe, valeurs des secrets, comportement POST en production.
+- **Statuts séparés** : CORRIGÉ — néant (lecture seule) · TESTÉ — oui · CI VALIDÉE — oui · DÉPLOYÉ — non · LIVE VÉRIFIÉ — non dans ce cycle · BLOQUÉ — non (décision propriétaire en attente).
+- **Prochaine action (une seule)** : lire les tentatives de livraison de l'endpoint Stripe et corréler les event IDs ; toute correction relève d'une autorisation explicite distincte. Aucun secret, prix, paiement, checkout, e-mail réel, binding, D1/R2, déploiement ou merge touché ; aucun verrou pris.

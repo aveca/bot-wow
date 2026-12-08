@@ -9,7 +9,7 @@ Worktree : `C:\Users\user\AppData\Local\Temp\opencode\botwow-247-respond` (git s
 
 Diagnostic en lecture seule. Aucun fichier applicatif modifié, aucun secret lu, aucun binding,
 checkout, prix, paiement, e-mail, POST de production, écriture D1/R2, déploiement ou merge.
-Seul ce rapport est ajouté, sur une branche isolée non fusionnée.
+Seuls ce rapport et deux entrées d'état datées (`PROJECT_STATE.md`, `BOT-WOW-CURRENT-STATE.md`) sont ajoutés, sur une branche isolée non fusionnée. `agents/locks.md` n'est pas touché : aucun verrou n'a été pris.
 
 ## Faits directement vérifiés dans ce cycle (niveau : directement vérifié)
 
