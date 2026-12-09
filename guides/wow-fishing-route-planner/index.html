@@ -78,6 +78,13 @@
        d'aucune metrique de police. */
     footer p a { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; }
     @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
+    /* 2026-12-09 : aucun prix n etait affiche sur les guides et les pages
+       longues n avaient aucun rappel d action en bas d ecran. Cibles 44px. */
+    .gbar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:none; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:rgba(8,17,29,.97); backdrop-filter:blur(10px); }
+    .gbar-price { color:var(--ink); font-weight:800; font-size:14px; line-height:1.2; }
+    .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
+    .gbar .button { min-height:44px; min-width:44px; padding:0 16px; }
+    @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
   </style>
 </head>
 <body>
@@ -164,6 +171,15 @@
         </div>
       </section>
 
+      <section id="offers" aria-labelledby="offers-title">
+        <h2 id="offers-title">What it costs</h2>
+        <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no subscription.</p>
+        <div class="cta">
+          <a class="button" href="../../product.html">See the plans</a>
+          <a class="button secondary" href="../../demo.html">Try the simulated demo</a>
+        </div>
+      </section>
+
       <section>
         <h2>Common questions</h2>
         <details><summary>Does BOT-WOW connect to World of Warcraft?</summary><p>No. It is a browser information tool and uses coordinates that you enter yourself.</p></details>
@@ -177,5 +193,10 @@
   <footer>
     <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a></p>
   </footer>
+
+  <div class="gbar" role="complementary" aria-label="Offers">
+    <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
+    <a class="button" href="../../product.html">See the plans</a>
+  </div>
 </body>
 </html>

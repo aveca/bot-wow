@@ -214,5 +214,23 @@ for (const home of ['index.html', 'fr/index.html']) {
     hub.includes('href="./fish-without-a-bot/"'));
 }
 
+/* 6. Offre et CTA collant mobile sur les 3 pages guides (2026-12-09).
+      Mesure au navigateur reel : aucun prix n'etait affiche sur les guides,
+      et les pages longues n'avaient aucun rappel d'action en bas d'ecran.
+      Les prix sont ceux du contrat produit : 9 EUR / 29 EUR, une fois. */
+for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
+  'guides/wow-fishing-route-planner/index.html']) {
+  const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+  check(`${page} : prix reels affiches (9,00 et 29,00 EUR, une fois)`,
+    html.includes('Planner is 9,00 € once') && html.includes('Studio is 29,00 € once'));
+  check(`${page} : aucun delai de livraison promis`, !/24\s*h|within\s*24|sous\s*24/i.test(html));
+  const gbarCss = (html.match(/\.gbar\s*\{[^}]*\}/) || [''])[0];
+  const gbarBtn = (html.match(/\.gbar\s+\.(?:button|cta)\s*\{[^}]*\}/) || [''])[0];
+  check(`${page} : barre CTA collante avec safe-area`, /position:fixed/.test(gbarCss) &&
+    /safe-area-inset-bottom/.test(gbarCss));
+  check(`${page} : bouton de la barre a 44px minimum en largeur ET hauteur`,
+    /min-height:\s*44px/.test(gbarBtn) && /min-width:\s*44px/.test(gbarBtn));
+}
+
 console.log(failures === 0 ? '\nLIENS INTERNES : OK' : `\nLIENS INTERNES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
