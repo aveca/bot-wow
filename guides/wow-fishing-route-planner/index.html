@@ -45,7 +45,7 @@
     .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
     /* 44px de haut (audit mobile du 2026-12-02 : 23px mesures) sans
        changer la mise en page : les liens sont des flex items. */
-    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-height:44px; display:inline-flex; align-items:center; }
+    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
     main { padding:54px 0 72px; }
     .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
     h1 { max-width:850px; margin:10px 0 18px; font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.04; letter-spacing:-.04em; }
@@ -76,7 +76,7 @@
        et le runner CI (fallback Linux) mesurait 43px la ou le poste local
        (fallback Windows) mesurait 44px. La hauteur posee ne depend plus
        d'aucune metrique de police. */
-    footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+    footer p a { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; }
     @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
   </style>
 </head>
