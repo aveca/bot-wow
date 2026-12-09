@@ -37,7 +37,7 @@ globalThis.fetch = async (url, opts) => {
 };
 
 const env = {
-  CONTACT_EMAIL: 'support@bot-wow.com',
+  CONTACT_EMAIL: 'botwow@outlook.com',
   RELEASE_STATUS: 'pending',
   STRIPE_SECRET_KEY: 'sk_test_unit',
   STRIPE_WEBHOOK_SECRET: 'whsec_test',

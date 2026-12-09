@@ -409,6 +409,9 @@ __name(jsonResponse, "jsonResponse");
 import { createHmac } from "crypto";
 var STRIPE_API = "https://api.stripe.com/v1";
 var PRODUCT_METADATA_KEY = "bot-wow-lifetime";
+// Contact public unique (decision 2026-12-07) : ne depend plus de la variable
+// d environnement CONTACT_EMAIL, qui peut encore porter l ancienne adresse.
+var PUBLIC_CONTACT_EMAIL = "botwow@outlook.com";
 // Payment Link public (bouton « Reserve beta — €20 »). Ces identifiants
 // sont ceux du lien live ; un autre lien ou un autre prix ne déclenche pas
 // de licence.
@@ -1116,7 +1119,7 @@ async function sendDeliveryEmail2(env2, email, key, downloadUrl, lang, journeyId
     "Download: " + downloadUrl,
     "",
     "Installation guide: https://bot-wow.com/docs/install.html",
-    "Support: support@bot-wow.com",
+    "Support: botwow@outlook.com",
     "",
     "The download link is limited in time and in number of downloads."
   ].join("\n") : [
@@ -1126,7 +1129,7 @@ async function sendDeliveryEmail2(env2, email, key, downloadUrl, lang, journeyId
     "Telechargement : " + downloadUrl,
     "",
     "Guide d'installation : https://bot-wow.com/docs/install.html",
-    "Support : support@bot-wow.com",
+    "Support : botwow@outlook.com",
     "",
     "Le lien de telechargement est limite dans le temps et en nombre de downloads."
   ].join("\n");
@@ -1134,7 +1137,7 @@ async function sendDeliveryEmail2(env2, email, key, downloadUrl, lang, journeyId
     + "<p><b>Cle de licence :</b> <code>" + key + "</code></p>"
     + "<p><b>Lien de telechargement :</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
     + "<p>Guide d'installation : <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
-    + "<p>Support : support@bot-wow.com</p>";
+    + "<p>Support : botwow@outlook.com</p>";
   const status = await sendEmail2(env2, email, subject, text, html);
   if (!status.sent) {
     console.error("[EMAIL] Envoi impossible (" + status.reason + ") - livraison consignee en base pour rejeu");
@@ -1279,7 +1282,7 @@ async function handleBitcoinCheckout(request, env2) {
       orderId,
       lang
     }));
-    const mailtoLink = `mailto:${env2.CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+    const mailtoLink = `mailto:${PUBLIC_CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
     // Evenement serveur : commande Bitcoin creee.
     await emitFunnelEvent(env2, 'checkout_created', body.journey_id || null, '/api/bitcoin/checkout', lang, { step: 'checkout_created', ref: orderReference });
     return jsonResponse3({
@@ -1480,11 +1483,11 @@ async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTe
     : (fr ? "BOT-WOW — votre accès " + tier : "BOT-WOW — your " + tier + " access");
   const text = tier === "withheld"
     ? (fr
-      ? "Un paiement pour l'ancien logiciel d'automatisation a été enregistré. Ce logiciel n'est pas livré. Écrivez à support@bot-wow.com pour le remboursement. Ce message ne contient aucun téléchargement."
-      : "A payment for the former automation software was recorded. That software is not delivered. Email support@bot-wow.com for a refund. This message contains no download.")
+      ? "Un paiement pour l'ancien logiciel d'automatisation a été enregistré. Ce logiciel n'est pas livré. Écrivez à botwow@outlook.com pour le remboursement. Ce message ne contient aucun téléchargement."
+      : "A payment for the former automation software was recorded. That software is not delivered. Email botwow@outlook.com for a refund. This message contains no download.")
     : (fr
-      ? ["Votre accès est confirmé par notre serveur.", "", "Offre : " + tier, "Clé : " + key, "Outil : " + tool, "", "L'outil ne capture pas le jeu et n'envoie pas de clics. Collez la clé dans la page.", "Support : support@bot-wow.com"].join("\n")
-      : ["Your access was confirmed by our server.", "", "Offer: " + tier, "Key: " + key, "Tool: " + tool, "", "The tool does not capture the game and does not send clicks. Paste the key on the page.", "Support: support@bot-wow.com"].join("\n"));
+      ? ["Votre accès est confirmé par notre serveur.", "", "Offre : " + tier, "Clé : " + key, "Outil : " + tool, "", "L'outil ne capture pas le jeu et n'envoie pas de clics. Collez la clé dans la page.", "Support : botwow@outlook.com"].join("\n")
+      : ["Your access was confirmed by our server.", "", "Offer: " + tier, "Key: " + key, "Tool: " + tool, "", "The tool does not capture the game and does not send clicks. Paste the key on the page.", "Support: botwow@outlook.com"].join("\n"));
   const marker = tier === "withheld" ? "automation-withheld:" + key : "companion:" + key;
   try {
     const already = await env2.DB.prepare("SELECT id FROM deliveries WHERE kind = 'delivery' AND status = 'sent' AND body LIKE ? LIMIT 1").bind("%" + marker + "%").first();
@@ -1569,7 +1572,7 @@ async function handleConfigWithBitcoin(env2) {
   // Volontairement limite a cette route informative : PRICE_TABLE, le
   // checkout et le flux Bitcoin ne sont pas touches (gate humain paie-ment).
   return jsonResponse3({
-    contactEmail: env2.CONTACT_EMAIL,
+    contactEmail: PUBLIC_CONTACT_EMAIL,
     product: LIVE_PRODUCT_KEY,
     priceEur: PRICE_TABLE.planner.amount / 100,
     currency: "eur",
@@ -1617,7 +1620,7 @@ Un administrateur v\xE9rifiera manuellement le paiement et activera votre licenc
 
 Cordialement,
 L'\xE9quipe Bot-Wow
-support@bot-wow.com`
+botwow@outlook.com`
     },
     en: {
       subject: `Bot-Wow \u2014 Bitcoin Payment \u2014 ${orderReference}`,
@@ -1647,7 +1650,7 @@ An admin will manually verify the payment and activate your license.
 
 Best regards,
 Bot-Wow Team
-support@bot-wow.com`
+botwow@outlook.com`
     }
   };
   const template = templates[lang] || templates.en;
@@ -1676,11 +1679,11 @@ Pour installer :
 
 Le lien de t\xE9l\xE9chargement est valable 30 jours et limit\xE9 \xE0 10 t\xE9l\xE9chargements.
 
-En cas de probl\xE8me, contactez-nous \xE0 support@bot-wow.com en mentionnant votre cl\xE9 de licence : ${licenseKey}
+En cas de probl\xE8me, contactez-nous \xE0 botwow@outlook.com en mentionnant votre cl\xE9 de licence : ${licenseKey}
 
 Cordialement,
 L'\xE9quipe Bot-Wow
-support@bot-wow.com`
+botwow@outlook.com`
     },
     en: {
       subject: `Bot-Wow \u2014 Your License ${licenseKey}`,
@@ -1701,11 +1704,11 @@ To install:
 
 The download link is valid for 30 days and limited to 10 downloads.
 
-If you encounter any issues, contact us at support@bot-wow.com mentioning your license key: ${licenseKey}
+If you encounter any issues, contact us at botwow@outlook.com mentioning your license key: ${licenseKey}
 
 Best regards,
 Bot-Wow Team
-support@bot-wow.com`
+botwow@outlook.com`
     }
   };
   const template = templates[lang] || templates.en;

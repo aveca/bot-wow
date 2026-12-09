@@ -79,7 +79,7 @@ function makeSqliteEnv(state, { now = Date.now() } = {}) {
       ADMIN_EMAIL: 'admin@example.com',
       LICENSE_SECRET: 'test_license_secret',
       RESEND_API_KEY: 'test_resend_key',
-      CONTACT_EMAIL: 'support@bot-wow.com',
+      CONTACT_EMAIL: 'botwow@outlook.com',
     },
     iso,
   };
