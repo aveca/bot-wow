@@ -332,3 +332,22 @@ PR #243 (redesign wow) toujours ouverte, non mergée. `main` rouge (`0d9de6d`, P
 Non vérifié : CI GitHub Actions sur le SHA `ed19711` (non encore consultée).
 
 Prochaine action : surveiller incident #1117 / fraîcheur ERDDAP (externe), attendre `main` verte pour re-vérifier CI PR #232, ne pas merger ni déployer sans autorisation explicite.
+
+---
+### Addendum 2026-12-08 — Diagnostic conversion Stripe (lecture seule, issue #247)
+
+**Cause prouvée (BUG)** : `worker/index.js`, `handleCheckout()` (ligne ~465) utilise `PRICE_TABLE[PRODUCT_METADATA_KEY]` avec `PRODUCT_METADATA_KEY = "bot-wow-lifetime"` → `PRICE_TABLE["bot-wow-lifetime"].amount = 2000` centimes = **20 EUR**. Chaque session créée via `/api/checkout` est à 20 EUR (« BOT-WOW — Accès à vie », produit beta retiré), et non 9,00 € (Planner) / 29,00 € (Studio). Le client ne peut pas surcharger (refus `invalid_amount` ligne 471-473). Résultat : 0 `checkout.session.completed`, 0 PaymentIntent, 34 sessions expirées, 0 événements Stripe dans D1.
+
+**Incohérence commerciale prouvée** : `/api/config` en production retourne `{ product: "bot-wow-lifetime", priceEur: 20, offers: [{url: null}, {url: null}] }`, incohérent avec les prix affichés (Planner 9 € / Studio 29 €). `loadRemote()` (assets/payment-links.js) ne surcharge rien car `url: null`.
+
+**Drift de déploiement prouvé** : worker prod (source `main f604b47`, déployé 2 déc 2026, version `cbd8957e-…`) ≠ `main` courant `a99e852`. Le correctif partiel de `/api/config` présent sur `main` n'est pas en production.
+
+**Défaut de mesure prouvé** : `analytics.js` émet `checkout_requested` côté client uniquement sur clic lien Stripe direct ; pas de `checkout_created` serveur pour les liens directs. D1 : 0 événements.
+
+**Liens statiques** (`buy.html`, `fr/buy.html`) : `buy.stripe.com/4gM4gB62W4749MO78C63K01` (planner) et `eVqdRb8b4dHE6AC50u63K02` (studio) chargent Stripe Checkout (HTTP 200, valides) mais sont différents des `plink_1UbIoJRnrMmUAHDtGYXfbz3m` / `plink_1UbIoKRnrMmUAHDtQnO7HFRk` du worker.
+
+**Rapport final** : `reports/operations/BOT-WOW-FINAL-REPORT-20261208.md` (format obligatoire : MISSION_ID, REPOSITORY, MAIN_SHA, LOCAL_RUNTIME_ACK, VERDICT, PREUVES, FUNNEL, CAUSE PRINCIPALE, CORRECTION RECOMMANDÉE, HUMAN GATE, PROCHAINE ACTION).
+
+**Correction recommandée (proposition uniquement — gate humain requis)** : faire accepter à `handleCheckout()` un paramètre `price_key` (planner|studio) validé contre `PRICE_TABLE`, utiliser `PRICE_TABLE[price_key].amount` au lieu de `PRICE_TABLE[PRODUCT_METADATA_KEY]`, positionner `metadata[price_key]` dans `createStripeCheckoutSession()`, déployer le correctif `/api/config` déjà sur `main`. Aucun changement appliqué (lecture seule).
+
+**STATUT** : BLOQUÉ — en attente de validation humaine avant toute modification de checkout/prix/déploiement Worker.
