@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fishing in WoW Without a Bot | Manual Routine — BOT-WOW</title>
+  <meta name="description" content="Fishing in World of Warcraft does not need automation. A manual four-move routine: pick your spots, time a session, follow your own order and log the margins you observed.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://bot-wow.com/guides/fish-without-a-bot/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BOT-WOW">
+  <meta property="og:title" content="Fishing in WoW Without a Bot | Manual Routine — BOT-WOW">
+  <meta property="og:description" content="Fishing in World of Warcraft does not need automation. Pick your spots, time a session, follow your own order and log the margins you observed.">
+  <meta property="og:url" content="https://bot-wow.com/guides/fish-without-a-bot/">
+  <!-- Page creee le 2026-12-07 (cycle de croissance 4). Objet : couvrir une
+       intention de recherche reelle (« pecher dans WoW sans bot ») que le
+       depot ne couvrait pas — mesure AVANT : GET /guides/fish-without-a-bot/
+       renvoyait 404 aux 3 viewports (375x812, 390x844, 1440x900) sur le
+       build local. Aucune page du depot ne repondait a cette question.
+       Apercu de partage : meme asset 1200x630 que les 16 pages qui le
+       portent deja (assets/pixel/og-botwow.png), meme texte alternatif —
+       changer la description inventerait une image differente pour le
+       meme asset. -->
+  <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Fishing in WoW Without a Bot: A Manual Routine",
+    "url": "https://bot-wow.com/guides/fish-without-a-bot/",
+    "description": "A manual, non-automated fishing routine for World of Warcraft: spot list, timed session, self-ordered route, and a session log.",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "BOT-WOW",
+      "url": "https://bot-wow.com/"
+    }
+  }
+  </script>
+  <!-- Mesure first-party + identite, ajoutes des la creation (2026-12-07).
+       Lecon du cycle 1 : le guide planner vivait sans analytics.js et
+       sans favicon (0 visite mesuree, 404 /favicon.ico a chaque visite).
+       Une page neuve doit naitre instrumentee, pas etre corrigee apres.
+       Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
+       assets.mjs sur les assets actuels : aucun asset n'est modifie ici,
+       donc aucune des 104 pages qui codent le stamp en dur n'est reecrite. -->
+  <link rel="icon" href="../../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
+  <script src="../../assets/analytics.js?v=625a9dcd"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--accent); }
+    a:focus-visible, summary:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .skip { position:absolute; left:-9999px; top:8px; z-index:10; padding:10px 14px; background:var(--gold); color:#17202a; border-radius:8px; }
+    .skip:focus { left:12px; }
+    header { border-bottom:1px solid var(--line); background:#0b1725; }
+    nav, main, footer { width:min(1080px,calc(100% - 40px)); margin-inline:auto; }
+    nav { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { color:var(--ink); text-decoration:none; font-weight:900; letter-spacing:.06em; min-height:44px; display:inline-flex; align-items:center; }
+    .brand span { color:var(--accent); }
+    .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
+    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+    main { padding:54px 0 72px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:850px; margin:10px 0 18px; font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.04; letter-spacing:-.04em; }
+    h2 { margin:0 0 12px; font-size:clamp(1.45rem,3vw,2rem); line-height:1.2; }
+    h3 { margin:0 0 8px; font-size:1.1rem; }
+    .lead { max-width:760px; color:#d5e0eb; font-size:clamp(1.1rem,2.4vw,1.35rem); }
+    .notice { margin:28px 0 38px; padding:18px 20px; border:1px solid #3b665f; border-left:4px solid var(--accent); border-radius:12px; background:#0e2028; }
+    /* Sommaire interne des la creation (lecon du cycle 2 : le guide a vecu
+       5000 px sans aucune ancre avant correction). Memes regles : jetons
+       deja definis, liens de 44 px de haut minimum, 2 colonnes desktop /
+       1 colonne sous 680 px, scroll-margin-top de 20 px (cette page n a
+       pas d en-tete sticky ; les pages a nav sticky du depot utilisent
+       112 px pour la meme raison). */
+    .toc { margin:28px 0 6px; padding:16px 20px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .toc-title { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .toc ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+    .toc li a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; color:var(--ink); text-decoration:none; }
+    .toc li a:hover, .toc li a:focus-visible { color:var(--accent); text-decoration:underline; }
+    section { margin-top:42px; scroll-margin-top:20px; }
+    .steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0; list-style:none; counter-reset:step; }
+    .steps li { counter-increment:step; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .steps li::before { content:counter(step,decimal-leading-zero); display:block; margin-bottom:8px; color:var(--gold); font-weight:900; letter-spacing:.08em; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:.85rem; }
+    .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
+    .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    .cta-mid { margin-top:42px; padding:18px 20px 20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .cta-mid p { max-width:720px; margin:0; color:#d5e0eb; }
+    .cta-mid .cta { margin-top:14px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06201d; text-decoration:none; font-weight:800; }
+    .button.secondary { background:transparent; color:var(--accent); }
+    details { margin:10px 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+    summary { cursor:pointer; font-weight:750; min-height:44px; padding:9px 0; }
+    details p { margin-bottom:0; color:var(--muted); }
+    .muted { color:var(--muted); }
+    footer { padding:24px 0 36px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+    /* Lien seul dans son paragraphe : meme regle que components.css
+       (`.center a`, `p > a:only-child`), repliquee ici car cette page ne
+       charge aucun CSS partage. Une marge VERTICALE elargit la zone
+       cliquable sans changer la hauteur de ligne : la phrase ne se
+       decale pas et la cible atteint 44px (26px de ligne + 28px de
+       marge). Mesure du 2026-12-07 : inline au milieu de la phrase, le
+       lien mesurait 21px, sous le minimum WCAG 2.5.8. */
+    main p > a:only-child:not(.button) { padding:14px 6px; }
+    footer p a { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; }
+    .steps a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
+    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } .toc ol { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav aria-label="Main navigation">
+      <a class="brand" href="/">BOT<span>-WOW</span></a>
+      <div class="navlinks">
+        <a href="../../product.html">Product</a>
+        <a href="../../demo.html">Simulated demo</a>
+        <a href="../../companion.html">Browser companion</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <article>
+      <p class="eyebrow">Fishing planning guide</p>
+      <h1>Fishing in WoW without a bot: the manual routine that works</h1>
+      <p class="lead">A routine you run yourself beats automation you cannot verify. Pick a short spot list, time one session, follow the order you set, and write down what happened. That is the whole method — no third-party software, no account risk.</p>
+
+      <div class="notice">
+        <strong>Important:</strong> BOT-WOW is a manual browser planner. It does not connect to World of Warcraft, automate gameplay, read the game screen or send clicks. You enter the spots and prices; you play the session yourself.
+      </div>
+
+      <nav class="toc" aria-label="Table of contents">
+        <p class="toc-title">On this page</p>
+        <ol>
+          <li><a href="#why-manual">Why players look past automation</a></li>
+          <li><a href="#four-moves">The routine in four moves</a></li>
+          <li><a href="#session-log">What to record in a session log</a></li>
+          <li><a href="#example-log">Example session log</a></li>
+          <li><a href="#session-value">Estimate what a session earned you</a></li>
+          <li><a href="#limits">What BOT-WOW does not do</a></li>
+          <li><a href="#try">Try the planner</a></li>
+          <li><a href="#faq">Common questions</a></li>
+        </ol>
+      </nav>
+
+      <section id="why-manual">
+        <h2>Why players look past automation</h2>
+        <p>Fishing is repetitive, so it is tempting to look for software that plays for you. Three practical reasons keep experienced players on a manual routine instead:</p>
+        <ul>
+          <li><strong>Rules.</strong> Automation that plays the game for you breaks the rules of World of Warcraft. It is the behaviour those rules are written to forbid, and it puts the account at risk — not the software.</li>
+          <li><strong>Verification.</strong> A background tool you cannot observe is a promise, not a result. You cannot see what it did while you were away, and you cannot check the numbers it claims.</li>
+          <li><strong>Cost.</strong> A paid automation subscription is an ongoing expense against a return you have to take on trust.</li>
+        </ul>
+        <p>A manual routine gives you something automation never does: your own recorded data. After four sessions you know which spots pay for your time, because you wrote the numbers down yourself.</p>
+      </section>
+
+      <section id="four-moves">
+        <h2>The routine in four moves</h2>
+        <ol class="steps">
+          <li><h3>Pick a short spot list</h3><p>Choose two to five water spots you have already fished. A short list is one you can remember, walk and finish. You do not need a database; you need a list you trust.</p></li>
+          <li><h3>Time one session</h3><p>Fix a window — twenty minutes, an hour — and stop when it ends. A fixed window is what makes the next session comparable to this one. If you want the list on a phone, the <a href="../../docs/mobile/">mobile companion</a> keeps the spots and the numbers you typed on that device.</p></li>
+          <li><h3>Follow the order you set</h3><p>Walk the spots in the order you chose, and keep the route visible. BOT-WOW can compare a suggested stop order from the coordinates you enter, so you spend less time crossing water.</p></li>
+          <li><h3>Log what happened</h3><p>Before you close the session, write down the spots you visited, how long each took and roughly what you caught. Two minutes of writing turns a session into a dataset.</p></li>
+        </ol>
+      </section>
+
+      <div class="cta-mid">
+        <p>The routine above is the whole method: your spots, your timing, your judgement. Try it against simulated data first, then enter your own coordinates and prices in the browser companion.</p>
+        <div class="cta">
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="nobot-demo-steps">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="nobot-companion-steps">Open the browser companion</a>
+        </div>
+      </div>
+
+      <section id="session-log">
+        <h2>What to record in a session log</h2>
+        <p>A session log is useful only if a second person could read it. Five fields are enough, and none of them needs an addon:</p>
+        <ul>
+          <li><strong>Date and duration</strong> — when you fished and how long the session lasted.</li>
+          <li><strong>Spots visited</strong> — the names from your list, in the order you actually fished them.</li>
+          <li><strong>Catch, roughly</strong> — stacks, fish or quantity, as close as you can count.</li>
+          <li><strong>Price you observed</strong> — the buy or sell price you saw at the auction house that day.</li>
+          <li><strong>One sentence of judgement</strong> — what worked, what did not, what to change next time.</li>
+        </ul>
+        <p>Stored as plain text in the companion or on paper, the log is yours. It is not shared, sold or sent anywhere, and no account connection is needed to keep it.</p>
+      </section>
+
+      <section id="example-log">
+        <h2>Example session log</h2>
+        <p>The rows below are illustrative values only, written by hand to show the shape of a log. They are not real in-game data, not a recommended route and not a promise of any result.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Duration</th><th>Spots visited (your order)</th><th>Rough catch</th><th>Price you observed (sell)</th><th>Judgement</th></tr></thead>
+            <tbody>
+              <tr><td>Day 1</td><td>25 min</td><td>North bank, Rocky point</td><td>2 stacks</td><td>0.90 per fish</td><td>Rocky point paid better; keep it second</td></tr>
+              <tr><td>Day 2</td><td>25 min</td><td>Rocky point, North bank</td><td>3 stacks</td><td>0.95 per fish</td><td>Same pages, better order; log again</td></tr>
+              <tr><td>Day 3</td><td>25 min</td><td>Rocky point only</td><td>2 stacks</td><td>0.95 per fish</td><td>One spot is not enough; add a third</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">After three identical-length sessions, the comparison is real: it comes from your own entries, not from a screenshot someone else published.</p>
+      </section>
+
+      <section id="session-value">
+        <h2>Estimate what a session earned you</h2>
+        <p>To compare sessions by value rather than by feel, enter the buy price, the sell price and the quantity you observed. BOT-WOW uses only those inputs:</p>
+        <p class="formula">Margin = (sell price − buy price) × quantity</p>
+        <p>It does not read live Auction House prices, catch rates, demand or sale history. Check the market yourself and update the numbers when they change — a stale price makes the log wrong, and the log is the only thing that makes the routine honest.</p>
+      </section>
+
+      <section id="limits">
+        <h2>What BOT-WOW does not do</h2>
+        <ul>
+          <li>It does not connect to a World of Warcraft client or addon.</li>
+          <li>It does not play the game, click, cast a line, or automate anything.</li>
+          <li>It does not capture the game screen or read process memory.</li>
+          <li>It does not discover fishing spots or provide live Auction House prices.</li>
+          <li>The public demo uses simulated data, not real catches or measured in-game results.</li>
+        </ul>
+        <p>World of Warcraft is a trademark of Blizzard Entertainment. BOT-WOW is independent and is not affiliated with or endorsed by Blizzard Entertainment.</p>
+      </section>
+
+      <section id="try">
+        <h2>Try the planner</h2>
+        <p>Start from the simulated route, then open the browser companion to enter your own coordinates, prices and session notes. If you are planning the route itself rather than a single session, the same method is documented step by step:</p>
+        <!-- Lien seul dans son paragraphe : la regle CSS `p > a:only-child`
+             (marge verticale, pas de changement de hauteur de ligne) lui
+             donne une cible de 44px. Mesure du 2026-12-07 : inline au
+             milieu de la phrase, le lien mesurait 21px et
+             tests/e2e/tap-targets.spec.mjs le refusait aux deux viewports. -->
+        <p><a href="../wow-fishing-route-planner/">WoW fishing route planner guide</a></p>
+        <div class="cta">
+          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="nobot-demo">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="nobot-companion">Open the browser companion</a>
+          <a class="button secondary" href="../../product.html" data-track="cta_click" data-cta-id="nobot-product">Read the product page</a>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>Common questions</h2>
+        <details><summary>Does BOT-WOW fish for me?</summary><p>No. It organises the coordinates and prices you enter. You play the session and cast the line.</p></details>
+        <details><summary>Is this an addon?</summary><p>No. It is a browser page. Nothing is installed into World of Warcraft and nothing reads the game.</p></details>
+        <details><summary>Does it work while I am away from the keyboard?</summary><p>No, and it is not designed to. A routine that runs unattended is automation, which the game rules forbid.</p></details>
+        <details><summary>Does it guarantee profit?</summary><p>No. The margin estimate uses prices you observed, and it is only as current as the numbers you typed in.</p></details>
+        <details><summary>Do I need an account or a subscription to use the guide?</summary><p>No. This guide and the demo are public. The companion stores what you type on your own device.</p></details>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <p>BOT-WOW · Manual planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a> · <a href="../wow-fishing-route-planner/">Route planner guide</a> · <a href="../">Guides</a></p>
+  </footer>
+</body>
+</html>

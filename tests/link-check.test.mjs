@@ -172,5 +172,47 @@ for (const home of ['index.html', 'fr/index.html']) {
   check('la vente ne dépend plus de liens #offre', links.length === 0, `(${links.length} liens)`);
 }
 
+/* 5. Livraison du hub guides/ (2026-12-09). Contexte mesure au navigateur
+      reel : GET /guides/ renvoyait la 404 non styleee et
+      /guides/fish-without-a-bot/ aussi. Le hub et le 2e guide vivent dans
+      leur propre sitemap (le sitemap-guides.xml historique est verrouille
+      sur le seul canonical du guide planificateur par les tests existants),
+      et chaque page porte des cibles tactiles de 44x44 minimum. */
+{
+  const guides = ['guides/index.html', 'guides/fish-without-a-bot/index.html'];
+  const canonicals = {
+    'guides/index.html': 'https://bot-wow.com/guides/',
+    'guides/fish-without-a-bot/index.html': 'https://bot-wow.com/guides/fish-without-a-bot/',
+  };
+  const sitemaps = {
+    'sitemap-guides-index.xml': canonicals['guides/index.html'],
+    'sitemap-guides-fish-without-a-bot.xml': canonicals['guides/fish-without-a-bot/index.html'],
+  };
+  const robots = fs.readFileSync(path.join(REPO, 'robots.txt'), 'utf8');
+  for (const [sm, canonical] of Object.entries(sitemaps)) {
+    check(`${sm} publie dans l'artefact`, FILES.includes(sm));
+    const xml = fs.readFileSync(path.join(REPO, sm), 'utf8');
+    const locs = xml.split('<loc>').slice(1).map((p) => p.split('</loc>')[0]);
+    check(`${sm} contient uniquement ${canonical}`,
+      locs.length === 1 && locs[0] === canonical, `(${locs.join(', ')})`);
+    check(`robots.txt reference ${sm}`, robots.includes('Sitemap: https://bot-wow.com/' + sm));
+  }
+  for (const page of guides) {
+    const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+    check(`${page} indexable et canonical`,
+      html.includes('<meta name="robots" content="index,follow">') &&
+      html.includes('<link rel="canonical" href="' + canonicals[page] + '">'));
+    const nav = (html.match(/\.navlinks\s+a\s*\{[^}]*\}/) || [''])[0];
+    const footer = (html.match(/footer\s+p\s+a\s*\{[^}]*\}/) || [''])[0];
+    for (const [name, block] of [['navigation', nav], ['pied de page', footer]]) {
+      check(`${page} : liens de ${name} a 44px minimum en largeur ET hauteur`,
+        /min-width:\s*44px/.test(block) && /min-height:\s*44px/.test(block));
+    }
+  }
+  const hub = fs.readFileSync(path.join(REPO, 'guides/index.html'), 'utf8');
+  check('le hub relie les deux guides', hub.includes('href="./wow-fishing-route-planner/"') &&
+    hub.includes('href="./fish-without-a-bot/"'));
+}
+
 console.log(failures === 0 ? '\nLIENS INTERNES : OK' : `\nLIENS INTERNES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
