@@ -8,6 +8,7 @@
 - **PR #308 ouverte :** miroir du contrat `.ai/muse/` (docs uniquement, non mergée).
 - **Branche locale `align/offer-planner-9-studio-29-20261207` :** alignement de l'offre + unification de l'e-mail support, tests verts localement, non poussée au 2026-12-07 18:03 -04.
 - **Règle de merge (2026-12-07 18:38) :** merge quand tests + CI verts sur le SHA exact, sans redemander, pour toutes les modifications des sites ; argent, prix/offres et secrets restent sous gate humain.
+- **2026-12-09 — companion Studio persistence (PR #318) :** les listes nommées et le journal Studio sont restaurés au chargement (avant : visibles seulement juste après un enregistrement, impossible de recharger une liste) ; bouton Load réservé Studio et plafonné par palier ; `localStorage` parsé défensivement ; saisies utilisateur plus injectées en HTML. Test `tests/companion-persistence.test.mjs` (14 contrôles, câblé dans `npm test`) ; QA navigateur réelle 12/12, captures `artifacts/ui/companion-persistence-{before,after}-mobile.png`. `npm test` exit 0. Aucun prix, offre, checkout, paiement, secret ou Worker touché.
 
 > Le reste de ce fichier est une **archive historique** (entrées datées, la plus récente en tête) — ne pas le lire comme vérité courante. Les 5 marqueurs `## Verite courante` / `## Achat ferme` / `## Routes API` / `## Livraison sandbox` / `## Prochaine action` ci-dessous sont conservés car `scripts/check-agent-state.mjs` les exige ; leur contenu est périmé.
 
