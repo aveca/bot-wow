@@ -86,6 +86,13 @@ const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
 const $ = (id) => document.getElementById(id);
 function cap() { return state.tier === "studio" ? STUDIO : state.tier === "planner" ? PLANNER : FREE; }
+function readStored(key, fallback) {
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) { return fallback; }
+  if (!raw) return fallback;
+  try { return JSON.parse(raw); } catch (e) { return fallback; }
+}
+function esc(v) { return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function hypot(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function order(spots) {
   const left = spots.map((s, i) => ({ ...s, i }));
@@ -101,7 +108,7 @@ function order(spots) {
 }
 function render() {
   const route = order(state.spots);
-  $("route").innerHTML = route.map((s, n) => `<li>${n + 1}. ${s.name} (${s.x}, ${s.y})</li>`).join("");
+  $("route").innerHTML = route.map((s, n) => `<li>${n + 1}. ${esc(s.name)} (${esc(s.x)}, ${esc(s.y)})</li>`).join("");
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
@@ -109,6 +116,37 @@ function render() {
   $("export-btn").disabled = state.tier === "free" || route.length === 0;
   $("save-list").disabled = state.tier !== "studio" || route.length === 0;
   $("journal-add").disabled = state.tier !== "studio";
+}
+function renderSaved() {
+  const lists = readStored("botwow_lists", {});
+  const ul = $("lists");
+  ul.textContent = "";
+  Object.keys(lists).forEach((name) => {
+    const li = document.createElement("li");
+    li.appendChild(document.createTextNode(`${name} (${lists[name].length}) `));
+    const load = document.createElement("button");
+    load.type = "button";
+    load.className = "btn btn-ghost";
+    load.textContent = "Load";
+    load.disabled = state.tier !== "studio";
+    load.addEventListener("click", () => {
+      if (state.tier !== "studio") return;
+      const saved = readStored("botwow_lists", {})[name] || [];
+      if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
+      state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
+      $("spot-msg").textContent = `Loaded "${name}".`;
+      render();
+    });
+    li.appendChild(load);
+    ul.appendChild(li);
+  });
+  const journal = $("journal");
+  journal.textContent = "";
+  readStored("botwow_journal", []).forEach((r) => {
+    const li = document.createElement("li");
+    li.textContent = `${r.date} - ${r.what} x ${r.count}`;
+    journal.appendChild(li);
+  });
 }
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -128,10 +166,10 @@ $("export-btn").addEventListener("click", () => {
 $("save-list").addEventListener("click", () => {
   const name = $("list-name").value.trim();
   if (!name) return;
-  const all = JSON.parse(localStorage.getItem("botwow_lists") || "{}");
+  const all = readStored("botwow_lists", {});
   all[name] = state.spots;
   localStorage.setItem("botwow_lists", JSON.stringify(all));
-  $("lists").innerHTML = Object.keys(all).map((k) => `<li>${k} (${all[k].length})</li>`).join("");
+  renderSaved();
 });
 $("margin-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -144,10 +182,10 @@ $("journal-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
   if (state.tier !== "studio") return;
   const row = { date: $("j-date").value, what: $("j-what").value.trim(), count: $("j-count").value };
-  const rows = JSON.parse(localStorage.getItem("botwow_journal") || "[]");
+  const rows = readStored("botwow_journal", []);
   rows.push(row);
   localStorage.setItem("botwow_journal", JSON.stringify(rows));
-  $("journal").innerHTML = rows.map((r) => `<li>${r.date} — ${r.what} × ${r.count}</li>`).join("");
+  renderSaved();
 });
 $("key-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -165,8 +203,10 @@ $("key-form").addEventListener("submit", async (ev) => {
     $("key-msg").textContent = "The access server did not answer. No access was granted.";
   }
   render();
+  renderSaved();
 });
 render();
+renderSaved();
 </script>
 </body>
 </html>

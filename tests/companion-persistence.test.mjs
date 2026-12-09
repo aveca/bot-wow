@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/**
+ * companion-persistence.test.mjs — les fonctions payantes Studio survivent au rechargement.
+ *
+ * CE QUI EST TESTE (contrat de source : pas de runner DOM dans ce dépôt)
+ * ---------------------------------------------------------------
+ * 1. les listes nommées enregistrées sont RENDUES au chargement (pas seulement
+ *    après un clic sur "Save"), avec un bouton "Load" par liste ;
+ * 2. "Load" est réservé au palier Studio et REFUSE une liste qui dépasse le
+ *    plafond de spots du palier courant ;
+ * 3. le journal de pêche Studio est RÉAFFICHÉ au chargement ;
+ * 4. localStorage illisible/corrompu ne casse pas la page (readStored try/catch) ;
+ * 5. les noms saisis par l'utilisateur ne sont plus injectés en HTML
+ *    (plus de innerHTML pour listes/journal, échappement sur la route) ;
+ * 6. après la confirmation d'une clé par le serveur, les listes se rafraîchissent
+ *    pour refléter le nouveau palier.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = join(HERE, '..');
+const html = readFileSync(join(REPO, 'companion.html'), 'utf8');
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (ok) console.log(`  ok   ${name}`);
+  else { failures += 1; console.log(`  FAIL ${name} ${detail}`); }
+}
+
+console.log('=== COMPANION : persistance des fonctions Studio ===');
+
+// 1. Restauration au chargement
+check('renderSaved est defini', /function renderSaved\(\)/.test(html));
+check('renderSaved est appele au demarrage (apres render())',
+  /render\(\);\s*\nrenderSaved\(\);/.test(html));
+check('les listes enregistrees sont relues depuis localStorage',
+  /readStored\("botwow_lists", \{\}\)/.test(html));
+check('chaque liste rendue a un bouton "Load"',
+  /load\.textContent = "Load"/.test(html));
+
+// 2. Controle d'acces et plafond sur le rechargement
+check('"Load" est reserve au palier Studio',
+  /load\.disabled = state\.tier !== "studio"/.test(html));
+check('le clic "Load" re-verifie le palier',
+  /addEventListener\("click", \(\) => \{\s*\n\s*if \(state\.tier !== "studio"\) return;/.test(html));
+check('une liste au-dessus du plafond est refusee avec un message',
+  /saved\.length > cap\(\).*above your cap/.test(html));
+
+// 3. Journal restaure
+check('le journal est relu au chargement',
+  /readStored\("botwow_journal", \[\]\)\.forEach/.test(html));
+
+// 4. Robustesse localStorage
+check('readStored protege JSON.parse (stockage corrompu)',
+  /function readStored[\s\S]{0,400}catch \(e\) \{ return fallback; \}/.test(html));
+
+// 5. Plus d'injection HTML depuis les saisies utilisateur
+const routeLine = html.split('\n').find((l) => l.includes('$("route").innerHTML')) || '';
+check('la route echappe le nom du spot', /esc\(s\.name\)/.test(routeLine));
+check('la route n\'injecte plus le nom brut', routeLine !== '' && !/\$\{s\.name\}/.test(routeLine));
+check('les listes ne sont plus injectees en innerHTML',
+  !/\$\("lists"\)\.innerHTML/.test(html));
+check('le journal n\'est plus injecte en innerHTML',
+  !/\$\("journal"\)\.innerHTML/.test(html));
+
+// 6. Rafraichissement apres confirmation de cle
+check('la confirmation de cle rafraichit les listes',
+  /render\(\);\s*\n\s*renderSaved\(\);\s*\n\}\);/.test(html));
+
+console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
+process.exit(failures === 0 ? 0 : 1);
