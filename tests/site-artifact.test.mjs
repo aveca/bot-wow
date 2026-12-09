@@ -92,6 +92,22 @@ check('guide relie la démo, le compagnon et la fiche produit',
   guidePage.includes('href="../../companion.html"') &&
   guidePage.includes('href="../../product.html"'));
 
+// 3a-3. Cibles tactiles du guide. Mesure navigateur du 2026-12-09
+//   (viewport mobile 430x932) : la hauteur etait deja a 44px, mais les
+//   liens de navigation et de pied de page mesuraient 28 a 43px de LARGE.
+//   Un doigt ne peut pas viser 39px de fiable : chaque lien interactif
+//   porte min-width ET min-height 44px.
+const guideNavLinkRule = /min-width:\s*44px/;
+const guideFooterLinkRule = /min-width:\s*44px/;
+const guideNavBlock = (guidePage.match(/\.navlinks\s+a\s*\{[^}]*\}/) || [''])[0];
+const guideFooterBlock = (guidePage.match(/footer\s+p\s+a\s*\{[^}]*\}/) || [''])[0];
+check('guide planificateur : liens de navigation a 44px minimum en largeur ET hauteur',
+  guideNavLinkRule.test(guideNavBlock) && /min-height:\s*44px/.test(guideNavBlock),
+  `(bloc : ${guideNavBlock})`);
+check('guide planificateur : liens du pied de page a 44px minimum en largeur ET hauteur',
+  guideFooterLinkRule.test(guideFooterBlock) && /min-height:\s*44px/.test(guideFooterBlock),
+  `(bloc : ${guideFooterBlock})`);
+
 // 3b. La disponibilité du paquet doit être annoncée honnêtement avant l'achat.
 const enHome = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
 const frHome = fs.readFileSync(path.join(out, 'fr/index.html'), 'utf8');
