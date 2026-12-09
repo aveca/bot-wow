@@ -1038,8 +1038,8 @@ table.vs tr.vs-group:first-child td{padding-top:8px}
 
 /* --- 2. nav compacte sur mobile --- */
 @media (max-width:760px){
-  nav{padding-top:8px;padding-bottom:8px}
-  nav .w{padding:8px 0}
+  nav{padding-top:0;padding-bottom:0}
+  nav .w{padding:6px 0}
   .logo{font-size:19px;gap:7px}
   nav .logo svg{width:24px;height:24px}
 }

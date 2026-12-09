@@ -3,26 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payment status — BOT-WOW</title>
-<meta name="description" content="This return page does not confirm payment or create access. Payment status must be verified server-side.">
+<title>Merci — BOT-WOW</title>
+<meta name="description" content="Page de retour après paiement : elle ne confirme pas le paiement à elle seule. Le reçu Stripe fait foi ; la clé BOT-WOW arrive par e-mail.">
 <link rel="canonical" href="https://bot-wow.com/thanks.html">
 <meta name="robots" content="noindex, follow">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<link rel="icon" href="./assets/favicon.svg?v=9be6f97b" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=9be6f97b">
+<link rel="stylesheet" href="./assets/style.css?v=9be6f97b">
 </head>
 <body>
 <nav><div class="w"><a class="logo" href="./">BOT-WOW</a>
   <div class="nav-links"><a href="./buy.html">Offers / Offres</a><a href="./companion.html">Tool / Outil</a></div>
 </div></nav>
 <main class="page"><div class="w">
-  <h1>Payment status — verification pending</h1>
-  <p lang="en" role="status">This return page, even with a <span class="mono">session_id</span>, does not confirm payment or create access. Payment and access status must be checked server-side; this URL alone is not proof.</p>
-  <p lang="en">If your payment provider shows a completed payment but access is unavailable, contact <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> with the provider receipt reference. Do not send card details or passwords.</p>
-  <h2 lang="fr">Paiement en cours de vérification</h2>
-  <p lang="fr">Cette page de retour, même avec un <span class="mono">session_id</span>, ne confirme pas le paiement et ne crée pas d’accès. L’état du paiement et de l’accès doit être vérifié côté serveur ; cette URL ne constitue pas une preuve.</p>
-  <p lang="fr">Si votre fournisseur affiche un paiement effectué mais que l’accès n’est pas disponible, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec la référence du reçu. N’envoyez pas de données de carte ni de mot de passe.</p>
-  <p><a href="./companion.html">Open the tool / Ouvrir l’outil</a></p>
+  <h1 lang="en">Thank you! Your payment is recorded by Stripe</h1>
+  <p lang="en" role="status"><b>This page does not confirm the payment by itself.</b> Your Stripe receipt is the proof of payment; the BOT-WOW key arrives by email.</p>
+  <h2 lang="en">What happens next</h2>
+  <ol lang="en" class="next-steps">
+    <li><b>Stripe receipt by email.</b> Stripe sends the receipt as soon as the payment is accepted.</li>
+    <li><b>Your key by email.</b> We send your BOT-WOW key <b>[DELAY TO BE DECIDED]</b> after checking the confirmed payment.</li>
+    <li><b>Open the Companion.</b> Paste the key in the Companion to unlock your plan.</li>
+  </ol>
+  <p lang="en"><a class="btn btn-gold" href="./companion.html">Open the Companion</a></p>
+  <p lang="en">A question? Write to <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. Never send card details or passwords.</p>
+
+  <h2 lang="fr">Merci ! Votre paiement est enregistré par Stripe</h2>
+  <p lang="fr"><b>Cette page ne confirme pas le paiement à elle seule.</b> Votre reçu Stripe est la preuve du paiement ; la clé BOT-WOW arrive par e-mail.</p>
+  <h3 lang="fr">Ce qui se passe ensuite</h3>
+  <ol lang="fr" class="next-steps">
+    <li><b>Reçu Stripe par e-mail.</b> Stripe envoie le reçu dès que le paiement est accepté.</li>
+    <li><b>Votre clé par e-mail.</b> Nous envoyons votre clé BOT-WOW <b>[DÉLAI À DÉCIDER]</b> après vérification du paiement confirmé.</li>
+    <li><b>Ouvrir le Companion.</b> Collez la clé dans le Companion pour débloquer votre formule.</li>
+  </ol>
+  <p lang="fr"><a class="btn btn-gold" href="./companion.html">Ouvrir le Companion</a></p>
+  <p lang="fr">Une question ? Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. N’envoyez jamais de données de carte ni de mot de passe.</p>
 </div></main>
 </body>
 </html>

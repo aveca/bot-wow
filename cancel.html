@@ -8,12 +8,12 @@
 <link rel="canonical" href="https://bot-wow.com/cancel.html">
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/cancel.html">
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/cancel.html">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
+<link rel="icon" href="./assets/favicon.svg?v=9be6f97b" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<link rel="stylesheet" href="./assets/site.css?v=9be6f97b">
+<link rel="stylesheet" href="./assets/style.css?v=9be6f97b">
 
 <meta name="robots" content="noindex, follow">
 </head>
@@ -25,7 +25,7 @@
     <div class="nav-links">
         <a href="./modules.html">Modules</a><a href="./features.html">Features</a><a href="./demo.html">Demo</a><a href="./docs/index.html">Docs</a></div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div></details>
       <a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
     </div>
   </div>
@@ -34,10 +34,12 @@
 <main class="page">
   <div class="w">
     <a class="backlink2" href="./">← Home</a>
-    <h1>Payment outcome <span class="grad">— not confirmed here</span></h1>
-    <div class="callout" role="status" style="padding:22px 24px"><span><b>Payment status is not confirmed here.</b> Visiting this URL does not verify whether a charge occurred or create a licence. The checkout is open on the purchase page.</span></div>
+    <h1>Payment cancelled, nothing was charged</h1>
+    <div class="callout" role="status" style="padding:22px 24px"><span><b>You left Stripe before paying.</b> No order and no licence were created by this page. If your bank shows a charge anyway, contact us with the receipt.</span></div>
 
-    <div class="prose"><h2>No purchase is completed here</h2><p>The browser demonstration uses simulated data only. It is not a downloadable release or a game integration. To buy Planner or Studio, use the purchase page; the key is sent by email after manual review of the confirmed payment.</p><p>If you already have a payment-provider receipt from an earlier transaction, contact <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> for a manual status question. This page is not proof of cancellation, payment or delivery.</p><p><a href="./buy.html">Purchase status</a></p></div>
+    <div class="prose">
+      <p><a class="btn btn-gold" href="./buy.html">Back to the offers</a></p>
+      <p>Planner is 9,00 € once and Studio is 29,00 € once. A question? Write to <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</p>
     </div>
   </div>
 </main>
@@ -53,7 +55,7 @@
 
 <!-- Parcours de retour : page_view est collecte ici pour mesurer les
      abandons au checkout (page de retour, pas une conversion). -->
-<script src="./assets/analytics.js?v=74633577"></script>
+<script src="./assets/analytics.js?v=9be6f97b"></script>
 
 </body>
 </html>

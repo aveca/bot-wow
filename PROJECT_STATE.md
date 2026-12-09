@@ -1,5 +1,15 @@
 # BOT-WOW — état partagé
 
+## DÉCISIONS ATTENDUES DE YACOV (mission kit-agent 2026-12-09)
+
+Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'agent.
+
+1. **B1 — Délai d'envoi de la clé** (le plus urgent : les pages de retour affichent `[DÉLAI À DÉCIDER]`). Deux options : revue manuelle + délai annoncé (ex. « sous 12 h ») OU envoi automatique. Constat : le Worker traite déjà `checkout.session.completed` pour les Payment Links et sait envoyer la clé par Resend ; il est fail-closed sans `RESEND_API_KEY`. Recommandation de l'agent : envoi AUTOMATIQUE si `RESEND_API_KEY` est configurée et la livraison testée ; risque : envoi immédiat d'une clé erronée sans contrôle humain.
+2. **B2 — Redirection après paiement des 2 Payment Links** : à régler dans le dashboard Stripe vers `https://bot-wow.com/success.html` (EN). Une version FR est-elle souhaitée ? Constat Stripe non lisible dans cette session (MCP Stripe absent) : NON VÉRIFIÉ.
+3. **B3 — Déploiement du Worker corrigé** (PR C8 : suppression du produit fantôme 20 €, contact unique `botwow@outlook.com`). Autorisation explicite requise ; rien n'a été déployé.
+4. **B4 — Branche `align/offer-planner-9-studio-29-20261207`** : poussée ou non ? Merger touche l'offre = décision propriétaire.
+5. **B5 — Anomalies Stripe** (lien inactif, montant différent, ventes absentes) : à vérifier dans Stripe ; NON VÉRIFIÉ ici faute de MCP Stripe.
+
 ## État vivant (2026-12-07)
 
 - **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).

@@ -53,7 +53,8 @@ for (const [page, file, claimRe] of [
   check(`${page} : prix 9 € et 29 €, pas 20 €`,
     /9,00\s*€/.test(html) && /29,00\s*€/.test(html) && !/20,00\s*€/.test(html));
   check(`${page} : CTAs instrumentes pour la mesure`,
-    (html.match(/data-cta-id="buy-/g) || []).length >= 3);
+    (html.match(/data-cta-id="buy-/g) || []).length >= 2 &&
+    /data-cta-id="planner-buy"/.test(html) && /data-cta-id="studio-buy"/.test(html));
   check(`${page} : aucun badge ne suggère un paiement Mollie actif`,
     !/Payment by <b[^>]*>Mollie<\/b>|Paiement par <b[^>]*>Mollie<\/b>/i.test(flat));
   check(`${page} : aucune redirection Mollie n’est promise`,
@@ -275,14 +276,14 @@ check('fr/index.html : la vente ne décrit pas une procédure d’installation',
 const homepagePurchaseStatusCases = [
   {
     file: 'index.html',
-    hero: /data-cta-id="hero-status"[^>]*>See the offers<\/a>/i,
+    hero: /data-cta-id="hero-status"[^>]*>See Planner &amp; Studio<\/a>/i,
     bar: /aria-label="Purchase status"[\s\S]*?data-cta-id="mbar-status">See the offers<\/a>/i,
     targetPrice: /9,00 €/i,
     allowedStatusLabel: /waitlist|offers|Planner|Studio/i,
   },
   {
     file: 'fr/index.html',
-    hero: /data-cta-id="hero-status"[^>]*>Voir les offres<\/a>/i,
+    hero: /data-cta-id="hero-status"[^>]*>Voir Planner &amp; Studio<\/a>/i,
     bar: /aria-label="Statut de l’achat"[\s\S]*?data-cta-id="mbar-status">Voir les offres<\/a>/i,
     targetPrice: /9,00 €/i,
     allowedStatusLabel: /attente|offres|Planner|Studio/i,
@@ -294,7 +295,7 @@ for (const item of homepagePurchaseStatusCases) {
   const labels = statusLinks.map((match) => match[1].replace(/<[^>]*>/g, '').trim());
   check(item.file + ' : CTA principal de statut présent', item.hero.test(html));
   check(item.file + ' : barre mobile propose la réservation bêta', item.bar.test(html));
-  check(item.file + ' : prix de réservation 20 € visible', item.targetPrice.test(html));
+  check(item.file + ' : prix Planner 9 € visible', item.targetPrice.test(html));
   check(item.file + ' : les liens vers l’achat sont uniquement des liens de statut',
     statusLinks.length >= 2 && labels.every((label) => item.allowedStatusLabel.test(label)));
   check(item.file + ' : anciens identifiants de CTA d’achat supprimés',
@@ -309,7 +310,7 @@ const purchaseStatusPageCases = [
     file: 'buy.html',
     title: /<title>BOT-WOW — Planner 9 € and Studio 29 €/i,
     nav: /data-cta-id="nav-status"[^>]*>See the offers<\/a>/i,
-    hero: /data-cta-id="buy-status-primary"[^>]*>See the offers<\/a>/i,
+    hero: /data-cta-id="planner-buy"[^>]*>Pay 9,00 € with Stripe<\/a>/i,
     bar: /aria-label="Purchase status"[\s\S]*?See the offers/i,
     targetPrice: /9,00 €/i,
   },
@@ -317,7 +318,7 @@ const purchaseStatusPageCases = [
     file: 'fr/buy.html',
     title: /<title>BOT-WOW — Planner 9 € et Studio 29 €/i,
     nav: /data-cta-id="nav-status"[^>]*>Voir les offres<\/a>/i,
-    hero: /data-cta-id="buy-status-primary"[^>]*>Voir les offres<\/a>/i,
+    hero: /data-cta-id="planner-buy"[^>]*>Payer 9,00 € avec Stripe<\/a>/i,
     bar: /aria-label="Statut de disponibilité"[\s\S]*?Voir les offres/i,
     targetPrice: /9,00 €/i,
   },
@@ -326,9 +327,9 @@ for (const item of purchaseStatusPageCases) {
   const html = read(item.file);
   check(item.file + ' : titre SEO décrit la réservation bêta', item.title.test(html));
   check(item.file + ' : CTA de navigation propose la réservation bêta', item.nav.test(html));
-  check(item.file + ' : CTA principal propose la réservation bêta', item.hero.test(html));
+  check(item.file + ' : CTA principal mène au paiement Planner', item.hero.test(html));
   check(item.file + ' : barre persistante propose la réservation', item.bar.test(html));
-  check(item.file + ' : prix de réservation 20 € visible', item.targetPrice.test(html));
+  check(item.file + ' : prix Planner 9 € visible', item.targetPrice.test(html));
   check(item.file + ' : anciens identifiants de CTA d’achat supprimés',
     !/(?:nav-buy|buy-hero-primary)/i.test(html));
 }
@@ -524,13 +525,21 @@ for (const [file, statusHref] of additionalStatusRoutes) {
   check(file + ' : aucun CTA Buy/Acheter à 20 €', !/Buy — €20\.00|Acheter — 20,00 €|Buy now|Acheter maintenant/i.test(html));
 }
 for (const [file, forbidden] of [
-  ['cancel.html', /Payment cancelled\.|Nothing was charged|Back to the offer/i],
-  ['fr/cancel.html', /Paiement annulé\.|Rien n'a été débité|Revenir à l'offre/i],
   ['404.html', /Use automation software responsibly and within the rules/i],
   ['fr/404.html', /Utilisez les logiciels d'automatisation de manière responsable/i],
 ]) {
   const html = read(file);
   check(file + ' : ne présente pas une annulation ou une autorisation non vérifiée', !forbidden.test(html));
+}
+/* Page d'annulation (mission 2026-12-09) : le message de retour est explicite,
+   mais la page ne peut PAS prouver l'annulation - la réserve honnête reste exigée. */
+for (const [file, expected, caveat] of [
+  ['cancel.html', /Payment cancelled, nothing was charged/i, /If your bank shows a charge anyway/i],
+  ['fr/cancel.html', /Paiement annulé, rien n’a été débité/i, /Si votre banque affiche malgré tout un débit/i],
+]) {
+  const html = read(file);
+  check(file + ' : message de retour explicite', expected.test(html));
+  check(file + ' : réserve honnête (annulation non vérifiée par la page)', caveat.test(html));
 }
 
 console.log(failures === 0 ? '\nRELEASE AVAILABILITY : OK' : `\nRELEASE AVAILABILITY : ${failures} ECHEC(S)`);

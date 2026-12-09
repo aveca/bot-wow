@@ -310,7 +310,7 @@ for (const file of ['index.html', 'fr/index.html']) {
 
   // Section B2B présente sur l'accueil (guides / agences).
   check('accueil : section B2B presente', /id="b2b"/.test(idx));
-  check('accueil : lien mailto B2B present', /mailto:b2b@bot-wow\.com/.test(idx));
+  check('accueil : lien mailto B2B present', /mailto:botwow@outlook\.com/.test(idx));
 
   // Textes CTA clairs sur l'accueil (hors attributs testes ailleurs).
   check('accueil : CTA hero texte clair', /See Planner &amp; Studio/.test(idx));
