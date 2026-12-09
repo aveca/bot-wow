@@ -1,5 +1,7 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-08 — mission `mission-cl-0709630c6f51b9ad-3` (type respond, issue #247).** Branche isolée `factory/job-cl-0709630c6f51b9ad-3`, base `origin/main` `2dc9f70776f3d91629da1be679315160511a32e9`, worktree neuf et propre. Diagnostic lecture seule : `git diff --check` → exit 0, `npm test` → exit 0, `gh pr checks 312` → 4/4 `pass`. Source `worker/index.js` à ce SHA : route `POST /api/stripe-webhook` L3960, `CANONICAL_WEBHOOK_URL` L444, `POST /api/access` L3957 ; 15 lignes `api/stripe-webhook`, `checkout.session.completed` L537, `STRIPE_SECRET_KEY` L547/872/891/907. Précision de mesure : `git grep -c` compte des lignes (3 pour `handleStripeWebhook`), les comptes `4` antérieurs comptaient les occurrences textuelles (ligne `__name(...)` incluse) — pas de divergence de code. Conclusion inchangée : chemin présent et testé localement, mais 0 `checkout.session.completed` payé et 0 commande/licence/livraison Stripe observée dans les preuves publiées. Aucun secret, prix, paiement, checkout, e-mail, D1/R2, binding, déploiement ou merge. Rapport : `reports/operations/2026-12-08-issue247-response-0709630c.md`. Prochaine action : décision propriétaire sur les tentatives de livraison Stripe et corrélation des event IDs ; aucune promesse de déploiement.
+
 ## État vivant (2026-12-07)
 
 - **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).
