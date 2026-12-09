@@ -71,6 +71,17 @@ check('prix affiches : 9,00 € / 29,00 € uniquement', badPrices.length === 0,
 check('liens Stripe : les deux Payment Links officiels uniquement', badLinks.length === 0, badLinks.slice(0, 12).join(' | '));
 check('contact : botwow@outlook.com uniquement', badMails.length === 0, badMails.slice(0, 12).join(' | '));
 
+/* Le moment du paywall (limite gratuite du Companion) doit présenter l'offre
+   réelle et un chemin vers la page d'achat, pas seulement « Cap reached ». */
+{
+  const companion = fs.readFileSync(path.join(ROOT, 'companion.html'), 'utf8');
+  const capBlock = companion.match(/if \(state\.spots\.length >= cap\(\)\) \{[\s\S]*?return;\r?\n  \}/);
+  check('companion : la limite gratuite propose l’offre et un lien d’achat',
+    !!capBlock && /9,00 €/.test(capBlock[0]) && /29,00 €/.test(capBlock[0]) &&
+    /a\.href = "\.\/buy\.html"/.test(capBlock[0]) && /See the offers/.test(capBlock[0]),
+    '(bloc de limite introuvable ou sans offre)');
+}
+
 console.log('');
 console.log(failures === 0 ? 'COHERENCE COMMERCIALE : OK' : 'COHERENCE COMMERCIALE : ' + failures + ' ECHEC(S)');
 process.exit(failures === 0 ? 0 : 1);

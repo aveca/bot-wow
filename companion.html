@@ -150,7 +150,19 @@ function renderSaved() {
 }
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.spots.length >= cap()) { $("spot-msg").textContent = `Cap reached (${cap()}).`; return; }
+  if (state.spots.length >= cap()) {
+    const msg = $("spot-msg");
+    msg.textContent = `Cap reached (${cap()}).` + (state.tier === "free"
+      ? " Planner: 12 spots and export (9,00 €). Studio: 40 spots, named lists and journal (29,00 €)."
+      : state.tier === "planner" ? " Studio: 40 spots, named lists and journal (29,00 €)." : "");
+    if (state.tier !== "studio") {
+      const a = document.createElement("a");
+      a.href = "./buy.html";
+      a.textContent = " See the offers";
+      msg.appendChild(a);
+    }
+    return;
+  }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
   $("spot-msg").textContent = "";
   render();
