@@ -156,11 +156,11 @@ n'a été créé, aucun email client envoyé.
   été **retirées** par la PR #73. **Remédiation = niveau zone Cloudflare**
   (Single Redirect `www` → apex + DNS proxied + retrait de l'alias Pages)
   → **autorisation explicite requise** (AGENTS.md §5).
-- **B12** — Messagerie checkout mise à jour (2026-12-08) : textes `buy.html` reflètent désormais v1.2.0 delivery vérifiée, sans modifier mécanique checkout, prix ou secrets. Texte CTA, statuts progression, messages validation mis à jour. Preuve : commit `ccf82d59` sur `docs/p0.56-pages-git-integration-correction-20261106`.
+- **B12** — Messagerie checkout mise à jour (2026-12-08) : textes `buy.html` et `compare.html` reflètent désormais v1.2.0 delivery vérifiée, sans modifier mécanique checkout, prix ou secrets. Textes CTA, statuts progression, messages validation mis à jour sur toutes les surfaces d'achat. Preuve : diffs textuels `ccf82d59` et `63ebd776` sur `docs/p0.56-pages-git-integration-correction-20261106`.
 
 ## 0.8 Prochaine action (une seule)
 
-**Tâche accomplie — 2026-12-08** : Messagerie checkout `buy.html` mise à jour pour refléter v1.2.0 delivery vérifiée (commit `ccf82d59`). Textes CTA, statuts progression, messages de validation mis à jour sur toutes les surfaces d'achat. Aucune modification de prix, mécanisme checkout, secret ou binding. Preuve : diff textuel, CI non déclenchée, réversible.
+**Tâche accomplie — 2026-12-08** : Messagerie checkout `buy.html` et `compare.html` mise à jour pour refléter v1.2.0 delivery vérifiée (commits `ccf82d59` et `63ebd776`). Textes CTA, statuts progression, messages de validation mis à jour sur toutes les surfaces d'achat. Aucune modification de prix, mécanisme checkout, secret ou binding. Preuve : diffs textuels, CI non déclenchée, réversible.
 
 **P0 — preuve de paiement et de livraison** : les 11 commandes Mollie `failed/expired` n'expliquent pas à elles seules la cause initiale. Préparer un test contrôlé de bout en bout, puis le déploiement du Worker de #71 avec rollback ; paiement test, e-mail vers une boîte contrôlée et déploiement exigent une autorisation explicite. Voir les preuves D1 et Cloudflare du §0.9.
 
