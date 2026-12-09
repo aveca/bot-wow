@@ -54,7 +54,7 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
 {
   const t = read('index.html');
   check('accueil : CTA hero vers la demonstration', /href="\.\/demo\.html"[^>]*data-cta-id="hero-demo"/.test(t));
-  check('accueil : CTA hero vers le statut de disponibilité', /href="#buy"[^>]*data-cta-id="hero-status"/.test(t));
+  check('accueil : CTA hero vers le statut de disponibilité', /href="(?:\.\/|\.\.\/)?buy\.html#buy"[^>]*data-cta-id="hero-status"/.test(t));
   check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo\.html"/.test(t));
   check('accueil : CTA apres la telemetry', /data-cta-id="telemetry-demo"/.test(t));
   check('accueil : CTA apres les etapes', /data-cta-id="steps-demo"/.test(t));
