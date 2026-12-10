@@ -92,6 +92,14 @@ for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it
     '(bloc absent ou incomplet)');
 }
 
+/* Option A retenue (livraison automatique) : plus aucune promesse de controle
+   manuel sur les pages d'achat, et le flux reel est decrit. */
+for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html']) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  check(file + ' : aucune promesse de contrôle manuel', !/manual|manuell|manuel|ręczn|ручн/i.test(html));
+  check(file + ' : vérification serveur décrite', /server checks|serveur vérifie|Server prüft|servidor comprueba|server controlla|serwer sprawdza|servidor verifica|сервер проверяет/i.test(html));
+}
+
 console.log('');
 console.log(failures === 0 ? 'COHERENCE COMMERCIALE : OK' : 'COHERENCE COMMERCIALE : ' + failures + ' ECHEC(S)');
 process.exit(failures === 0 ? 0 : 1);
