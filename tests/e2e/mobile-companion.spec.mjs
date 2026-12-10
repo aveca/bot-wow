@@ -68,7 +68,7 @@ async function stubStatusApi(page, { ok = true } = {}) {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        contactEmail: 'support@bot-wow.com',
+        contactEmail: 'botwow@outlook.com',
         product: 'bot-wow-lifetime',
         priceEur: 20,
         currency: 'eur',
@@ -258,7 +258,7 @@ test('mobile companion: status box reports the API answer', async ({ page }) => 
   await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#k-api')).toHaveText(/^Answered /);
   await expect(page.locator('#k-api')).toHaveClass(/ok/);
-  await expect(page.locator('#k-api-detail')).toContainText('support@bot-wow.com');
+  await expect(page.locator('#k-api-detail')).toContainText('botwow@outlook.com');
 });
 
 test('mobile companion: status box says so when the API does not answer', async ({ page }) => {
@@ -438,7 +438,7 @@ test('mobile companion: last public status survives reload as cached', async ({ 
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        contactEmail: 'support@bot-wow.com',
+        contactEmail: 'botwow@outlook.com',
         product: 'bot-wow-lifetime',
         priceEur: 20,
         currency: 'eur',

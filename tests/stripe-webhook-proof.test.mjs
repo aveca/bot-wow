@@ -217,7 +217,7 @@ function createEnv({
     TELEMETRY_DB: createDb({ label: 'botwow-analytics' }),
     RATE_LIMIT: { get: async () => null, put: async () => {} },
     MAIL_FROM: 'BOT-WOW <licences@bot-wow.com>',
-    CONTACT_EMAIL: 'support@bot-wow.com',
+    CONTACT_EMAIL: 'botwow@outlook.com',
     ASSETS: { fetch: async () => new Response('', { status: 404 }) },
     /* Secret Resend simule : sans lui, sendEmail2 est volontairement
        fail-closed ({ sent: false }) et consigne la livraison en attente. */
