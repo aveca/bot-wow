@@ -1,5 +1,16 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T21:35Z — mission BOTWOW-QA-REGRESSION (sprint BOT-WOW, tâche 7) :**
+- **PÉRIMÈTRE** : QA indépendante des 6 PR fusionnées dans `main` (#344, #345, #346, #347, #348, #349), branche `feat/qa-regression-20261210` depuis `origin/main` `0f1e18fe`. Diffs lus par merge (`git diff <merge>^1 <merge>`) ; pour les gros diffs HTML de #345/#349, comparaison normalisée des stamps `?v=` : **0 changement HTML hors stamp**.
+- **SUITES NODE** : `npm test` exit 0 (chaîne `&&` jusqu'au dernier test, `PARCOURS DEMO -> OFFRE : OK`) ; `npm run validate` PASS ; `build-site _site` OK (stamp `ce9c6816`).
+- **E2E** : 8 suites principales (tap-targets, responsive, accessibility, i18n, demo-quality, mobile-companion, checkout-flow, commercial-reset) = **719 passed / 0 failed / 209 skipped** ; visual-inspection + commercial-reset-launcher = **30 passed / 0 failed**. Port 8099 occupé par un serveur d'une autre session : config temporaire non commitée sur le port 8123, processus distant non touché.
+- **8 LANGUES (HTTP réel sur `_site`)** : en/fr/de/es/it/pl/pt-br/ru × accueil, product, buy, faq, features = **48/48 pages HTTP 200 avec exactement 1 H1** ; `demo.html` n'existe qu'en EN/FR, identique avant et après les merges (`git ls-tree`), donc pas une régression.
+- **390x844 (Chromium réel)** : 8 langues × 5 pages = **40/40 sans débordement horizontal** (polices chargées), spec Playwright temporaire non commitée.
+- **LIENS / TITRES / ANALYTICS** : link-check OK ; seo-meta-length (étendu aux 8 accueils + 8 pages produit) OK ; aucune page ne porte `#buy` ET `#pricing` → pas de double `offer_view` ; les 20 pages `#buy` chargent `assets/app.js` → `analytics.js`.
+- **RÉSULTAT** : aucune régression prouvée. Aucun code modifié. Rapport `reports/operations/2026-12-10-qa-regression-sprint.md`. PR de documentation ouverte, non fusionnée.
+- **NON VÉRIFIÉ** : rendu en production (aucun déploiement dans cette mission).
+- **Aucun prix, Payment Link, checkout, webhook, secret, binding, Worker, D1, R2 ou transaction modifié.**
+
 **Ajout 2026-12-10T20:55Z — mission BOTWOW-UX-MOBILE (sprint BOT-WOW, tâche 6) :**
 - **DÉFAUT MESURÉ AVANT (320x568, build local, Chromium, polices chargées)** : sur `index.html`, la table comparative `.cmptable` (309 px) déborde son conteneur `.cmptable-wrap` (254 px) et le document : `documentElement.scrollWidth` = **341** > 320. `body{overflow-x:hidden}` coupait 21 px de la dernière colonne, inaccessibles. Non couvert : PR #316 l'a documenté comme préexistant hors périmètre (« non corrigé ici ») ; aucune PR ouverte ne le corrige.
 - **CORRIGÉ (PR #349, branche `feat/ux-mobile-20261210`, commit `41bbfe59`)** : `.cmptable-wrap{max-width:100%;overflow-x:auto}` dans `assets/site.css` ; la table défile dans son conteneur au lieu d'élargir la page. Resynchronisation `?v=` (stamp `ce9c6816`, 109 fichiers).
