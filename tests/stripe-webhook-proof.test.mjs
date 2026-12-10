@@ -209,6 +209,7 @@ function createEnv({
   resend = 'ok',
   stripeSession = null,
   failOn = null,
+  adminEmail = null,
 } = {}) {
   const emails = [];
   const outbound = [];
@@ -225,6 +226,7 @@ function createEnv({
   };
   if (webhookSecret) env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
   if (stripeKey) env.STRIPE_SECRET_KEY = STRIPE_KEY;
+  if (adminEmail) env.ADMIN_EMAIL = adminEmail;
 
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts = {}) => {
@@ -710,6 +712,25 @@ console.log('\n[22] Chaine complete : paiement -> licence -> acces premium (/api
     const badRes = await access('AAAA-BBBB-CCCC');
     const badBody = await badRes.json();
     check('cle inconnue refusee 404', badRes.status === 404 && badBody.error === 'invalid_key', `status=${badRes.status} body=${JSON.stringify(badBody)}`);
+  } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[23] Vente reelle : notification administrative sans cle complete');
+{
+  const { env, emails, restore } = createEnv({ adminEmail: 'owner@example.invalid' });
+  try {
+    const session = buildSession({ id: 'cs_live_proof_admin' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
+    check('webhook 200', res.status === 200, `status=${res.status}`);
+    const admin = emails.find((e) => String(e.to || '').includes('owner@example.invalid'));
+    check('notification admin envoyee', !!admin, '(destinataires=' + emails.map((e) => e.to).join(',') + ')');
+    const body = admin ? String(admin.text || admin.html || '') : '';
+    check('notification : offre et montant', /planner/i.test(body) && /9[.,]00/.test(body), body.slice(0, 140));
+    const fullKey = (state(env.DB).licenses[0] || {}).key || 'SENTINEL';
+    check('notification : aucune cle complete', !!admin && !body.includes(fullKey));
+    check('notification : aucun e-mail client', !!admin && !body.includes('buyer@example.invalid'));
+    check('livraison client toujours envoyee', emails.some((e) => String(e.to || '').includes('buyer@example.invalid')));
   } finally { restore(); }
 }
 
