@@ -342,8 +342,10 @@
     track('page_view', { step: 'load' });
   }
 
-  /* Ouverture de la demonstration. */
-  if (location.pathname === '/demo.html' || location.pathname === '/fr/demo.html') {
+  /* Ouverture de la demonstration (demo_view). Les URL propres /demo et
+     /fr/demo sont celles servies en production ; /demo.html reste accepte
+     pour le developpement local. */
+  if (['/demo', '/demo.html', '/fr/demo', '/fr/demo.html'].indexOf(location.pathname) !== -1) {
     track('demo_open', { step: 'demo_open' });
   }
 
