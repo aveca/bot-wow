@@ -1,5 +1,16 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T01:40Z — mission BOTWOW-GO-LIVE-SALES-20261209 (autorisation propriétaire complète) :**
+- **FUSIONNÉ :** #323 (`fb4716f7`), #325 (`8f80808c`) dans `main`.
+- **DÉPLOYÉ ET VÉRIFIÉ :** Worker `botwow-api` version **`fed4bccc-75b8-488d-8389-a41bf0dd2392`** depuis `main` `8f80808c` (déploiement 2026-12-10T01:32:03Z) ; Worker `botwow-telemetry` version `34af463b-3627-4e99-909b-022611fe9a96`. `/api/config` LIVE sert désormais `contactEmail: botwow@outlook.com`, `product: bot-wow-planner-studio`, `priceEur: 9`, offres Planner 900 / Studio 2900 ; le produit fantôme 20 € a disparu de la réponse. `/health` 200.
+- **LIVE site vérifié** après déploiement Cloudflare Pages : stamp `6c361f65`, 8 langues, en-tête 57 px, premier bouton Stripe 837-1029 px, retours success/cancel corrects, 0 erreur console, 0 débordement (320/390/768/1440).
+- **FUNNEL VÉRIFIÉ DANS LA DESTINATION RÉELLE (D1 `botwow-analytics`)** : `paywall_open`, `paywall_cta_click`, `plan_selected` (planner + studio) reçus, avec le même `journey_id` que le `client_reference_id` ajouté aux Payment Links (`j_mxgvy1hs_uzjn1ygu`).
+- **ROLLBACK :** Worker précédent `cbd8957e-8147-449c-86ff-392643d72332` (déploiement 2026-12-02) ; Pages conserve le déploiement précédent. Aucune migration D1 appliquée, aucune donnée modifiée.
+- **ÉTAT D1 `botwow-production` :** 0 commande Stripe, 0 événement webhook Stripe, 0 livraison, 5 licences `active` (héritées) ; 14 commandes bitcoin_manual, 11 mollie.
+- **DÉFAUT P0 CONSTATÉ (non corrigé, changement d'entitlement = gate) :** `/api/access` n'accepte que les statuts `planner`/`studio` ; les 5 licences héritées `active` sont donc refusées (`invalid_key` 404) alors qu'elles sont valides.
+- **NON EXÉCUTÉ :** l'unique paiement réel de 9 € autorisé n'a pas été effectué : aucune donnée de carte n'est fournie à l'agent et il ne doit jamais en manipuler. Gate restant : saisie du moyen de paiement par le propriétaire.
+- **NON VÉRIFIÉ :** `success_url`/`cancel_url` des Payment Links (dashboard Stripe inaccessible), réception réelle d'un `checkout.session.completed`, création/livraison de licence Stripe, `license_activated` réel.
+
 **Ajout 2026-12-09/10 — mission BOTWOW-P0-SELL-AND-DELIVER-20261209 (directeur technique + production + QA paiement + growth) :**
 - **LIVRÉ :** #322 fusionnée (`91582a22`) puis vérifiée LIVE (8 langues : CTA offre, en-tête 57 px, 2 taps jusqu'à Stripe, retours success/cancel actionnables) ; #324 fusionnée (`6756826b`) : persistance Companion (clé + spots, palier revalidé serveur) vérifiée LIVE (`bot-wow.com/companion`, 2 spots restaurés après rechargement, clé invalide non stockée).
 - **PRÉPARÉ, NON DÉPLOYÉ :** #323 (Worker, brouillon : contact unique indépendant de l'env) et #325 (funnel : `plan_selected`, `paywall_open`, `paywall_cta_click`, `license_activated`, pont `client_reference_id` navigateur → webhook ; CI verte ; déploiement des Workers = gate humain).
