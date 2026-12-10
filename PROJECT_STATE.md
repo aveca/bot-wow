@@ -1,5 +1,15 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T03:10Z — mission BOTWOW-AUTONOMOUS-SALES-OPERATIONS-20261210 :**
+- **ÉTAT DE DÉPART CONFIRMÉ (sans réaudit) :** main `8988be4e` ; Worker `botwow-api` **`89008c86-9141-49df-9e61-9f7ebb014ed2`** (déployé depuis `db1b25ff`) ; Worker télémétrie `34af463b` ; 5 licences héritées récupérées ; funnel préachat opérationnel.
+- **SURVEILLANCE PÉRIODIQUE RÉELLE :** automatisation `BOT-WOW sales watch (quotidien)` (`aut_25de7e2d6001sffAysYkczIYVF`, cron `0 9 * * *`, fuseau propriétaire) : récupère `origin/main` dans le checkout principal **sans toucher l'arbre de travail**, exécute `scripts/ops/sales-reconciliation.mjs --json`, journalise dans `%TEMP%\opencode\bw-sales-watch.log`. Sonde du commandement réel exécutée avec succès (exit 0, aucune anomalie).
+- **TABLEAU DE BORD COMMERCIAL (PR #330 fusionnée) :** `node scripts/ops/sales-reconciliation.mjs --dashboard` (lecture seule D1) : ventes confirmées, CA encaissé, Planner vs Studio, licences, livraisons envoyées/en attente/échec, taux 30 j, activations attribuées vs non attribuées, funnel par étape. Mesuré le 2026-12-10 : 0 vente confirmée, 0,00 € encaissé, 5 licences héritées, 0 livraison, 0 activation client attribuée (5 non attribuées = sondes QA), page_view 3164 → checkout_requested 15 → payment_confirmed 0.
+- **RÉCUPÉRATION :** chemins existants vérifiés (webhook rejoué → `resumeFulfillment` idempotent ; client → `/api/resend` ; admin → `/api/admin/licenses/resend`) ; jamais de nouveau paiement. La surveillance signale les transactions incomplètes, aucune reprise destructrice n'est automatique.
+- **ACQUISITION (D1 réel, 30 j) :** pages les plus vues `/` 1261, `/demo` 923, `/buy` 148, `/fr/` 113, `/ru/` 103, `/product` 79, `/compare` 72 ; CTA les plus cliqués `planner-buy` 26, `hero-status` 9, `mbar-status` 7, `nav-demo` 7. Limite : ces 30 jours incluent les sondes QA de l'agent.
+- **NON VÉRIFIÉ :** redirections `success_url`/`cancel_url` des Payment Links (dashboard Stripe inaccessible) ; aucune vente réelle à ce jour (0 commande Stripe en D1).
+- **ROLLBACK :** aucun déploiement Worker dans cette mission (script ops seulement) ; PR #330 réversible par revert.
+
+
 **Ajout 2026-12-10T02:00Z — mission BOTWOW-P0-LEGACY-LICENSE-RECOVERY-20261210 :**
 - **DIAGNOSTIC (D1 production, lecture seule, masqué) :** 5 licences au statut hérité `active`, toutes liées à des commandes `bitcoin_manual` payées à **2000 centimes (20 €)**, produit `bot-wow-lifetime`, sans `price_key`. `active` est le statut historique de la migration 0002 (`active | revoked | expired`), pas un palier Planner/Studio.
 - **CORRECTIF APPLICATIF (aucune donnée D1 modifiée) :** `active` → accès **Planner** (jamais Studio par défaut) ; `planner`/`studio` → palier exact ; `revoked`/`expired`/inconnu → 404 ; clé vide → 400 ; JSON invalide → 400 ; rate limit → 429. La réponse marque `legacy: true`. `/api/access` ne fait aucune écriture D1.
