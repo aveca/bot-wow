@@ -1,7 +1,15 @@
 # BOT-WOW — état partagé
 
-## DÉCISIONS ATTENDUES DE YACOV (mission kit-agent 2026-12-09)
+**Ajout 2026-12-09/10 — mission BOTWOW-P0-SELL-AND-DELIVER-20261209 (directeur technique + production + QA paiement + growth) :**
+- **LIVRÉ :** #322 fusionnée (`91582a22`) puis vérifiée LIVE (8 langues : CTA offre, en-tête 57 px, 2 taps jusqu'à Stripe, retours success/cancel actionnables) ; #324 fusionnée (`6756826b`) : persistance Companion (clé + spots, palier revalidé serveur) vérifiée LIVE (`bot-wow.com/companion`, 2 spots restaurés après rechargement, clé invalide non stockée).
+- **PRÉPARÉ, NON DÉPLOYÉ :** #323 (Worker, brouillon : contact unique indépendant de l'env) et #325 (funnel : `plan_selected`, `paywall_open`, `paywall_cta_click`, `license_activated`, pont `client_reference_id` navigateur → webhook ; CI verte ; déploiement des Workers = gate humain).
+- **PREUVE PAR EXÉCUTION (fixtures, aucun argent réel) :** `tests/stripe-webhook-proof.mjs [22]` = webhook signé → commande → licence → e-mail Resend simulé → `/api/access` (121 contrôles) ; les 21 autres scénarios (signature invalide/absente/expirée, doublon, montant/devise faux, erreurs D1/Resend, rejeu) restent verts.
+- **LIVE mesuré :** pages Stripe réelles Planner 9,00 € et Studio 29,00 €, mode Live (lues sans payer) ; `/api/config` sert encore `bot-wow-lifetime` 20 € et `support@bot-wow.com` (Worker déployé antérieur au dépôt).
+- **NON VÉRIFIÉ :** redirection post-paiement des Payment Links, 20 dernières sessions Stripe, webhook/licence/livraison réels en production, volumes du funnel (D1/GA4 inaccessibles), SHA exact du Worker déployé (pas d'accès API Cloudflare).
+- **CONVERGENCE :** #312 fermée (doublon de #315), #313 fermée (doublon de #314, conflit de #308) ; #308/#314 laissées à la revue propriétaire.
+- **PROCHAINE ACTION :** autoriser le déploiement des Workers (#323 et #325) puis exercer UN achat réel de 9 € pour prouver paiement → webhook → licence → e-mail → accès.
 
+## DÉCISIONS ATTENDUES DE YACOV (mission kit-agent 2026-12-09)
 Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'agent.
 
 1. **B1 — Délai d'envoi de la clé** (le plus urgent : les pages de retour affichent `[DÉLAI À DÉCIDER]`). Deux options : revue manuelle + délai annoncé (ex. « sous 12 h ») OU envoi automatique. Constat : le Worker traite déjà `checkout.session.completed` pour les Payment Links et sait envoyer la clé par Resend ; il est fail-closed sans `RESEND_API_KEY`. Recommandation de l'agent : envoi AUTOMATIQUE si `RESEND_API_KEY` est configurée et la livraison testée ; risque : envoi immédiat d'une clé erronée sans contrôle humain.
