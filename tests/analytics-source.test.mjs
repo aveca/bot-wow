@@ -236,5 +236,74 @@ check('demo CTA : vue instrumentee (IntersectionObserver)',
 check('demo_view : les URL propres servies en production sont couvertes',
   /'\/demo', '\/demo\.html', '\/fr\/demo', '\/fr\/demo\.html'/.test(client), '(seul /demo.html etait teste avant)');
 
+/* Affichage de l'offre : offer_view doit etre branche sur les sections
+   d'offre REELLES (#buy sur l'accueil et les pages d'achat, #pricing sur
+   docs), pas seulement sur #pricing qui n'existe sur aucune page
+   commerciale : 0 ligne en D1 depuis toujours avant ce correctif. */
+async function offerViewEvents(selectors) {
+  const sent = [];
+  const observers = [];
+  const store = new Map();
+  const sessionStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, value); }
+  };
+  function FakeIntersectionObserver(callback) {
+    this.callback = callback;
+    this.target = null;
+    this.disconnected = false;
+    observers.push(this);
+  }
+  FakeIntersectionObserver.prototype.observe = function (target) { this.target = target; };
+  FakeIntersectionObserver.prototype.disconnect = function () { this.disconnected = true; };
+  const window = {
+    BOTWOW_TRACK_ENDPOINT: '/api/track',
+    doNotTrack: '0',
+    IntersectionObserver: FakeIntersectionObserver,
+    addEventListener() {}
+  };
+  const document = {
+    documentElement: { lang: 'en' },
+    readyState: 'complete',
+    referrer: '',
+    addEventListener() {},
+    querySelector(selector) { return selectors.includes(selector) ? { id: selector.slice(1) } : null; }
+  };
+  const navigator = {
+    doNotTrack: '0',
+    sendBeacon(_url, blob) { sent.push(blob.text()); return true; }
+  };
+  const location = { search: '', pathname: '/buy.html', hostname: 'bot-wow.com' };
+  runInNewContext(client, {
+    window, document, navigator, location, sessionStorage,
+    IntersectionObserver: FakeIntersectionObserver,
+    Blob, Date, Math, JSON, Object, String, Number, RegExp, console
+  });
+  for (const observer of observers) {
+    observer.callback([{ isIntersecting: true, target: observer.target }]);
+  }
+  return (await Promise.all(sent))
+    .map((body) => JSON.parse(body))
+    .filter((payload) => payload.event === 'offer_view');
+}
+
+console.log('=== ANALYTICS : affichage de l\'offre (offer_view) ===');
+{
+  const buy = await offerViewEvents(['#buy']);
+  check(
+    'offer_view emis sur #buy (accueil et pages d\'achat)',
+    buy.length === 1 && buy[0].props.step === 'buy',
+    `(${JSON.stringify(buy.map((e) => e.props))})`
+  );
+  const pricing = await offerViewEvents(['#pricing']);
+  check(
+    'offer_view conserve #pricing (docs) avec step pricing',
+    pricing.length === 1 && pricing[0].props.step === 'pricing',
+    `(${JSON.stringify(pricing.map((e) => e.props))})`
+  );
+  const none = await offerViewEvents([]);
+  check('aucune section d\'offre : aucun offer_view', none.length === 0, `(${none.length})`);
+}
+
 console.log(failures === 0 ? '\nANALYTICS SOURCES : OK' : `\nANALYTICS SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

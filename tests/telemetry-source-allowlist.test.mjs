@@ -52,5 +52,13 @@ for (const event of ['paywall_open', 'paywall_cta_click', 'plan_selected', 'demo
   check('payment_return : etape inconnue acceptee comme step libre valide', badStep !== null && badStep.step === 'paid');
 }
 
+/* Affichage de l'offre : le nom et l'etape reels du site (#buy -> step buy)
+   restent dans la liste fermee du collecteur. */
+{
+  const row = validateEvent({ v: 1, event: 'offer_view', page: '/buy.html', lang: 'en', props: { step: 'buy', source: 'direct' } });
+  check('offer_view sur /buy.html accepte (etape buy)',
+    row !== null && row.event === 'offer_view' && row.step === 'buy', `(row=${JSON.stringify(row)})`);
+}
+
 console.log(failures === 0 ? '\nTELEMETRIE SOURCES : OK' : `\nTELEMETRIE SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
