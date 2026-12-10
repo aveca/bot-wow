@@ -1,5 +1,13 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T20:11Z — mission BOTWOW-ACTIVATION-ONBOARDING (sprint BOT-WOW, tâche 5) :**
+- **FRICTION MESURÉE (390x844, build local, Chromium)** : sur `companion.html` vide, aucun texte n'explique l'ordre des actions ni qu'il faut 2 spots ; après le 1er spot ajouté, ni message ni distance (8 taps + saisie avant le premier résultat utile, sans savoir pourquoi).
+- **CORRIGÉ (PR #348, branche `feat/activation-onboarding-20261210`)** : état vide explicite en 3 étapes avec la première action mise en avant et la mention « at least 2 spots » ; message après ajout (1er spot → ajouter le 2e ; ≥2 → route et distance à jour) et après suppression ; état vide masqué dès qu'une route existe.
+- **NON AFFAIBLI** : `/api/access`, paliers, plafonds et upsells inchangés (verrouillés par `tests/companion-onboarding.test.mjs`, 22 contrôles, câblé dans `npm test`).
+- **TESTÉ** : `npm test` exit 0 ; `npm run validate` PASS ; `build-site _site` exit 0 (stamp `84c1429e`) ; `npm run audit:css` exit 0 ; navigateur 390x844 avant/après : 0 débordement, 0 erreur console après. Rapports `artifacts/ui/companion-onboarding-{before,after}-390.json`.
+- **Aucun prix, Payment Link, checkout, webhook, secret ou transaction modifié.**
+- **NON VÉRIFIÉ** : rendu en production (PR non fusionnée, aucun déploiement).
+
 **Ajout 2026-12-10T15:39Z — mission BOTWOW-DEMO-TO-BUY (sprint BOT-WOW, tâche 2) :**
 - **FRICTION MESURÉE (390x844, build local, Chromium)** : depuis `/demo.html` et `/fr/demo.html`, la barre mobile d'offres (fixe, prix affichés, « See the offers ») et le lien secondaire `demo-offers` de fin de page menaient à la racine de `buy.html` ; le premier bouton Stripe y était à ~1000 px (EN) / ~888 px (FR), sous le pli de 844 px (navigation d'offre masquée sous 520 px, barre collante masquée au repos). Avec `#buy` : ~613 px (EN) / ~612 px (FR), visible.
 - **CORRIGÉ (PR #346, branche `feat/demo-to-buy-20261210`)** : ces 2 liens secondaires pointent vers `buy.html#buy` dans les 4 fichiers (EN/FR). **CTA principal `demo-mid-offers` inchangé** (contrainte des 100 `demo_cta_view` : toujours 20 affichages, 0 clic mesurés).

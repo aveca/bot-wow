@@ -24,6 +24,13 @@
 <link rel="icon" href="./assets/favicon.svg?v=84c1429e" type="image/svg+xml">
 <link rel="stylesheet" href="./assets/site.css?v=84c1429e">
 <link rel="stylesheet" href="./assets/style.css?v=84c1429e">
+<style>
+#spot-empty{border:1px solid rgba(255,194,75,.35);background:rgba(255,194,75,.06);border-radius:12px;padding:14px 18px;margin:14px 0 18px;font-size:14px;line-height:1.6}
+#spot-empty[hidden]{display:none}
+#spot-empty ol{margin:8px 0;padding-left:22px}
+#spot-empty li{margin:4px 0}
+#spot-empty .first{color:var(--gold);font-weight:700}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#tool">Skip to the tool</a>
@@ -42,6 +49,15 @@
     <p id="key-msg" role="status"></p>
   </form>
   <h2>Spots</h2>
+  <div id="spot-empty">
+    <p><strong>Start here — your first route in 3 steps:</strong></p>
+    <ol>
+      <li><span class="first">First, name the spot</span> (for example “Dock”).</li>
+      <li>Type its <strong>X</strong> and <strong>Y</strong> coordinates, as you see them in game.</li>
+      <li>Tap <strong>Add spot</strong>.</li>
+    </ol>
+    <p>Add at least 2 spots: the page then orders the route and shows the total distance.</p>
+  </div>
   <form id="spot-form">
     <label>Name <input id="spot-name" required maxlength="40"></label>
     <label>X <input id="spot-x" type="number" step="any" required></label>
@@ -133,6 +149,9 @@ function render() {
     rm.addEventListener("click", () => {
       state.spots.splice(s.i, 1);
       writeStored("botwow_spots", state.spots);
+      $("spot-msg").textContent = state.spots.length === 1
+        ? "One spot left: add one more to see the route and the distance."
+        : "";
       render();
     });
     li.appendChild(rm);
@@ -141,6 +160,7 @@ function render() {
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
+  $("spot-empty").hidden = route.length > 0;
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
   const canExport = state.tier !== "free" && route.length > 0;
   $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");
@@ -204,7 +224,9 @@ $("spot-form").addEventListener("submit", (ev) => {
   }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
   writeStored("botwow_spots", state.spots);
-  $("spot-msg").textContent = "";
+  $("spot-msg").textContent = state.spots.length === 1
+    ? "Spot 1 added. Add one more spot: the route and the distance appear with at least 2 spots."
+    : `Spot ${state.spots.length} added. The ordered route and the distance are updated below.`;
   render();
 });
 $("export-btn").addEventListener("click", () => {

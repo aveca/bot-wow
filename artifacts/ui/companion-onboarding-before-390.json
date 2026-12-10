@@ -1,0 +1,39 @@
+{
+  "label": "before",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "initial": {
+    "routeItems": 0,
+    "distance": "",
+    "spotMsg": "",
+    "onboarding": [],
+    "mentionsTwoSpots": false
+  },
+  "tapsToFirstRouteItem": 4,
+  "tapsToFirstDistance": 8,
+  "afterFirstSpot": {
+    "routeItems": 1,
+    "distance": "",
+    "spotMsg": ""
+  },
+  "afterSecondSpot": {
+    "routeItems": 2,
+    "distance": "Total Euclidean distance: 50.00 in your coordinates.",
+    "spotMsg": "",
+    "onboarding": []
+  },
+  "overflowX": {
+    "initial": 0,
+    "afterFirst": 0,
+    "afterSecond": 0
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failedRequests": [
+    "404 http://127.0.0.1:8117/api/track"
+  ],
+  "pass": false
+}

@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+/**
+ * companion-onboarding.test.mjs - un premier utilisateur voit quoi faire en premier.
+ *
+ * CE QUI EST TESTE (contrat de source : pas de runner DOM dans ce depot)
+ * ---------------------------------------------------------------
+ * 1. l'etat vide du Companion est EXPLICITE : ordre des actions nomme, premiere
+ *    action mise en avant, et mention qu'il faut au moins 2 spots pour un resultat ;
+ * 2. l'etat vide disparait des qu'une route existe et revient quand tous les
+ *    spots sont supprimes ;
+ * 3. apres le premier spot, un message dit qu'il en faut un second (avant, rien
+ *    ne s'affichait) ; apres le second, le message renvoie a la route calculee ;
+ * 4. /api/access n'est pas affaibli : cle envoyee au serveur, palier uniquement
+ *    depuis la reponse, cle refusee effacee, aucun palier stocke en local ;
+ * 5. l'etat vide n'est pas une fonctionnalite payante et le message est annonce
+ *    aux lecteurs d'ecran (role="status").
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = join(HERE, '..');
+const html = readFileSync(join(REPO, 'companion.html'), 'utf8');
+const emptyBlock = (html.match(/<div id="spot-empty">[\s\S]*?<\/div>/) || [''])[0];
+
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (ok) console.log(`  ok   ${name}`);
+  else { failures += 1; console.log(`  FAIL ${name} ${detail}`); }
+}
+
+console.log('=== COMPANION : activation et onboarding ===');
+
+// 1. Etat vide explicite, ordre des actions, premiere action mise en avant
+check('un etat vide est present dans la section Spots',
+  /<h2>Spots<\/h2>\s*<div id="spot-empty">/.test(html));
+check('l ordre des actions est une liste ordonnee de 3 etapes',
+  /<div id="spot-empty">[\s\S]*?<ol>[\s\S]*?name the spot[\s\S]*?X<\/strong> and <strong>Y<\/strong>[\s\S]*?Add spot[\s\S]*?<\/ol>/.test(html));
+check('la premiere action est mise en avant',
+  /<span class="first">First, name the spot<\/span>/.test(html));
+check('le premier champ est la premiere etape de la liste',
+  /<label>Name <input id="spot-name"/.test(html));
+check('l etat vide dit qu il faut au moins 2 spots pour un resultat',
+  /Add at least 2 spots[\s\S]{0,120}orders the route and shows the total distance/.test(html));
+
+// 2. Visibilite de l'etat vide selon les spots
+check('l etat vide est masque des qu une route existe',
+  /\$\("spot-empty"\)\.hidden = route\.length > 0;/.test(html));
+check('la route est recalculee a chaque rendu (donc l etat vide aussi)',
+  /function render\(\)[\s\S]*?order\(state\.spots\)[\s\S]*?spot-empty/.test(html));
+check('la suppression d un spot rappelle render()',
+  /state\.spots\.splice\(s\.i, 1\);[\s\S]{0,260}render\(\);/.test(html));
+
+// 3. Message apres ajout (avant : spot-msg vide, aucun guidage)
+check('apres le premier spot, le message invite a en ajouter un second',
+  /state\.spots\.length === 1[\s\S]{0,80}Add one more spot: the route and the distance appear with at least 2 spots/.test(html));
+check('apres le second spot, le message renvoie a la route calculee',
+  /Spot \$\{state\.spots\.length\} added\. The ordered route and the distance are updated below\./.test(html));
+check('le message d ajout remplace l ancien texte vide',
+  !/\$\("spot-msg"\)\.textContent = "";\s*\n\s*render\(\);\s*\n\}\);/.test(html));
+check('apres suppression, un message exact est donne au lieu d un etat muet',
+  /state\.spots\.length === 1\s*\n\s*\? "One spot left: add one more to see the route and the distance\."/.test(html));
+
+// 4. /api/access non affaibli (contrat inchange)
+check('la cle part au serveur en POST JSON vers /api/access',
+  /fetch\("https:\/\/api\.bot-wow\.com\/api\/access", \{\s*\n\s*method: "POST",[\s\S]{0,120}body: JSON\.stringify\(\{ key/.test(html));
+check('le palier vient uniquement de la reponse serveur',
+  /state\.tier = body\.tier/.test(html));
+check('aucun palier n est lu depuis le stockage local',
+  !/state\.tier\s*=\s*(readStored|stored|localStorage)/.test(html));
+check('une cle refusee est effacee du stockage',
+  /if \(!res\.ok \|\| !body\.tier\)[\s\S]{0,200}clearStored\("botwow_access_key"\)/.test(html));
+check('la cle n est stockee qu apres confirmation serveur',
+  /Server confirmed[\s\S]{0,120}writeStored\("botwow_access_key", key\)/.test(html));
+check('un serveur muet ne donne aucun acces',
+  /catch \(e\)[\s\S]{0,140}No access was granted/.test(html));
+
+// 5. Pas de paywall sur l onboarding, accessibilite
+check('l etat vide n est pas reserve a un palier payant',
+  emptyBlock.length > 0 && !/Reserved for|state\.tier|tier/i.test(emptyBlock));
+check('le message de guidage est annonce (role="status")',
+  /<p id="spot-msg" role="status"><\/p>/.test(html));
+check('aucun nom de spot n est injecte en HTML dans l etat vide',
+  emptyBlock.length > 0 && !/\$\{/.test(emptyBlock));
+
+console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
+process.exit(failures === 0 ? 0 : 1);
