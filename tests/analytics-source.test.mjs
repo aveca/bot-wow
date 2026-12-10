@@ -87,7 +87,7 @@ async function checkoutClickEvents(cta, href = '', record = null) {
     readyState: 'complete',
     referrer: '',
     addEventListener(type, handler) { (listeners[type] ||= []).push(handler); },
-    querySelector() { return null; }
+    querySelector(sel) { return sel === '[data-demo-cta]' ? { getAttribute: () => 'mid' } : null; }
   };
   const navigator = {
     doNotTrack: '0',
@@ -105,6 +105,7 @@ async function checkoutClickEvents(cta, href = '', record = null) {
       if (name === 'data-cta-id') return cta;
       if (name === 'data-track') return 'cta_click';
       if (name === 'data-price-key') return cta === 'planner-buy' ? 'planner' : cta === 'studio-buy' ? 'studio' : null;
+      if (name === 'data-demo-cta') return cta === 'demo-mid-offers' ? 'mid' : null;
       if (name === 'href') return attrs.href;
       return null;
     },
@@ -115,6 +116,7 @@ async function checkoutClickEvents(cta, href = '', record = null) {
     closest(selector) {
       if (selector === '[data-track]') return element;
       if (selector.includes('[data-cta-id="' + cta + '"]')) return element;
+      if (selector === '[data-demo-cta]' && cta === 'demo-mid-offers') return element;
       if (href.startsWith('https://buy.stripe.com/') && selector.startsWith('a[href^="https://buy.stripe.com/"]')) return element;
       return null;
     }
@@ -170,6 +172,15 @@ check('clic Studio : client_reference_id ajoute au Payment Link',
 const statusRecord = {};
 await checkoutClickEvents('nav-status', '#buy', statusRecord);
 check('un clic de navigation ne reecrit pas le lien', statusRecord.href === '#buy', '(href=' + statusRecord.href + ')');
+
+/* CTA commercial de la demo : evenement dedie, placement en step, et surtout
+   PAS de checkout_requested (il ne s'agit pas encore d'un paiement). */
+const demoEvents = await checkoutClickEvents('demo-mid-offers', './buy.html#buy');
+check('demo CTA : demo_cta_click emis', demoEvents.includes('demo_cta_click'), '(' + demoEvents.join(', ') + ')');
+check('demo CTA : cta_click conserve', demoEvents.includes('cta_click'), '(' + demoEvents.join(', ') + ')');
+check('demo CTA : pas de checkout_requested', !demoEvents.includes('checkout_requested'), '(' + demoEvents.join(', ') + ')');
+check('demo CTA : vue instrumentee (IntersectionObserver)',
+  /track\('demo_cta_view', \{ step: placement \}\)/.test(client) && /IntersectionObserver/.test(client));
 
 console.log(failures === 0 ? '\nANALYTICS SOURCES : OK' : `\nANALYTICS SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

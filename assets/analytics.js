@@ -347,6 +347,29 @@
     track('demo_open', { step: 'demo_open' });
   }
 
+  /* CTA commercial de la demo : vue (IntersectionObserver) et clic, avec le
+     placement en `step`. Aucune donnee personnelle, aucun doublon : la vue
+     n'est emise qu'une fois par placement. */
+  (function () {
+    var cta = document.querySelector('[data-demo-cta]');
+    if (!cta) return;
+    var placement = cta.getAttribute('data-demo-cta') || 'demo';
+    var seen = false;
+    function view() { if (seen) return; seen = true; track('demo_cta_view', { step: placement }); }
+    if (window.IntersectionObserver) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) { view(); obs.disconnect(); } });
+      }, { threshold: 0.25 });
+      obs.observe(cta);
+    } else {
+      view();
+    }
+    document.addEventListener('click', function (ev) {
+      var el = ev.target.closest ? ev.target.closest('[data-demo-cta]') : null;
+      if (el) track('demo_cta_click', { step: el.getAttribute('data-demo-cta') || 'demo' });
+    }, { passive: true });
+  })();
+
   /* 7. Fin de page : abandon d'entonnoir puis vidage du tampon.
 
         Un depart de page APRES une intention d'achat (checkout_requested)

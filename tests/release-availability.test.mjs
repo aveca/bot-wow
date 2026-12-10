@@ -469,7 +469,7 @@ const secondaryStatusRoutes = [
 ];
 for (const [file, statusHref] of secondaryStatusRoutes) {
   const html = read(file);
-  check(file + ' : aucun ancien lien #offre/#buy', !/href=["'][^"']*#(?:offre|buy)/i.test(html));
+  check(file + ' : aucun ancien lien #offre/#buy sur la meme page', !/href=["']#(?:offre|buy)/i.test(html));
   check(file + ' : lien vers la page de statut', html.includes('href="' + statusHref + '"'));
   check(file + ' : aucun CTA d’achat immédiat résiduel',
     !/Buy — €20\.00|Acheter — 20,00 €|Get the lifetime licence|Prendre la licence à vie|Buy licence|Acheter la licence/i.test(html));
