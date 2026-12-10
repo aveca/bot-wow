@@ -323,8 +323,21 @@ footer a:hover{color:var(--gold)}
 .price-card--offer{border-color:#ffc24b}
 .pad{padding:clamp(36px,5vw,64px) 0}
 @media (max-width:900px){
-  .pixel-hero .hero__wrapper{grid-template-columns:1fr}
-  .pixel-hero .hero__cta .btn{width:100%}
+  /* A 320 px, la colonne du hero depassait le viewport (jusqu'a right=397
+     mesure sur /pl/) : le bouton CTA gardait white-space:nowrap (.btn de
+     site.css) + 80 px de padding, donc sa largeur min-content (349 px)
+     imposait la largeur de .hero__wrapper via min-width:auto, et
+     .hero{overflow:hidden} coupait le reste sans scroll possible. */
+  .pixel-hero .hero__wrapper{grid-template-columns:1fr;min-width:0}
+  .pixel-hero-copy,.pixel-hero .hero__cta{min-width:0}
+  .pixel-hero .hero__cta .btn{width:100%;min-width:0;max-width:100%;white-space:normal}
+}
+@media (max-width:480px){
+  /* Le texte des CTA est centre : reduire le padding lateral sous 480 px ne
+     deplace rien quand le libelle tient sur une ligne, et evite des lignes
+     supplementaires inutiles quand il ne tient plus. Specificite volontaire
+     au-dessus de `.variant-c .hero__cta .btn` (variant-c.css, charge apres). */
+  .pixel-hero.hero .hero__cta .btn{padding-left:20px;padding-right:20px}
 }
 
 @media (prefers-reduced-motion:reduce){
