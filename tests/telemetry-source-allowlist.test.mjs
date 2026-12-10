@@ -35,7 +35,7 @@ for (const source of ['tiktok', 'forums', 'https://example.com/?email=a@b.com', 
 }
 
 /* Paywall et choix d'offre (2026-12-09) : noms fermes, jamais de conversion. */
-for (const event of ['paywall_open', 'paywall_cta_click', 'plan_selected']) {
+for (const event of ['paywall_open', 'paywall_cta_click', 'plan_selected', 'demo_cta_view', 'demo_cta_click']) {
   const row = validateEvent({ v: 1, event, page: '/companion.html', lang: 'en', props: { step: 'free' } });
   check(`evenement autorise : ${event}`, row !== null && row.event === event, `(row=${JSON.stringify(row)})`);
 }
