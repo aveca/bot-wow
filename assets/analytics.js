@@ -413,20 +413,31 @@
     window.botwowTrackFlush();
   });
 
-  /* 8. Affichage de la section offre (offre_view) : quand la section
-        #pricing entre dans le viewport. */
+  /* 8. Affichage de l'offre (offer_view) : quand la section des offres
+        entre dans le viewport. Les sections reelles sont #buy sur
+        l'accueil et les pages d'achat, #pricing sur la page docs
+        (commercial-reset) : l'ancien selecteur #pricing seul ne
+        correspondait a aucune page commerciale, donc offer_view n'etait
+        jamais mesure (0 ligne en D1 depuis toujours). Chaque section est
+        observee une fois et porte son nom en `step`. */
   (function () {
-    var pricing = document.querySelector('#pricing');
-    if (!pricing || !window.IntersectionObserver) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          track('offer_view', { step: 'pricing' });
-          observer.disconnect();
-        }
-      });
-    }, { threshold: 0.1 });
-    observer.observe(pricing);
+    if (!window.IntersectionObserver) return;
+    var sections = [['#pricing', 'pricing'], ['#buy', 'buy']];
+    for (var i = 0; i < sections.length; i++) {
+      (function (selector, step) {
+        var section = document.querySelector(selector);
+        if (!section) return;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              track('offer_view', { step: step });
+              observer.disconnect();
+            }
+          });
+        }, { threshold: 0.1 });
+        observer.observe(section);
+      })(sections[i][0], sections[i][1]);
+    }
   })();
 
 })();
