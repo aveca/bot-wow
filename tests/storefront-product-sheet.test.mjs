@@ -72,6 +72,12 @@ for (const p of PAGES) {
   const stamp = computeStamp(ROOT);
   check(p.file + ' loads analytics and language scripts', html.includes('assets/app.js?v=' + stamp) && html.includes('assets/lang-suggest.js?v=' + stamp), `(stamp attendu ${stamp})`);
   check(p.file + ' has unique instrumented CTA ids', ids.length >= 4 && new Set(ids).size === ids.length);
+  // Bloc de valeur "Why BOT-WOW instead of a spreadsheet?" : 6 faits + CTA
+  // vers la section d'achat, dans chacune des 8 langues.
+  const why = (html.match(/<section[^>]*id="why-botwow"[\s\S]*?<\/section>/) || [''])[0];
+  check(p.file + ' explains the value over a spreadsheet', why.length > 0 && (why.match(/<li>/g) || []).length === 6);
+  check(p.file + ' routes the value CTA to the buy section',
+    /href="(?:\.\/|\.\.\/)buy\.html#buy"[^>]*data-track="cta_click"[^>]*data-cta-id="product-why-buy"/.test(why));
 }
 for (const [file,href] of [['demo.html','./companion.html'],['fr/demo.html','../companion.html']]) {
   const html = read(file);
