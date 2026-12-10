@@ -273,7 +273,7 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
   const mobileOffer = page.locator('.demo-mobile-offer');
   if ((page.viewportSize()?.width ?? 1440) <= 640) {
     await expect(mobileOffer).toBeVisible();
-    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html');
+    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html#buy');
     await expect(mobileOffer).toContainText('9,00 €');
     await expect(mobileOffer).toContainText('See the offers');
   } else {
@@ -318,7 +318,7 @@ test('French demo: locale stays French and all key navigation targets are locali
   const mobileOffer = page.locator('.demo-mobile-offer');
   if ((page.viewportSize()?.width ?? 1440) <= 640) {
     await expect(mobileOffer).toBeVisible();
-    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html');
+    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html#buy');
     await expect(mobileOffer).toContainText('9,00 €');
     await expect(mobileOffer).toContainText('Voir les offres');
   } else {

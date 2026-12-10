@@ -1,5 +1,12 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T15:39Z — mission BOTWOW-DEMO-TO-BUY (sprint BOT-WOW, tâche 2) :**
+- **FRICTION MESURÉE (390x844, build local, Chromium)** : depuis `/demo.html` et `/fr/demo.html`, la barre mobile d'offres (fixe, prix affichés, « See the offers ») et le lien secondaire `demo-offers` de fin de page menaient à la racine de `buy.html` ; le premier bouton Stripe y était à ~1000 px (EN) / ~888 px (FR), sous le pli de 844 px (navigation d'offre masquée sous 520 px, barre collante masquée au repos). Avec `#buy` : ~613 px (EN) / ~612 px (FR), visible.
+- **CORRIGÉ (PR #346, branche `feat/demo-to-buy-20261210`)** : ces 2 liens secondaires pointent vers `buy.html#buy` dans les 4 fichiers (EN/FR). **CTA principal `demo-mid-offers` inchangé** (contrainte des 100 `demo_cta_view` : toujours 20 affichages, 0 clic mesurés).
+- **TESTÉ** : `tests/demo-to-buy-path.test.mjs` câblé dans `npm test` (12 contrôles ; 4 échecs sur l'ancien HTML par preuve négative, exit 1, puis 12/12) ; `npm test` exit 0 ; `npm run validate` PASS ; `build-site _site` exit 0 (stamp `84c1429e`) ; `npx playwright test tests/e2e/demo-quality.spec.mjs --project=mobile --grep "demo:"` 2 passed ; 0 débordement horizontal à 390x844 sur les 4 pages, clic barre mobile -> `/buy.html#buy` avec bouton `planner-buy` visible.
+- **Aucun prix, Payment Link, checkout, webhook, secret ou transaction modifié.**
+- **NON VÉRIFIÉ** : rendu en production (PR non fusionnée, aucun déploiement).
+
 **Ajout 2026-12-10T07:00Z — mission BOTWOW-P0-ORGANIC-GROWTH-EXECUTION-20261210 :**
 - **GUIDES SEO CORRIGÉS :** dans `guides/wow-fishing-route-planner/` et `guides/fish-without-a-bot/`, le CTA de la section « What it costs » pointait vers `product.html` au lieu de la page d'achat ; il mène désormais à `buy.html#buy` (« See Planner and Studio »). Description du 2e guide ramenée de 171 à ≤ 160 caractères. Les 2 guides entrent dans le garde-fou `tests/seo-meta-length.test.mjs`.
 - **DOSSIER DE CAMPAGNE :** `reports/growth/campaign-20261210.md` - 10 espaces communautaires en hypothèses non vérifiées, règles externes à confirmer, 3 présentations, 3 contenus éducatifs, 2 scripts de démo, 2 comparatifs, 6 objections FAQ, plan de mesure 7 jours. **Rien n'est publié.**
