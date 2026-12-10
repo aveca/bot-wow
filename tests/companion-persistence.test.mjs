@@ -42,9 +42,9 @@ check('chaque liste rendue a un bouton "Load"',
 
 // 2. Controle d'acces et plafond sur le rechargement
 check('"Load" est reserve au palier Studio',
-  /load\.disabled = state\.tier !== "studio"/.test(html));
-check('le clic "Load" re-verifie le palier',
-  /addEventListener\("click", \(\) => \{\s*\n\s*if \(state\.tier !== "studio"\) return;/.test(html));
+  /load\.setAttribute\("aria-disabled", state\.tier !== "studio"/.test(html));
+check('le clic "Load" re-verifie le palier et affiche l offre',
+  /if \(state\.tier !== "studio"\) \{ \$\("load-upsell"\)\.hidden = false; return; \}/.test(html));
 check('une liste au-dessus du plafond est refusee avec un message',
   /saved\.length > cap\(\).*above your cap/.test(html));
 
@@ -85,6 +85,19 @@ check('le palier vient UNIQUEMENT de la reponse serveur (pas du stockage)',
   /state\.tier = body\.tier/.test(html) && !/state\.tier\s*=\s*(readStored|stored|localStorage)/.test(html));
 check('les spots restaures sont plafonnes par le palier confirme',
   /pendingSpots\.slice\(0, cap\(\)\)/.test(html));
+
+// 8. Upsell contextuel sur les controles payants (mission 2026-12-10)
+check('export : garde de palier avant telechargement',
+  /if \(state\.tier === "free"\) \{ \$\("export-upsell"\)\.hidden = false; return; \}/.test(html));
+check('save-list : garde de palier',
+  /if \(state\.tier !== "studio"\) \{ \$\("save-upsell"\)\.hidden = false; return; \}/.test(html));
+check('journal : garde de palier',
+  /if \(state\.tier !== "studio"\) \{ \$\("journal-upsell"\)\.hidden = false; return; \}/.test(html));
+check('les controles payants sont decrits pour les lecteurs d ecran',
+  /aria-describedby="export-upsell"/.test(html) && /aria-describedby="save-upsell"/.test(html) &&
+  /aria-describedby="journal-upsell"/.test(html) && /setAttribute\("aria-describedby", "load-upsell"\)/.test(html));
+check('les 4 explications renvoient vers les offres',
+  (html.match(/class="upsell" id="(?:export|save|load|journal)-upsell" hidden>[^<]*<a href="\.\/buy\.html">/g) || []).length === 4);
 
 console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

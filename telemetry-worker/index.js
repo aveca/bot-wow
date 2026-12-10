@@ -49,6 +49,9 @@ const EVENT_SPEC = {
   // CTA commercial de la page demo (2026-12-10) : vue et clic, placement en `step`.
   demo_cta_view: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   demo_cta_click: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  // Retour depuis Stripe (success/cancel). Ce n'est PAS un paiement :
+  // `ref` n'accepte qu'une empreinte courte (RE_REF), jamais le session_id brut.
+  payment_return: { cta: null, mode: null, years: null, step: 'step', ref: 'ref', source: 'source' },
   // Paywall du Compagnon (2026-12-09) : affichage de la limite, clic sur
   // l'offre, choix d'une formule. Ce ne sont pas des ventes.
   paywall_open: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
@@ -154,6 +157,14 @@ export function validateEvent(payload) {
     const step = props.step;
     if (step === undefined || step === null) row.step = 'unknown';
     else if (typeof step === 'string' && RE_STEP.test(step)) row.step = step;
+    else return null;
+  }
+  // Reference courte optionnelle (empreinte non reversible) : jamais un
+  // identifiant Stripe brut, validee par la meme liste fermee que les refs.
+  if (spec.ref) {
+    const ref = props.ref;
+    if (ref === undefined || ref === null || ref === '') row.ref = null;
+    else if (typeof ref === 'string' && RE_REF.test(ref)) row.ref = ref;
     else return null;
   }
 

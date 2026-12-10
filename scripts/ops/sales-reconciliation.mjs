@@ -135,7 +135,9 @@ const SQL = {
   orders: "SELECT id, provider, provider_id, status, amount, currency, metadata, created_at FROM orders WHERE provider = 'stripe'",
   licenses: "SELECT id, order_id, key, status, created_at FROM licenses",
   deliveries: "SELECT status, email, body, created_at FROM deliveries",
-  funnel: "SELECT event, COUNT(*) AS n FROM events WHERE ts > (strftime('%s','now')*1000 - 2592000000) GROUP BY event",
+  // Les evenements de test (?telemetry_test=...) sont marques test=1 et
+  // exclus des statistiques commerciales (convention QA du depot).
+  funnel: "SELECT event, COUNT(*) AS n FROM events WHERE test = 0 AND ts > (strftime('%s','now')*1000 - 2592000000) GROUP BY event",
   activations: "SELECT CASE WHEN journey_id IS NULL THEN 'unattributed' ELSE 'attributed' END AS k, COUNT(*) AS n FROM events WHERE event = 'license_activated' GROUP BY k",
 };
 

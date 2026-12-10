@@ -21,9 +21,9 @@
 <meta name="description" content="Enter your own spots and prices. The page orders the route and computes a margin. It does not read the game or click.">
 <link rel="canonical" href="https://bot-wow.com/companion.html">
 <meta name="robots" content="index,follow">
-<link rel="icon" href="./assets/favicon.svg?v=d8f24187" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=d8f24187">
-<link rel="stylesheet" href="./assets/style.css?v=d8f24187">
+<link rel="icon" href="./assets/favicon.svg?v=0a6c4407" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=0a6c4407">
+<link rel="stylesheet" href="./assets/style.css?v=0a6c4407">
 </head>
 <body>
 <a class="skip-link" href="#tool">Skip to the tool</a>
@@ -51,10 +51,13 @@
   <p id="spot-msg" role="status"></p>
   <ol id="route"></ol>
   <p id="distance"></p>
-  <p><button class="btn btn-ghost" type="button" id="export-btn" disabled>Export route</button>
+  <p><button class="btn btn-ghost" type="button" id="export-btn" aria-disabled="true" aria-describedby="export-upsell">Export route</button>
   <label>List name <input id="list-name" maxlength="40"></label>
-  <button class="btn btn-ghost" type="button" id="save-list" disabled>Save named list</button></p>
+  <button class="btn btn-ghost" type="button" id="save-list" aria-disabled="true" aria-describedby="save-upsell">Save named list</button></p>
+  <p class="upsell" id="export-upsell" hidden>Reserved for Planner and Studio. <a href="./buy.html">See the offers</a>.</p>
+  <p class="upsell" id="save-upsell" hidden>Reserved for Studio. <a href="./buy.html">See the offers</a>.</p>
   <ul id="lists"></ul>
+  <p class="upsell" id="load-upsell" hidden>Loading a saved list is reserved for Studio. <a href="./buy.html">See the offers</a>.</p>
   <h2>Margin</h2>
   <p>Formula, using only the numbers below: (sell − buy) × count.</p>
   <form id="margin-form">
@@ -77,11 +80,12 @@
     <label>Date <input id="j-date" type="date"></label>
     <label>What you caught <input id="j-what" maxlength="60"></label>
     <label>Count <input id="j-count" type="number" step="1"></label>
-    <button class="btn btn-ghost" type="submit" id="journal-add" disabled>Add note</button>
+    <button class="btn btn-ghost" type="submit" id="journal-add" aria-disabled="true" aria-describedby="journal-upsell">Add note</button>
   </form>
+  <p class="upsell" id="journal-upsell" hidden>Reserved for Studio. <a href="./buy.html">See the offers</a>.</p>
   <ul id="journal"></ul>
 </div></main>
-<script type="module" src="./assets/analytics.js?v=d8f24187"></script>
+<script type="module" src="./assets/analytics.js?v=0a6c4407"></script>
 <script type="module">
 const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
@@ -121,9 +125,15 @@ function render() {
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
-  $("export-btn").disabled = state.tier === "free" || route.length === 0;
-  $("save-list").disabled = state.tier !== "studio" || route.length === 0;
-  $("journal-add").disabled = state.tier !== "studio";
+  const canExport = state.tier !== "free" && route.length > 0;
+  $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");
+  $("export-upsell").hidden = state.tier !== "free";
+  const canSave = state.tier === "studio" && route.length > 0;
+  $("save-list").setAttribute("aria-disabled", canSave ? "false" : "true");
+  $("save-upsell").hidden = state.tier === "studio";
+  $("journal-add").setAttribute("aria-disabled", state.tier === "studio" ? "false" : "true");
+  $("journal-upsell").hidden = state.tier === "studio";
+  $("load-upsell").hidden = state.tier === "studio" || !Object.keys(readStored("botwow_lists", {})).length;
 }
 function renderSaved() {
   const lists = readStored("botwow_lists", {});
@@ -136,9 +146,10 @@ function renderSaved() {
     load.type = "button";
     load.className = "btn btn-ghost";
     load.textContent = "Load";
-    load.disabled = state.tier !== "studio";
+    load.setAttribute("aria-disabled", state.tier !== "studio" ? "true" : "false");
+    load.setAttribute("aria-describedby", "load-upsell");
     load.addEventListener("click", () => {
-      if (state.tier !== "studio") return;
+      if (state.tier !== "studio") { $("load-upsell").hidden = false; return; }
       const saved = readStored("botwow_lists", {})[name] || [];
       if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
       state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
@@ -180,6 +191,8 @@ $("spot-form").addEventListener("submit", (ev) => {
   render();
 });
 $("export-btn").addEventListener("click", () => {
+  if (state.tier === "free") { $("export-upsell").hidden = false; return; }
+  if (!state.spots.length) return;
   const lines = order(state.spots).map((s, n) => `${n + 1}\t${s.name}\t${s.x}\t${s.y}`);
   const blob = new Blob([lines.join("\n")], { type: "text/plain" });
   const a = document.createElement("a");
@@ -188,6 +201,7 @@ $("export-btn").addEventListener("click", () => {
   a.click();
 });
 $("save-list").addEventListener("click", () => {
+  if (state.tier !== "studio") { $("save-upsell").hidden = false; return; }
   const name = $("list-name").value.trim();
   if (!name) return;
   const all = readStored("botwow_lists", {});
@@ -204,7 +218,7 @@ $("margin-form").addEventListener("submit", (ev) => {
 });
 $("journal-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.tier !== "studio") return;
+  if (state.tier !== "studio") { $("journal-upsell").hidden = false; return; }
   const row = { date: $("j-date").value, what: $("j-what").value.trim(), count: $("j-count").value };
   const rows = readStored("botwow_journal", []);
   rows.push(row);

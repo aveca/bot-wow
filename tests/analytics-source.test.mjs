@@ -173,6 +173,58 @@ const statusRecord = {};
 await checkoutClickEvents('nav-status', '#buy', statusRecord);
 check('un clic de navigation ne reecrit pas le lien', statusRecord.href === '#buy', '(href=' + statusRecord.href + ')');
 
+/* Retour depuis Stripe : evenement de mesure, jamais une confirmation de
+   paiement, et jamais le session_id brut. */
+async function loadEvents({ pathname, search = '', withCrypto = false }) {
+  const sent = [];
+  const store = new Map();
+  const sessionStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, value); }
+  };
+  const window = { BOTWOW_TRACK_ENDPOINT: '/api/track', doNotTrack: '0', addEventListener() {} };
+  if (withCrypto) {
+    window.crypto = { subtle: { digest: async () => new Uint8Array(32).fill(7).buffer } };
+    window.TextEncoder = TextEncoder;
+  }
+  const document = {
+    documentElement: { lang: 'en' }, readyState: 'complete', referrer: '',
+    addEventListener() {}, querySelector() { return null; }
+  };
+  const navigator = { doNotTrack: '0', sendBeacon(_url, blob) { sent.push(blob.text()); return true; } };
+  const location = { search, pathname, hostname: 'bot-wow.com' };
+  const sandbox = {
+    window, document, navigator, location, sessionStorage, URL, URLSearchParams, TextEncoder,
+    Blob, Date, Math, JSON, Object, String, Number, RegExp, console
+  };
+  runInNewContext(client, sandbox);
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  const bodies = await Promise.all(sent);
+  return bodies.map((body) => JSON.parse(body));
+}
+{
+  const events = await loadEvents({ pathname: '/success.html' });
+  const ret = events.find((e) => e.event === 'payment_return');
+  check('payment_return emis sur success sans session_id',
+    !!ret && ret.props.step === 'success' && ret.props.ref === 'sid_none', JSON.stringify(ret && ret.props));
+  check('payment_return porte le journey_id anonyme',
+    !!ret && /^j_[a-z0-9_]+$/.test(ret.props.journey_id || ''), JSON.stringify(ret && ret.props.journey_id));
+}
+{
+  const hostile = '<script>alert(1)</script>' + 'A'.repeat(300);
+  const events = await loadEvents({ pathname: '/cancel', search: '?session_id=' + encodeURIComponent(hostile), withCrypto: true });
+  const ret = events.find((e) => e.event === 'payment_return');
+  check('payment_return cancel : type correct', !!ret && ret.props.step === 'cancel');
+  check('session_id transforme de maniere non reversible',
+    !!ret && /^sid_[0-9a-f]{24}$/.test(ret.props.ref) && ret.props.ref.length <= 40, JSON.stringify(ret && ret.props.ref));
+  check('aucun session_id brut dans les evenements',
+    events.every((e) => !JSON.stringify(e).includes('AAAAAAAAAA') && !JSON.stringify(e).includes('script')));
+}
+{
+  const events = await loadEvents({ pathname: '/buy.html', search: '?session_id=cs_live_leak' });
+  check('aucun payment_return hors pages de retour', !events.some((e) => e.event === 'payment_return'));
+}
+
 /* CTA commercial de la demo : evenement dedie, placement en step, et surtout
    PAS de checkout_requested (il ne s'agit pas encore d'un paiement). */
 const demoEvents = await checkoutClickEvents('demo-mid-offers', './buy.html#buy');
