@@ -1,5 +1,14 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T02:00Z — mission BOTWOW-P0-LEGACY-LICENSE-RECOVERY-20261210 :**
+- **DIAGNOSTIC (D1 production, lecture seule, masqué) :** 5 licences au statut hérité `active`, toutes liées à des commandes `bitcoin_manual` payées à **2000 centimes (20 €)**, produit `bot-wow-lifetime`, sans `price_key`. `active` est le statut historique de la migration 0002 (`active | revoked | expired`), pas un palier Planner/Studio.
+- **CORRECTIF APPLICATIF (aucune donnée D1 modifiée) :** `active` → accès **Planner** (jamais Studio par défaut) ; `planner`/`studio` → palier exact ; `revoked`/`expired`/inconnu → 404 ; clé vide → 400 ; JSON invalide → 400 ; rate limit → 429. La réponse marque `legacy: true`. `/api/access` ne fait aucune écriture D1.
+- **LIVRÉ :** PR #327 fusionnée (`86a6e167`) ; Worker `botwow-api` version **`6e838b09-d62e-4ed6-8084-8bb69a993df0`** déployée depuis `main 86a6e167`. Rollback : version précédente `fed4bccc-75b8-488d-8389-a41bf0dd2392`.
+- **VÉRIFIÉ LIVE :** 5/5 licences héritées acceptées (`HTTP 200`, `tier=planner`, `legacy=true`), clés jamais affichées (masquées `BOTW-Q...RCQN` etc.). `/api/config` inchangé : contact unique, produit Planner/Studio, 9 €, offres 900/2900 ; `/health` 200.
+- **TESTS :** `tests/legacy-license-recovery.test.mjs` (17 contrôles) câblé dans `npm test` ; `npm test` exit 0, `npm run validate` exit 0, CI #327 verte.
+- **NON MODIFIÉ :** prix, Payment Links, webhook, secrets, bindings, données historiques.
+
+
 **Ajout 2026-12-10T01:40Z — mission BOTWOW-GO-LIVE-SALES-20261209 (autorisation propriétaire complète) :**
 - **FUSIONNÉ :** #323 (`fb4716f7`), #325 (`8f80808c`) dans `main`.
 - **DÉPLOYÉ ET VÉRIFIÉ :** Worker `botwow-api` version **`fed4bccc-75b8-488d-8389-a41bf0dd2392`** depuis `main` `8f80808c` (déploiement 2026-12-10T01:32:03Z) ; Worker `botwow-telemetry` version `34af463b-3627-4e99-909b-022611fe9a96`. `/api/config` LIVE sert désormais `contactEmail: botwow@outlook.com`, `product: bot-wow-planner-studio`, `priceEur: 9`, offres Planner 900 / Studio 2900 ; le produit fantôme 20 € a disparu de la réponse. `/health` 200.
