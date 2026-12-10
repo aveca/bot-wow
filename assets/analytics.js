@@ -342,6 +342,30 @@
     track('page_view', { step: 'load' });
   }
 
+  /* 6b. Retour depuis Stripe (success/thanks/cancel) : evenement de MESURE,
+        jamais une confirmation de paiement. Le session_id n'est jamais
+        transmis brut : empreinte SHA-256 tronquee quand elle est disponible,
+        sinon simple marqueur de presence. Seul le webhook signe confirme. */
+  (function () {
+    var path = location.pathname || '';
+    var kind = /(^|\/)(success|thanks)(\.html)?$/.test(path) ? 'success'
+      : /(^|\/)cancel(\.html)?$/.test(path) ? 'cancel' : null;
+    if (!kind) return;
+    var sid = null;
+    try { sid = new URLSearchParams(location.search).get('session_id'); } catch (e) { /* URLSearchParams absent */ }
+    function emit(ref) { track('payment_return', { step: kind, ref: ref }); }
+    if (sid && window.crypto && window.crypto.subtle && window.TextEncoder) {
+      window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(sid).slice(0, 200)))
+        .then(function (buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          emit('sid_' + hex.slice(0, 24));
+        })
+        .catch(function () { emit('sid_hash_error'); });
+    } else {
+      emit(sid ? 'sid_unhashed' : 'sid_none');
+    }
+  })();
+
   /* Ouverture de la demonstration (demo_view). Les URL propres /demo et
      /fr/demo sont celles servies en production ; /demo.html reste accepte
      pour le developpement local. */
