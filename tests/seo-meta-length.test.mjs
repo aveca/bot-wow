@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUY = ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html'];
-const KEY = ['index.html', 'fr/index.html', 'product.html', 'fr/product.html', 'compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html'];
+const KEY = ['index.html', 'fr/index.html', 'product.html', 'fr/product.html', 'compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
+  'guides/wow-fishing-route-planner/index.html', 'guides/fish-without-a-bot/index.html'];
 const MAX_TITLE = 65;
 const MAX_DESC = 160;
 const MIN_DESC = 70;

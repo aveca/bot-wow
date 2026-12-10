@@ -1,5 +1,15 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T07:00Z — mission BOTWOW-P0-ORGANIC-GROWTH-EXECUTION-20261210 :**
+- **GUIDES SEO CORRIGÉS :** dans `guides/wow-fishing-route-planner/` et `guides/fish-without-a-bot/`, le CTA de la section « What it costs » pointait vers `product.html` au lieu de la page d'achat ; il mène désormais à `buy.html#buy` (« See Planner and Studio »). Description du 2e guide ramenée de 171 à ≤ 160 caractères. Les 2 guides entrent dans le garde-fou `tests/seo-meta-length.test.mjs`.
+- **DOSSIER DE CAMPAGNE :** `reports/growth/campaign-20261210.md` - 10 espaces communautaires en hypothèses non vérifiées, règles externes à confirmer, 3 présentations, 3 contenus éducatifs, 2 scripts de démo, 2 comparatifs, 6 objections FAQ, plan de mesure 7 jours. **Rien n'est publié.**
+- **RECHERCHE EXTERNE INDISPONIBLE :** l'intégration de recherche web renvoie HTTP 402 dans cette session - aucune communauté ni règle n'est déclarée vérifiée.
+- **CTA DÉMO :** inchangé volontairement (20 affichages, 0 clic ; seuil de décision 100 affichages).
+- **/COMPARE :** aucun défaut commercial démontré (liens demo/buy déjà présents) - non modifiée.
+- **Baseline D1 (30 j, test=0) :** 2726 sessions, demo_cta_view 20, demo_cta_click 0, checkout_requested 15/11, payment_return 0, payment_confirmed 0, delivery_sent 0. Aucune vente revendiquée.
+- **Aucun prix, offre, Payment Link, checkout, webhook ou secret modifié.**
+
+
 **Ajout 2026-12-10T06:10Z — mission BOTWOW-P1-FIRST-CUSTOMERS-GROWTH-20261210 :**
 - **SEO COMMERCIAL LIVRÉ (PR #336, fusion `93afb9a0`) :** title accueil EN 84 → 58 ; descriptions produit EN/FR 195/212 → 130/140 ; buy DE/IT/PL/PT-BR/RU 311/286/275/266/260 → ≤ 160 (troncature du texte d'origine, aucune nouvelle traduction) ; compare FR 181 → 145. Nouveau garde-fou `tests/seo-meta-length.test.mjs` câblé dans `npm test`.
 - **LIVE VÉRIFIÉ :** le title de `https://bot-wow.com/` est le nouveau (58 car.) après déploiement Cloudflare Pages.
