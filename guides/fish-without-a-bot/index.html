@@ -155,6 +155,7 @@
         <ol>
           <li><a href="#why-manual">Why players look past automation</a></li>
           <li><a href="#four-moves">The routine in four moves</a></li>
+          <li><a href="#checklist">Session checklist</a></li>
           <li><a href="#session-log">What to record in a session log</a></li>
           <li><a href="#example-log">Example session log</a></li>
           <li><a href="#session-value">Estimate what a session earned you</a></li>
@@ -185,6 +186,30 @@
         </ol>
       </section>
 
+      <section id="checklist">
+        <h2>Session checklist</h2>
+        <p>Copy this list into your notes and tick each line. It takes a minute and it is what keeps two sessions comparable.</p>
+        <h3>Before you start</h3>
+        <ul>
+          <li>Fix the time window and write down its length.</li>
+          <li>Pick two to five spots you already know.</li>
+          <li>Enter the spot where you will start first in the companion: the first entry anchors the suggested order.</li>
+          <li>Note the price you can see right now for the fish you expect.</li>
+        </ul>
+        <h3>During the session</h3>
+        <ul>
+          <li>Follow the order you chose; note any spot that takes much longer than expected.</li>
+          <li>Keep the window you set. Extending it because the last spot feels good makes the next comparison dishonest.</li>
+        </ul>
+        <h3>Before you close</h3>
+        <ul>
+          <li>Count the catch roughly, in stacks or fish.</li>
+          <li>Write the sell price you observed, not the one you hope for.</li>
+          <li>Add one sentence: what worked, what to change next time.</li>
+          <li>Compare the margin with the previous session using the same formula.</li>
+        </ul>
+      </section>
+
       <div class="cta-mid">
         <p>The routine above is the whole method: your spots, your timing, your judgement. Try it against simulated data first, then enter your own coordinates and prices in the browser companion.</p>
         <div class="cta">
@@ -203,7 +228,8 @@
           <li><strong>Price you observed</strong> — the buy or sell price you saw at the auction house that day.</li>
           <li><strong>One sentence of judgement</strong> — what worked, what did not, what to change next time.</li>
         </ul>
-        <p>Stored as plain text in the companion or on paper, the log is yours. It is not shared, sold or sent anywhere, and no account connection is needed to keep it.</p>
+        <p>Kept in your own notes or on paper, the log is yours. It is not shared, sold or sent anywhere, and no account connection is needed to keep it.</p>
+        <p>In the browser companion, the catch journal is part of Studio: the free tier holds 4 spots with no export or journal. <a href="../../buy.html#buy">Compare Planner and Studio</a> if you want the saved version.</p>
       </section>
 
       <section id="example-log">
@@ -226,6 +252,7 @@
         <h2>Estimate what a session earned you</h2>
         <p>To compare sessions by value rather than by feel, enter the buy price, the sell price and the quantity you observed. BOT-WOW uses only those inputs:</p>
         <p class="formula">Margin = (sell price − buy price) × quantity</p>
+        <p>Example: 40 fish sold at 0.95 each, bought at 0.60: (0.95 − 0.60) × 40 = 0.35 × 40 = <strong>14.00</strong>. If you caught them yourself, enter 0 as the buy price: 0.95 × 40 = 38.00. Auction fees and unsold stock are not in the formula; subtract them from the sell price before typing it if you want them counted.</p>
         <p>It does not read live Auction House prices, catch rates, demand or sale history. Check the market yourself and update the numbers when they change — a stale price makes the log wrong, and the log is the only thing that makes the routine honest.</p>
       </section>
 

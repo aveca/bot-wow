@@ -139,13 +139,23 @@
             </tbody>
           </table>
         </div>
-        <p class="muted">The planner can compare the straight-line distances between these entries. The result is a geometric suggestion, not a guarantee of the shortest journey through the game world.</p>
+        <p>With A = North bank (0, 0), B = Rocky point (4, 1) and C = South cove (2, 5), the straight-line distances are:</p>
+        <ul>
+          <li>A → B = √(4² + 1²) = √17 ≈ 4.12</li>
+          <li>B → C = √(2² + 4²) = √20 ≈ 4.47</li>
+          <li>A → C = √(2² + 5²) = √29 ≈ 5.39</li>
+        </ul>
+        <p>The companion starts at the first spot you enter, then always visits the nearest remaining spot. Enter A first: A → B → C = √17 + √20 ≈ 4.123 + 4.472 = <strong>8.595</strong>. Enter B first: B → A → C = √17 + √29 ≈ 4.123 + 5.385 = <strong>9.508</strong>. Both routes visit the same three spots, but the second is about 0.91 longer in your coordinate units.</p>
+        <p>That is the practical lesson: enter the spot where you actually start first, because the first entry anchors the suggestion. The rule is a nearest-neighbour comparison, not a proof that no shorter route exists, and it says nothing about terrain, water or flight paths.</p>
+        <p class="muted">The result is a geometric suggestion, not a guarantee of the shortest journey through the game world.</p>
       </section>
 
       <section>
         <h2>Calculate margin from prices you observed</h2>
         <p>If you want to compare the economics of a fishing session, enter the buy price, sell price and quantity yourself. BOT-WOW uses only those inputs:</p>
         <p class="formula">Margin = (sell price − buy price) × quantity</p>
+        <p>Example: buy price 0.60, sell price 0.90, quantity 40. Margin = (0.90 − 0.60) × 40 = 0.30 × 40 = <strong>12.00</strong>. If you caught the fish yourself, enter 0 as the buy price: 0.90 × 40 = 36.00.</p>
+        <p>The formula does not subtract auction fees, taxes or unsold stock. If you want those in the estimate, subtract them from the sell price before you type it, or keep them in your notes.</p>
         <p>It does not read live Auction House prices, supply, demand, catch rates or sale history. Check the market yourself and update the numbers when they change.</p>
       </section>
 
@@ -164,6 +174,7 @@
       <section>
         <h2>Try the planner</h2>
         <p>Inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
+        <p>The companion is free for up to 4 spots. <a href="../../buy.html#buy">Planner and Studio</a> go further: Planner holds 12 spots and exports the route, Studio holds 40 spots with named lists and a catch journal. If you want a repeatable session rather than a route, the <a href="../fish-without-a-bot/">manual fishing routine guide</a> covers what to log and how to compare sessions.</p>
         <div class="cta">
           <a class="button" href="../../demo.html">Try the simulated demo</a>
           <a class="button secondary" href="../../companion.html">Open the browser companion</a>
@@ -191,7 +202,7 @@
   </main>
 
   <footer>
-    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a></p>
+    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a> · <a href="../fish-without-a-bot/">Manual routine guide</a> · <a href="../">Guides</a></p>
   </footer>
 
   <div class="gbar" role="complementary" aria-label="Offers">
