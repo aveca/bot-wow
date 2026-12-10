@@ -592,7 +592,7 @@ async function handleStripeWebhook(request, env2) {
       return new Response("Server Error", { status: 500 });
     }
   }
-  const rawJourneyId = payment.metadata?.journey_id;
+  const rawJourneyId = payment.metadata?.journey_id || session.client_reference_id;
   const journeyId = typeof rawJourneyId === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(rawJourneyId) ? rawJourneyId : null;
   let paymentRef = null;
   try {
@@ -1544,10 +1544,13 @@ async function handleCompanionAccess(request, env2) {
   }
   const key = String(body.key || "").trim().toUpperCase();
   if (!key || key.length > 64) return jsonResponse2({ ok: false, error: "missing_key" }, 400);
+  const rawJourney = body.journey_id;
+  const journeyId = typeof rawJourney === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(rawJourney) ? rawJourney : null;
   const row = await env2.DB.prepare("SELECT status FROM licenses WHERE key = ? LIMIT 1").bind(key).first();
   if (!row || (row.status !== "planner" && row.status !== "studio")) {
     return jsonResponse2({ ok: false, error: "invalid_key" }, 404);
   }
+  await emitFunnelEvent(env2, "license_activated", journeyId, "/api/access", "en", { step: row.status, test: 0 });
   return jsonResponse2({ ok: true, tier: row.status });
 }
 __name(handleCompanionAccess, "handleCompanionAccess");

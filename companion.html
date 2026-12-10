@@ -220,7 +220,7 @@ async function verifyKey(key) {
     const res = await fetch("https://api.bot-wow.com/api/access", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key })
+      body: JSON.stringify({ key, journey_id: (() => { try { return sessionStorage.getItem("botwow_journey_id") || null; } catch (e) { return null; } })() })
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.tier) {

@@ -158,7 +158,7 @@ function createDb({ label = 'mock-d1', failOn = null, events = [] } = {}) {
       });
       return;
     }
-    if (/^INSERT INTO events \(/.test(s)) { tables.events.push({ sql: s }); return; }
+    if (/^INSERT INTO events \(/.test(s)) { tables.events.push({ sql: s, params }); return; }
     boom('ecriture', sql);
   }
 
@@ -681,23 +681,32 @@ console.log('\n[22] Chaine complete : paiement -> licence -> acces premium (/api
 {
   const { env, emails, restore } = createEnv();
   try {
-    /* 1. Paiement confirme par un webhook Stripe signe (Stripe simule). */
-    const res = await worker.fetch(webhookRequest(completedEvent(buildSession({ id: 'cs_live_proof_access' }))), env, {});
+    /* 1. Paiement confirme par un webhook Stripe signe (Stripe simule).
+       Le parcours n'est pas dans les metadonnees : il vient du
+       client_reference_id ajoute au Payment Link par analytics.js. */
+    const session = buildSession({ id: 'cs_live_proof_access' });
+    delete session.metadata.journey_id;
+    session.client_reference_id = 'j_bridge_proof';
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
     check('webhook 200', res.status === 200, `status=${res.status}`);
     const licenses = state(env.DB).licenses;
     check('licence creee', licenses.length === 1);
     check('e-mail de livraison prepare', emails.length === 1);
+    check('journey_id du navigateur relie le webhook (client_reference_id)',
+      env.TELEMETRY_DB.rows('events').some((e) => Array.isArray(e.params) && e.params.includes('j_bridge_proof')));
     /* 2. Le client colle la cle : /api/access doit ouvrir le bon palier. */
     const key = licenses[0] && licenses[0].key;
     const access = (k) => worker.fetch(new Request('https://api.bot-wow.com/api/access', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: k }),
+      body: JSON.stringify({ key: k, journey_id: 'j_bridge_proof' }),
     }), env, {});
     const okRes = await access(key);
     const okBody = await okRes.json();
     check('acces 200 pour la cle livree', okRes.status === 200, `status=${okRes.status}`);
     check('palier planner accorde', okBody.ok === true && okBody.tier === 'planner', JSON.stringify(okBody));
+    check('activation de licence mesuree (license_activated)',
+      env.TELEMETRY_DB.rows('events').some((e) => Array.isArray(e.params) && e.params.includes('license_activated')));
     const badRes = await access('AAAA-BBBB-CCCC');
     const badBody = await badRes.json();
     check('cle inconnue refusee 404', badRes.status === 404 && badBody.error === 'invalid_key', `status=${badRes.status} body=${JSON.stringify(badBody)}`);
