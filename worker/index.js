@@ -1550,11 +1550,21 @@ async function handleCompanionAccess(request, env2) {
   const rawJourney = body.journey_id;
   const journeyId = typeof rawJourney === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(rawJourney) ? rawJourney : null;
   const row = await env2.DB.prepare("SELECT status FROM licenses WHERE key = ? LIMIT 1").bind(key).first();
-  if (!row || (row.status !== "planner" && row.status !== "studio")) {
+  if (!row) return jsonResponse2({ ok: false, error: "invalid_key" }, 404);
+  // Compatibilite retroactive : `active` est le statut historique (migration
+  // 0002 : active | revoked | expired) des licences 20 EUR vendues avant la
+  // separation Planner/Studio. L'offre historique ne portait aucun niveau
+  // Planner/Studio : on restaure l'acces payant minimal (Planner), JAMAIS
+  // Studio par defaut. `revoked`, `expired` et tout statut inconnu restent
+  // refuses (fail-closed).
+  const LEGACY_ACTIVE_TIER = "planner";
+  const isLegacyActive = row.status === "active";
+  const tier = isLegacyActive ? LEGACY_ACTIVE_TIER : row.status;
+  if (tier !== "planner" && tier !== "studio") {
     return jsonResponse2({ ok: false, error: "invalid_key" }, 404);
   }
-  await emitFunnelEvent(env2, "license_activated", journeyId, "/api/access", "en", { step: row.status, test: 0 });
-  return jsonResponse2({ ok: true, tier: row.status });
+  await emitFunnelEvent(env2, "license_activated", journeyId, "/api/access", "en", { step: tier, legacy: isLegacyActive ? 1 : 0, test: 0 });
+  return jsonResponse2({ ok: true, tier, legacy: isLegacyActive });
 }
 __name(handleCompanionAccess, "handleCompanionAccess");
 function safePaymentLink(value) {
