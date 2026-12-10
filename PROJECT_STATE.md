@@ -1,5 +1,14 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T20:55Z — mission BOTWOW-UX-MOBILE (sprint BOT-WOW, tâche 6) :**
+- **DÉFAUT MESURÉ AVANT (320x568, build local, Chromium, polices chargées)** : sur `index.html`, la table comparative `.cmptable` (309 px) déborde son conteneur `.cmptable-wrap` (254 px) et le document : `documentElement.scrollWidth` = **341** > 320. `body{overflow-x:hidden}` coupait 21 px de la dernière colonne, inaccessibles. Non couvert : PR #316 l'a documenté comme préexistant hors périmètre (« non corrigé ici ») ; aucune PR ouverte ne le corrige.
+- **CORRIGÉ (PR #349, branche `feat/ux-mobile-20261210`, commit `41bbfe59`)** : `.cmptable-wrap{max-width:100%;overflow-x:auto}` dans `assets/site.css` ; la table défile dans son conteneur au lieu d'élargir la page. Resynchronisation `?v=` (stamp `ce9c6816`, 109 fichiers).
+- **APRÈS (320x568)** : `documentElement.scrollWidth` = **320** ; conteneur `overflow-x:auto`, `scrollWidth` 309 > `clientWidth` 254 (contenu atteignable). **390x844 et 1280x800 inchangés** (`scrollWidth` = `clientWidth`, aucun défilement).
+- **TEST DE NON-RÉGRESSION** : `tests/e2e/responsive.spec.mjs` « index.html does not overflow at 320px (comparison table) », mesure après `document.fonts.ready` : **échoue sans le correctif (341 > 321, projets desktop et mobile), passe avec**.
+- **VÉRIFIÉ** : `npm test` exit 0 ; `npm run validate` PASS ; `node scripts/build-site.mjs _site` exit 0 (stamp `ce9c6816`) ; `npx playwright test tests/e2e/responsive.spec.mjs` 371 passed (1 échec transitoire `ERR_NO_BUFFER_SPACE` rejoué vert).
+- **Aucun prix, Payment Link, checkout, webhook, secret, binding, Worker, D1, R2 ou transaction modifié.**
+- **NON VÉRIFIÉ** : rendu en production (PR non fusionnée, aucun déploiement). Autre défaut mesuré laissé au prochain cycle : à 320 px, les accueils localisés `de/it/pl/pt-br/ru` débordent (jusqu'à `right=397` sur `pl`), largeur minimale du CTA du hero.
+
 **Ajout 2026-12-10T20:11Z — mission BOTWOW-ACTIVATION-ONBOARDING (sprint BOT-WOW, tâche 5) :**
 - **FRICTION MESURÉE (390x844, build local, Chromium)** : sur `companion.html` vide, aucun texte n'explique l'ordre des actions ni qu'il faut 2 spots ; après le 1er spot ajouté, ni message ni distance (8 taps + saisie avant le premier résultat utile, sans savoir pourquoi).
 - **CORRIGÉ (PR #348, branche `feat/activation-onboarding-20261210`)** : état vide explicite en 3 étapes avec la première action mise en avant et la mention « at least 2 spots » ; message après ajout (1er spot → ajouter le 2e ; ≥2 → route et distance à jour) et après suppression ; état vide masqué dès qu'une route existe.
