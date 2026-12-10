@@ -46,6 +46,11 @@ const EVENT_SPEC = {
   checkout_abandoned: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   offer_view: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   demo_open: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  // Paywall du Compagnon (2026-12-09) : affichage de la limite, clic sur
+  // l'offre, choix d'une formule. Ce ne sont pas des ventes.
+  paywall_open: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  paywall_cta_click: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  plan_selected: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
 };
 
 /* Provenance du trafic : liste fermee. Une valeur inconnue ou forgee est

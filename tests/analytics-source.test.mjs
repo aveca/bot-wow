@@ -73,7 +73,7 @@ check(
   homeFr.includes('data-cta-id="nav-buy"')
 );
 
-async function checkoutClickEvents(cta, href = '') {
+async function checkoutClickEvents(cta, href = '', record = null) {
   const sent = [];
   const listeners = {};
   const store = new Map();
@@ -95,17 +95,20 @@ async function checkoutClickEvents(cta, href = '') {
   };
   const location = { search: '', pathname: '/', hostname: 'bot-wow.com' };
   runInNewContext(client, {
-    window, document, navigator, location, sessionStorage,
+    window, document, navigator, location, sessionStorage, URL,
     Blob, Date, Math, JSON, Object, String, Number, RegExp, console
   });
   sent.length = 0;
+  const attrs = { href };
   const element = {
     getAttribute(name) {
       if (name === 'data-cta-id') return cta;
       if (name === 'data-track') return 'cta_click';
-      if (name === 'href') return href;
+      if (name === 'data-price-key') return cta === 'planner-buy' ? 'planner' : cta === 'studio-buy' ? 'studio' : null;
+      if (name === 'href') return attrs.href;
       return null;
     },
+    setAttribute(name, value) { attrs[name] = value; },
     closest() { return null; }
   };
   const target = {
@@ -117,6 +120,7 @@ async function checkoutClickEvents(cta, href = '') {
     }
   };
   for (const handler of listeners.click || []) handler({ target });
+  if (record) record.href = element.getAttribute('href');
   return (await Promise.all(sent)).map(body => JSON.parse(body).event);
 }
 const statusEvents = await checkoutClickEvents('nav-status');
@@ -150,6 +154,22 @@ check(
   !retiredEvents.includes('checkout_requested'),
   '(' + retiredEvents.join(', ') + ')'
 );
+
+/* Pont d'attribution : le plan choisi est nomme et le Payment Link recoit
+   client_reference_id (identifiant anonyme de session), sans PII. */
+const planRecord = {};
+const plannerPlanEvents = await checkoutClickEvents('planner-buy', 'https://buy.stripe.com/4gM4gB62W4749MO78C63K01', planRecord);
+check('clic Planner : plan_selected emis', plannerPlanEvents.includes('plan_selected'), '(' + plannerPlanEvents.join(', ') + ')');
+check('clic Planner : client_reference_id ajoute au Payment Link',
+  /[?&]client_reference_id=j_[a-z0-9_]+/.test(planRecord.href || ''), '(href=' + planRecord.href + ')');
+const studioPlanRecord = {};
+const studioPlanEvents = await checkoutClickEvents('studio-buy', 'https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02', studioPlanRecord);
+check('clic Studio : plan_selected emis', studioPlanEvents.includes('plan_selected'), '(' + studioPlanEvents.join(', ') + ')');
+check('clic Studio : client_reference_id ajoute au Payment Link',
+  /[?&]client_reference_id=j_[a-z0-9_]+/.test(studioPlanRecord.href || ''), '(href=' + studioPlanRecord.href + ')');
+const statusRecord = {};
+await checkoutClickEvents('nav-status', '#buy', statusRecord);
+check('un clic de navigation ne reecrit pas le lien', statusRecord.href === '#buy', '(href=' + statusRecord.href + ')');
 
 console.log(failures === 0 ? '\nANALYTICS SOURCES : OK' : `\nANALYTICS SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

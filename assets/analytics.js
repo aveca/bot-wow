@@ -83,6 +83,20 @@
 
   var JID = journeyId();
 
+  /* Relie le parcours navigateur au webhook Stripe : le Payment Link accepte
+     le parametre documente client_reference_id. Aucune donnee personnelle :
+     c'est l'identifiant anonyme de session deja envoye avec chaque evenement. */
+  function bridgeJourney(el) {
+    try {
+      var raw = el.getAttribute && el.getAttribute('href');
+      if (!raw || raw.indexOf('https://buy.stripe.com/') !== 0) return;
+      var u = new URL(raw);
+      u.searchParams.set('client_reference_id', JID);
+      if (typeof el.setAttribute === 'function') el.setAttribute('href', u.toString());
+      else el.href = u.toString();
+    } catch (e) { /* URL indisponible : ne jamais bloquer le clic */ }
+  }
+
   /* Dernier evenement piste de la session : utilise pour detecter
      l'abandon d'entonnoir (depart de page apres checkout sans
      finalisation). Aucune donnee personnelle : seul le type
@@ -302,7 +316,16 @@
       el = link;
     }
     track('checkout_requested', { step: el.getAttribute('data-cta-id') || 'unknown' });
+    var plan = el.getAttribute('data-price-key');
+    if (plan === 'planner' || plan === 'studio') {
+      bridgeJourney(el);
+      track('plan_selected', { step: plan });
+    }
   }, { passive: true });
+
+  /* Pont public minimal pour les pages hors vitrine (Compagnon) : la liste
+     fermee des evenements reste validee cote serveur. */
+  window.botwowTrack = track;
 
   /* 5. Depart et echec du checkout (soumission du formulaire). */
   document.addEventListener('submit', function (ev) {

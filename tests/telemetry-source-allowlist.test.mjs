@@ -34,5 +34,15 @@ for (const source of ['tiktok', 'forums', 'https://example.com/?email=a@b.com', 
     row !== null && row.source === 'other', `(row=${JSON.stringify(row)})`);
 }
 
+/* Paywall et choix d'offre (2026-12-09) : noms fermes, jamais de conversion. */
+for (const event of ['paywall_open', 'paywall_cta_click', 'plan_selected']) {
+  const row = validateEvent({ v: 1, event, page: '/companion.html', lang: 'en', props: { step: 'free' } });
+  check(`evenement autorise : ${event}`, row !== null && row.event === event, `(row=${JSON.stringify(row)})`);
+}
+{
+  const row = validateEvent({ v: 1, event: 'paywall_hack', page: '/', lang: 'en', props: {} });
+  check('evenement inconnu toujours refuse', row === null, `(row=${JSON.stringify(row)})`);
+}
+
 console.log(failures === 0 ? '\nTELEMETRIE SOURCES : OK' : `\nTELEMETRIE SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
