@@ -70,11 +70,73 @@ export function mask(v) {
   return s.length > 10 ? s.slice(0, 6) + '...' + s.slice(-4) : '***';
 }
 
+/**
+ * Vue operationnelle minimale : ventes confirmees, CA encaisse, Planner vs
+ * Studio, livraisons, activations et conversions par etape. Une session
+ * Stripe n'est JAMAIS comptee comme un paiement : seule une commande `paid`
+ * creee par le webhook entre dans le CA.
+ */
+export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
+  const orders = data.orders || [];
+  const licenses = data.licenses || [];
+  const deliveries = data.deliveries || [];
+  const funnel = data.funnel || [];
+  const activations = data.activations || [];
+  const count = (ev) => funnel.filter((e) => e.event === ev).reduce((n, e) => n + Number(e.n || 0), 0);
+
+  const paid = orders.filter((o) => o.status === 'paid');
+  const revenueEur = paid.reduce((n, o) => n + Number(o.amount || 0), 0) / 100;
+  const planOf = (o) => {
+    try { const m = JSON.parse(o.metadata || '{}'); return m.price_key || m.product || 'unknown'; } catch (e) { return 'unknown'; }
+  };
+  const planner = paid.filter((o) => planOf(o) === 'planner').length;
+  const studio = paid.filter((o) => planOf(o) === 'studio').length;
+  const sent = deliveries.filter((d) => d.status === 'sent').length;
+  const pending = deliveries.filter((d) => d.status === 'pending').length;
+  const failed = deliveries.filter((d) => d.status !== 'sent' && d.status !== 'pending').length;
+
+  const cutoff = now - recentDays * 86400000;
+  const recent = licenses.filter((l) => !l.created_at || Number(l.created_at) > cutoff);
+  const recentDelivered = recent.filter((l) => deliveries.some((d) => d.status === 'sent' && String(d.body || '').includes('companion:' + l.key))).length;
+  const recentDeliveryRate = recent.length ? Math.round((1000 * recentDelivered) / recent.length) / 10 : null;
+
+  const act = (k) => activations.filter((a) => a.k === k).reduce((n, a) => n + Number(a.n || 0), 0);
+  const steps = ['page_view', 'paywall_open', 'paywall_cta_click', 'plan_selected', 'checkout_requested',
+    'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated'];
+  /* Taux calcule uniquement dans la chaine de paiement continue : les autres
+     evenements appartiennent a des parcours differents (Compagnon, achat). */
+  const chain = new Set(['checkout_requested', 'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated']);
+  const funnelRows = steps.map((step, i) => {
+    const n = count(step);
+    const prevEvent = i ? steps[i - 1] : null;
+    const prev = prevEvent ? count(prevEvent) : null;
+    const rate = prev && chain.has(step) && chain.has(prevEvent) ? Math.round((1000 * n) / prev) / 10 : null;
+    return { event: step, n, rate };
+  });
+
+  return {
+    revenueEur,
+    sales: paid.length,
+    planner,
+    studio,
+    licenses: licenses.length,
+    legacyActive: licenses.filter((l) => l.status === 'active').length,
+    delivered: sent,
+    deliveryPending: pending,
+    deliveryFailed: failed,
+    recentDeliveryRate,
+    activationAttributed: act('attributed'),
+    activationUnattributed: act('unattributed'),
+    funnel: funnelRows,
+  };
+}
+
 const SQL = {
-  orders: "SELECT id, provider, provider_id, status FROM orders WHERE provider = 'stripe'",
+  orders: "SELECT id, provider, provider_id, status, amount, currency, metadata, created_at FROM orders WHERE provider = 'stripe'",
   licenses: "SELECT id, order_id, key, status, created_at FROM licenses",
-  deliveries: "SELECT status, email, body FROM deliveries",
+  deliveries: "SELECT status, email, body, created_at FROM deliveries",
   funnel: "SELECT event, COUNT(*) AS n FROM events WHERE ts > (strftime('%s','now')*1000 - 2592000000) GROUP BY event",
+  activations: "SELECT CASE WHEN journey_id IS NULL THEN 'unattributed' ELSE 'attributed' END AS k, COUNT(*) AS n FROM events WHERE event = 'license_activated' GROUP BY k",
 };
 
 function d1(db, command) {
@@ -94,7 +156,24 @@ function fromProduction() {
     licenses: d1('botwow-production', SQL.licenses),
     deliveries: d1('botwow-production', SQL.deliveries),
     funnel: d1('botwow-analytics', SQL.funnel),
+    activations: d1('botwow-analytics', SQL.activations),
   };
+}
+
+function printDashboard(d) {
+  console.log('=== TABLEAU DE BORD COMMERCIAL BOT-WOW (lecture seule, D1 reel) ===');
+  console.log(`ventes confirmees (commandes payees) : ${d.sales}`);
+  console.log(`chiffre d'affaires encaisse          : ${d.revenueEur.toFixed(2)} EUR`);
+  console.log(`  Planner : ${d.planner}   Studio : ${d.studio}`);
+  console.log(`licences en base : ${d.licenses} (dont heritees active : ${d.legacyActive})`);
+  console.log(`livraisons envoyees : ${d.delivered}   en attente : ${d.deliveryPending}   en echec : ${d.deliveryFailed}`);
+  console.log(`taux de livraison (licences 30 j) : ${d.recentDeliveryRate === null ? 'n/a (aucune licence recente)' : d.recentDeliveryRate + ' %'}`);
+  console.log(`activations mesurees : ${d.activationAttributed} attribuees (client) / ${d.activationUnattributed} non attribuees (QA ou sans journey_id)`);
+  console.log('funnel 30 j (evenements reels) :');
+  for (const row of d.funnel) {
+    console.log(`  ${row.event.padEnd(20)} ${String(row.n).padStart(6)}${row.rate === null ? '' : '   (' + row.rate + ' % de l etape precedente)'}`);
+  }
+  console.log('Rappel : une session Stripe ouverte n\'est PAS un paiement encaisse ; seul payment_confirmed (webhook) cree une vente.');
 }
 
 function printReport(result) {
@@ -117,10 +196,18 @@ const invokedDirectly = process.argv[1] && import.meta.url === pathToFileURL(pro
 if (invokedDirectly) {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
+  const dashboardMode = args.includes('--dashboard');
   const fixtureIdx = args.indexOf('--fixture');
   const data = fixtureIdx !== -1 ? JSON.parse(readFileSync(args[fixtureIdx + 1], 'utf8')) : fromProduction();
   const result = analyze(data);
-  if (json) console.log(JSON.stringify(result, null, 2));
-  else printReport(result);
+  if (dashboardMode) {
+    const d = dashboard(data);
+    if (json) console.log(JSON.stringify({ dashboard: d, reconciliation: result }, null, 2));
+    else { printDashboard(d); console.log(''); printReport(result); }
+  } else if (json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    printReport(result);
+  }
   process.exit(result.ok ? 0 : 1);
 }
