@@ -105,6 +105,62 @@ test('responsive: index.html does not overflow at 320px (comparison table)', asy
 });
 
 /* ─────────────────────────────
+   RESPONSIVE — accueils localises a 320 px.
+   Le hero gardait des CTA en white-space:nowrap : leur largeur min-content
+   (jusqu'a 349 px mesuree sur /pl/) elargissait .hero__wrapper au-dela du
+   viewport, puis .hero{overflow:hidden} coupait chaque ligne sans scroll
+   possible. Comme body est en overflow-x:hidden, documentElement.scrollWidth
+   restait a 320 : expectNoHorizontalOverflow seul ne pouvait pas voir le
+   defaut. On mesure donc chaque element du hero, en ignorant uniquement le
+   contenu d'un conteneur qui defile volontairement.
+   ───────────────────────────── */
+
+const localizedHomepages = ['/de/', '/es/', '/fr/', '/it/', '/pl/', '/pt-br/', '/ru/'];
+
+async function clippedElementsIn(page, rootSelector) {
+  return page.evaluate((rootSelector) => {
+    const root = document.querySelector(rootSelector);
+    const viewportWidth = document.documentElement.clientWidth;
+    const clipped = [];
+    for (const el of root.querySelectorAll('*')) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if (rect.right <= viewportWidth + 1 && rect.left >= -1) continue;
+      let ancestor = el.parentElement;
+      let scrollable = false;
+      while (ancestor && ancestor !== document.body) {
+        const overflowX = getComputedStyle(ancestor).overflowX;
+        if (overflowX === 'auto' || overflowX === 'scroll') { scrollable = true; break; }
+        ancestor = ancestor.parentElement;
+      }
+      if (scrollable) continue;
+      const cls = el.getAttribute('class');
+      clipped.push({
+        el: el.tagName.toLowerCase() + (cls ? '.' + cls.trim().split(/\s+/).join('.') : ''),
+        left: Math.round(rect.left),
+        right: Math.round(rect.right)
+      });
+    }
+    return clipped;
+  }, rootSelector);
+}
+
+for (const path of localizedHomepages) {
+  test(`responsive: ${path} hero content fits at 320px`, async ({ page }) => {
+    const errors = collectPageErrors(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok()).toBeTruthy();
+
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.pixel-hero h1')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    expect(await clippedElementsIn(page, '.pixel-hero')).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+/* ─────────────────────────────
    RESPONSIVE — mobile navigation
    ───────────────────────────── */
 
