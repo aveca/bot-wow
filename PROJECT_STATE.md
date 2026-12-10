@@ -1,5 +1,15 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T05:00Z — mission BOTWOW-P0-STRIPE-CONFIGURATION-READINESS-20261210 :**
+- **FICHE DE CONFIGURATION STRIPE** prête à appliquer manuellement : `reports/operations/2026-12-10-stripe-configuration-readiness.md`.
+- **IDENTITÉ MARCHANDE recommandée** : nom « BOT-WOW », icône `docs/mobile/icons/icon-512.png` (logo officiel rendu depuis `icons/icon.svg`), couleur `#c9a227` (or), fond `#0a0c12`, accent `#5fb4d8`. Raison sociale : **non documentée dans le dépôt** (le footer montre « BOT-WOW » et « Casinobabe ») → à saisir par le propriétaire, sans invention.
+- **REDIRECTIONS recommandées** (non appliquées) : succès `https://bot-wow.com/success.html?session_id={CHECKOUT_SESSION_ID}` (placeholder confirmé compatible Payment Links par la doc officielle Stripe), annulation `https://bot-wow.com/cancel.html`, pour les 2 liens. Redirection localisée par visiteur **impossible** avec un Payment Link partagé (à décider : EN, bilingue, ou redirecteur).
+- **PAGES DE RETOUR MESURÉES EN PROD (2026-12-10) :** success 200 « Thank you! Your payment is recorded by Stripe », thanks 200, cancel 200 « Payment cancelled, nothing was charged », FR success/cancel 200 ; `noindex` partout, **aucun paramètre reflété** (charge hostile testée), 0 erreur console, 0 débordement 390 px, boutons Companion/offres présents. Une page de succès n'est jamais une preuve de paiement.
+- **WEBHOOK (code déployé vérifié, non modifié) :** POST non signé → 400 ; clé inconnue → 404 ; clé absente → 400 ; signature HMAC, idempotence `webhook_events`, commande/licence uniques, e-mail Resend consigné, reprise par `/api/resend` sans refacturation.
+- **CHECKLIST APRÈS CONFIGURATION** (10 contrôles non financiers) incluse dans le rapport.
+- **AUCUN CHANGEMENT** de code, prix, offre, Payment Link, checkout, webhook ou secret. Aucune transaction.
+
+
 **Ajout 2026-12-10T04:10Z — mission BOTWOW-P1-STRIPE-TRUST-REDIRECT-20261210 :**
 - **ÉTAT INITIAL VÉRIFIÉ :** main `43eb4d4e` ; site stamp `d8f24187` ; telemetry `a28ef30b` ; aucune nouvelle PR de paiement (les PR ouvertes sur ces fichiers sont anciennes : #316, #295, #292, #314, #243, #67, #65, #53, #30…).
 - **CODE DES URL DE PAIEMENT :** `assets/payment-links.js` (2 liens officiels + repli `/api/config`), `assets/analytics.js` (`client_reference_id` au clic), `worker/index.js` (`success_url = https://bot-wow.com/success.html?session_id={CHECKOUT_SESSION_ID}`, `cancel_url`, `customer_email` pour `/api/checkout` uniquement ; `payments/stripe-adapter.mjs` est un brouillon de la PR #167). Les redirections des **Payment Links** ne sont PAS dans le dépôt : elles se règlent dans le dashboard Stripe.
