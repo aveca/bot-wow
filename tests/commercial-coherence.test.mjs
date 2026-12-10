@@ -82,6 +82,16 @@ check('contact : botwow@outlook.com uniquement', badMails.length === 0, badMails
     '(bloc de limite introuvable ou sans offre)');
 }
 
+/* Le bloc « après paiement » doit exister dans les 8 langues avec le contact
+   exact : une traduction manquante serait un échec. */
+for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html']) {
+  const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const block = (html.match(/<div class="honest-note" id="after-pay">[\s\S]*?<\/div>/) || [''])[0];
+  check(file + ' : bloc après-paiement présent avec le contact exact',
+    block.length > 0 && block.includes('botwow@outlook.com') && /<ol>/.test(block),
+    '(bloc absent ou incomplet)');
+}
+
 console.log('');
 console.log(failures === 0 ? 'COHERENCE COMMERCIALE : OK' : 'COHERENCE COMMERCIALE : ' + failures + ' ECHEC(S)');
 process.exit(failures === 0 ? 0 : 1);
