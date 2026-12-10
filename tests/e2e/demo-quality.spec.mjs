@@ -82,7 +82,7 @@ async function expectNoHorizontalOverflow(page) {
 
 async function verifyBetaReservation(page, testInfo, lang) {
   const navStatus = page.locator('a[data-cta-id="nav-status"]');
-  const heroStatus = page.locator('a[data-cta-id="buy-status-primary"]');
+  const heroStatus = page.locator('a[data-cta-id="planner-buy"]');
   await expect(navStatus).toBeAttached();
   const viewportWidth = page.viewportSize()?.width ?? 1280;
   if (viewportWidth <= 520) await expect(navStatus).toBeHidden();
@@ -92,11 +92,11 @@ async function verifyBetaReservation(page, testInfo, lang) {
 
   if (lang === 'fr') {
     await expect(navStatus).toContainText('Voir les offres');
-    await expect(heroStatus).toContainText('Voir les offres');
+    await expect(heroStatus).toContainText('Payer 9,00 €');
     await expect(page.locator('.mbar')).toHaveAttribute('aria-label', 'Statut de disponibilité');
   } else {
     await expect(navStatus).toContainText('See the offers');
-    await expect(heroStatus).toContainText('See the offers');
+    await expect(heroStatus).toContainText('Pay 9,00 €');
     await expect(page.locator('.mbar')).toHaveAttribute('aria-label', 'Purchase status');
   }
 
@@ -137,8 +137,8 @@ test('homepage EN/FR: reservation CTAs never start internal checkout', async ({ 
   });
 
   for (const route of [
-    { path: '/', label: 'See the offers', bar: 'Purchase status' },
-    { path: '/fr/', label: 'Voir les offres', bar: 'Statut de l’achat' },
+    { path: '/', label: 'See Planner & Studio', bar: 'Purchase status' },
+    { path: '/fr/', label: 'Voir Planner & Studio', bar: 'Statut de l’achat' },
   ]) {
     const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok()).toBeTruthy();

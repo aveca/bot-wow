@@ -21,9 +21,9 @@
 <meta name="description" content="Enter your own spots and prices. The page orders the route and computes a margin. It does not read the game or click.">
 <link rel="canonical" href="https://bot-wow.com/companion.html">
 <meta name="robots" content="index,follow">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<link rel="icon" href="./assets/favicon.svg?v=9be6f97b" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=9be6f97b">
+<link rel="stylesheet" href="./assets/style.css?v=9be6f97b">
 </head>
 <body>
 <a class="skip-link" href="#tool">Skip to the tool</a>
@@ -150,7 +150,19 @@ function renderSaved() {
 }
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.spots.length >= cap()) { $("spot-msg").textContent = `Cap reached (${cap()}).`; return; }
+  if (state.spots.length >= cap()) {
+    const msg = $("spot-msg");
+    msg.textContent = `Cap reached (${cap()}).` + (state.tier === "free"
+      ? " Planner: 12 spots and export (9,00 €). Studio: 40 spots, named lists and journal (29,00 €)."
+      : state.tier === "planner" ? " Studio: 40 spots, named lists and journal (29,00 €)." : "");
+    if (state.tier !== "studio") {
+      const a = document.createElement("a");
+      a.href = "./buy.html";
+      a.textContent = " See the offers";
+      msg.appendChild(a);
+    }
+    return;
+  }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
   $("spot-msg").textContent = "";
   render();

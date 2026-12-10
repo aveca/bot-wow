@@ -54,7 +54,7 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
 {
   const t = read('index.html');
   check('accueil : CTA hero vers la demonstration', /href="\.\/demo\.html"[^>]*data-cta-id="hero-demo"/.test(t));
-  check('accueil : CTA hero vers le statut de disponibilité', /href="#buy"[^>]*data-cta-id="hero-status"/.test(t));
+  check('accueil : CTA hero vers le statut de disponibilité', /href="(?:\.\/|\.\.\/)?buy\.html#buy"[^>]*data-cta-id="hero-status"/.test(t));
   check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo\.html"/.test(t));
   check('accueil : CTA apres la telemetry', /data-cta-id="telemetry-demo"/.test(t));
   check('accueil : CTA apres les etapes', /data-cta-id="steps-demo"/.test(t));
@@ -310,7 +310,7 @@ for (const file of ['index.html', 'fr/index.html']) {
 
   // Section B2B présente sur l'accueil (guides / agences).
   check('accueil : section B2B presente', /id="b2b"/.test(idx));
-  check('accueil : lien mailto B2B present', /mailto:b2b@bot-wow\.com/.test(idx));
+  check('accueil : lien mailto B2B present', /mailto:botwow@outlook\.com/.test(idx));
 
   // Textes CTA clairs sur l'accueil (hors attributs testes ailleurs).
   check('accueil : CTA hero texte clair', /See Planner &amp; Studio/.test(idx));

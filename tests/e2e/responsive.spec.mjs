@@ -100,7 +100,12 @@ test('responsive: mobile nav hides nav-links and shows lang switcher', async ({ 
   const navLinks = page.locator('.nav-links');
   await expect(navLinks).toBeHidden();
 
-  // Le switcher de langue reste accessible
+  // Le switcher de langue reste accessible : selecteur compact, liens reels
+  // conserves dans le DOM et affiches a l'ouverture.
+  const summary = page.locator('.lang-menu summary');
+  await expect(summary).toBeVisible();
+  await expect(page.locator('.langs')).toBeHidden();
+  await summary.click();
   await expect(page.locator('.langs')).toBeVisible();
 
   await captureScreenshot(page, testInfo, 'responsive-mobile-nav');

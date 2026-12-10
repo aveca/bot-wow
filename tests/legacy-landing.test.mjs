@@ -99,11 +99,11 @@ for (const path of LEGACY_PATHS) {
 check('thanks.html ne prétend pas que la clé a déjà été envoyée',
   !/clé envoyée par e-?mail|key sent by email/i.test(thanks));
 check('thanks.html affiche un état de vérification explicite',
-  /Payment status — verification pending/.test(thanks) &&
-  /Paiement en cours de vérification/.test(thanks));
+  /Thank you! Your payment is recorded by Stripe/.test(thanks) &&
+  /Merci ! Votre paiement est enregistré par Stripe/.test(thanks));
 check('thanks.html ne confirme ni paiement ni accès depuis l’URL',
-  /does not confirm payment or create access/i.test(thanks) &&
-  /ne confirme pas le paiement et ne crée pas d’accès/i.test(thanks));
+  /does not confirm the payment by itself/i.test(thanks) &&
+  /ne confirme pas le paiement à elle seule/i.test(thanks));
 check('thanks.html garde un canal support accessible',
   /mailto:botwow@outlook.com/.test(thanks));
 

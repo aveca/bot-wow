@@ -1,5 +1,25 @@
 # BOT-WOW — état partagé
 
+## DÉCISIONS ATTENDUES DE YACOV (mission kit-agent 2026-12-09)
+
+Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'agent.
+
+1. **B1 — Délai d'envoi de la clé** (le plus urgent : les pages de retour affichent `[DÉLAI À DÉCIDER]`). Deux options : revue manuelle + délai annoncé (ex. « sous 12 h ») OU envoi automatique. Constat : le Worker traite déjà `checkout.session.completed` pour les Payment Links et sait envoyer la clé par Resend ; il est fail-closed sans `RESEND_API_KEY`. Recommandation de l'agent : envoi AUTOMATIQUE si `RESEND_API_KEY` est configurée et la livraison testée ; risque : envoi immédiat d'une clé erronée sans contrôle humain.
+2. **B2 — Redirection après paiement des 2 Payment Links** : à régler dans le dashboard Stripe vers `https://bot-wow.com/success.html` (EN). Une version FR est-elle souhaitée ? Constat Stripe non lisible dans cette session (MCP Stripe absent) : NON VÉRIFIÉ.
+3. **B3 — Déploiement du Worker corrigé** (PR C8 : suppression du produit fantôme 20 €, contact unique `botwow@outlook.com`). Autorisation explicite requise ; rien n'a été déployé.
+4. **B4 — Branche `align/offer-planner-9-studio-29-20261207`** : poussée ou non ? Merger touche l'offre = décision propriétaire.
+5. **B5 — Anomalies Stripe** (lien inactif, montant différent, ventes absentes) : à vérifier dans Stripe ; NON VÉRIFIÉ ici faute de MCP Stripe.
+
+- **2026-12-09 — mission kit-agent (achat mobile, en-tête, pages de retour) :** branche `kit/ux-purchase-20261209`, PR https://github.com/aveca/bot-wow/pull/322 (base `main` `773d3943`, tête finale `25268b7f`, CI VERTE sur ce SHA : validate pass, ui-quality pass, package-candidate pass, GitGuardian pass).
+- **2026-12-09 — mission BOTWOW-P0-PAYWALL-USER-JOURNEY (audit paywall + parcours) :** rapport `reports/operations/2026-12-09-paywall-user-journey-audit.md` (13 sections). Mesures : 8 langues × parcours achat = 2 taps, boutons Stripe à 933 px (Planner) / 1570 px (Studio) sur la branche #322, 0 débordement sur 6 résolutions ; pages Stripe réelles = Planner 9,00 € et Studio 29,00 € en Live mode ; prod = ancien parcours (1903/2084 px, Studio avant Planner, success sans action). Aucune modale de paywall ni `PremiumModal.jsx` dans le dépôt : le paywall est le plafond du Compagnon (4 spots gratuits), dont le message sans offre a été corrigé (#322 `0068ef91`). NON VÉRIFIÉ : redirection post-paiement, webhook/licence/livraison réels (aucune vente prouvée), volumes du funnel (D1/GA4 inaccessibles), parcours titulaire sans licence réelle. Aucun prix, Payment Link, webhook, secret ni déploiement modifié.
+
+  - **FAIT :** buy.html + 7 langues restructurés (H1 + 1 phrase, section #buy remontée, Planner avant Studio empilés en mobile, bouton de paiement avant la liste, EULA sous les cartes) ; accueil 8 langues (bénéfice en 1re ligne, « pas un bot » en sous-titre, EULA en FAQ + footer, CTA « Voir Planner & Studio ») ; en-tête mobile 129 → **57 px** (topbar masquée, langue en sélecteur compact, bannière de langue non sticky) ; cibles tactiles (inputs 44 px/16 px, footer, summary) ; pages de retour success/thanks/cancel réécrites avec étapes et boutons ; contact unique `b2b@bot-wow.com` → `botwow@outlook.com` (6 pages) ; test `tests/commercial-coherence.test.mjs` (prix 9/29, 2 liens Stripe, contact unique) câblé dans `npm test`.
+  - **PREUVES :** premier bouton Stripe mobile **963-1171 px** sur les 8 langues (avant 1878-2639 px ; objectif < 1260) ; `npm test` exit 0 ; `npm run validate` exit 0 ; Playwright tap-targets + responsive **579 passed** ; audit avant/après dans `artifacts/ui/{before,after}` (local, non publié).
+  - **CONVERGENCE PR :** #312 fermée comme doublon de #315 (commentaire de renvoi). #313 (CONFLICTING) et #314 (mergeable mais 127 fichiers, risque de régression) laissées ouvertes pour revue propriétaire.
+  - **WORKER :** correction préparée dans la PR **#323** (brouillon, NON mergée, NON déployée, gate B3) : `/api/config` et modèles d'e-mails servent `botwow@outlook.com` indépendamment de l'env ; aucun prix, Payment Link, secret, binding ni déploiement.
+  - **NON VÉRIFIÉ :** Stripe MCP absent dans la session (montants, redirection post-paiement, ventes) ; LIVE non revérifié avant déploiement de #322.
+  - **PROCHAINE ACTION :** revue et merge de #322 par le propriétaire, puis vérification LIVE après déploiement Pages.
+
 ## État vivant (2026-12-07)
 
 - **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).
