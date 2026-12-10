@@ -21,9 +21,9 @@
 <meta name="description" content="Enter your own spots and prices. The page orders the route and computes a margin. It does not read the game or click.">
 <link rel="canonical" href="https://bot-wow.com/companion.html">
 <meta name="robots" content="index,follow">
-<link rel="icon" href="./assets/favicon.svg?v=9be6f97b" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=9be6f97b">
-<link rel="stylesheet" href="./assets/style.css?v=9be6f97b">
+<link rel="icon" href="./assets/favicon.svg?v=6c361f65" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=6c361f65">
+<link rel="stylesheet" href="./assets/style.css?v=6c361f65">
 </head>
 <body>
 <a class="skip-link" href="#tool">Skip to the tool</a>
@@ -81,9 +81,11 @@
   </form>
   <ul id="journal"></ul>
 </div></main>
+<script type="module" src="./assets/analytics.js?v=6c361f65"></script>
 <script type="module">
 const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
+let paywallShown = false;
 const $ = (id) => document.getElementById(id);
 function cap() { return state.tier === "studio" ? STUDIO : state.tier === "planner" ? PLANNER : FREE; }
 function readStored(key, fallback) {
@@ -166,8 +168,10 @@ $("spot-form").addEventListener("submit", (ev) => {
       const a = document.createElement("a");
       a.href = "./buy.html";
       a.textContent = " See the offers";
+      a.addEventListener("click", () => { if (window.botwowTrack) window.botwowTrack("paywall_cta_click", { step: state.tier }); });
       msg.appendChild(a);
     }
+    if (!paywallShown && window.botwowTrack) { paywallShown = true; window.botwowTrack("paywall_open", { step: state.tier }); }
     return;
   }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
@@ -216,7 +220,7 @@ async function verifyKey(key) {
     const res = await fetch("https://api.bot-wow.com/api/access", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key })
+      body: JSON.stringify({ key, journey_id: (() => { try { return sessionStorage.getItem("botwow_journey_id") || null; } catch (e) { return null; } })() })
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body.tier) {
