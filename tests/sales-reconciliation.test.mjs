@@ -6,7 +6,7 @@
  * les etats D1 (commande payee, licence, livraison, funnel). Verifie aussi que
  * les references sont masquees (jamais de cle ni d'e-mail complets).
  */
-import { analyze, mask } from '../scripts/ops/sales-reconciliation.mjs';
+import { analyze, dashboard, mask } from '../scripts/ops/sales-reconciliation.mjs';
 
 let failures = 0;
 function check(name, ok, detail = '') {
@@ -15,10 +15,11 @@ function check(name, ok, detail = '') {
 }
 
 const healthy = {
-  orders: [{ id: 'ord_1', provider: 'stripe', provider_id: 'cs_1', status: 'paid' }],
+  orders: [{ id: 'ord_1', provider: 'stripe', provider_id: 'cs_1', status: 'paid', amount: 900, currency: 'eur', metadata: '{"price_key":"planner"}' }],
   licenses: [{ id: 1, order_id: 'ord_1', key: 'BOTW-AAAA-BBBB-CCCC-DDDD', status: 'planner' }],
   deliveries: [{ status: 'sent', email: 'buyer@example.invalid', body: 'companion:BOTW-AAAA-BBBB-CCCC-DDDD hello' }],
   funnel: [{ event: 'payment_confirmed', n: 1 }, { event: 'license_created', n: 1 }, { event: 'delivery_sent', n: 1 }],
+  activations: [{ k: 'attributed', n: 1 }, { k: 'unattributed', n: 1 }],
 };
 
 console.log('=== RECONCILIATION DES VENTES (fixtures) ===');
@@ -58,6 +59,28 @@ console.log('=== RECONCILIATION DES VENTES (fixtures) ===');
   check('cle masquee (pas de valeur complete)', hidden !== key && hidden.startsWith('BOTW-A') && hidden.endsWith('DDDD'), hidden);
   const mail = mask('buyer@example.invalid');
   check('e-mail masque', !mail.includes('buyer') && mail.includes('***@'), mail);
+}
+
+/* Tableau de bord : le CA ne compte QUE les commandes payees. */
+{
+  const d = dashboard(healthy);
+  check('dashboard : 1 vente, 9 EUR encaisses', d.sales === 1 && d.revenueEur === 9, JSON.stringify(d));
+  check('dashboard : Planner identifie', d.planner === 1 && d.studio === 0);
+  check('dashboard : taux de livraison 100 %', d.recentDeliveryRate === 100, String(d.recentDeliveryRate));
+  check('dashboard : activations attribuees separees des non attribuees',
+    d.activationAttributed === 1 && d.activationUnattributed === 1);
+  const paidStep = d.funnel.find((f) => f.event === 'license_created');
+  check('dashboard : conversion par etape calculee', paidStep && paidStep.rate === 100, JSON.stringify(paidStep));
+}
+{
+  const d = dashboard({
+    ...healthy,
+    orders: [
+      ...healthy.orders,
+      { id: 'ord_2', provider: 'stripe', provider_id: 'cs_2', status: 'pending_payment', amount: 2900, currency: 'eur', metadata: '{"price_key":"studio"}' },
+    ],
+  });
+  check('dashboard : une session non payee n\'est pas du CA', d.sales === 1 && d.revenueEur === 9, JSON.stringify({ sales: d.sales, revenue: d.revenueEur }));
 }
 
 console.log('');
