@@ -1,5 +1,14 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T22:20Z — mission BOTWOW-GUIDES-ENRICH (sprint BOT-WOW, tâche 11) :**
+- **TRAVAIL** : enrichissement des 2 guides existants (`guides/wow-fishing-route-planner/index.html`, `guides/fish-without-a-bot/index.html`). PR #353 (branche `feat/guides-enrich-20261210`, commit contenu `5f117afe`), non fusionnée.
+- **CONTENU AJOUTÉ (information seulement, aucune promesse de gain)** : tournée chiffrée à 3 spots A(0,0) B(4,1) C(2,5) avec distances euclidiennes calculées à la main (√17 ≈ 4.123, √20 ≈ 4.472, √29 ≈ 5.385) et comparaison honnête de deux ordres d'entrée (8.595 vs 9.508, règle du plus proche voisin vérifiée dans `companion.html` `order()`, limites explicites) ; exemples de marge (0.90−0.60)×40 = 12.00 et (0.95−0.60)×40 = 14.00, cas pêche personnelle 36.00/38.00 ; checklist de session avant/pendant/après ; frais d'hôtel des ventes et stock invendu explicitement exclus de la formule.
+- **COHÉRENCE PRODUIT** : paliers repris exactement de `companion.html` (gratuit 4 spots ; Planner 12 spots + export ; Studio 40 spots + listes nommées + journal) avec lien vers `buy.html#buy` ; « stored in the companion » corrigé en « kept in your own notes or on paper » car le journal du Companion desktop est réservé à Studio.
+- **MAILLAGE** : liens croisés entre les 2 guides, pied de page du guide planner complété (guide voisin + hub `/guides/`), liens `/demo` conservés. Titles/descriptions inchangés (59/156 et 55/150 caractères).
+- **VÉRIFIÉ** : `npm test` exit 0 (3859 lignes ok, 0 not ok) ; `npm run validate` PASS ; `build-site _site` exit 0 (stamp `11ef2478`) ; seo-meta-length OK ; link-check OK (104 pages, ancres `#checklist`/`#buy` valides) ; 390x844 Chromium réel sur `_site` : 0 débordement, 1 H1 par guide.
+- **Aucun prix, Payment Link, checkout, webhook, secret, binding, Worker, D1, R2 ou transaction modifié. Aucun fichier `buy*.html` touché.**
+- **NON VÉRIFIÉ** : rendu en production (PR non fusionnée, aucun déploiement) ; iOS/Android réels.
+
 **Ajout 2026-12-10T21:35Z — mission BOTWOW-QA-REGRESSION (sprint BOT-WOW, tâche 7) :**
 - **PÉRIMÈTRE** : QA indépendante des 6 PR fusionnées dans `main` (#344, #345, #346, #347, #348, #349), branche `feat/qa-regression-20261210` depuis `origin/main` `0f1e18fe`. Diffs lus par merge (`git diff <merge>^1 <merge>`) ; pour les gros diffs HTML de #345/#349, comparaison normalisée des stamps `?v=` : **0 changement HTML hors stamp**.
 - **SUITES NODE** : `npm test` exit 0 (chaîne `&&` jusqu'au dernier test, `PARCOURS DEMO -> OFFRE : OK`) ; `npm run validate` PASS ; `build-site _site` OK (stamp `ce9c6816`).
