@@ -157,6 +157,10 @@ section.pad{padding:78px 0}
 
 /* ── table comparative concurrents ── */
 .cmptable{max-width:920px;margin:auto;overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+/* A 320 px, la table comparative dépasse la largeur disponible : le conteneur
+   défile horizontalement au lieu de faire déborder le document (contenu coupé
+   par body{overflow-x:hidden}). Au-delà, aucun défilement n'apparaît. */
+.cmptable-wrap{max-width:100%;overflow-x:auto}
 table.vs{width:100%;border-collapse:collapse;min-width:640px;font-size:14px}
 table.vs th,table.vs td{padding:15px 16px;text-align:center;border-bottom:1px solid var(--line)}
 table.vs th{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
