@@ -1,5 +1,14 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-10T06:10Z — mission BOTWOW-P1-FIRST-CUSTOMERS-GROWTH-20261210 :**
+- **SEO COMMERCIAL LIVRÉ (PR #336, fusion `93afb9a0`) :** title accueil EN 84 → 58 ; descriptions produit EN/FR 195/212 → 130/140 ; buy DE/IT/PL/PT-BR/RU 311/286/275/266/260 → ≤ 160 (troncature du texte d'origine, aucune nouvelle traduction) ; compare FR 181 → 145. Nouveau garde-fou `tests/seo-meta-length.test.mjs` câblé dans `npm test`.
+- **LIVE VÉRIFIÉ :** le title de `https://bot-wow.com/` est le nouveau (58 car.) après déploiement Cloudflare Pages.
+- **ACQUISITION MESURÉE (D1 30 j, QA exclue) :** `/` 1261 vues, `/demo` 923, `/buy` 148, `/compare` 72 ; CTA `planner-buy` 26, `hero-status` 9, `mbar-status` 7, `nav-demo` 7 ; `checkout_requested` 15 événements / 11 sessions ; 7 sessions `/demo` → `/buy` ; 0 paiement confirmé.
+- **PLAN D'ACQUISITION + contenus préparés** (non publiés) : voir le rapport de la mission dans la conversation ; publication externe = autorisation propriétaire requise.
+- **BACKLOG SEO documenté :** titres des accueils DE/IT/PL/PT-BR/RU (72-77 car.) et descriptions produit localisées (189-198) hors périmètre du test.
+- **Aucun prix, offre, Payment Link, checkout, webhook ou secret modifié.**
+
+
 **Ajout 2026-12-10T05:00Z — mission BOTWOW-P0-STRIPE-CONFIGURATION-READINESS-20261210 :**
 - **FICHE DE CONFIGURATION STRIPE** prête à appliquer manuellement : `reports/operations/2026-12-10-stripe-configuration-readiness.md`.
 - **IDENTITÉ MARCHANDE recommandée** : nom « BOT-WOW », icône `docs/mobile/icons/icon-512.png` (logo officiel rendu depuis `icons/icon.svg`), couleur `#c9a227` (or), fond `#0a0c12`, accent `#5fb4d8`. Raison sociale : **non documentée dans le dépôt** (le footer montre « BOT-WOW » et « Casinobabe ») → à saisir par le propriétaire, sans invention.
