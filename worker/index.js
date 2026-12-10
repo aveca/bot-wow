@@ -756,7 +756,15 @@ async function fulfillOrder(env2, payment, email, lang, eventId, journeyId, paym
     }
   }
   if (!legacyZip) {
-    await sendCompanionEmail2(env2, email, license.key, tier || "withheld", lang, journeyId, isTestPayment);
+    const delivery = await sendCompanionEmail2(env2, email, license.key, tier || "withheld", lang, journeyId, isTestPayment);
+    await notifyAdminOfSale(env2, {
+      tier: tier || "withheld",
+      amount: payment.amount,
+      orderRef: payment.id,
+      licenseKey: license.key,
+      delivered: !!(delivery && delivery.sent),
+      isTestPayment,
+    });
     console.log(`Order recorded: ${payment.id}`);
     return;
   }
@@ -1506,6 +1514,36 @@ async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTe
   return status;
 }
 __name(sendCompanionEmail2, "sendCompanionEmail2");
+/* Notification administrative discrete d'une vente reelle : jamais bloquante
+   (une panne d'e-mail admin ne doit pas affecter la livraison client), aucune
+   cle complete, aucune donnee bancaire, aucun e-mail client. */
+async function notifyAdminOfSale(env2, info) {
+  if (!env2.ADMIN_EMAIL || info.isTestPayment) return;
+  try {
+    const mask = (v) => {
+      const s = String(v || "");
+      return s.length > 10 ? s.slice(0, 6) + "..." + s.slice(-4) : "***";
+    };
+    const amount = info.amount && info.amount.value
+      ? info.amount.value + " " + String(info.amount.currency || "").toUpperCase()
+      : "?";
+    const lines = [
+      "Real sale recorded by the Stripe webhook.",
+      "Offer: " + info.tier,
+      "Amount: " + amount,
+      "Date: " + new Date().toISOString(),
+      "Order reference: " + mask(info.orderRef),
+      "License created: yes (key " + mask(info.licenseKey) + ")",
+      "Delivery email: " + (info.delivered ? "sent" : "FAILED - retry with /api/resend"),
+      "Premium access: pending customer activation (license_activated event)",
+    ].join("\n");
+    const status = await sendEmail2(env2, env2.ADMIN_EMAIL, "BOT-WOW sale: " + info.tier + " " + amount, lines, "<p>" + lines.replace(/\n/g, "<br>") + "</p>");
+    if (!status.sent) console.error("[ADMIN] notification de vente non envoyee");
+  } catch (e) {
+    console.error("[ADMIN] notification de vente impossible", e && e.message);
+  }
+}
+__name(notifyAdminOfSale, "notifyAdminOfSale");
 async function handleStripeRevocation(event, env2) {
   if (!event.id) return new Response("Bad Request", { status: 400 });
   const now = Date.now();
