@@ -86,6 +86,24 @@ for (const vp of viewports) {
   });
 }
 
+/* 320 px n'est pas dans la matrice ci-dessus : la table comparative de
+   l'accueil y depassait le document (right=341 mesure, contenu coupe par
+   body{overflow-x:hidden}). Le conteneur .cmptable-wrap defile desormais
+   horizontalement au lieu d'elargir la page. */
+test('responsive: index.html does not overflow at 320px (comparison table)', async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 320, height: 568 });
+  const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
+  expect(response && response.ok()).toBeTruthy();
+
+  // La webfont Sora est plus large que la police de secours : mesurer une
+  // fois les polices chargees, sinon le defaut peut passer inapercu.
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('.cmptable')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
 /* ─────────────────────────────
    RESPONSIVE — mobile navigation
    ───────────────────────────── */
