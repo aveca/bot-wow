@@ -92,6 +92,12 @@ function readStored(key, fallback) {
   if (!raw) return fallback;
   try { return JSON.parse(raw); } catch (e) { return fallback; }
 }
+function writeStored(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function clearStored(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
 function esc(v) { return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function hypot(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function order(spots) {
@@ -134,6 +140,7 @@ function renderSaved() {
       const saved = readStored("botwow_lists", {})[name] || [];
       if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
       state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
+      writeStored("botwow_spots", state.spots);
       $("spot-msg").textContent = `Loaded "${name}".`;
       render();
     });
@@ -164,6 +171,7 @@ $("spot-form").addEventListener("submit", (ev) => {
     return;
   }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
+  writeStored("botwow_spots", state.spots);
   $("spot-msg").textContent = "";
   render();
 });
@@ -199,26 +207,55 @@ $("journal-form").addEventListener("submit", (ev) => {
   localStorage.setItem("botwow_journal", JSON.stringify(rows));
   renderSaved();
 });
-$("key-form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
+/* Le palier n'est jamais cru sur parole : la cle stockee est revalidee par
+   /api/access a chaque chargement. Si le serveur ne repond pas, acces gratuit. */
+let pendingSpots = null;
+async function verifyKey(key) {
   $("key-msg").textContent = "Checking…";
   try {
     const res = await fetch("https://api.bot-wow.com/api/access", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: $("access-key").value.trim() })
+      body: JSON.stringify({ key })
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok || !body.tier) { state.tier = "free"; $("key-msg").textContent = "Key not accepted. No access was granted."; }
-    else { state.tier = body.tier; $("key-msg").textContent = "Server confirmed " + body.tier + "."; }
+    if (!res.ok || !body.tier) {
+      state.tier = "free";
+      $("key-msg").textContent = "Key not accepted. No access was granted.";
+      clearStored("botwow_access_key");
+    } else {
+      state.tier = body.tier;
+      $("key-msg").textContent = "Server confirmed " + body.tier + ".";
+      writeStored("botwow_access_key", key);
+    }
   } catch (e) {
     $("key-msg").textContent = "The access server did not answer. No access was granted.";
   }
+  if (pendingSpots) { state.spots = pendingSpots.slice(0, cap()); pendingSpots = null; }
+  else state.spots = state.spots.slice(0, cap());
   render();
   renderSaved();
+}
+$("key-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  verifyKey($("access-key").value.trim());
 });
+/* Rechargement / fermeture / navigation : les spots et la cle sont relus. */
+const storedSpots = readStored("botwow_spots", []);
+pendingSpots = Array.isArray(storedSpots)
+  ? storedSpots.filter((s) => s && Number.isFinite(Number(s.x)) && Number.isFinite(Number(s.y)))
+      .map((s) => ({ name: String(s.name || "Spot").slice(0, 40), x: Number(s.x), y: Number(s.y) }))
+  : [];
+state.spots = pendingSpots.slice(0, FREE);
 render();
 renderSaved();
+const storedKey = readStored("botwow_access_key", "");
+if (typeof storedKey === "string" && storedKey) {
+  $("access-key").value = storedKey;
+  verifyKey(storedKey);
+} else {
+  pendingSpots = null;
+}
 </script>
 </body>
 </html>
