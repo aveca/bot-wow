@@ -9,9 +9,10 @@
  * jusqu'a 311.
  *
  * SEUILS : title <= 65 caracteres ; description entre 70 et 160.
- * PERIMETRE : les 8 pages d'achat (toutes langues) + les pages EN/FR
- * index, produit, comparaison, demo. Les autres pages localisees restent
- * en backlog (documente), pas masquees.
+ * PERIMETRE : les 8 pages d'achat (toutes langues) + les 8 accueils et
+ * les 8 pages produit (en, fr, de, es, it, pl, pt-br, ru) + les pages EN/FR
+ * comparaison, demo et guides. Les autres pages localisees restent en
+ * backlog (documente), pas masquees.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,7 +20,10 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BUY = ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html'];
-const KEY = ['index.html', 'fr/index.html', 'product.html', 'fr/product.html', 'compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
+const LANGS = ['', 'fr/', 'de/', 'es/', 'it/', 'pl/', 'pt-br/', 'ru/'];
+/* Accueil + page produit dans chacune des 8 langues publiees. */
+const LOCALES = LANGS.flatMap((lang) => [`${lang}index.html`, `${lang}product.html`]);
+const KEY = ['compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
   'guides/wow-fishing-route-planner/index.html', 'guides/fish-without-a-bot/index.html'];
 const MAX_TITLE = 65;
 const MAX_DESC = 160;
@@ -32,7 +36,7 @@ function check(name, ok, detail = '') {
 }
 
 console.log('=== SEO : longueur des balises des pages commerciales ===');
-for (const file of [...BUY, ...KEY]) {
+for (const file of [...BUY, ...LOCALES, ...KEY]) {
   const html = readFileSync(join(ROOT, file), 'utf8');
   const title = (html.match(/<title>(.*?)<\/title>/s) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="(.*?)">/s) || [])[1] || '';
