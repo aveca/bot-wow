@@ -67,7 +67,24 @@ check('le journal n\'est plus injecte en innerHTML',
 
 // 6. Rafraichissement apres confirmation de cle
 check('la confirmation de cle rafraichit les listes',
-  /render\(\);\s*\n\s*renderSaved\(\);\s*\n\}\);/.test(html));
+  /function verifyKey[\s\S]*?render\(\);\s*\n\s*renderSaved\(\);\s*\n\}/.test(html));
+
+// 7. Persistance des spots et de la cle (mission 2026-12-09)
+check('les spots sont enregistres a chaque ajout et chargement',
+  (html.match(/writeStored\("botwow_spots", state\.spots\)/g) || []).length >= 2);
+check('les spots sont relus au demarrage et assainis',
+  /readStored\("botwow_spots", \[\]\)/.test(html) &&
+  /Number\.isFinite\(Number\(s\.x\)\)/.test(html));
+check('la cle est enregistree apres confirmation serveur',
+  /writeStored\("botwow_access_key", key\)/.test(html));
+check('la cle est relue au demarrage et revalidee',
+  /readStored\("botwow_access_key", ""\)/.test(html) && /verifyKey\(storedKey\)/.test(html));
+check('une cle refusee est effacee du stockage',
+  /clearStored\("botwow_access_key"\)/.test(html));
+check('le palier vient UNIQUEMENT de la reponse serveur (pas du stockage)',
+  /state\.tier = body\.tier/.test(html) && !/state\.tier\s*=\s*(readStored|stored|localStorage)/.test(html));
+check('les spots restaures sont plafonnes par le palier confirme',
+  /pendingSpots\.slice\(0, cap\(\)\)/.test(html));
 
 console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
