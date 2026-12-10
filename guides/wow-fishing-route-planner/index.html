@@ -69,6 +69,13 @@
     summary { cursor:pointer; font-weight:750; min-height:44px; padding:9px 0; }
     details p { margin-bottom:0; color:var(--muted); }
     .muted { color:var(--muted); }
+    /* Lien seul dans son paragraphe : meme regle que le guide voisin
+       (main p > a:only-child) et que components.css. Une marge VERTICALE
+       elargit la zone cliquable sans changer la hauteur de ligne ; sans
+       elle, le lien mesure 19px et tests/e2e/tap-targets.spec.mjs le refuse
+       (24px desktop, 44px mobile). Les noeuds texte ne comptent pas pour
+       :only-child : le lien reste seul ELEMENT enfant de son paragraphe. */
+    main p > a:only-child:not(.button) { padding:14px 6px; }
     footer { padding:24px 0 36px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
     /* Liens inline du pied de page : 17px mesures le 2026-12-02. min-height +
        inline-flex (comme les autres pieds de page) plutot qu'une marge
@@ -157,6 +164,7 @@
         <p>Example: buy price 0.60, sell price 0.90, quantity 40. Margin = (0.90 − 0.60) × 40 = 0.30 × 40 = <strong>12.00</strong>. If you caught the fish yourself, enter 0 as the buy price: 0.90 × 40 = 36.00.</p>
         <p>The formula does not subtract auction fees, taxes or unsold stock. If you want those in the estimate, subtract them from the sell price before you type it, or keep them in your notes.</p>
         <p>It does not read live Auction House prices, supply, demand, catch rates or sale history. Check the market yourself and update the numbers when they change.</p>
+        <p><a href="../fish-without-a-bot/">How to log a session and compare margins</a></p>
       </section>
 
       <section>
@@ -174,7 +182,8 @@
       <section>
         <h2>Try the planner</h2>
         <p>Inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
-        <p>The companion is free for up to 4 spots. <a href="../../buy.html#buy">Planner and Studio</a> go further: Planner holds 12 spots and exports the route, Studio holds 40 spots with named lists and a catch journal. If you want a repeatable session rather than a route, the <a href="../fish-without-a-bot/">manual fishing routine guide</a> covers what to log and how to compare sessions.</p>
+        <p>The companion is free for up to 4 spots. Planner holds 12 spots and exports the route; Studio holds 40 spots with named lists and a catch journal.</p>
+        <p><a href="../../buy.html#buy">Compare Planner and Studio</a></p>
         <div class="cta">
           <a class="button" href="../../demo.html">Try the simulated demo</a>
           <a class="button secondary" href="../../companion.html">Open the browser companion</a>
