@@ -57,9 +57,9 @@ check('readStored protege JSON.parse (stockage corrompu)',
   /function readStored[\s\S]{0,400}catch \(e\) \{ return fallback; \}/.test(html));
 
 // 5. Plus d'injection HTML depuis les saisies utilisateur
-const routeLine = html.split('\n').find((l) => l.includes('$("route").innerHTML')) || '';
-check('la route echappe le nom du spot', /esc\(s\.name\)/.test(routeLine));
-check('la route n\'injecte plus le nom brut', routeLine !== '' && !/\$\{s\.name\}/.test(routeLine));
+check('la route n\'est plus injectee en innerHTML', !html.includes('$("route").innerHTML'));
+check('la route construit le nom en textNode (jamais interprete)',
+  /createTextNode\(`\$\{n \+ 1\}\. \$\{s\.name\}/.test(html));
 check('les listes ne sont plus injectees en innerHTML',
   !/\$\("lists"\)\.innerHTML/.test(html));
 check('le journal n\'est plus injecte en innerHTML',
@@ -98,6 +98,12 @@ check('les controles payants sont decrits pour les lecteurs d ecran',
   /aria-describedby="journal-upsell"/.test(html) && /setAttribute\("aria-describedby", "load-upsell"\)/.test(html));
 check('les 4 explications renvoient vers les offres',
   (html.match(/class="upsell" id="(?:export|save|load|journal)-upsell" hidden>[^<]*<a href="\.\/buy\.html">/g) || []).length === 4);
+
+// 9. Suppression d'un spot (defaut produit depuis la persistance)
+check('chaque spot a un bouton de suppression accessible',
+  /aria-label", `Remove \$\{s\.name\}`/.test(html));
+check('la suppression retire le spot du state et du stockage',
+  /state\.spots\.splice\(s\.i, 1\);[\s\S]{0,120}writeStored\("botwow_spots", state\.spots\)/.test(html));
 
 console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
