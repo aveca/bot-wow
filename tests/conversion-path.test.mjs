@@ -91,6 +91,8 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
     /1,99 € pour 48 h ; 19,99 € par 30 jours ; rôles individuels à partir de 6,99 €/.test(fr));
   check('compare : compatibilité WoW Forever attribuée au vendeur, pas à BOT-WOW',
     /WoW Forever/.test(en) && /WoW Forever/.test(fr));
+  check('compare FR : remboursement lié à la livraison de la clé de licence (pas une bêta)',
+    /si la clé de licence ne peut pas être livrée/.test(fr) && !/bêta validée/.test(fr));
   check('compare : ancien calculateur de cout retire', !/id="ownership"/.test(en + fr));
 }
 
