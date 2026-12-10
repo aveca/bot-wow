@@ -181,6 +181,8 @@ check('demo CTA : cta_click conserve', demoEvents.includes('cta_click'), '(' + d
 check('demo CTA : pas de checkout_requested', !demoEvents.includes('checkout_requested'), '(' + demoEvents.join(', ') + ')');
 check('demo CTA : vue instrumentee (IntersectionObserver)',
   /track\('demo_cta_view', \{ step: placement \}\)/.test(client) && /IntersectionObserver/.test(client));
+check('demo_view : les URL propres servies en production sont couvertes',
+  /'\/demo', '\/demo\.html', '\/fr\/demo', '\/fr\/demo\.html'/.test(client), '(seul /demo.html etait teste avant)');
 
 console.log(failures === 0 ? '\nANALYTICS SOURCES : OK' : `\nANALYTICS SOURCES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
