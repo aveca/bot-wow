@@ -8,7 +8,10 @@
  *   2. garder une FAQ commerciale qui repond aux objections d'achat
  *      (est-ce un bot, reception de la cle, remboursement/contact) ;
  *   3. conserver exactement les deux Payment Links Stripe officiels et les
- *      prix 9,00 EUR / 29,00 EUR.
+ *      prix 9,00 EUR / 29,00 EUR ;
+ *   4. montrer une preuve visuelle reelle du Companion et une micro-echelle
+ *      de valeur (gratuit 4 spots, Planner 12 + export, Studio 40 + listes
+ *      nommees + journal) sans inventer de fonctionnalite.
  * Aucun prix, aucun checkout, aucun paiement n'est modifie par ce test.
  */
 import fs from 'node:fs';
@@ -88,6 +91,30 @@ for (const [file, refund] of PAGES) {
   const openDetails = (html.match(/<details[\s>]/g) || []).length;
   const closeDetails = (html.match(/<\/details>/g) || []).length;
   check(`${file} : balises details equilibrees`, openDetails === closeDetails, `${openDetails}/${closeDetails}`);
+
+  /* 5. Preuve visuelle reelle du Companion, une seule fois, avec legende. */
+  const prefix = file.includes('/') ? '../' : './';
+  const figures = [...html.matchAll(/<figure class="pixel-shot"[\s\S]*?<\/figure>/g)]
+    .map((m) => m[0])
+    .filter((f) => f.includes('companion-onboarding-390-top.png'));
+  check(`${file} : une seule capture du Companion`, figures.length === 1, `(${figures.length})`);
+  const figure = figures[0] || '';
+  const img = figure.match(/<img\b[^>]*>/)?.[0] || '';
+  check(`${file} : capture versionnee docs/media/companion-onboarding-390-top.png`,
+    (html.match(/companion-onboarding-390-top\.png/g) || []).length === 1 &&
+    img.includes(`src="${prefix}docs/media/companion-onboarding-390-top.png"`));
+  check(`${file} : capture dimensionnee et chargee en differe`,
+    /\bwidth="780"/.test(img) && /\bheight="1600"/.test(img) && /loading="lazy"/.test(img) && /decoding="async"/.test(img));
+  check(`${file} : alternative et legende honnetes, non vides`,
+    /\balt="[^"]{20,}"/.test(img) && /<figcaption>[^<]{20,}<\/figcaption>/.test(figure));
+
+  /* 6. Micro-echelle de valeur : les 3 paliers deja traduits, sans prix nouveau. */
+  const scales = [...html.matchAll(/<p class="small" id="tier-scale">([\s\S]*?)<\/p>/g)].map((m) => m[1]);
+  check(`${file} : micro-echelle de valeur unique`, scales.length === 1, `(${scales.length})`);
+  const scale = (scales[0] || '').replace(/<[^>]+>/g, '');
+  check(`${file} : echelle 4 / 12 / 40 spots`, /\b4\b/.test(scale) && /\b12\b/.test(scale) && /\b40\b/.test(scale), scale);
+  check(`${file} : echelle avec les deux prix existants`, /9,00 €/.test(scale) && /29,00 €/.test(scale), scale);
+  check(`${file} : echelle export et journal`, EXPORT.test(scale) && JOURNAL.test(scale), scale);
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);
