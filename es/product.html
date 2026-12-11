@@ -33,6 +33,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=11ef2478">
 <link rel="stylesheet" href="../assets/style.css?v=11ef2478">
+<style>@media (max-width:480px){.hero-copy{min-width:0}.hero-cta{flex-wrap:wrap}.hero-cta .btn{white-space:normal;max-width:100%;min-width:0}}</style>
 </head>
 <body>
 <a class="skip-link" href="#hero">Ir al contenido principal</a>
@@ -53,7 +54,20 @@
 <article class="price-card" data-plan="free" data-spot-cap="4" data-price-eur="0"><div class="price-tag">Gratis</div><div class="amt center"><b>0 €</b></div><p class="once center">Gratis</p><ul class="price-includes"><li><span>Hasta 4 puntos</span></li><li><span>Sin exportación de ruta</span></li><li><span>Sin diario de capturas</span></li></ul><div class="center mt"><a class="btn btn-ghost" href="https://bot-wow.com/companion.html" data-track="cta_click" data-cta-id="product-free-open">Abrir el compañero gratis</a></div></article>
 <article class="price-card price-card--offer" data-plan="planner" data-spot-cap="12" data-price-eur="9"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b></div><p class="once center">Pago único · sin suscripción</p><ul class="price-includes"><li><span>Hasta 12 puntos</span></li><li><span>Exportar la ruta</span></li><li><span>Calculadora de margen</span></li></ul><div class="center mt"><a class="btn btn-gold" href="https://bot-wow.com/es/buy.html" data-track="cta_click" data-cta-id="product-planner-buy">Elegir Planner</a></div></article>
 <article class="price-card" data-plan="studio" data-spot-cap="40" data-price-eur="29"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b></div><p class="once center">Pago único · sin suscripción</p><ul class="price-includes"><li><span>Hasta 40 puntos</span></li><li><span>Listas de puntos con nombre</span></li><li><span>Diario de capturas guardado en este navegador</span></li></ul><div class="center mt"><a class="btn btn-gold" href="https://bot-wow.com/es/buy.html" data-track="cta_click" data-cta-id="product-studio-buy">Elegir Studio</a></div></article>
-</div></div></section>
+</div>
+<figure class="pixel-shot" style="max-width:390px;margin:26px auto 0">
+  <img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Página del compañero a 390 px de ancho: un punto introducido, con el mensaje que pide un segundo punto antes de mostrar la ruta y la distancia." loading="lazy" decoding="async">
+  <figcaption>Captura real del compañero a 390 px de ancho (parte superior de la captura de página completa, sin retoques).</figcaption>
+</figure>
+</div></section>
+<section class="pad" id="product-faq"><div class="w">
+<header class="section-head"><h2 class="h2">Preguntas antes de comprar</h2></header>
+<div class="faq">
+<details class="qa"><summary>¿Es un bot?</summary><div class="ans">No. BOT-WOW es una herramienta informativa en el navegador: no se conecta a World of Warcraft, no captura la pantalla del juego y no envía clics. Usted introduce sus puntos y precios, y mantiene el control del juego.</div></details>
+<details class="qa"><summary>¿Qué obtengo por 9 € / 29 €?</summary><div class="ans"><b>Planner (9 €):</b> 12 puntos, ruta, distancia, margen, exportación. <b>Studio (29 €):</b> todo Planner, más 40 puntos, listas con nombre recargables y diario.</div></details>
+<details class="qa"><summary>¿Cómo recibo mi clave?</summary><div class="ans">Cuando Stripe confirma el pago, el servidor comprueba el importe y la oferta, y la clave se envía automáticamente por e-mail. Abra el Companion, pegue la clave y compruébela. No se garantiza ningún plazo de entrega. Si el e-mail no llega, escriba a <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> con su recibo de Stripe.</div></details>
+</div>
+</div></section>
 <section class="pad" id="how-it-works"><div class="w"><header class="section-head"><h2 class="h2">Cómo funciona</h2></header><div class="feats">
 <article class="feat"><h3>Introduce tus propias coordenadas</h3><p>Añade los puntos de pesca que quieras comparar. BOT-WOW no puede ver tu personaje ni detectar tu ubicación.</p></article>
 <article class="feat"><h3>Revisa el orden propuesto</h3><p>La ruta se ordena mediante distancia euclidiana en línea recta entre las coordenadas que introduces. Es una ayuda de planificación, no navegación dentro del juego.</p></article>
