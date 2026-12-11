@@ -42,12 +42,6 @@
   <h1>Companion</h1>
   <p class="kp">You type every coordinate and every price. Distance is ordinary Euclidean distance in those coordinates. Margin is (sell − buy) × count. Nothing on this page is a market price, a catch rate, or a click sent to a game.</p>
   <p id="tier-label">Free: 4 spots, no export, no journal. Planner (9,00 €): 12 spots and export. Studio (29,00 €): 40 spots, named lists and a journal.</p>
-  <form id="key-form">
-    <label for="access-key">Access key from the payment email</label>
-    <input id="access-key" name="key" autocomplete="off" maxlength="64">
-    <button class="btn btn-ghost" type="submit">Check key</button>
-    <p id="key-msg" role="status"></p>
-  </form>
   <h2>Spots</h2>
   <div id="spot-empty">
     <p><strong>Start here — your first route in 3 steps:</strong></p>
@@ -90,6 +84,12 @@
     <li><label><input type="checkbox"> Read the order, then walk it yourself.</label></li>
     <li><label><input type="checkbox"> Type a price you actually saw before trusting the margin.</label></li>
   </ul>
+  <form id="key-form">
+    <label for="access-key">Access key from the payment email</label>
+    <input id="access-key" name="key" autocomplete="off" maxlength="64">
+    <button class="btn btn-ghost" type="submit">Check key</button>
+    <p id="key-msg" role="status"></p>
+  </form>
   <h2>Catch journal</h2>
   <p>Studio only. Saved in this browser, not on a server. Species and counts are whatever you type.</p>
   <form id="journal-form">
