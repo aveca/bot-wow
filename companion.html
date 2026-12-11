@@ -68,6 +68,8 @@
   <p class="upsell" id="save-upsell" hidden>Reserved for Studio. <a href="./buy.html">See the offers</a>.</p>
   <ul id="lists"></ul>
   <p class="upsell" id="load-upsell" hidden>Loading a saved list is reserved for Studio. <a href="./buy.html">See the offers</a>.</p>
+  <h2>This week</h2>
+  <div id="week-summary" class="callout" aria-live="polite"></div>
   <h2>Margin</h2>
   <p>Formula, using only the numbers below: (sell − buy) × count.</p>
   <form id="margin-form">
@@ -134,6 +136,78 @@ function order(spots) {
   }
   return route;
 }
+/* --- RETENTION HELPERS: local session history, pure and DOM-free ---------
+   Tested by tests/companion-retention.test.mjs. Only the day, the number of
+   planned spots, the best margin and the last route distance are kept.
+   Never the access key, never an e-mail, never a spot name. */
+const SESSIONS_KEY = "botwow_sessions";
+const MAX_SESSIONS = 30;
+const WEEK_DAYS = 7;
+function dayOf(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10);
+}
+function maxNullable(a, b) {
+  if (a == null) return b;
+  if (b == null) return a;
+  return Math.max(a, b);
+}
+function sanitizeSessionEntry(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const date = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : "";
+  if (!date || isNaN(Date.parse(date + "T00:00:00Z"))) return null;
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const spots = num(raw.spots);
+  return {
+    date,
+    spots: spots == null ? 0 : Math.max(0, Math.min(999, Math.floor(spots))),
+    margin: num(raw.margin),
+    distance: num(raw.distance),
+  };
+}
+function sanitizeSessions(raw) {
+  if (!Array.isArray(raw)) return [];
+  const byDay = new Map();
+  raw.forEach((e) => {
+    const entry = sanitizeSessionEntry(e);
+    if (!entry) return;
+    const prev = byDay.get(entry.date);
+    if (!prev) { byDay.set(entry.date, entry); return; }
+    byDay.set(entry.date, {
+      date: entry.date,
+      spots: Math.max(prev.spots, entry.spots),
+      margin: maxNullable(prev.margin, entry.margin),
+      distance: entry.distance != null ? entry.distance : prev.distance,
+    });
+  });
+  return [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-MAX_SESSIONS);
+}
+function mergeSession(raw, next) {
+  const list = sanitizeSessions(raw);
+  const entry = sanitizeSessionEntry(next);
+  if (!entry) return list;
+  const prev = list.find((e) => e.date === entry.date);
+  return sanitizeSessions(list.filter((e) => e.date !== entry.date).concat([{
+    date: entry.date,
+    spots: Math.max(prev ? prev.spots : 0, entry.spots),
+    margin: maxNullable(prev ? prev.margin : null, entry.margin),
+    distance: entry.distance != null ? entry.distance : (prev ? prev.distance : null),
+  }]));
+}
+function weekStats(raw, today) {
+  const list = sanitizeSessions(raw);
+  const end = dayOf(today);
+  const start = end ? new Date(Date.parse(end + "T00:00:00Z") - (WEEK_DAYS - 1) * 86400000).toISOString().slice(0, 10) : "";
+  const week = end ? list.filter((e) => e.date >= start && e.date <= end) : [];
+  return {
+    activeDays: week.length,
+    spots: week.reduce((n, e) => n + e.spots, 0),
+    bestMargin: week.reduce((m, e) => maxNullable(m, e.margin), null),
+    last: list.length ? list[list.length - 1] : null,
+  };
+}
+/* --- END RETENTION HELPERS --- */
 function render() {
   const route = order(state.spots);
   const list = $("route");
@@ -149,6 +223,7 @@ function render() {
     rm.addEventListener("click", () => {
       state.spots.splice(s.i, 1);
       writeStored("botwow_spots", state.spots);
+      recordSession();
       $("spot-msg").textContent = state.spots.length === 1
         ? "One spot left: add one more to see the route and the distance."
         : "";
@@ -191,6 +266,7 @@ function renderSaved() {
       if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
       state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
       writeStored("botwow_spots", state.spots);
+      recordSession();
       $("spot-msg").textContent = `Loaded "${name}".`;
       render();
     });
@@ -204,6 +280,40 @@ function renderSaved() {
     li.textContent = `${r.date} - ${r.what} x ${r.count}`;
     journal.appendChild(li);
   });
+}
+let lastMargin = null;
+function recordSession() {
+  const route = order(state.spots);
+  let dist = 0;
+  for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
+  writeStored(SESSIONS_KEY, mergeSession(readStored(SESSIONS_KEY, []), {
+    date: dayOf(new Date()),
+    spots: state.spots.length,
+    margin: lastMargin,
+    distance: route.length > 1 ? Number(dist.toFixed(2)) : null,
+  }));
+  renderWeek();
+}
+function renderWeek() {
+  const stats = weekStats(readStored(SESSIONS_KEY, []), new Date());
+  const el = $("week-summary");
+  el.textContent = "";
+  if (!stats.activeDays) {
+    el.textContent = "No session yet this week. Add a spot or compute a margin: this block then keeps your week on this device only.";
+    return;
+  }
+  const ul = document.createElement("ul");
+  [
+    `Active days: ${stats.activeDays} / ${WEEK_DAYS}`,
+    `Spots planned: ${stats.spots}`,
+    `Best margin: ${stats.bestMargin == null ? "–" : stats.bestMargin}`,
+    `Last session: ${stats.last.date} (${stats.last.spots} spot${stats.last.spots === 1 ? "" : "s"}${stats.last.distance == null ? "" : `, distance ${stats.last.distance.toFixed(2)}`})`,
+  ].forEach((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    ul.appendChild(li);
+  });
+  el.appendChild(ul);
 }
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -224,6 +334,7 @@ $("spot-form").addEventListener("submit", (ev) => {
   }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
   writeStored("botwow_spots", state.spots);
+  recordSession();
   $("spot-msg").textContent = state.spots.length === 1
     ? "Spot 1 added. Add one more spot: the route and the distance appear with at least 2 spots."
     : `Spot ${state.spots.length} added. The ordered route and the distance are updated below.`;
@@ -254,6 +365,8 @@ $("margin-form").addEventListener("submit", (ev) => {
   if (!Number.isFinite(buy) || !Number.isFinite(sell) || !Number.isFinite(count)) { $("margin-out").textContent = "Enter buy, sell and count."; return; }
   const margin = (sell - buy) * count;
   $("margin-out").textContent = `${$("m-label").value || "Item"}: (${sell} − ${buy}) × ${count} = ${margin}`;
+  lastMargin = margin;
+  recordSession();
 });
 $("journal-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
@@ -306,6 +419,7 @@ pendingSpots = Array.isArray(storedSpots)
 state.spots = pendingSpots.slice(0, FREE);
 render();
 renderSaved();
+renderWeek();
 const storedKey = readStored("botwow_access_key", "");
 if (typeof storedKey === "string" && storedKey) {
   $("access-key").value = storedKey;
