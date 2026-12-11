@@ -61,7 +61,8 @@ avant chargement dans la page.
 Aucune page ne régresse. Sur `/index.html` l'élément LCP mesuré passe de
 `VIDEO` à `P.hero__lead` (la vidéo est vérifiée visible, 338x210, en lecture).
 CLS reste négligeable (médianes <= 0,0003) ; un run isolé sur `/buy.html` a
-montré 0,0361 (1 fois sur 13 passages, médiane 0), sous le seuil « bon » 0,1.
+montré 0,0361 (1 fois sur 28 passages buy mesurés, médiane 0), sous le seuil
+« bon » 0,1.
 Un run `/demo.html` en gzip est un outlier dû à la latence de Google Fonts
 (1537 ms) ; la médiane ne bouge pas.
 
