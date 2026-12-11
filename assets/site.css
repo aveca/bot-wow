@@ -136,7 +136,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;padding:13p
 section.pad{padding:78px 0}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;
   color:var(--cyan);margin-bottom:14px;display:block;text-align:center}
-.h2{font-size:clamp(28px,4.5vw,44px);text-align:center;margin-bottom:14px}
+.h2{font-size:clamp(28px,4.5vw,44px);text-align:center;margin-bottom:14px;overflow-wrap:break-word}
 .sub{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 50px;font-size:16.5px}
 
 /* ── reveal on scroll (masqué seulement si JS actif → robuste sans JS) ── */
@@ -451,6 +451,7 @@ footer ul a{color:var(--mut);font-size:14px}footer ul a:hover{color:var(--txt)}
     border:1px solid var(--line2);border-radius:10px;font-weight:800;font-size:13px;color:var(--txt)}
   .lang-menu[open] summary{color:var(--gold);border-color:rgba(255,194,75,.4)}
   .lang-menu .langs{position:absolute;right:0;top:calc(100% + 6px);z-index:130;flex-direction:column;gap:4px;
+    flex-wrap:nowrap;justify-content:flex-start;
     background:#0b0e1c;border:1px solid var(--line);border-radius:14px;padding:8px;
     box-shadow:0 24px 60px rgba(0,0,0,.6);max-width:calc(100vw - 32px);max-height:70vh;overflow:auto}
   .lang-menu .langs a{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
