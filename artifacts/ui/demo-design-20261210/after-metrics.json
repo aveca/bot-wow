@@ -1,0 +1,718 @@
+{
+  "label": "after",
+  "capturedAt": "2026-12-11T17:45:43.013Z",
+  "pages": {
+    "en": {
+      "desktop": {
+        "viewportHeight": 900,
+        "elements": {
+          "nav": {
+            "top": 0,
+            "bottom": 95,
+            "height": 95,
+            "width": 1440,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "backlink": {
+            "top": 143,
+            "bottom": 187,
+            "height": 44,
+            "width": 105,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "13px",
+            "lineHeight": "20.8px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introKicker": {
+            "top": 240,
+            "bottom": 254,
+            "height": 14,
+            "width": 281,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "10px",
+            "lineHeight": "14px",
+            "color": "rgb(255, 194, 75)"
+          },
+          "title": {
+            "top": 272,
+            "bottom": 398,
+            "height": 127,
+            "width": 738,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "64px",
+            "lineHeight": "63.36px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "lead": {
+            "top": 416,
+            "bottom": 479,
+            "height": 63,
+            "width": 820,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "18px",
+            "lineHeight": "31.5px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introMascot": null,
+          "simBanner": {
+            "top": 507,
+            "bottom": 613,
+            "height": 106,
+            "width": 1180,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mapPanel": {
+            "top": 649,
+            "bottom": 1432,
+            "height": 783,
+            "width": 659,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "controlsPanel": {
+            "top": 649,
+            "bottom": 1148,
+            "height": 499,
+            "width": 497,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCta": {
+            "top": 1164,
+            "bottom": 1616,
+            "height": 452,
+            "width": 497,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCtaPrimary": {
+            "top": 1366,
+            "bottom": 1414,
+            "height": 48,
+            "width": 221,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "12.5px",
+            "lineHeight": "16.25px",
+            "color": "rgb(26, 18, 5)"
+          },
+          "timelinePanel": {
+            "top": 649,
+            "bottom": 1148,
+            "height": 499,
+            "width": 497,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "closeSection": {
+            "top": 2467,
+            "bottom": 2669,
+            "height": 202,
+            "width": 1180,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mobileOffer": {
+            "top": 0,
+            "bottom": 0,
+            "height": 0,
+            "width": 0,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          }
+        },
+        "introText": {
+          "words": 28,
+          "chars": 167
+        },
+        "introHeight": 250,
+        "docHeight": 2765,
+        "legend": {
+          "fontSize": "11px",
+          "count": 5
+        },
+        "metricsTable": {
+          "th": "12px",
+          "td": "12px"
+        },
+        "note": {
+          "fontSize": "11.5px",
+          "color": "rgb(213, 220, 243)"
+        },
+        "contrast": {},
+        "tokens": {
+          "bg": "#070814",
+          "bgDeep": "#06070a",
+          "panel": "#12182c",
+          "txt": "#f7f8ff",
+          "mut": "#d5dcf3",
+          "mut2": "#b7c3e6",
+          "gold": "#ffc24b"
+        }
+      },
+      "mobile": {
+        "viewportHeight": 844,
+        "elements": {
+          "nav": {
+            "top": 0,
+            "bottom": 57,
+            "height": 57,
+            "width": 390,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "backlink": {
+            "top": 79,
+            "bottom": 123,
+            "height": 44,
+            "width": 105,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "13px",
+            "lineHeight": "20.8px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introKicker": {
+            "top": 156,
+            "bottom": 170,
+            "height": 14,
+            "width": 281,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "10px",
+            "lineHeight": "14px",
+            "color": "rgb(255, 194, 75)"
+          },
+          "title": {
+            "top": 188,
+            "bottom": 265,
+            "height": 77,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "39px",
+            "lineHeight": "38.61px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "lead": {
+            "top": 283,
+            "bottom": 388,
+            "height": 105,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "15px",
+            "lineHeight": "26.25px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introMascot": null,
+          "simBanner": {
+            "top": 410,
+            "bottom": 624,
+            "height": 215,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mapPanel": {
+            "top": 648,
+            "bottom": 1177,
+            "height": 528,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "controlsPanel": {
+            "top": 1189,
+            "bottom": 1776,
+            "height": 587,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCta": {
+            "top": 1788,
+            "bottom": 2119,
+            "height": 332,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCtaPrimary": {
+            "top": 2051,
+            "bottom": 2099,
+            "height": 48,
+            "width": 318,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "12.5px",
+            "lineHeight": "16.25px",
+            "color": "rgb(26, 18, 5)"
+          },
+          "timelinePanel": {
+            "top": 1189,
+            "bottom": 1776,
+            "height": 587,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "closeSection": {
+            "top": 3021,
+            "bottom": 3360,
+            "height": 339,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mobileOffer": {
+            "top": 776,
+            "bottom": 844,
+            "height": 68,
+            "width": 390,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          }
+        },
+        "introText": {
+          "words": 28,
+          "chars": 167
+        },
+        "introHeight": 243,
+        "docHeight": 3526,
+        "legend": {
+          "fontSize": "11px",
+          "count": 5
+        },
+        "metricsTable": {
+          "th": "12px",
+          "td": "11px"
+        },
+        "note": {
+          "fontSize": "11.5px",
+          "color": "rgb(213, 220, 243)"
+        },
+        "contrast": {},
+        "tokens": {
+          "bg": "#070814",
+          "bgDeep": "#06070a",
+          "panel": "#12182c",
+          "txt": "#f7f8ff",
+          "mut": "#d5dcf3",
+          "mut2": "#b7c3e6",
+          "gold": "#ffc24b"
+        }
+      }
+    },
+    "fr": {
+      "desktop": {
+        "viewportHeight": 900,
+        "elements": {
+          "nav": {
+            "top": 0,
+            "bottom": 95,
+            "height": 95,
+            "width": 1440,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "backlink": {
+            "top": 143,
+            "bottom": 187,
+            "height": 44,
+            "width": 128,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "13px",
+            "lineHeight": "20.8px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introKicker": {
+            "top": 240,
+            "bottom": 254,
+            "height": 14,
+            "width": 351,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "10px",
+            "lineHeight": "14px",
+            "color": "rgb(255, 194, 75)"
+          },
+          "title": {
+            "top": 272,
+            "bottom": 398,
+            "height": 127,
+            "width": 738,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "64px",
+            "lineHeight": "63.36px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "lead": {
+            "top": 416,
+            "bottom": 511,
+            "height": 95,
+            "width": 820,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "18px",
+            "lineHeight": "31.5px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introMascot": null,
+          "simBanner": {
+            "top": 539,
+            "bottom": 645,
+            "height": 106,
+            "width": 1180,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mapPanel": {
+            "top": 681,
+            "bottom": 1463,
+            "height": 783,
+            "width": 659,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "controlsPanel": {
+            "top": 681,
+            "bottom": 1179,
+            "height": 499,
+            "width": 497,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCta": {
+            "top": 1195,
+            "bottom": 1877,
+            "height": 682,
+            "width": 497,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCtaPrimary": {
+            "top": 1512,
+            "bottom": 1560,
+            "height": 48,
+            "width": 278,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "12.5px",
+            "lineHeight": "16.25px",
+            "color": "rgb(26, 18, 5)"
+          },
+          "timelinePanel": {
+            "top": 681,
+            "bottom": 1179,
+            "height": 499,
+            "width": 497,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "closeSection": {
+            "top": 2775,
+            "bottom": 2977,
+            "height": 202,
+            "width": 1180,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mobileOffer": {
+            "top": 0,
+            "bottom": 0,
+            "height": 0,
+            "width": 0,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          }
+        },
+        "introText": {
+          "words": 34,
+          "chars": 197
+        },
+        "introHeight": 282,
+        "docHeight": 3073,
+        "legend": {
+          "fontSize": "11px",
+          "count": 5
+        },
+        "metricsTable": {
+          "th": "12px",
+          "td": "12px"
+        },
+        "note": {
+          "fontSize": "11.5px",
+          "color": "rgb(213, 220, 243)"
+        },
+        "contrast": {},
+        "tokens": {
+          "bg": "#070814",
+          "bgDeep": "#06070a",
+          "panel": "#12182c",
+          "txt": "#f7f8ff",
+          "mut": "#d5dcf3",
+          "mut2": "#b7c3e6",
+          "gold": "#ffc24b"
+        }
+      },
+      "mobile": {
+        "viewportHeight": 844,
+        "elements": {
+          "nav": {
+            "top": 0,
+            "bottom": 57,
+            "height": 57,
+            "width": 390,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "backlink": {
+            "top": 79,
+            "bottom": 123,
+            "height": 44,
+            "width": 128,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "13px",
+            "lineHeight": "20.8px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introKicker": {
+            "top": 156,
+            "bottom": 170,
+            "height": 14,
+            "width": 351,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "10px",
+            "lineHeight": "14px",
+            "color": "rgb(255, 194, 75)"
+          },
+          "title": {
+            "top": 188,
+            "bottom": 303,
+            "height": 116,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "39px",
+            "lineHeight": "38.61px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "lead": {
+            "top": 321,
+            "bottom": 453,
+            "height": 131,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "15px",
+            "lineHeight": "26.25px",
+            "color": "rgb(213, 220, 243)"
+          },
+          "introMascot": null,
+          "simBanner": {
+            "top": 475,
+            "bottom": 666,
+            "height": 192,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mapPanel": {
+            "top": 690,
+            "bottom": 1219,
+            "height": 528,
+            "width": 358,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "controlsPanel": {
+            "top": 1231,
+            "bottom": 1854,
+            "height": 624,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCta": {
+            "top": 1866,
+            "bottom": 2198,
+            "height": 332,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "midCtaPrimary": {
+            "top": 2130,
+            "bottom": 2178,
+            "height": 48,
+            "width": 318,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "12.5px",
+            "lineHeight": "16.25px",
+            "color": "rgb(26, 18, 5)"
+          },
+          "timelinePanel": {
+            "top": 1231,
+            "bottom": 1854,
+            "height": 624,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "closeSection": {
+            "top": 3166,
+            "bottom": 3527,
+            "height": 361,
+            "width": 358,
+            "inFirstScreen": false,
+            "fullyInFirstScreen": false,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          },
+          "mobileOffer": {
+            "top": 776,
+            "bottom": 844,
+            "height": 68,
+            "width": 390,
+            "inFirstScreen": true,
+            "fullyInFirstScreen": true,
+            "fontSize": "16px",
+            "lineHeight": "25.6px",
+            "color": "rgb(247, 248, 255)"
+          }
+        },
+        "introText": {
+          "words": 34,
+          "chars": 197
+        },
+        "introHeight": 308,
+        "docHeight": 3693,
+        "legend": {
+          "fontSize": "11px",
+          "count": 5
+        },
+        "metricsTable": {
+          "th": "12px",
+          "td": "11px"
+        },
+        "note": {
+          "fontSize": "11.5px",
+          "color": "rgb(213, 220, 243)"
+        },
+        "contrast": {},
+        "tokens": {
+          "bg": "#070814",
+          "bgDeep": "#06070a",
+          "panel": "#12182c",
+          "txt": "#f7f8ff",
+          "mut": "#d5dcf3",
+          "mut2": "#b7c3e6",
+          "gold": "#ffc24b"
+        }
+      }
+    }
+  }
+}
