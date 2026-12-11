@@ -4062,6 +4062,9 @@ var index_default = {
       }
       if (event.cron === "0 * * * *") {
         await cleanupRateLimits(env2);
+        // Surveillance commerciale : continue quand le PC du proprietaire est
+        // eteint (lecture seule D1, e-mail admin masque, jamais bloquante).
+        await runSalesWatch(env2);
       }
       if (event.cron === "0 4 * * *") {
         await cleanupExpiredDownloads(env2);
@@ -4137,6 +4140,141 @@ async function cleanupExpiredDownloads(env2) {
   }
 }
 __name(cleanupExpiredDownloads, "cleanupExpiredDownloads");
+
+// ---------------------------------------------------------------------------
+// Surveillance commerciale (cron horaire Cloudflare, lecture seule D1).
+//
+// Objectif : la surveillance des ventes continue quand le PC du proprietaire
+// est eteint. A chaque passage :
+//   - compte les commandes Stripe payees sans licence ;
+//   - compte les licences recentes (30 j) sans livraison envoyee ;
+//   - compte les livraisons pending/echec ;
+//   - lit les compteurs du funnel 30 j (payment_confirmed, license_created,
+//     delivery_sent, delivery_failed, license_activated attribuees).
+// Si au moins une anomalie OU un nouveau payment_confirmed depuis le dernier
+// passage : e-mail admin MASQUE (aucune cle complete, aucun e-mail client,
+// aucune donnee bancaire). Le dernier compte est memorise dans la KV existante
+// RATE_LIMIT sous `cron:sales:last`.
+//
+// Jamais bloquant : try/catch global, journal explicite sans secret.
+// ---------------------------------------------------------------------------
+var SALES_WATCH_KV_KEY = "cron:sales:last";
+var SALES_WATCH_WINDOW_MS = 30 * 864e5;
+function maskSalesRef(v) {
+  const s = String(v || "");
+  if (!s) return "***";
+  if (s.includes("@")) {
+    const parts = s.split("@");
+    return (parts[0].slice(0, 2) || "") + "***@" + (parts[1] || "");
+  }
+  return s.length > 10 ? s.slice(0, 6) + "..." + s.slice(-4) : "***";
+}
+__name(maskSalesRef, "maskSalesRef");
+async function collectSalesWatch(env2) {
+  const cutoff = Date.now() - SALES_WATCH_WINDOW_MS;
+  const ordersWithoutLicense = await env2.DB.prepare(
+    "SELECT o.id AS order_id, o.provider_id AS provider_id FROM orders o LEFT JOIN licenses l ON l.order_id = o.id WHERE o.status = 'paid' AND l.id IS NULL ORDER BY o.created_at DESC LIMIT 10"
+  ).all();
+  const licensesWithoutDelivery = await env2.DB.prepare(
+    "SELECT l.key AS license_key FROM licenses l WHERE l.created_at >= ? AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.kind = 'delivery' AND d.status = 'sent' AND d.body LIKE '%' || l.key || '%') ORDER BY l.created_at DESC LIMIT 10"
+  ).bind(cutoff).all();
+  const deliveriesNotSent = await env2.DB.prepare(
+    "SELECT status, COUNT(*) AS n FROM deliveries WHERE status != 'sent' GROUP BY status"
+  ).all();
+  let funnel = null;
+  let activatedAttributed = null;
+  if (env2.TELEMETRY_DB) {
+    const rows = await env2.TELEMETRY_DB.prepare(
+      "SELECT event, COUNT(*) AS n FROM events WHERE test = 0 AND ts > ? AND event IN ('payment_confirmed','license_created','delivery_sent','delivery_failed','license_activated') GROUP BY event"
+    ).bind(cutoff).all();
+    funnel = {};
+    for (const row of rows.results || []) funnel[row.event] = Number(row.n || 0);
+    const act = await env2.TELEMETRY_DB.prepare(
+      "SELECT COUNT(*) AS n FROM events WHERE event = 'license_activated' AND journey_id IS NOT NULL AND test = 0 AND ts > ?"
+    ).bind(cutoff).first();
+    activatedAttributed = Number((act && act.n) || 0);
+  }
+  return {
+    ordersWithoutLicense: ordersWithoutLicense.results || [],
+    licensesWithoutDelivery: licensesWithoutDelivery.results || [],
+    deliveriesNotSent: deliveriesNotSent.results || [],
+    funnel,
+    activatedAttributed
+  };
+}
+__name(collectSalesWatch, "collectSalesWatch");
+async function runSalesWatch(env2) {
+  try {
+    const data = await collectSalesWatch(env2);
+    const paymentConfirmed = data.funnel ? Number(data.funnel.payment_confirmed || 0) : 0;
+    let lastRaw = null;
+    try {
+      if (env2.RATE_LIMIT) lastRaw = await env2.RATE_LIMIT.get(SALES_WATCH_KV_KEY);
+    } catch (e) {
+      console.error("[CRON] memoire du dernier passage illisible:", e && e.message);
+    }
+    const lastCount = lastRaw === null || lastRaw === void 0 || lastRaw === "" ? null : Number(lastRaw);
+    const newPayments = lastCount === null ? paymentConfirmed > 0 : paymentConfirmed > lastCount;
+    const deliveryNotSent = data.deliveriesNotSent.reduce((n, r) => n + Number(r.n || 0), 0);
+    const anomalyCount = data.ordersWithoutLicense.length + data.licensesWithoutDelivery.length + deliveryNotSent;
+    if (anomalyCount === 0 && !newPayments) {
+      console.log("[CRON] surveillance ventes: aucune anomalie, aucun nouveau paiement");
+      if (data.funnel && env2.RATE_LIMIT) {
+        try {
+          await env2.RATE_LIMIT.put(SALES_WATCH_KV_KEY, String(paymentConfirmed));
+        } catch (e) {
+          console.error("[CRON] memorisation du dernier passage impossible:", e && e.message);
+        }
+      }
+      return { notified: false, anomalies: 0 };
+    }
+    if (!env2.ADMIN_EMAIL) {
+      console.error("[CRON] surveillance ventes: ADMIN_EMAIL absent, e-mail non envoye");
+      return { notified: false, anomalies: anomalyCount };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const lines = [
+      "Surveillance commerciale BOT-WOW (cron horaire Cloudflare, lecture seule).",
+      "Date: " + nowIso,
+      "",
+      "Anomalies: " + anomalyCount,
+      "- commandes payees sans licence: " + data.ordersWithoutLicense.length,
+      ...data.ordersWithoutLicense.map((o) => "    ref " + maskSalesRef(o.provider_id || o.order_id)),
+      "- licences recentes (30 j) sans livraison envoyee: " + data.licensesWithoutDelivery.length,
+      ...data.licensesWithoutDelivery.map((l) => "    ref " + maskSalesRef(l.license_key)),
+      "- livraisons pending/echec: " + deliveryNotSent,
+      ...data.deliveriesNotSent.map((d) => "    " + String(d.status) + "=" + Number(d.n || 0)),
+      "",
+      data.funnel
+        ? "Funnel 30 j: payment_confirmed=" + Number(data.funnel.payment_confirmed || 0) + " license_created=" + Number(data.funnel.license_created || 0) + " delivery_sent=" + Number(data.funnel.delivery_sent || 0) + " delivery_failed=" + Number(data.funnel.delivery_failed || 0) + " license_activated=" + Number(data.funnel.license_activated || 0) + " (attribuees=" + Number(data.activatedAttributed || 0) + ")"
+        : "Funnel 30 j: indisponible (TELEMETRY_DB absent)",
+      "Nouveau payment_confirmed depuis le dernier passage: " + (newPayments ? "oui" : "non") + " (dernier=" + (lastCount === null ? "aucun" : lastCount) + ", actuel=" + (data.funnel ? paymentConfirmed : "inconnu") + ")",
+      "",
+      "Aucune cle complete, aucun e-mail client, aucune donnee bancaire dans ce message."
+    ];
+    const text = lines.join("\n");
+    const html = "<p>" + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + "</p>";
+    const subject = "[BOT-WOW] Surveillance ventes: " + (anomalyCount ? anomalyCount + " anomalie(s)" : "") + (anomalyCount && newPayments ? " / " : "") + (newPayments ? "nouveau paiement confirme" : "");
+    const status = await sendEmail2(env2, env2.ADMIN_EMAIL, subject, text, html);
+    if (!status.sent) {
+      console.error("[CRON] e-mail de surveillance non envoye (" + status.reason + "), sera retente au prochain passage");
+      return { notified: false, anomalies: anomalyCount };
+    }
+    console.log("[CRON] surveillance ventes: e-mail admin envoye (anomalies=" + anomalyCount + ", nouveau paiement=" + (newPayments ? "oui" : "non") + ")");
+    if (data.funnel && env2.RATE_LIMIT) {
+      try {
+        await env2.RATE_LIMIT.put(SALES_WATCH_KV_KEY, String(paymentConfirmed));
+      } catch (e) {
+        console.error("[CRON] memorisation du dernier passage impossible:", e && e.message);
+      }
+    }
+    return { notified: true, anomalies: anomalyCount };
+  } catch (error) {
+    console.error("[CRON] surveillance ventes impossible:", error && error.message ? error.message : error);
+    return { notified: false, error: true };
+  }
+}
+__name(runSalesWatch, "runSalesWatch");
 function jsonError2(code, message, status) {
   return new Response(JSON.stringify({ ok: false, error: code, message }), {
     status,

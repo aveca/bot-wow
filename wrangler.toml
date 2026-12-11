@@ -57,6 +57,13 @@ bucket_name = "botwow-binaries"
 pattern = "api.bot-wow.com"
 custom_domain = true
 
+# Surveillance commerciale horaire : le cron Cloudflare continue de tourner
+# quand le PC du proprietaire est eteint. Le handler `scheduled` ne fait que
+# LIRE D1/TELEMETRY_DB, ecrire une cle KV (`cron:sales:last`) et envoyer un
+# e-mail admin MASQUE en cas d'anomalie ou de nouveau paiement confirme.
+[triggers]
+crons = ["0 * * * *"]
+
 
 [vars]
 ENVIRONMENT = "production"

@@ -1,5 +1,13 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-11T19:20Z - mission BOTWOW-CLOUDFLARE-CRON-WATCH (sprint BOT-WOW, tache 22) :**
+
+- **OBJECTIF** : la surveillance commerciale continue quand le PC du proprietaire est eteint. Le Worker `botwow-api` avait deja un handler `scheduled` (backup/entretien) mais `wrangler.toml` n'avait AUCUN `[triggers]` : aucun cron n'etait declenche par Cloudflare.
+- **LIVRE (PR #366, branche `feat/cloudflare-cron-watch`, commit `2337cd81`)** : `runSalesWatch` sur le cron horaire `0 * * * *` : lecture seule D1 (commandes payees sans licence, licences 30 j sans livraison envoyee, livraisons pending/echec), compteurs du funnel 30 j, e-mail admin **MASQUE** via `sendEmail2` si anomalie OU nouveau `payment_confirmed` (dernier compte memorise dans la KV existante `RATE_LIMIT` sous `cron:sales:last`), jamais bloquant (try/catch global, log sans secret).
+- **TESTE** : `tests/cron-sales-watch.test.mjs` cable dans `npm test` (6 scenarios / 27 controles ; D1 simule en lecture seule, ADMIN_EMAIL + Resend simules ; aucune anomalie = aucun e-mail, reference et cle masquees, erreur D1 sans crash, nouveau paiement = e-mail + KV) ; `npm test` exit 0 ; `npm run validate` PASS ; `node scripts/build-site.mjs _site` exit 0 ; `npx wrangler deploy --dry-run` exit 0.
+- **Aucun prix, Payment Link, checkout, webhook Stripe, secret, binding, transaction ni appel Stripe modifie.**
+- **NON VERIFIE tant que non deploye** : execution reelle du cron en production (version deployee consignee dans le rapport de mission `task-22.json`).
+
 **Ajout 2026-12-11T17:56Z — mission BOTWOW-DEMO-DESIGN-POLISH (sprint BOT-WOW, tâche 15) :**
 - **DÉFAUT MESURÉ AVANT (build local, Chromium réel, polices chargées, 1440×900 et 390×844)** : sur `demo.html` et `fr/demo.html`, l'intro faisait 518–596 px (lead de 40–46 mots + mascotte provisoire de 220 px) et la carte interactive commençait à **917–979 px**, donc entièrement sous le premier écran, sur une page à 923 vues/30 j.
 - **CORRIGÉ (PR #358, branche `feat/demo-design-polish`, commit `3908f43c`)** : premier écran resserré (suppression de la mascotte provisoire au-dessus de la démo, lead de 28/34 mots bénéfice + mention « démo simulée, sans connexion au jeu » ; divulgation complète conservée dans `.sim-banner`, inchangé). Aucun nouveau style, `demo.css` non modifié.

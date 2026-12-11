@@ -55,3 +55,4 @@ Un scope `active` dont `expires` est dans le futur est pris. Ne pas le reprendre
 
 | 20261210-qa-regression | qa-regression,storefront-readonly | aveca/OpenCode | feat/qa-regression-20261210 | done | 2026-12-13T00:00:00Z | QA des 6 PR fusionnees (#344-#349) : npm test 0, validate PASS, e2e 749 passed / 0 failed ; aucune regression prouvee ; https://github.com/aveca/bot-wow/pull/350 |
 | 20261210-guides-enrich | guides-seo,guides-content | aveca/OpenCode | feat/guides-enrich-20261210 | done | 2026-12-13T00:00:00Z | PR #353 (commit 5f117afe) : exemples chiffres, checklist, paliers 4/12/40 ; npm test 0, validate PASS. https://github.com/aveca/bot-wow/pull/353 |
+| 20261210-cloudflare-cron-watch | cloudflare-cron-watch,sales-watch | aveca/OpenCode | feat/cloudflare-cron-watch | done | 2026-12-14T00:00:00Z | PR #366 : cron horaire de surveillance des ventes (Worker botwow-api), 27 controles, dry-run Wrangler 0. https://github.com/aveca/bot-wow/pull/366 |
