@@ -187,6 +187,87 @@ test('responsive: mobile nav hides nav-links and shows lang switcher', async ({ 
 });
 
 /* ─────────────────────────────
+   LANG MENU OVERFLOW
+   Mesure : à 320 px, .langs (colonne, max-height:70vh, overflow:auto)
+   héritait de .langs{flex-wrap:wrap;justify-content:flex-end} (≤900 px) :
+   le 8e lien (PL) était rejeté dans une 2e colonne, d'où un scrollWidth
+   interne de 94 px pour un clientWidth de 61 px, et un lien à right=332
+   hors viewport. À 390 px, aucun débordement n'était visible.
+   ───────────────────────────── */
+
+const langMenuViewports = [
+  { name: 'mobile', width: 390, height: 844 },
+  { name: 'narrow', width: 320, height: 568 },
+];
+
+for (const vp of langMenuViewports) {
+  test(`responsive: mobile language menu fits without horizontal overflow on ${vp.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    const response = await page.goto('/buy.html', { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok()).toBeTruthy();
+    await page.evaluate(() => document.fonts.ready);
+
+    const summary = page.locator('.lang-menu summary');
+    await expect(summary).toBeVisible();
+    // Menu compact mobile livré en #322 : cible tactile de 44 px.
+    expect((await summary.boundingBox()).height).toBeGreaterThanOrEqual(44);
+
+    await summary.click();
+    const langs = page.locator('.langs');
+    await expect(langs).toBeVisible();
+    // Les 8 langues réelles sont conservées.
+    await expect(langs.locator('a')).toHaveCount(8);
+
+    const metrics = await langs.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
+      const links = [...el.querySelectorAll('a')].map((a) => {
+        const r = a.getBoundingClientRect();
+        return { right: r.right, height: r.height };
+      });
+      const first = el.querySelector('a').getBoundingClientRect();
+      el.scrollTop = el.scrollHeight;
+      const last = [...el.querySelectorAll('a')].at(-1).getBoundingClientRect();
+      el.scrollTop = 0;
+      return {
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        menuRight: rect.right,
+        viewportWidth,
+        links,
+        firstReachable: first.top >= rect.top - 1,
+        lastReachable: last.bottom <= rect.bottom + 1
+      };
+    });
+
+    // Preuve négative du défaut : avant correctif, scrollWidth=94 > clientWidth=61
+    // et le lien PL sortait à right≈332 > 320.
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    expect(metrics.menuRight).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    for (const link of metrics.links) {
+      expect(link.height).toBeGreaterThanOrEqual(44);
+      expect(link.right).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    }
+    // Le menu reste utilisable : premier et dernier lien atteignables.
+    expect(metrics.firstReachable).toBe(true);
+    expect(metrics.lastReachable).toBe(true);
+  });
+}
+
+/* "Tabellenkalkulation" en h2 à 28 px : 288,9 px dans une boîte de 254 px,
+   sans coupure possible → documentElement.scrollWidth = 322 à 320 px. */
+test('responsive: de/product.html has no horizontal overflow at 320px', async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.setViewportSize({ width: 320, height: 568 });
+  const response = await page.goto('/de/product.html', { waitUntil: 'domcontentloaded' });
+  expect(response && response.ok()).toBeTruthy();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('h1')).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+/* ─────────────────────────────
    RESPONSIVE — price card
    ───────────────────────────── */
 
