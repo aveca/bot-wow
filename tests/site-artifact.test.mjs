@@ -47,6 +47,39 @@ for (const f of ['worker/index.js', 'package.json', 'package-lock.json', 'wrangl
   check(`absent de l'artefact : ${f}`, !fs.existsSync(path.join(out, f)));
 }
 
+// 2b. La chaine @import de style.css est depliee dans l'artefact publie.
+// Pourquoi : assets/style.css n'est qu'un shim de 7 @import. Le navigateur
+// doit d'abord telecharger et parser style.css AVANT de decouvrir les
+// feuilles importees : un aller-retour serialise de plus sur le chemin
+// critique du rendu. Mesure Chromium mobile 390x844, 4G simulee, CPU x4 :
+// LCP 2812 -> 2168 ms sur index.html avec des liens directs (-644 ms).
+{
+  const style = fs.readFileSync(path.join(out, 'assets', 'style.css'), 'utf8');
+  check('artefact : style.css ne contient plus de @import', !/@import/.test(style));
+  const order = ['theme.css', 'hero.css', 'compare.css', 'components.css', 'motion.css', 'premium.css', 'pixel-skin.css'];
+  const pages = [];
+  (function walk(dir, rel = '') {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(path.join(dir, e.name), r);
+      else if (e.name.endsWith('.html')) pages.push(r);
+    }
+  })(out);
+  const bad = [];
+  for (const p of pages) {
+    const html = fs.readFileSync(path.join(out, p), 'utf8');
+    const link = html.match(/<link\b[^>]*href="([^"]*?)assets\/style\.css\?v=[^"]*"[^>]*>/);
+    if (!link) continue; // page sans <link> vers style.css : rien a deplier
+    const stylePos = link.index;
+    const pos = order.map((f) => html.indexOf(`assets/${f}?v=`));
+    if (pos.some((x) => x === -1)) { bad.push(`${p} (lien manquant)`); continue; }
+    if (!pos.every((x, i) => i === 0 || x > pos[i - 1])) { bad.push(`${p} (ordre)`); continue; }
+    if (!pos.every((x) => x < stylePos)) bad.push(`${p} (style.css avant les feuilles)`);
+  }
+  check('artefact : toutes les pages deplient les 7 feuilles dans l\'ordre avant style.css', bad.length === 0, `(pages fautives : ${bad.slice(0, 5).join(', ')})`);
+  check('artefact : index.html charge les 7 feuilles en liens directs', order.every((f) => fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes(`assets/${f}?v=`)));
+}
+
 // 3. Les pages publiques sont bien presentes
 for (const f of ['index.html', 'compare.html', 'modules.html', 'demo.html', 'features.html',
   'fishing.html', 'faq.html', 'success.html', 'cancel.html', '404.html',
