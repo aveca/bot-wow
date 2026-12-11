@@ -266,6 +266,9 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
   const response = await page.goto('/demo.html', { waitUntil: 'domcontentloaded' });
   expect(response && response.ok()).toBeTruthy();
   await expect(page.locator('#demo-title')).toHaveText('Explore the route planner.');
+  // The interactive demo must start within the first screen: it is the page's
+  // purpose, and an intro taller than the viewport pushes it out of sight.
+  await expect(page.locator('.panel--map')).toBeInViewport();
   await expect(page.locator('.sim-banner')).toContainText('SIMULATED DATA');
   await expect(page.locator('.sim-banner')).toContainText('does not control the game client');
   await expect(page.locator('nav a[data-cta-id="purchase-status"]')).toHaveAttribute('href', './buy.html');
@@ -310,6 +313,8 @@ test('French demo: locale stays French and all key navigation targets are locali
   expect(response && response.ok()).toBeTruthy();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#demo-title')).toHaveText('Explorez le planificateur de ronde.');
+  // Same first-screen guarantee as the English demo.
+  await expect(page.locator('.panel--map')).toBeInViewport();
   await expect(page.locator('.sim-banner')).toContainText('DONNÉES SIMULÉES');
   await expect(page.locator('.sim-banner')).toContainText('ne démontre pas le déplacement automatique');
   await expect(page.locator('nav .langs a[lang="en"]')).toHaveAttribute('href', '../demo.html');

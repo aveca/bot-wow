@@ -1,5 +1,13 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-11T17:56Z — mission BOTWOW-DEMO-DESIGN-POLISH (sprint BOT-WOW, tâche 15) :**
+- **DÉFAUT MESURÉ AVANT (build local, Chromium réel, polices chargées, 1440×900 et 390×844)** : sur `demo.html` et `fr/demo.html`, l'intro faisait 518–596 px (lead de 40–46 mots + mascotte provisoire de 220 px) et la carte interactive commençait à **917–979 px**, donc entièrement sous le premier écran, sur une page à 923 vues/30 j.
+- **CORRIGÉ (PR #358, branche `feat/demo-design-polish`, commit `3908f43c`)** : premier écran resserré (suppression de la mascotte provisoire au-dessus de la démo, lead de 28/34 mots bénéfice + mention « démo simulée, sans connexion au jeu » ; divulgation complète conservée dans `.sim-banner`, inchangé). Aucun nouveau style, `demo.css` non modifié.
+- **APRÈS MESURÉ** : la carte commence à **648–690 px** aux 4 combinaisons EN/FR × desktop/mobile (intro 243–308 px) ; captures et métriques dans `artifacts/ui/demo-design-20261210/`.
+- **NON MODIFIÉ** : CTA principal `demo-mid-offers` (verrouillé avant 100 `demo_cta_view`, 20 mesurés) ; aucun prix, Payment Link, checkout, webhook, secret, transaction ; aucun `buy*.html` touché.
+- **TESTÉ** : garde-fou e2e `.panel--map` dans le viewport ajouté à `demo-quality.spec.mjs` ; preuve négative sur l'ancien HTML = 3/4 instances échouent (desktop EN passe seulement en police de secours, 869 px < 900, contre 917 px avec Sora). `npm test` exit 0 ; `npm run validate` PASS ; `build-site` exit 0 ; `npx playwright test tests/e2e/demo-quality.spec.mjs` = 66 passed / 0 failed.
+- **NON VÉRIFIÉ** : rendu en production (PR non fusionnée, aucun déploiement).
+
 **Ajout 2026-12-10T22:20Z — mission BOTWOW-GUIDES-ENRICH (sprint BOT-WOW, tâche 11) :**
 - **TRAVAIL** : enrichissement des 2 guides existants (`guides/wow-fishing-route-planner/index.html`, `guides/fish-without-a-bot/index.html`). PR #353 (branche `feat/guides-enrich-20261210`, commit contenu `5f117afe`), non fusionnée.
 - **CONTENU AJOUTÉ (information seulement, aucune promesse de gain)** : tournée chiffrée à 3 spots A(0,0) B(4,1) C(2,5) avec distances euclidiennes calculées à la main (√17 ≈ 4.123, √20 ≈ 4.472, √29 ≈ 5.385) et comparaison honnête de deux ordres d'entrée (8.595 vs 9.508, règle du plus proche voisin vérifiée dans `companion.html` `order()`, limites explicites) ; exemples de marge (0.90−0.60)×40 = 12.00 et (0.95−0.60)×40 = 14.00, cas pêche personnelle 36.00/38.00 ; checklist de session avant/pendant/après ; frais d'hôtel des ventes et stock invendu explicitement exclus de la formule.
