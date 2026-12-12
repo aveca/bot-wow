@@ -54,6 +54,16 @@
     .lead { max-width:760px; color:#d5e0eb; font-size:clamp(1.1rem,2.4vw,1.35rem); }
     .notice { margin:28px 0 38px; padding:18px 20px; border:1px solid #3b665f; border-left:4px solid var(--accent); border-radius:12px; background:#0e2028; }
     section { margin-top:42px; }
+    /* Lisibilite (mesure Chromium 1440x900 le 2026-12-10) : les paragraphes
+       pleine largeur atteignaient 128-136 caracteres par ligne (1074 px),
+       loin des 45-75 recommandes. On limite le texte courant a sa propre
+       mesure ; tableaux, cartes d etapes, CTA et pied de page restent
+       pleine largeur. Sans effet sous 680 px : la colonne mobile (362 px)
+       est deja plus etroite que cette limite. */
+    article p,
+    article section ul,
+    article section ol:not(.steps),
+    article details { max-width:62ch; }
     .steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0; list-style:none; counter-reset:step; }
     .steps li { counter-increment:step; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
     .steps li::before { content:counter(step,decimal-leading-zero); display:block; margin-bottom:8px; color:var(--gold); font-weight:900; letter-spacing:.08em; }
