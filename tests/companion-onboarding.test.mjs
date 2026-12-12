@@ -84,5 +84,42 @@ check('le message de guidage est annonce (role="status")',
 check('aucun nom de spot n est injecte en HTML dans l etat vide',
   emptyBlock.length > 0 && !/\$\{/.test(emptyBlock));
 
+// 6. Disposition desktop (tache 25) : 2 colonnes a partir de 1024 px,
+//    strictement sans effet sous 1024 px (mobile inchange, prouve au navigateur).
+const style = (html.match(/<style>([\s\S]*?)<\/style>/) || ['', ''])[1];
+const desktopStart = style.indexOf('@media (min-width:1024px)');
+const desktopBlock = desktopStart === -1 ? '' : style.slice(desktopStart);
+const belowDesktop = desktopStart === -1 ? style : style.slice(0, desktopStart);
+check('la disposition desktop est une amelioration unique, bornee a >=1024px',
+  desktopStart !== -1);
+check('le contenu desktop utilise la largeur disponible (1100 px max)',
+  /\.page \.w\{width:min\(1100px,94%\)\}/.test(desktopBlock));
+check('les 2 colonnes sont un grid equilibre, minmax(0,..) contre tout debordement',
+  /\.companion-cols\{display:grid;grid-template-columns:minmax\(0,1\.15fr\) minmax\(0,\.85fr\)/.test(desktopBlock));
+check('aucune regle de colonne sous 1024px : le mobile garde son ordre et sa densite',
+  !/\.companion-col/.test(belowDesktop));
+check('les 2 colonnes existent dans le DOM, workflow avant outils',
+  (html.match(/class="companion-col companion-col-(main|side)"/g) || []).length === 2 &&
+  html.indexOf('companion-col-main') < html.indexOf('companion-col-side'));
+check('colonne principale : spots, route, distance, semaine',
+  /companion-col-main[\s\S]*?id="spot-form"[\s\S]*?id="route"[\s\S]*?id="distance"[\s\S]*?id="week-summary"/.test(html));
+check('colonne laterale : marge, cle, journal (checklist entre marge et cle)',
+  /companion-col-side[\s\S]*?id="margin-form"[\s\S]*?<h2>Checklist<\/h2>[\s\S]*?id="key-form"[\s\S]*?id="journal-form"/.test(html));
+check('l ordre de lecture mobile est inchange',
+  ['<h2>Spots</h2>', '<h2>This week</h2>', '<h2>Margin</h2>', '<h2>Checklist</h2>', '<h2>Catch journal</h2>']
+    .map((s) => html.indexOf(s))
+    .every((v, i, a) => v !== -1 && (i === 0 || a[i - 1] < v)));
+check('la disposition desktop ne masque aucune section',
+  !/display:none/.test(desktopBlock));
+const originalIds = ['spot-form', 'spot-name', 'spot-x', 'spot-y', 'spot-msg', 'route', 'distance',
+  'export-btn', 'list-name', 'save-list', 'lists', 'week-summary', 'margin-form', 'margin-out',
+  'key-form', 'access-key', 'journal-form', 'journal'];
+check('tous les elements fonctionnels d origine sont presents une seule fois',
+  originalIds.every((id) => (html.match(new RegExp(`id="${id}"`, 'g')) || []).length === 1));
+check('les paliers ne bougent pas (4 / 12 / 40)',
+  html.includes('const FREE = 4, PLANNER = 12, STUDIO = 40;'));
+check('la disposition n ajoute aucun acces au stockage',
+  !/localStorage\.(getItem|setItem)\(/.test(desktopBlock));
+
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
