@@ -30,6 +30,15 @@
 #spot-empty ol{margin:8px 0;padding-left:22px}
 #spot-empty li{margin:4px 0}
 #spot-empty .first{color:var(--gold);font-weight:700}
+/* Example mode: one tap shows a full route, distance and margin. The example
+   is clearly labelled and never written to the real spots storage. */
+#example-bar{margin:0 0 14px}
+#example-bar .btn{margin:0 8px 8px 0}
+#example-btn[hidden],#example-clear[hidden]{display:none}
+#example-banner{margin:10px 0 0;border:1px solid rgba(255,194,75,.5);background:rgba(255,194,75,.08);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+#example-banner[hidden]{display:none}
+#route-preview{margin:10px 0 0}
+#route-preview svg{display:block;width:100%;max-width:320px;height:auto}
 /* Desktop (1440): the tool used to be a single 920px column, leaving a third
    of the screen empty and forcing ~2 screens of scrolling. From 1024px the
    tool uses the available width and splits into two balanced columns:
@@ -65,6 +74,11 @@
     </ol>
     <p>Add at least 2 spots: the page then orders the route and shows the total distance.</p>
   </div>
+  <div id="example-bar">
+    <button class="btn btn-gold" type="button" id="example-btn">Try an example</button>
+    <button class="btn btn-ghost" type="button" id="example-clear" hidden>Clear example</button>
+    <p id="example-banner" role="status" hidden>Example data - not your spots. Nothing here is saved to your spots.</p>
+  </div>
   <form id="spot-form">
     <label>Name <input id="spot-name" required maxlength="40"></label>
     <label>X <input id="spot-x" type="number" step="any" required></label>
@@ -74,6 +88,7 @@
   <p id="spot-msg" role="status"></p>
   <ol id="route"></ol>
   <p id="distance"></p>
+  <div id="route-preview" aria-hidden="true"></div>
   <p><button class="btn btn-ghost" type="button" id="export-btn" aria-disabled="true" aria-describedby="export-upsell">Export route</button>
   <label>List name <input id="list-name" maxlength="40"></label>
   <button class="btn btn-ghost" type="button" id="save-list" aria-disabled="true" aria-describedby="save-upsell">Save named list</button></p>
@@ -239,12 +254,14 @@ function render() {
     rm.setAttribute("aria-label", `Remove ${s.name}`);
     rm.addEventListener("click", () => {
       state.spots.splice(s.i, 1);
-      writeStored("botwow_spots", state.spots);
-      recordSession();
+      if (!exampleOn) {
+        writeStored("botwow_spots", state.spots);
+        recordSession();
+      }
+      render();
       $("spot-msg").textContent = state.spots.length === 1
         ? "One spot left: add one more to see the route and the distance."
         : "";
-      render();
     });
     li.appendChild(rm);
     list.appendChild(li);
@@ -252,6 +269,7 @@ function render() {
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
+  renderRoutePreview(route);
   $("spot-empty").hidden = route.length > 0;
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
   const canExport = state.tier !== "free" && route.length > 0;
@@ -263,6 +281,7 @@ function render() {
   $("journal-add").setAttribute("aria-disabled", state.tier === "studio" ? "false" : "true");
   $("journal-upsell").hidden = state.tier === "studio";
   $("load-upsell").hidden = state.tier === "studio" || !Object.keys(readStored("botwow_lists", {})).length;
+  setExampleButton();
 }
 function renderSaved() {
   const lists = readStored("botwow_lists", {});
@@ -279,6 +298,7 @@ function renderSaved() {
     load.setAttribute("aria-describedby", "load-upsell");
     load.addEventListener("click", () => {
       if (state.tier !== "studio") { $("load-upsell").hidden = false; return; }
+      if (exampleOn) exitExample();
       const saved = readStored("botwow_lists", {})[name] || [];
       if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
       state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
@@ -300,6 +320,7 @@ function renderSaved() {
 }
 let lastMargin = null;
 function recordSession() {
+  if (exampleOn) return;
   const route = order(state.spots);
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
@@ -332,8 +353,105 @@ function renderWeek() {
   });
   el.appendChild(ul);
 }
+/* --- EXAMPLE MODE: the aha moment, without touching real data ------------
+   The example is a temporary overlay: it never writes botwow_spots and has
+   its own copy of the spots. Clearing it restores exactly what was there
+   before (the button is only offered when the Companion is empty). */
+const EXAMPLE_SPOTS = [
+  { name: "Example A", x: 40, y: 30 },
+  { name: "Example B", x: 150, y: 80 },
+  { name: "Example C", x: 70, y: 140 },
+  { name: "Example D", x: 210, y: 170 },
+];
+const EXAMPLE_PRICES = { label: "Example item", buy: 10, sell: 25, count: 4 };
+let exampleOn = false;
+let beforeExample = null;
+function setExampleButton() {
+  $("example-btn").hidden = exampleOn || state.spots.length > 0;
+  $("example-clear").hidden = !exampleOn;
+  $("example-banner").hidden = !exampleOn;
+}
+function startExample() {
+  if (exampleOn || state.spots.length > 0) return;
+  beforeExample = {
+    spots: state.spots.slice(),
+    label: $("m-label").value, buy: $("m-buy").value, sell: $("m-sell").value, count: $("m-count").value,
+    out: $("margin-out").textContent, last: lastMargin,
+  };
+  exampleOn = true;
+  state.spots = EXAMPLE_SPOTS.map((s) => ({ ...s }));
+  $("m-label").value = EXAMPLE_PRICES.label;
+  $("m-buy").value = String(EXAMPLE_PRICES.buy);
+  $("m-sell").value = String(EXAMPLE_PRICES.sell);
+  $("m-count").value = String(EXAMPLE_PRICES.count);
+  render();
+  updateMarginPreview();
+  $("spot-msg").textContent = "Example loaded: 4 fictional spots and prices. Nothing was saved to your spots.";
+}
+function exitExample() {
+  if (!exampleOn) return;
+  exampleOn = false;
+  if (beforeExample) {
+    state.spots = beforeExample.spots;
+    $("m-label").value = beforeExample.label;
+    $("m-buy").value = beforeExample.buy;
+    $("m-sell").value = beforeExample.sell;
+    $("m-count").value = beforeExample.count;
+    $("margin-out").textContent = beforeExample.out;
+    lastMargin = beforeExample.last;
+  }
+  beforeExample = null;
+  render();
+  $("spot-msg").textContent = "Example cleared.";
+}
+function renderRoutePreview(route) {
+  const box = $("route-preview");
+  box.textContent = "";
+  if (route.length < 2) return;
+  const W = 320, H = 170, PAD = 24;
+  const xs = route.map((s) => s.x), ys = route.map((s) => s.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+  const scale = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
+  const offX = (W - spanX * scale) / 2, offY = (H - spanY * scale) / 2;
+  const point = (s) => [offX + (s.x - minX) * scale, offY + (s.y - minY) * scale];
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", String(W));
+  svg.setAttribute("height", String(H));
+  const line = document.createElementNS(NS, "polyline");
+  line.setAttribute("points", route.map((s) => point(s).join(",")).join(" "));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "rgba(255,194,75,.65)");
+  line.setAttribute("stroke-width", "2");
+  svg.appendChild(line);
+  route.forEach((s, n) => {
+    const [cx, cy] = point(s);
+    const dot = document.createElementNS(NS, "circle");
+    dot.setAttribute("cx", String(cx));
+    dot.setAttribute("cy", String(cy));
+    dot.setAttribute("r", "11");
+    dot.setAttribute("fill", "#1b1408");
+    dot.setAttribute("stroke", "var(--gold)");
+    dot.setAttribute("stroke-width", "2");
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("x", String(cx));
+    label.setAttribute("y", String(cy + 4));
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("font-size", "12");
+    label.setAttribute("fill", "var(--gold)");
+    label.textContent = String(n + 1);
+    svg.appendChild(dot);
+    svg.appendChild(label);
+  });
+  box.appendChild(svg);
+}
+$("example-btn").addEventListener("click", startExample);
+$("example-clear").addEventListener("click", exitExample);
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
+  if (exampleOn) exitExample();
   if (state.spots.length >= cap()) {
     const msg = $("spot-msg");
     msg.textContent = `Cap reached (${cap()}).` + (state.tier === "free"
@@ -369,6 +487,7 @@ $("export-btn").addEventListener("click", () => {
 });
 $("save-list").addEventListener("click", () => {
   if (state.tier !== "studio") { $("save-upsell").hidden = false; return; }
+  if (exampleOn) { $("spot-msg").textContent = "Example data is not saved. Clear the example first."; return; }
   const name = $("list-name").value.trim();
   if (!name) return;
   const all = readStored("botwow_lists", {});
@@ -376,12 +495,24 @@ $("save-list").addEventListener("click", () => {
   localStorage.setItem("botwow_lists", JSON.stringify(all));
   renderSaved();
 });
+function marginValues() {
+  const buy = Number($("m-buy").value), sell = Number($("m-sell").value), count = Number($("m-count").value);
+  const filled = $("m-buy").value !== "" && $("m-sell").value !== "" && $("m-count").value !== "";
+  return { buy, sell, count, ok: filled && Number.isFinite(buy) && Number.isFinite(sell) && Number.isFinite(count) };
+}
+function updateMarginPreview() {
+  const v = marginValues();
+  if (!v.ok) { $("margin-out").textContent = ""; return false; }
+  const margin = (v.sell - v.buy) * v.count;
+  $("margin-out").textContent = `${$("m-label").value || "Item"}: (${v.sell} − ${v.buy}) × ${v.count} = ${margin}`;
+  lastMargin = margin;
+  return margin;
+}
+["m-label", "m-buy", "m-sell", "m-count"].forEach((id) => $(id).addEventListener("input", updateMarginPreview));
 $("margin-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  const buy = Number($("m-buy").value), sell = Number($("m-sell").value), count = Number($("m-count").value);
-  if (!Number.isFinite(buy) || !Number.isFinite(sell) || !Number.isFinite(count)) { $("margin-out").textContent = "Enter buy, sell and count."; return; }
-  const margin = (sell - buy) * count;
-  $("margin-out").textContent = `${$("m-label").value || "Item"}: (${sell} − ${buy}) × ${count} = ${margin}`;
+  const margin = updateMarginPreview();
+  if (margin === false) { $("margin-out").textContent = "Enter buy, sell and count."; return; }
   lastMargin = margin;
   recordSession();
 });
@@ -418,6 +549,7 @@ async function verifyKey(key) {
   } catch (e) {
     $("key-msg").textContent = "The access server did not answer. No access was granted.";
   }
+  if (exampleOn) exitExample();
   if (pendingSpots) { state.spots = pendingSpots.slice(0, cap()); pendingSpots = null; }
   else state.spots = state.spots.slice(0, cap());
   render();
