@@ -11,8 +11,10 @@
  * SEUILS : title <= 65 caracteres ; description entre 70 et 160.
  * PERIMETRE : les 8 pages d'achat (toutes langues) + les 8 accueils et
  * les 8 pages produit (en, fr, de, es, it, pl, pt-br, ru) + les pages EN/FR
- * comparaison, demo et guides. Les autres pages localisees restent en
- * backlog (documente), pas masquees.
+ * comparaison, demo et guides + le backlog SEO 2026-12-13 (modules EN/FR,
+ * features EN, positionnement, 404 EN/FR, docs commercial-reset et mobile).
+ * Restent en backlog documente : docs/license.html (description 63 < 70)
+ * et les pages hors perimetre (variantes ab, pages legal).
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,6 +27,10 @@ const LANGS = ['', 'fr/', 'de/', 'es/', 'it/', 'pl/', 'pt-br/', 'ru/'];
 const LOCALES = LANGS.flatMap((lang) => [`${lang}index.html`, `${lang}product.html`]);
 const KEY = ['compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
   'guides/wow-fishing-route-planner/index.html', 'guides/fish-without-a-bot/index.html'];
+/* Backlog SEO 2026-12-13 : pages hors seuil du scan 2026-12-10, corrigees
+ * par troncature a une frontiere de phrase. */
+const BACKLOG = ['modules.html', 'fr/modules.html', 'features.html', 'positionnement.html',
+  '404.html', 'fr/404.html', 'docs/commercial-reset/index.html', 'docs/mobile/index.html'];
 const MAX_TITLE = 65;
 const MAX_DESC = 160;
 const MIN_DESC = 70;
@@ -36,7 +42,7 @@ function check(name, ok, detail = '') {
 }
 
 console.log('=== SEO : longueur des balises des pages commerciales ===');
-for (const file of [...BUY, ...LOCALES, ...KEY]) {
+for (const file of [...BUY, ...LOCALES, ...KEY, ...BACKLOG]) {
   const html = readFileSync(join(ROOT, file), 'utf8');
   const title = (html.match(/<title>(.*?)<\/title>/s) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="(.*?)">/s) || [])[1] || '';
