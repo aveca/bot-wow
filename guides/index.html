@@ -74,6 +74,15 @@
     .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
     .navlinks a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; text-decoration:none; color:var(--muted); }
     .navlinks a:hover { color:var(--ink); }
+    /* 2026-12-13, mesure a 320x568 : le menu empile ses 4 liens sur 4 lignes
+       et prend 230 px, soit 40 % du premier ecran ; aucun guide n y est
+       visible. A 360 px et moins, 2 lignes suffisent avec des liens plus
+       rapproches. Les cibles gardent 44 px de haut (regle de base inchangee)
+       et le texte reste a 14 px, au-dessus du plancher de 12 px du site. */
+    @media (max-width:360px) {
+      .navlinks { gap:4px; }
+      .navlinks a { font-size:14px; }
+    }
     .eyebrow { color:var(--accent); font-weight:800; text-transform:uppercase; letter-spacing:.12em; font-size:13px; margin:34px 0 8px; }
     h1 { font-size:clamp(30px,5vw,44px); line-height:1.15; margin:0 0 14px; }
     h2 { font-size:clamp(21px,3vw,27px); margin:38px 0 12px; }
