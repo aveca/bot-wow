@@ -39,6 +39,91 @@
 #example-banner[hidden]{display:none}
 #route-preview{margin:10px 0 0}
 #route-preview svg{display:block;width:100%;max-width:320px;height:auto}
+/* ------------------------------------------------------------------------
+   Finishing pass (2026-12-13): one component language built on the existing
+   site tokens (--gold, --cyan, --panel, --line, --r, --shadow). Composition,
+   spacing, typography, states and button hierarchy only. No behaviour, no
+   contractual text, no tier, no storage change.
+   ------------------------------------------------------------------------ */
+/* Page rhythm: one column edge, one vertical cadence. */
+.page{padding:clamp(30px,5vw,52px) 0 clamp(48px,7vw,72px)}
+.page h1{margin-bottom:10px}
+.page .kp{max-width:68ch;margin-bottom:20px;line-height:1.7}
+#tier-label{display:block;margin:0 0 26px;padding:10px 14px;font-size:12.5px;line-height:1.65;color:var(--mut);border:1px dashed var(--line-bright);border-radius:10px;background:rgba(255,255,255,.015)}
+/* Section headings read as data labels: small, mono, gold, never competing
+   with the h1. */
+.page h2{display:flex;align-items:center;gap:12px;margin:34px 0 12px;font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);line-height:1.4}
+.page h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.page h2:first-of-type{margin-top:6px}
+.page h2 + p{margin-bottom:12px}
+/* Fields: dark, 44px targets, one radius, visible focus. */
+form{display:grid;gap:12px;margin:0 0 14px}
+form label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);line-height:1.45}
+input:not([type=checkbox]):not([type=radio]){width:100%;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-bright);background:rgba(255,255,255,.03);color:var(--txt);font:inherit;font-size:15px;transition:border-color .15s,background-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):hover{border-color:rgba(255,255,255,.2)}
+input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.05);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+input[type=checkbox]{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
+#spot-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#spot-form label:first-of-type{grid-column:1/-1}
+#spot-form .btn{grid-column:1/-1}
+#margin-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#margin-form label:first-of-type{grid-column:1/-1}
+#margin-form .btn{grid-column:1/-1}
+#journal-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#journal-form label:nth-of-type(1),#journal-form label:nth-of-type(2){grid-column:1/-1}
+#journal-form .btn{grid-column:1/-1}
+#key-form label{font-size:12px;font-weight:600;letter-spacing:.01em;text-transform:none;color:var(--mut)}
+/* Buttons: solid gold = the main workflow action, gold outline = compute,
+   neutral ghost = tertiary, square icon = row action. */
+.btn{min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;white-space:normal;text-align:center}
+#example-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+#example-bar .btn{margin:0}
+#margin-form .btn,#key-form .btn{color:var(--gold);border-color:var(--gold-line);background:var(--gold-dim)}
+#margin-form .btn:hover,#key-form .btn:hover{background:rgba(201,162,39,.16);border-color:var(--gold)}
+.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
+.btn[aria-disabled="true"]:hover{transform:none;box-shadow:none;border-color:var(--line-bright);background:rgba(255,255,255,.04)}
+.spot-remove{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:9px;font-size:18px;line-height:1;color:var(--mut)}
+.spot-remove:hover{color:var(--txt);border-color:var(--gold-line);background:rgba(201,162,39,.1)}
+/* Lists become quiet rows instead of raw browser bullets. */
+#route,#lists,#journal{list-style:none;display:grid;gap:8px;margin:0 0 14px;padding:0}
+#route li,#lists li,#journal li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);font-size:14px;color:var(--txt);line-height:1.5}
+#route li{border-left:3px solid var(--gold-line)}
+#lists li,#journal li{font-size:13px;color:var(--mut)}
+/* Computed results are the payoff: readable, monospaced, colour-coded. */
+#distance,#margin-out{font-family:var(--mono);font-size:14px;line-height:1.55;margin:0 0 14px;min-height:0}
+#distance:empty,#margin-out:empty{margin:0}
+#distance:not(:empty){padding:12px 14px;border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:10px;background:var(--gold-dim);color:var(--gold);font-weight:700;font-size:16px}
+#margin-out:not(:empty){padding:12px 14px;border:1px solid var(--cyan-line);border-left:3px solid var(--cyan);border-radius:10px;background:var(--cyan-dim);color:var(--cyan);font-weight:700;font-size:16px}
+#spot-msg,#key-msg{min-height:1.4em;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mut)}
+#spot-msg a{color:var(--gold);font-weight:700}
+/* Empty state, example, preview, week summary, upsells. */
+#spot-empty{border:1px solid var(--line-bright);border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(201,162,39,.06),rgba(255,255,255,.01));border-radius:12px;padding:16px 18px;margin:14px 0 18px;font-size:14px;line-height:1.65;color:var(--mut)}
+#spot-empty p{margin:0 0 8px;color:var(--mut)}
+#spot-empty p:last-child{margin-bottom:0}
+#spot-empty strong{color:var(--txt)}
+#spot-empty ol{margin:8px 0;padding-left:20px;display:grid;gap:6px}
+#spot-empty li{margin:0}
+#example-banner{margin:10px 0 0;border:1px solid var(--gold-line);border-left:3px solid var(--gold);background:var(--gold-dim);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:var(--mut);width:100%}
+#route-preview:not(:empty){margin:12px 0 16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015);display:flex;justify-content:center}
+#week-summary{margin:12px 0 8px;border:1px solid var(--line-bright);border-radius:12px;background:rgba(255,255,255,.02);font-size:13px;line-height:1.6}
+#week-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#week-summary li{position:relative;padding-left:14px}
+#week-summary li::before{content:"";position:absolute;left:0;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.upsell{margin:10px 0 14px;padding:8px 12px;border-left:2px solid var(--gold-line);border-radius:0 8px 8px 0;background:rgba(201,162,39,.05);font-size:12.5px;line-height:1.6;color:var(--mut)}
+.upsell a{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+/* Checklist: three readable rows, not a bare bullet list. */
+h2 + ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+h2 + ul li{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+h2 + ul label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
+/* Export / save row: actions align, the name field keeps its space. */
+p:has(#export-btn){display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+p:has(#export-btn) label{flex:1 1 180px;margin:0}
+@media (max-width:640px){
+  input:not([type=checkbox]):not([type=radio]){font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,input{transition:none}
+}
 /* Desktop (1440): the tool used to be a single 920px column, leaving a third
    of the screen empty and forcing ~2 screens of scrolling. From 1024px the
    tool uses the available width and splits into two balanced columns:
@@ -49,6 +134,15 @@
   .page .kp{max-width:78ch}
   .companion-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0 56px;align-items:start}
   .companion-col{min-width:0}
+  /* Desktop composition: a hairline separates the two work areas and the
+     spot form uses the extra width (name on its own row, X/Y/action aligned). */
+  .companion-cols{position:relative}
+  .companion-cols::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 56px) * .575 + 28px);width:1px;background:var(--line)}
+  #spot-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #spot-form label:first-of-type{grid-column:1/-1}
+  #spot-form .btn{grid-column:auto;align-self:end}
+  #route li,#lists li,#journal li{padding:9px 12px}
+  #example-bar{margin-top:2px}
 }
 </style>
 </head>
