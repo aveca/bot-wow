@@ -93,6 +93,9 @@
             <output id="maxspotsv" for="maxspots">6</output>
           </div>
         </div>
+        <!-- Retour immédiat des recalculs (visuel seulement : la table ci-dessous
+             reste la région live annoncée aux lecteurs d'écran). -->
+        <p class="sub" id="demoLive" data-updates="0" aria-hidden="true"><span id="demoLiveText">Modifiez un réglage pour voir la ronde se mettre à jour.</span></p>
         <table class="metrics" aria-label="Estimations calculées sur des données simulées">
           <caption class="demo-sr-only">Estimations calculées sur des données simulées</caption>
           <tbody aria-live="polite">
@@ -142,6 +145,64 @@
 </main>
 
 <script type="module" src="../assets/demo.js?v=6605cd63"></script>
+<script>
+/* Retour immédiat sur chaque recalcul de la ronde : compteur, résumé chiffré
+   (lu dans la table existante, aucune donnée inventée), mise en évidence des
+   valeurs qui changent et de la ronde redessinée. Page locale volontairement :
+   assets/demo.js fait partie des assets versionnés (?v= global) que cette
+   mission ne touche pas. Désactivé sous prefers-reduced-motion. */
+(() => {
+  const live = document.getElementById('demoLive');
+  const text = document.getElementById('demoLiveText');
+  const tbody = document.querySelector('.panel--controls table.metrics tbody');
+  if (!live || !text || !tbody) return;
+  const FR = (document.documentElement.lang || 'en').toLowerCase() === 'fr';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ids = ['m-spots', 'm-travel', 'm-fish', 'm-exp', 'm-h', 'm-unv'];
+  let previous = null;
+  let updates = 0;
+  const values = () => ids.map((id) => ((document.getElementById(id) || {}).textContent || '').trim());
+  const order = () => [...document.querySelectorAll('#steps .n')].map((n) => n.textContent).join(',');
+  const animate = (node, frames, options) => {
+    if (!reduced && node && node.animate) node.animate(frames, options);
+  };
+  const describe = (v) => FR
+    ? `${v[0]} bancs · ${v[1]} de trajet · ${v[3]} prises attendues`
+    : `${v[0]} spots · ${v[1]} travel · ${v[3]} expected catches`;
+  new MutationObserver(() => {
+    const current = values();
+    if (!current[0] || current[0] === '–') return;
+    const key = current.join('|') + '|' + order();
+    if (key === previous) return;
+    const first = previous === null;
+    const before = previous ? previous.split('|') : [];
+    previous = key;
+    updates += 1;
+    live.setAttribute('data-updates', String(updates));
+    text.textContent = (first ? (FR ? 'Ronde prête' : 'Round ready') : (FR ? 'Ronde mise à jour' : 'Round updated'))
+      + ' #' + updates + ' · ' + describe(current);
+    animate(text, [{ color: '#ffd98a' }, { color: getComputedStyle(text).color }],
+      { duration: 900, easing: 'ease-out' });
+    ids.forEach((id, i) => {
+      const cell = document.getElementById(id);
+      if (!cell || current[i] === before[i]) return;
+      animate(cell, [
+        { backgroundColor: 'rgba(201,162,39,.32)', color: '#ffe6a3' },
+        { backgroundColor: 'rgba(201,162,39,0)', color: getComputedStyle(cell).color }
+      ], { duration: 900, easing: 'ease-out' });
+    });
+    if (first) return;
+    document.querySelectorAll('#steps li').forEach((li, i) => {
+      animate(li, [{ opacity: .25, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 320, delay: Math.min(i * 40, 160), easing: 'ease-out' });
+    });
+    document.querySelectorAll('#oasis line[stroke="#6ea8ff"]').forEach((line) => {
+      animate(line, [{ opacity: .15 }, { opacity: .95 }, { opacity: .35 }, { opacity: .95 }],
+        { duration: 800, easing: 'ease-in-out' });
+    });
+  }).observe(tbody, { subtree: true, childList: true, characterData: true });
+})();
+</script>
 <aside class="demo-mobile-offer" aria-label="Offres"><div class="demo-mobile-offer__price"><strong>Planner 9,00 €</strong><span>Studio 29,00 €</span></div><a class="btn btn-gold" href="./buy.html#buy" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a></aside>
 </body>
 </html>

@@ -289,17 +289,31 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
     getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length
   );
   expect(timelineColumns).toBe(1);
+  // Retour immediat : le premier calcul s'affiche avec un compteur et un resume
+  // chiffre lu dans la table existante (aucune donnee inventee).
+  const live = page.locator('#demoLive');
+  await expect(live).toHaveAttribute('data-updates', '1');
+  await expect(live).toContainText('Round ready #1');
+  await expect(live).toContainText('spots');
+  // Le CTA principal verrouille (regle des 100 demo_cta_view) reste intact.
+  await expect(page.locator('a[data-cta-id="demo-mid-offers"]')).toHaveAttribute('href', './buy.html#buy');
   await captureScreenshot(page, testInfo, 'demo-en');
   await expectNoHorizontalOverflow(page);
 
   await page.locator('#oasis circle[style*="cursor:pointer"]').first().click();
   await expect(page.locator('#spotPanel table.metrics')).toHaveCount(1);
+  // Une selection de banc n'est pas un recalcul de ronde : pas de faux compteur.
+  await expect(live).toHaveAttribute('data-updates', '1');
   await page.locator('#mode').selectOption('exploration');
+  await expect(live).toHaveAttribute('data-updates', '2');
+  await expect(live).toContainText('Round updated #2');
   await page.locator('#maxspots').evaluate((element) => {
     element.value = '3';
     element.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await expect(page.locator('#maxspotsv')).toHaveText('3');
+  await expect(live).toHaveAttribute('data-updates', '3');
+  await expect(live).toContainText('Round updated #3');
   const renderedSteps = await page.locator('#steps li').count();
   expect(renderedSteps).toBeGreaterThan(0);
   expect(renderedSteps).toBeLessThanOrEqual(3);
@@ -332,6 +346,8 @@ test('French demo: locale stays French and all key navigation targets are locali
   await expect(page.locator('a[href="../#offre"]')).toHaveCount(0);
   await expect(page.locator('a[href="../#features"]')).toHaveCount(0);
   await expect(page.locator('#m-spots')).not.toHaveText('–', { timeout: 10000 });
+  await expect(page.locator('#demoLive')).toHaveAttribute('data-updates', '1');
+  await expect(page.locator('#demoLive')).toContainText('Ronde prête #1');
   await expectNoHorizontalOverflow(page);
   await captureScreenshot(page, testInfo, 'demo-fr');
   expect(errors).toEqual([]);
