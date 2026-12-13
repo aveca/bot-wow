@@ -164,6 +164,18 @@ for (const [file, refund] of PAGES) {
     !/itemtype="https?:\/\/schema\.org\/(?:Product|Offer)"/.test(html) && !/itemprop="(?:price|availability)"/.test(html));
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   check(`${file} : URL du JSON-LD = canonical`, Boolean(ld && canonical) && ld.url === canonical, `${ld && ld.url} / ${canonical}`);
+
+  /* 10. Lisibilite desktop de la capture (mesure Chromium 1440x900, tache
+     51) : affichee a 316 px, le texte source 13-14 px du Companion tombait
+     a 10,5-11,3 px. Le bloc local garde 320 px sur mobile et elargit a
+     480 px sur desktop ; aucun max-width en ligne ne doit contourner la
+     regle. */
+  check(`${file} : capture plafonnee a 320 px sur mobile`,
+    /#buy figure\.pixel-shot\s*\{[^}]*max-width\s*:\s*320px/.test(localStyle));
+  check(`${file} : capture elargie a 480 px sur desktop`,
+    /@media\s*\(min-width\s*:\s*761px\)\s*\{\s*#buy figure\.pixel-shot\s*\{[^}]*max-width\s*:\s*480px/.test(localStyle));
+  check(`${file} : aucun max-width en ligne sur la capture`,
+    Boolean(figure) && !/style="[^"]*max-width/.test(figure));
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);
