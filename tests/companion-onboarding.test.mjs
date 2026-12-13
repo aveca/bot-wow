@@ -121,5 +121,42 @@ check('les paliers ne bougent pas (4 / 12 / 40)',
 check('la disposition n ajoute aucun acces au stockage',
   !/localStorage\.(getItem|setItem)\(/.test(desktopBlock));
 
+// 7. AHA moment (tache 27) : un exemple en un tap, sans ecraser les donnees reelles.
+check('le bouton exemple est propose quand le Companion est vide',
+  /<button class="btn btn-gold" type="button" id="example-btn">Try an example<\/button>/.test(html));
+check('un bandeau dit clairement que ce sont des donnees d exemple',
+  /id="example-banner"[^>]*>Example data - not your spots\./.test(html));
+check('les 4 spots d exemple sont etiquetes Example A-D',
+  ['Example A', 'Example B', 'Example C', 'Example D'].every((n) => html.includes(`name: "${n}"`)));
+check('des prix d exemple sont fournis avec la marge',
+  /const EXAMPLE_PRICES = \{ label: "Example item", buy: 10, sell: 25, count: 4 \};/.test(html));
+check('l exemple calcule la route, la distance et la marge en un seul clic',
+  /function startExample\(\)[\s\S]*?render\(\);[\s\S]*?updateMarginPreview\(\);/.test(html));
+check('l exemple n est jamais ecrit dans botwow_spots',
+  !/function startExample\(\)[\s\S]{0,1200}writeStored\("botwow_spots"/.test(html) &&
+  /if \(!exampleOn\) \{\s*\n\s*writeStored\("botwow_spots", state\.spots\);/.test(html));
+check('l exemple n est pas enregistre comme session',
+  /function recordSession\(\) \{\s*\n\s*if \(exampleOn\) return;/.test(html));
+check('l exemple est masque des que de vrais spots existent',
+  /\$\("example-btn"\)\.hidden = exampleOn \|\| state\.spots\.length > 0;/.test(html));
+check('demarrer l exemple garde une copie des spots precedents',
+  /beforeExample = \{\s*\n\s*spots: state\.spots\.slice\(\)/.test(html));
+check('fermer l exemple restaure les spots precedents',
+  /state\.spots = beforeExample\.spots;/.test(html));
+check('un bouton Clear example est disponible pendant l exemple',
+  /id="example-clear"[^>]*hidden>Clear example<\/button>/.test(html) &&
+  /\$\("example-clear"\)\.hidden = !exampleOn;/.test(html));
+check('la marge est calculee en direct pendant la saisie',
+  /\["m-label", "m-buy", "m-sell", "m-count"\]\.forEach\(\(id\) => \$\(id\)\.addEventListener\("input", updateMarginPreview\)\);/.test(html));
+check('un apercu SVG de la tournee est rendu dans le bloc distance',
+  /function renderRoutePreview\(route\)/.test(html) && /renderRoutePreview\(route\);/.test(html) &&
+  /createElementNS\(NS, "polyline"\)/.test(html) && /createElementNS\(NS, "circle"\)/.test(html));
+check('le mode exemple ne touche pas les paliers',
+  /if \(state\.spots\.length >= cap\(\)\) \{/.test(html) &&
+  html.includes('const FREE = 4, PLANNER = 12, STUDIO = 40;'));
+check('la cle d acces reste stockee exactement comme avant',
+  /writeStored\("botwow_access_key", key\)/.test(html) &&
+  /clearStored\("botwow_access_key"\)/.test(html));
+
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
