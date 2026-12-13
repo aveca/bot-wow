@@ -27,6 +27,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/site.css?v=6605cd63">
 <link rel="stylesheet" href="./assets/style.css?v=6605cd63">
+<style>
+/* Mobile module clarity: at 390x844 the status chip was rendered after the
+   whole description (442-758 px below the module title), so a module's real
+   status was only readable after its promises. On narrow screens the status
+   comes first; the desktop two-column layout is unchanged. */
+@media (max-width:760px){
+  .modrow .m-status{order:-1;margin:0 0 6px}
+  .modrow .m-status .st{font-size:12px}
+}
+</style>
 </head>
 <body>
 
