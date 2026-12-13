@@ -29,6 +29,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/site.css?v=6605cd63">
 <link rel="stylesheet" href="./assets/style.css?v=6605cd63">
+<style>
+/* Mobile only: the responsive table keeps a fixed 96px label column, which
+   leaves ~173px for the text at 390px width. Stack the label above the text
+   so each cell reads at full width. Facts and prices are unchanged. */
+@media (max-width:760px){
+  table.vs td{grid-template-columns:1fr;gap:4px}
+  table.vs td::before{padding-top:0}
+}
+</style>
 </head>
 <body>
 

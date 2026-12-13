@@ -27,6 +27,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/site.css?v=6605cd63">
 <link rel="stylesheet" href="../assets/style.css?v=6605cd63">
+<style>
+/* Mobile uniquement : le tableau responsive garde une colonne fixe de 96 px
+   pour l'étiquette, ce qui ne laisse que ~173 px au texte à 390 px de large.
+   L'étiquette passe au-dessus du texte pour que chaque cellule lise en pleine
+   largeur. Les faits et les prix sont inchangés. */
+@media (max-width:760px){
+  table.vs td{grid-template-columns:1fr;gap:4px}
+  table.vs td::before{padding-top:0}
+}
+</style>
 </head>
 <body>
 
