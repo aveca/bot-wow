@@ -30,6 +30,21 @@
 <link rel="stylesheet" href="./assets/site.css?v=6605cd63">
 <link rel="stylesheet" href="./assets/style.css?v=6605cd63">
 <link rel="stylesheet" href="./assets/demo.css?v=6605cd63">
+<style>
+/* 320x568: keep the interactive demo panel on the first screen.
+   Scoped to <=360px so the 390x844 layout stays byte-identical. */
+@media (max-width:360px){
+  .demo-wrap{padding-top:12px}
+  .backlink{margin-bottom:6px}
+  .demo-intro{margin-bottom:8px}
+  .demo-kicker{margin-bottom:6px;font-size:9px}
+  .demo-title{max-width:none;margin-bottom:8px;font-size:27px}
+  .demo-lead{font-size:13.5px;line-height:1.5}
+  .sim-banner{padding:11px 12px;gap:9px;margin-bottom:8px}
+  .sim-banner strong{font-size:9px;line-height:1.35}
+  .sim-banner p{margin-top:4px;font-size:12px;line-height:1.45}
+}
+</style>
 
 </head>
 <body>
