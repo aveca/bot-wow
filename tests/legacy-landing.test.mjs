@@ -6,7 +6,7 @@
  *
  * Aucun paiement, aucun e-mail, aucun appel a un service tiers.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -113,6 +113,35 @@ check('thanks.html ne confirme ni paiement ni accès depuis l’URL',
   /ne confirme pas le paiement à elle seule/i.test(thanks));
 check('thanks.html garde un canal support accessible',
   /mailto:botwow@outlook.com/.test(thanks));
+
+/* ----- 7. Aucun gabarit de délai visible par le client ----- */
+/* Aucun délai d'envoi n'est décidé : on ne promet pas de durée, on dit
+   seulement que la clé part après confirmation du paiement. */
+const DELAY_PLACEHOLDER = /DELAY TO BE DECIDED|DÉLAI À DÉCIDER|\[DELAY[^\]]*\]|\[DÉLAI[^\]]*\]/i;
+check('success.html n’affiche plus de gabarit de délai',
+  !DELAY_PLACEHOLDER.test(success), '(gabarit trouvé)');
+check('fr/success.html n’affiche plus de gabarit de délai',
+  !DELAY_PLACEHOLDER.test(successFr), '(gabarit trouvé)');
+check('thanks.html n’affiche plus de gabarit de délai',
+  !DELAY_PLACEHOLDER.test(thanks), '(gabarit trouvé)');
+check('success.html annonce l’envoi de la clé après confirmation du paiement',
+  /after the payment is confirmed/.test(success));
+check('fr/success.html annonce l’envoi de la clé après confirmation du paiement',
+  /après confirmation du paiement/.test(successFr));
+
+/* Le site généré est la vraie surface publiée : s'il est présent, tous ses
+   HTML doivent aussi être exempts de gabarit de délai. */
+const SITE = join(REPO, '_site');
+if (existsSync(SITE)) {
+  const htmlFiles = readdirSync(SITE, { recursive: true })
+    .filter((f) => /\.html?$/i.test(String(f)))
+    .map((f) => join(SITE, String(f)));
+  const offenders = htmlFiles.filter((f) => DELAY_PLACEHOLDER.test(readFileSync(f, 'utf8')));
+  check('aucun gabarit de délai dans le site publié (_site, ' + htmlFiles.length + ' pages)',
+    offenders.length === 0, '(trouvé dans ' + offenders.join(', ') + ')');
+} else {
+  console.log('  skip _site absent : garde-fou limité aux pages source');
+}
 
 console.log('');
 console.log(failures === 0 ? 'OFFRE UNIQUE + RETOUR PAIEMENT : OK' : 'OFFRE UNIQUE + RETOUR PAIEMENT : ' + failures + ' ECHEC(S)');
