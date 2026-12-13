@@ -14,6 +14,8 @@
  *    depuis la reponse, cle refusee effacee, aucun palier stocke en local ;
  * 5. l'etat vide n'est pas une fonctionnalite payante et le message est annonce
  *    aux lecteurs d'ecran (role="status").
+ * 8. les resultats calcules (distance de la tournee, marge) sont des sorties
+ *    vivantes annoncees, sans masquer l'apercu SVG decoratif.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -153,6 +155,32 @@ check('un apercu SVG de la tournee est rendu dans le bloc distance',
   /createElementNS\(NS, "polyline"\)/.test(html) && /createElementNS\(NS, "circle"\)/.test(html));
 check('le mode exemple ne touche pas les paliers',
   /if \(state\.spots\.length >= cap\(\)\) \{/.test(html) &&
+  html.includes('const FREE = 4, PLANNER = 12, STUDIO = 40;'));
+check('la cle d acces reste stockee exactement comme avant',
+  /writeStored\("botwow_access_key", key\)/.test(html) &&
+  /clearStored\("botwow_access_key"\)/.test(html));
+
+// 8. Resultats annonces (tache 31) : la distance et la marge sont des sorties
+//    vivantes pour les lecteurs d'ecran, pas seulement du texte visuel.
+//    Mesure navigateur avant : resultAnnouncement { distance: NOT announced,
+//    margin-out: NOT announced } en 390x844 et 1440x900.
+check('la distance calculee est annoncee comme sortie vivante',
+  /<p id="distance" role="status"><\/p>/.test(html));
+check('la marge calculee est annoncee comme sortie vivante',
+  /<p id="margin-out" role="status"><\/p>/.test(html));
+check('les sorties annoncees ne sont pas cachees aux lecteurs d ecran',
+  !/id="(distance|margin-out)"[^>]*aria-hidden/.test(html));
+check('l apercu SVG de la tournee reste decoratif, non annonce',
+  /<div id="route-preview" aria-hidden="true"><\/div>/.test(html));
+check('les annonces existantes sont conservees',
+  /<p id="spot-msg" role="status"><\/p>/.test(html) &&
+  /<p id="key-msg" role="status"><\/p>/.test(html) &&
+  /id="week-summary" class="callout" aria-live="polite"/.test(html));
+check('la distance annoncee est mise a jour par le rendu',
+  /\$\("distance"\)\.textContent = route\.length > 1 \?/.test(html));
+check('la marge annoncee est mise a jour par l apercu',
+  /\$\("margin-out"\)\.textContent = `\$\{\$\("m-label"\)/.test(html));
+check('les gardes de palier restent intactes (4 / 12 / 40)',
   html.includes('const FREE = 4, PLANNER = 12, STUDIO = 40;'));
 check('la cle d acces reste stockee exactement comme avant',
   /writeStored\("botwow_access_key", key\)/.test(html) &&
