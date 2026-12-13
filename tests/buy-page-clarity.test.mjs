@@ -126,6 +126,19 @@ for (const [file, refund] of PAGES) {
   const skipFocus = localStyle.match(/\.skip-link:focus\s*\{([^}]*)\}/)?.[1] || '';
   check(`${file} : skip link visible au focus clavier`,
     !skipHidden || /\btop\s*:\s*0/.test(skipFocus), skipFocus.trim() || '(aucun override local)');
+
+  /* 8. Ligne de reassurance sous chaque bouton de paiement : paiement unique
+     via Stripe, sans abonnement, avec le prix exact de l'offre. */
+  const trusts = [...html.matchAll(/data-cta-id="(planner|studio)-buy">[^<]*<\/a><p class="pay-trust center small">([^<]+)<\/p><ul class="price-includes">/g)];
+  check(`${file} : ligne de reassurance sous chaque bouton`, trusts.length === 2, `(${trusts.length})`);
+  const trustText = trusts.map((m) => m[2]).join(' | ');
+  check(`${file} : reassurance paiement unique`,
+    trusts.length === 2 && trusts.every((m) => /One-time|unique|Einmalzahlung|único|unico|Jednorazowa|Разовый/i.test(m[2])), trustText);
+  check(`${file} : reassurance sans abonnement`,
+    trusts.length === 2 && trusts.every((m) => /No subscription|Pas d.abonnement|Kein Abo|Sin suscripción|Nessun abbonamento|Bez abonamentu|Sem assinatura|Без подписки/i.test(m[2])), trustText);
+  check(`${file} : reassurance nomme Stripe et le prix de l'offre`,
+    trusts.length === 2 && trusts[0][1] === 'planner' && trusts[0][2].includes('9,00 €') && trusts[0][2].includes('Stripe') &&
+    trusts[1][1] === 'studio' && trusts[1][2].includes('29,00 €') && trusts[1][2].includes('Stripe'), trustText);
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);
