@@ -115,6 +115,17 @@ for (const [file, refund] of PAGES) {
   check(`${file} : echelle 4 / 12 / 40 spots`, /\b4\b/.test(scale) && /\b12\b/.test(scale) && /\b40\b/.test(scale), scale);
   check(`${file} : echelle avec les deux prix existants`, /9,00 €/.test(scale) && /29,00 €/.test(scale), scale);
   check(`${file} : echelle export et journal`, EXPORT.test(scale) && JOURNAL.test(scale), scale);
+
+  /* 7. Skip link visible au focus clavier (WCAG 2.4.7). Le CSS partage place
+     le lien hors ecran (top:-48px) : sans override local, le lien recoit le
+     focus mais reste invisible (mesure Chromium 390x844 : rect y=-48,
+     hauteur visible 0 px sur les 8 pages). */
+  const sharedCss = read('assets/site.css');
+  const skipHidden = /\.skip-link\s*\{[^}]*top\s*:\s*-\d/.test(sharedCss);
+  const localStyle = html.match(/<style>([\s\S]*?)<\/style>/)?.[1] || '';
+  const skipFocus = localStyle.match(/\.skip-link:focus\s*\{([^}]*)\}/)?.[1] || '';
+  check(`${file} : skip link visible au focus clavier`,
+    !skipHidden || /\btop\s*:\s*0/.test(skipFocus), skipFocus.trim() || '(aucun override local)');
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);
