@@ -11,7 +11,10 @@
  *      prix 9,00 EUR / 29,00 EUR ;
  *   4. montrer une preuve visuelle reelle du Companion et une micro-echelle
  *      de valeur (gratuit 4 spots, Planner 12 + export, Studio 40 + listes
- *      nommees + journal) sans inventer de fonctionnalite.
+ *      nommees + journal) sans inventer de fonctionnalite ;
+ *   5. garder un unique JSON-LD WebPage valide, sans Product/Offer, prix,
+ *      note, avis ni disponibilite (decision 2026-12-13 : aucune promesse
+ *      commerciale inventee dans les donnees structurees).
  * Aucun prix, aucun checkout, aucun paiement n'est modifie par ce test.
  */
 import fs from 'node:fs';
@@ -139,6 +142,28 @@ for (const [file, refund] of PAGES) {
   check(`${file} : reassurance nomme Stripe et le prix de l'offre`,
     trusts.length === 2 && trusts[0][1] === 'planner' && trusts[0][2].includes('9,00 €') && trusts[0][2].includes('Stripe') &&
     trusts[1][1] === 'studio' && trusts[1][2].includes('29,00 €') && trusts[1][2].includes('Stripe'), trustText);
+
+  /* 9. Donnees structurees (decision 2026-12-13, tache 43) : PAS de
+     Product/Offer sur les pages d'achat. release-availability.test.mjs
+     l'interdit deja dans <head> pour EN/FR ; ce garde-fou l'etend aux
+     8 langues et verifie que le bloc WebPage reste valide, canonique et
+     sans prix, note, avis ni disponibilite inventee. Un prix ou une
+     disponibilite en JSON-LD serait une promesse commerciale non verifiee. */
+  const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  check(`${file} : un seul bloc JSON-LD`, ldBlocks.length === 1, `(${ldBlocks.length})`);
+  let ld = null;
+  try { ld = JSON.parse(ldBlocks[0] || ''); } catch { /* JSON invalide : ld reste null */ }
+  check(`${file} : JSON-LD valide de type WebPage`,
+    Boolean(ld) && ld['@context'] === 'https://schema.org' && ld['@type'] === 'WebPage');
+  const ldText = ldBlocks.join(' ');
+  check(`${file} : aucun Product/Offer dans le JSON-LD`,
+    !/"@type"\s*:\s*"(?:Product|Offer|AggregateOffer)"/.test(ldText) && !/"offers"\s*:/.test(ldText));
+  check(`${file} : aucun prix, note, avis ni disponibilite en JSON-LD`,
+    !/"(?:price|priceCurrency|availability|aggregateRating|review)"\s*:/.test(ldText));
+  check(`${file} : aucune microdata d'offre`,
+    !/itemtype="https?:\/\/schema\.org\/(?:Product|Offer)"/.test(html) && !/itemprop="(?:price|availability)"/.test(html));
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  check(`${file} : URL du JSON-LD = canonical`, Boolean(ld && canonical) && ld.url === canonical, `${ld && ld.url} / ${canonical}`);
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);
