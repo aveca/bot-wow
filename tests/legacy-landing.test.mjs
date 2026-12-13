@@ -21,6 +21,8 @@ function check(name, ok, detail = '') {
 
 const workerSrc = readFileSync(join(REPO, 'worker', 'index.js'), 'utf8');
 const thanks = readFileSync(join(REPO, 'thanks.html'), 'utf8');
+const success = readFileSync(join(REPO, 'success.html'), 'utf8');
+const successFr = readFileSync(join(REPO, 'fr', 'success.html'), 'utf8');
 const tmpWorker = join(HERE, '.worker-under-test.mjs');
 writeFileSync(tmpWorker, workerSrc);
 const workerMod = await import('file:///' + tmpWorker.replace(/\\/g, '/') + '?t=' + Date.now());
@@ -98,9 +100,14 @@ for (const path of LEGACY_PATHS) {
 /* ----- 6. Le retour de paiement reste strictement informatif ----- */
 check('thanks.html ne prétend pas que la clé a déjà été envoyée',
   !/clé envoyée par e-?mail|key sent by email/i.test(thanks));
-check('thanks.html affiche un état de vérification explicite',
-  /Thank you! Your payment is recorded by Stripe/.test(thanks) &&
-  /Merci ! Votre paiement est enregistré par Stripe/.test(thanks));
+check('thanks.html n’annonce pas un paiement enregistré dans ses titres',
+  !/payment is recorded by Stripe|paiement est enregistré par Stripe/i.test(thanks));
+check('success.html et fr/success.html n’annoncent pas non plus un paiement enregistré',
+  !/payment is recorded by Stripe/i.test(success) &&
+  !/paiement est enregistré par Stripe/i.test(successFr));
+check('thanks.html garde un titre de retour neutre dans les deux langues',
+  /<h1[^>]*>Thank you! Payment status<\/h1>/.test(thanks) &&
+  /<h2[^>]*>Merci ! Statut du paiement<\/h2>/.test(thanks));
 check('thanks.html ne confirme ni paiement ni accès depuis l’URL',
   /does not confirm the payment by itself/i.test(thanks) &&
   /ne confirme pas le paiement à elle seule/i.test(thanks));
