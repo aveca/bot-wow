@@ -16,6 +16,9 @@
  *    aux lecteurs d'ecran (role="status").
  * 8. les resultats calcules (distance de la tournee, marge) sont des sorties
  *    vivantes annoncees, sans masquer l'apercu SVG decoratif.
+ * 9. apres suppression d'un spot au clavier, le focus reste sur un element
+ *    logique (spot suivant, sinon precedent, sinon champ) et la suppression
+ *    est annoncee dans la zone role="status" existante.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -185,6 +188,25 @@ check('les gardes de palier restent intactes (4 / 12 / 40)',
 check('la cle d acces reste stockee exactement comme avant',
   /writeStored\("botwow_access_key", key\)/.test(html) &&
   /clearStored\("botwow_access_key"\)/.test(html));
+
+// 9. Focus apres suppression (tache 38) : le bouton supprime disparait du DOM.
+//    Mesure navigateur AVANT (390x844, clavier seul) : Remove A -> BODY,
+//    Remove C (dernier) -> BODY, 0 spot -> BODY, aucun message de suppression.
+//    APRES : Remove A -> Remove B (suivant), Remove C -> Remove B (precedent),
+//    0 spot -> #spot-name, et #spot-msg annonce la suppression.
+check('la suppression memorise la position du bouton avant de retirer le spot',
+  /const removedAt = n;[\s\S]{0,80}state\.spots\.splice\(s\.i, 1\);/.test(html));
+check('le focus est replace apres le rendu, pas sur un bouton detruit',
+  /render\(\);[\s\S]{0,500}next\.focus\(\);/.test(html) &&
+  /const removes = \$\("route"\)\.querySelectorAll\("\.spot-remove"\);/.test(html));
+check('le focus va au spot suivant, sinon au precedent, sinon au champ de saisie',
+  /removes\[Math\.min\(removedAt, removes\.length - 1\)\] \|\| \$\("spot-name"\)/.test(html));
+check('la suppression est annoncee dans la zone role=status existante',
+  /\$\("spot-msg"\)\.textContent = `Removed \$\{removedName\}\. `/.test(html));
+check('le dernier spot supprime annonce un etat vide explicite',
+  /state\.spots\.length === 0\s*\n\s*\? "No spot left: add one to start a new route\."/.test(html));
+check('aucun blur ni focus force sur body dans la suppression',
+  !/\.blur\(\)/.test(html) && !/document\.body\.focus\(\)/.test(html));
 
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

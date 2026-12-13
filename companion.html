@@ -253,15 +253,25 @@ function render() {
     rm.textContent = "×";
     rm.setAttribute("aria-label", `Remove ${s.name}`);
     rm.addEventListener("click", () => {
+      const removedName = s.name;
+      const removedAt = n;
       state.spots.splice(s.i, 1);
       if (!exampleOn) {
         writeStored("botwow_spots", state.spots);
         recordSession();
       }
       render();
-      $("spot-msg").textContent = state.spots.length === 1
+      /* The button that was focused no longer exists: keep a logical focus
+         for keyboard users on the spot now in the same position, else on the
+         previous one, else on the first field. */
+      const removes = $("route").querySelectorAll(".spot-remove");
+      const next = removes[Math.min(removedAt, removes.length - 1)] || $("spot-name");
+      next.focus();
+      $("spot-msg").textContent = `Removed ${removedName}. ` + (state.spots.length === 1
         ? "One spot left: add one more to see the route and the distance."
-        : "";
+        : state.spots.length === 0
+          ? "No spot left: add one to start a new route."
+          : "");
     });
     li.appendChild(rm);
     list.appendChild(li);
