@@ -12,9 +12,9 @@
  * PERIMETRE : les 8 pages d'achat (toutes langues) + les 8 accueils et
  * les 8 pages produit (en, fr, de, es, it, pl, pt-br, ru) + les pages EN/FR
  * comparaison, demo et guides + le backlog SEO 2026-12-13 (modules EN/FR,
- * features EN, positionnement, 404 EN/FR, docs commercial-reset et mobile).
- * Restent en backlog documente : docs/license.html (description 63 < 70)
- * et les pages hors perimetre (variantes ab, pages legal).
+ * features EN, positionnement, 404 EN/FR, docs commercial-reset et mobile,
+ * docs license EN/FR).
+ * Restent hors perimetre : les variantes ab et les autres pages legal.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,7 +30,8 @@ const KEY = ['compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
 /* Backlog SEO 2026-12-13 : pages hors seuil du scan 2026-12-10, corrigees
  * par troncature a une frontiere de phrase. */
 const BACKLOG = ['modules.html', 'fr/modules.html', 'features.html', 'positionnement.html',
-  '404.html', 'fr/404.html', 'docs/commercial-reset/index.html', 'docs/mobile/index.html'];
+  '404.html', 'fr/404.html', 'docs/commercial-reset/index.html', 'docs/mobile/index.html',
+  'docs/license.html', 'docs/fr/license.html'];
 const MAX_TITLE = 65;
 const MAX_DESC = 160;
 const MIN_DESC = 70;
