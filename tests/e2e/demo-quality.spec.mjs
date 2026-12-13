@@ -295,7 +295,7 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
   await expect(live).toHaveAttribute('data-updates', '1');
   await expect(live).toContainText('Round ready #1');
   await expect(live).toContainText('spots');
-  // Le CTA principal verrouille (regle des 100 demo_cta_view) reste intact.
+  // Le CTA principal garde sa destination et son identifiant de mesure.
   await expect(page.locator('a[data-cta-id="demo-mid-offers"]')).toHaveAttribute('href', './buy.html#buy');
   await captureScreenshot(page, testInfo, 'demo-en');
   await expectNoHorizontalOverflow(page);
@@ -351,6 +351,64 @@ test('French demo: locale stays French and all key navigation targets are locali
   await expectNoHorizontalOverflow(page);
   await captureScreenshot(page, testInfo, 'demo-fr');
   expect(errors).toEqual([]);
+});
+
+test('demo EN/FR: mid offers CTA states a benefit and a price, stays above the fixed bar and keeps its contract', async ({ page }) => {
+  const routes = [
+    {
+      path: '/demo.html',
+      label: 'Unlock 12 spots and export',
+      price: '9,00 €',
+      sub: /Planner 9,00 € once: 12 spots and export\. Studio 29,00 € once: 40 spots/,
+      bar: 'See the offers'
+    },
+    {
+      path: '/fr/demo.html',
+      label: 'Débloquer 12 bancs et l’export',
+      price: '9,00 €',
+      sub: /Planner 9,00 € une fois : 12 bancs et l’export\. Studio 29,00 € une fois : 40 bancs/,
+      bar: 'Voir les offres'
+    }
+  ];
+  for (const route of routes) {
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok(), `HTTP response for ${route.path}`).toBeTruthy();
+    // One tracked CTA, same destination and same measurement identity as before.
+    const cta = page.locator('a[data-demo-cta="mid"]');
+    await expect(cta).toHaveCount(1);
+    await expect(cta).toHaveAttribute('data-cta-id', 'demo-mid-offers');
+    await expect(cta).toHaveAttribute('href', './buy.html#buy');
+    // The label must carry a benefit and a price; the band must name both offers.
+    await expect(cta).toContainText(route.label);
+    await expect(cta).toContainText(route.price);
+    await expect(page.locator('.demo-cta-band .dc-sub').first()).toContainText(route.sub);
+    // Scroll the band to the top of the viewport: the whole button must be
+    // visible there and never hidden behind the fixed mobile offer bar.
+    await page.locator('.demo-cta-band').evaluate((element) => {
+      window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    });
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const geometry = await page.evaluate(() => {
+      const button = document.querySelector('a[data-demo-cta="mid"]').getBoundingClientRect();
+      const bar = document.querySelector('.demo-mobile-offer');
+      const barRect = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
+      return {
+        height: Math.round(button.height),
+        overlap: barRect ? Math.max(0, Math.min(button.bottom, barRect.bottom) - Math.max(button.top, barRect.top)) : 0
+      };
+    });
+    expect(geometry.height).toBeGreaterThanOrEqual(44);
+    expect(geometry.overlap).toBe(0);
+    // Same destination as the fixed bar, but the mid CTA adds information
+    // (the benefit and the price) instead of repeating "see the offers".
+    if ((page.viewportSize()?.width ?? 1280) <= 640) {
+      const bar = page.locator('.demo-mobile-offer');
+      await expect(bar).toBeVisible();
+      await expect(bar.locator('a')).toHaveAttribute('href', './buy.html#buy');
+      await expect(bar).toContainText(route.bar);
+      await expect(bar).not.toContainText(route.label);
+    }
+  }
 });
 
 
