@@ -15,6 +15,37 @@
  *   - paiement confirme sans creation de licence dans le funnel ;
  *   - licence creee sans envoi de livraison.
  * Toute anomalie fait sortir le script en code 1 (utilisable en tache planifiee).
+ *
+ * DICTIONNAIRE KPI (tableau de bord) - definitions exactes, sans raccourci :
+ *   session            = journey_id distinct, agrege par D1. Ce n'est NI une
+ *                        personne NI un visiteur unique : un parcours peut
+ *                        couvrir plusieurs onglets et certains evenements
+ *                        n'ont pas de journey_id (comptes a part).
+ *   page_view          = une page a ete vue. Ne prouve ni interet ni achat.
+ *   offer_view         = la section d'offre est devenue visible
+ *                        (step = buy | pricing). Voir une offre n'est pas
+ *                        un achat.
+ *   cta_click          = clic sur un CTA generique. Un clic N'EST PAS une
+ *                        vente.
+ *   demo_open          = ouverture de la demonstration.
+ *   demo_cta_view      = le CTA de la demo est devenu visible.
+ *   demo_cta_click     = clic sur le CTA de la demo.
+ *   paywall_open       = affichage du paywall.
+ *   paywall_cta_click  = clic sur le CTA du paywall.
+ *   plan_selected      = un plan a ete choisi. Ce n'est pas un paiement.
+ *   checkout_requested = une session de paiement a ete demandee. Ce n'est
+ *                        PAS un paiement : aucun argent n'est encaisse.
+ *   payment_return     = retour depuis la page de paiement
+ *                        (success | cancel | error). Ce N'EST PAS un
+ *                        paiement : un retour peut suivre un echec.
+ *   payment_confirmed  = paiement confirme par le webhook. SEULE preuve
+ *                        d'une vente encaissee (avec une commande `paid`).
+ *   license_created    = licence creee apres paiement.
+ *   delivery_sent      = e-mail de livraison envoye.
+ *   license_activated  = activation mesuree. Ce n'est pas un revenu.
+ *   test=1             = evenement QA (?telemetry_test=...), exclu de
+ *                        TOUTES les statistiques commerciales : la requete
+ *                        D1 filtre `test = 0` et le dashboard re-filtre.
  */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -75,14 +106,44 @@ export function mask(v) {
  * Studio, livraisons, activations et conversions par etape. Une session
  * Stripe n'est JAMAIS comptee comme un paiement : seule une commande `paid`
  * creee par le webhook entre dans le CA.
+ *
+ * `funnel` contient des lignes agregees { event, step?, n, sessions? } :
+ *   n        = nombre d'evenements (les lignes test=1 sont re-filtrees ici) ;
+ *   sessions = journey_id distincts, fourni par D1. Absent d'une fixture ou
+ *              d'un ancien schema : on affiche n/a, jamais 0 invente.
  */
 export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
   const orders = data.orders || [];
   const licenses = data.licenses || [];
   const deliveries = data.deliveries || [];
-  const funnel = data.funnel || [];
+  // Defense en profondeur : la requete D1 filtre deja test = 0.
+  const funnel = (data.funnel || []).filter((e) => Number(e.test || 0) === 0);
   const activations = data.activations || [];
   const count = (ev) => funnel.filter((e) => e.event === ev).reduce((n, e) => n + Number(e.n || 0), 0);
+
+  /* Sessions = journey_id distincts deja agreges par D1. On ne les additionne
+     JAMAIS entre deux etapes (un meme parcours peut voir les deux) : une
+     valeur absente ou ambigue vaut null, jamais 0 par defaut.
+     Source exacte : data.sessions (une ligne par denominateur, requete
+     dediee). A defaut (fixture ancienne) : les lignes du funnel. */
+  const sessionRows = Array.isArray(data.sessions) ? data.sessions : null;
+  const sessions = (ev, step) => {
+    if (sessionRows) {
+      const key = ev === 'offer_view' && step === 'buy' ? 'offer_view:buy' : ev;
+      const row = sessionRows.find((s) => String(s.k || s.event || '') === key);
+      if (!row) return null;
+      const s = row.sessions;
+      return s === undefined || s === null ? null : Number(s);
+    }
+    const rows = funnel.filter((e) => e.event === ev && (step === undefined ? e.step == null : e.step === step));
+    if (rows.length !== 1) return null;
+    const s = rows[0].sessions;
+    return s === undefined || s === null ? null : Number(s);
+  };
+  /* Ratio en pourcentage uniquement si le denominateur est un nombre > 0 ;
+     sinon null (affiche n/a, jamais "0 %" ni NaN). */
+  const ratio = (num, den) => (den === null || !(den > 0) ? null : Math.round((1000 * num) / den) / 10);
+  const missingJourney = funnel.reduce((n, e) => n + Number(e.no_session || 0), 0);
 
   const paid = orders.filter((o) => o.status === 'paid');
   const revenueEur = paid.reduce((n, o) => n + Number(o.amount || 0), 0) / 100;
@@ -101,18 +162,36 @@ export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
   const recentDeliveryRate = recent.length ? Math.round((1000 * recentDelivered) / recent.length) / 10 : null;
 
   const act = (k) => activations.filter((a) => a.k === k).reduce((n, a) => n + Number(a.n || 0), 0);
-  const steps = ['page_view', 'paywall_open', 'paywall_cta_click', 'plan_selected', 'checkout_requested',
-    'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated'];
-  /* Taux calcule uniquement dans la chaine de paiement continue : les autres
-     evenements appartiennent a des parcours differents (Compagnon, achat). */
-  const chain = new Set(['checkout_requested', 'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated']);
-  const funnelRows = steps.map((step, i) => {
+  const steps = [
+    'page_view', 'offer_view', 'cta_click',
+    'demo_open', 'demo_cta_view', 'demo_cta_click',
+    'paywall_open', 'paywall_cta_click', 'plan_selected',
+    'checkout_requested', 'payment_return',
+    'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated',
+  ];
+  /* Taux par etape uniquement dans la chaine de paiement continue : les
+     autres evenements appartiennent a des parcours differents (demo, offre). */
+  const chain = ['checkout_requested', 'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated'];
+  const funnelRows = steps.map((step) => {
     const n = count(step);
-    const prevEvent = i ? steps[i - 1] : null;
-    const prev = prevEvent ? count(prevEvent) : null;
-    const rate = prev && chain.has(step) && chain.has(prevEvent) ? Math.round((1000 * n) / prev) / 10 : null;
+    const i = chain.indexOf(step);
+    const rate = i > 0 ? ratio(n, count(chain[i - 1])) : null;
     return { event: step, n, rate };
   });
+
+  /* Denominateurs honnetes : des sessions, pas des personnes ni des ventes. */
+  const denominators = {
+    pageView: sessions('page_view'),
+    demo: sessions('demo_open'),
+    buy: sessions('offer_view', 'buy'),
+    checkoutRequested: sessions('checkout_requested'),
+  };
+  const ratios = {
+    demoOpenFromPageView: ratio(count('demo_open'), denominators.pageView),
+    demoCtaClickFromDemo: ratio(count('demo_cta_click'), denominators.demo),
+    checkoutRequestedFromBuy: ratio(count('checkout_requested'), denominators.buy),
+    paymentConfirmedFromCheckout: ratio(count('payment_confirmed'), denominators.checkoutRequested),
+  };
 
   return {
     revenueEur,
@@ -128,16 +207,33 @@ export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
     activationAttributed: act('attributed'),
     activationUnattributed: act('unattributed'),
     funnel: funnelRows,
+    denominators,
+    ratios,
+    missingJourney,
   };
 }
+
+/* Les evenements de test (?telemetry_test=...) sont marques test=1 et exclus
+   des statistiques commerciales (convention QA du depot). `sessions` compte
+   des journey_id distincts - pas des personnes - et `no_session` garde la
+   trace des evenements sans journey_id pour ne pas les faire disparaitre. */
+export const FUNNEL_SQL = "SELECT event, step, COUNT(*) AS n, COUNT(DISTINCT journey_id) AS sessions, "
+  + "SUM(CASE WHEN journey_id IS NULL OR journey_id = '' THEN 1 ELSE 0 END) AS no_session "
+  + "FROM events WHERE test = 0 AND ts > (strftime('%s','now')*1000 - 2592000000) GROUP BY event, step";
+
+/* Un denominateur = un seul comptage exact de journey_id distincts, jamais la
+   somme de plusieurs etapes (un parcours peut voir #buy et #pricing). */
+export const SESSIONS_SQL = "SELECT CASE WHEN event = 'offer_view' THEN event || ':' || step ELSE event END AS k, "
+  + "COUNT(DISTINCT journey_id) AS sessions "
+  + "FROM events WHERE test = 0 AND ts > (strftime('%s','now')*1000 - 2592000000) "
+  + "AND (event IN ('page_view','demo_open','checkout_requested') OR (event = 'offer_view' AND step = 'buy')) GROUP BY k";
 
 const SQL = {
   orders: "SELECT id, provider, provider_id, status, amount, currency, metadata, created_at FROM orders WHERE provider = 'stripe'",
   licenses: "SELECT id, order_id, key, status, created_at FROM licenses",
   deliveries: "SELECT status, email, body, created_at FROM deliveries",
-  // Les evenements de test (?telemetry_test=...) sont marques test=1 et
-  // exclus des statistiques commerciales (convention QA du depot).
-  funnel: "SELECT event, COUNT(*) AS n FROM events WHERE test = 0 AND ts > (strftime('%s','now')*1000 - 2592000000) GROUP BY event",
+  funnel: FUNNEL_SQL,
+  sessions: SESSIONS_SQL,
   activations: "SELECT CASE WHEN journey_id IS NULL THEN 'unattributed' ELSE 'attributed' END AS k, COUNT(*) AS n FROM events WHERE event = 'license_activated' GROUP BY k",
 };
 
@@ -158,8 +254,17 @@ function fromProduction() {
     licenses: d1('botwow-production', SQL.licenses),
     deliveries: d1('botwow-production', SQL.deliveries),
     funnel: d1('botwow-analytics', SQL.funnel),
+    sessions: d1('botwow-analytics', SQL.sessions),
     activations: d1('botwow-analytics', SQL.activations),
   };
+}
+
+function pct(v) {
+  return v === null ? 'n/a' : v + ' %';
+}
+
+function num(v) {
+  return v === null ? 'n/a' : String(v);
 }
 
 function printDashboard(d) {
@@ -171,11 +276,21 @@ function printDashboard(d) {
   console.log(`livraisons envoyees : ${d.delivered}   en attente : ${d.deliveryPending}   en echec : ${d.deliveryFailed}`);
   console.log(`taux de livraison (licences 30 j) : ${d.recentDeliveryRate === null ? 'n/a (aucune licence recente)' : d.recentDeliveryRate + ' %'}`);
   console.log(`activations mesurees : ${d.activationAttributed} attribuees (client) / ${d.activationUnattributed} non attribuees (QA ou sans journey_id)`);
-  console.log('funnel 30 j (evenements reels) :');
+  console.log('funnel 30 j (evenements reels, test=1 exclus) :');
   for (const row of d.funnel) {
     console.log(`  ${row.event.padEnd(20)} ${String(row.n).padStart(6)}${row.rate === null ? '' : '   (' + row.rate + ' % de l etape precedente)'}`);
   }
-  console.log('Rappel : une session Stripe ouverte n\'est PAS un paiement encaisse ; seul payment_confirmed (webhook) cree une vente.');
+  console.log('denominateurs de sessions (journey_id distincts, pas des personnes) :');
+  console.log(`  page_view : ${num(d.denominators.pageView)}   demo_open : ${num(d.denominators.demo)}   offer_view (buy) : ${num(d.denominators.buy)}   checkout_requested : ${num(d.denominators.checkoutRequested)}`);
+  if (d.missingJourney > 0) {
+    console.log(`  ${d.missingJourney} evenement(s) sans journey_id, exclus des sessions`);
+  }
+  console.log('ratios (affiches seulement si le denominateur > 0) :');
+  console.log(`  demo_open / sessions page_view          : ${pct(d.ratios.demoOpenFromPageView)}`);
+  console.log(`  demo_cta_click / sessions demo          : ${pct(d.ratios.demoCtaClickFromDemo)}`);
+  console.log(`  checkout_requested / sessions buy       : ${pct(d.ratios.checkoutRequestedFromBuy)}`);
+  console.log(`  payment_confirmed / sessions checkout   : ${pct(d.ratios.paymentConfirmedFromCheckout)}`);
+  console.log('Rappel : un clic ou un payment_return n\'est PAS une vente ; une session Stripe ouverte non plus ; seul payment_confirmed (webhook) cree une vente.');
 }
 
 function printReport(result) {

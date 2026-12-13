@@ -6,7 +6,7 @@
  * les etats D1 (commande payee, licence, livraison, funnel). Verifie aussi que
  * les references sont masquees (jamais de cle ni d'e-mail complets).
  */
-import { analyze, dashboard, mask } from '../scripts/ops/sales-reconciliation.mjs';
+import { analyze, dashboard, mask, FUNNEL_SQL, SESSIONS_SQL } from '../scripts/ops/sales-reconciliation.mjs';
 
 let failures = 0;
 function check(name, ok, detail = '') {
@@ -81,6 +81,114 @@ console.log('=== RECONCILIATION DES VENTES (fixtures) ===');
     ],
   });
   check('dashboard : une session non payee n\'est pas du CA', d.sales === 1 && d.revenueEur === 9, JSON.stringify({ sales: d.sales, revenue: d.revenueEur }));
+}
+
+/* Tableau de bord : funnel instrumente (demo, offre, CTA, paywall, retour). */
+const instrumented = {
+  ...healthy,
+  funnel: [
+    { event: 'page_view', n: 40, sessions: 30, no_session: 5 },
+    { event: 'offer_view', step: 'buy', n: 12, sessions: 10 },
+    { event: 'offer_view', step: 'pricing', n: 3, sessions: 2 },
+    { event: 'cta_click', n: 9 },
+    { event: 'demo_open', n: 6, sessions: 5 },
+    { event: 'demo_cta_view', n: 6 },
+    { event: 'demo_cta_click', n: 2 },
+    { event: 'paywall_open', n: 4 },
+    { event: 'paywall_cta_click', n: 3 },
+    { event: 'plan_selected', n: 3 },
+    { event: 'checkout_requested', n: 4, sessions: 4 },
+    { event: 'payment_return', n: 2 },
+    { event: 'payment_confirmed', n: 2 },
+    { event: 'license_created', n: 2 },
+    { event: 'delivery_sent', n: 2 },
+    { event: 'license_activated', n: 1 },
+    { event: 'payment_confirmed', n: 99, test: 1 },
+  ],
+};
+{
+  const d = dashboard(instrumented);
+  for (const ev of ['demo_open', 'demo_cta_view', 'demo_cta_click', 'cta_click', 'offer_view', 'paywall_open', 'paywall_cta_click', 'payment_return']) {
+    check(`dashboard : ${ev} present dans le funnel`, d.funnel.some((f) => f.event === ev));
+  }
+  check('dashboard : offer_view cumule ses etapes', d.funnel.find((f) => f.event === 'offer_view').n === 15);
+  check('dashboard : payment_confirmed test=1 exclu', d.funnel.find((f) => f.event === 'payment_confirmed').n === 2,
+    String(d.funnel.find((f) => f.event === 'payment_confirmed').n));
+  check('dashboard : denominateurs = sessions distinctes',
+    d.denominators.pageView === 30 && d.denominators.demo === 5 && d.denominators.buy === 10 && d.denominators.checkoutRequested === 4,
+    JSON.stringify(d.denominators));
+  check('dashboard : evenements sans journey_id comptes a part', d.missingJourney === 5, String(d.missingJourney));
+  check('dashboard : ratios calcules quand le denominateur > 0',
+    d.ratios.demoOpenFromPageView === 20 && d.ratios.demoCtaClickFromDemo === 40
+      && d.ratios.checkoutRequestedFromBuy === 40 && d.ratios.paymentConfirmedFromCheckout === 50,
+    JSON.stringify(d.ratios));
+}
+{
+  const d = dashboard({
+    ...instrumented,
+    funnel: [
+      ...instrumented.funnel,
+      { event: 'cta_click', n: 500 },
+      { event: 'demo_cta_click', n: 500 },
+      { event: 'payment_return', n: 500 },
+    ],
+  });
+  check('dashboard : clics et retours de paiement ne changent ni ventes ni CA',
+    d.sales === 1 && d.revenueEur === 9, JSON.stringify({ sales: d.sales, revenue: d.revenueEur }));
+}
+{
+  const d = dashboard({
+    ...healthy,
+    funnel: [
+      { event: 'page_view', n: 0, sessions: 0 },
+      { event: 'demo_open', n: 0, sessions: 0 },
+      { event: 'offer_view', step: 'buy', n: 0, sessions: 0 },
+      { event: 'checkout_requested', n: 0, sessions: 0 },
+      { event: 'demo_cta_click', n: 0 },
+      { event: 'payment_confirmed', n: 0 },
+    ],
+  });
+  check('dashboard : denominateur 0 -> aucun ratio (jamais de division par zero)',
+    Object.values(d.ratios).every((r) => r === null) && Object.values(d.denominators).every((v) => v === 0),
+    JSON.stringify({ ratios: d.ratios, denominators: d.denominators }));
+  check('dashboard : aucun taux affiche sans denominateur',
+    d.funnel.every((f) => f.rate === null), JSON.stringify(d.funnel.filter((f) => f.rate !== null)));
+}
+{
+  const d = dashboard({ ...healthy, funnel: [] });
+  check('dashboard : funnel vide -> n/a partout, aucun NaN',
+    Object.values(d.ratios).every((r) => r === null)
+      && Object.values(d.denominators).every((v) => v === null)
+      && !JSON.stringify(d).includes('NaN'));
+}
+{
+  const d = dashboard({
+    ...healthy,
+    funnel: [{ event: 'page_view', n: 5, sessions: 3 }, { event: 'page_view', n: 2, sessions: 2 }],
+  });
+  check('dashboard : sessions jamais additionnees entre lignes ambiguës', d.denominators.pageView === null,
+    String(d.denominators.pageView));
+}
+{
+  const d = dashboard({
+    ...instrumented,
+    sessions: [
+      { k: 'page_view', sessions: 20 },
+      { k: 'demo_open', sessions: 4 },
+      { k: 'offer_view:buy', sessions: 8 },
+      { k: 'checkout_requested', sessions: 2 },
+    ],
+  });
+  check('dashboard : sessions lues depuis la requete dediee',
+    d.denominators.pageView === 20 && d.denominators.demo === 4 && d.denominators.buy === 8 && d.denominators.checkoutRequested === 2,
+    JSON.stringify(d.denominators));
+}
+{
+  check('requete D1 : evenements test=1 exclus', /test\s*=\s*0/.test(FUNNEL_SQL), FUNNEL_SQL);
+  check('requete D1 : sessions = journey_id distincts', /COUNT\(DISTINCT journey_id\)\s+AS\s+sessions/i.test(FUNNEL_SQL), FUNNEL_SQL);
+  check('requete D1 : evenements sans journey_id conserves', /AS\s+no_session/i.test(FUNNEL_SQL), FUNNEL_SQL);
+  check('requete D1 sessions : test=1 exclu et comptage exact', /test\s*=\s*0/.test(SESSIONS_SQL) && /COUNT\(DISTINCT journey_id\)/.test(SESSIONS_SQL), SESSIONS_SQL);
+  check('requete D1 sessions : offer_view limite a buy', /offer_view' AND step = 'buy'/.test(SESSIONS_SQL), SESSIONS_SQL);
 }
 
 console.log('');
