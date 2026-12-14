@@ -80,6 +80,18 @@ for (const f of ['worker/index.js', 'package.json', 'package-lock.json', 'wrangl
   check('artefact : index.html charge les 7 feuilles en liens directs', order.every((f) => fs.readFileSync(path.join(out, 'index.html'), 'utf8').includes(`assets/${f}?v=`)));
 }
 
+// 2c. Skip link (WCAG 2.4.7) : le CSS partage doit le rendre VISIBLE au focus
+// clavier. Regression prouvee en Chromium 1440x900 : top:-48px +
+// translateY(-100%) sans top:0 au focus => hauteur visible 0 px sur les
+// pages qui n'ont pas d'override local (accueil, Companion, produit...).
+{
+  const shared = fs.readFileSync(path.join(out, 'assets', 'site.css'), 'utf8');
+  const base = (shared.match(/\.skip-link\s*\{[^}]*\}/) || [''])[0];
+  const focus = (shared.match(/\.skip-link:focus\s*\{[^}]*\}/) || [''])[0];
+  check('skip link : cache hors ecran par defaut', /top\s*:\s*-\d/.test(base), base.trim());
+  check('skip link : visible au focus clavier (top:0)', /\btop\s*:\s*0/.test(focus), focus.trim() || '(regle absente)');
+}
+
 // 3. Les pages publiques sont bien presentes
 for (const f of ['index.html', 'compare.html', 'modules.html', 'demo.html', 'features.html',
   'fishing.html', 'faq.html', 'success.html', 'cancel.html', '404.html',

@@ -23,25 +23,47 @@ function collectPageErrors(page) {
    ACCESSIBILITÉ — skip link
    ───────────────────────────── */
 
-test('accessibility: skip link present and focusable on buy pages (EN + FR)', async ({ page }, testInfo) => {
+test('accessibility: skip link visible at keyboard focus on buy, home and companion pages', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page);
 
-  for (const [lang, path] of [['en', '/buy.html'], ['fr', '/fr/buy.html']]) {
+  // Pages variees : achat, accueil EN/FR, Companion. Toutes utilisent le CSS
+  // partage .skip-link ; les pages d'achat ont en plus un override local.
+  for (const [lang, path] of [
+    ['en', '/buy.html'], ['fr', '/fr/buy.html'],
+    ['en', '/index.html'], ['fr', '/fr/index.html'],
+    ['en', '/companion.html'],
+  ]) {
     const response = await page.goto(path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok(), `HTTP ${path}`).toBeTruthy();
 
-    // Le skip link existe
+    // Le skip link existe et pointe vers le contenu principal
     const skip = page.locator('.skip-link');
     await expect(skip).toBeAttached();
+    await expect(skip).toHaveAttribute('href', /^#/);
 
-    // Le skip link existe et pointe vers le contenu principal
-    await expect(skip).toHaveAttribute('href', '#hero');
-
-    // Le skip link est focusable (au clavier)
-    await skip.focus();
+    // Le skip link est atteint au clavier reel (Tab depuis le chargement).
+    // Une barre de suggestion de langue peut preceder le lien dans le DOM :
+    // on tabule jusqu'a lui, sans le focaliser par programme.
+    let reached = false;
+    for (let i = 0; i < 12 && !reached; i++) {
+      await page.keyboard.press('Tab');
+      reached = await skip.evaluate((el) => document.activeElement === el);
+    }
+    expect(reached, `skip link atteint au clavier sur ${path}`).toBeTruthy();
     await expect(skip).toBeFocused();
 
-    await captureScreenshot(page, testInfo, `skip-link-${lang}`);
+    // WCAG 2.4.7 : au focus, le lien doit etre VISIBLE, pas seulement
+    // focusable. Regression prouvee : CSS partage top:-48px + translateY(-100%)
+    // => hauteur visible 0 px sur 1440x900 (mesure Chromium).
+    await expect(skip).toBeInViewport();
+    await expect.poll(
+      () => skip.evaluate((el) => Math.round(el.getBoundingClientRect().top)),
+      { message: `skip link dans le viewport sur ${path}` }
+    ).toBeGreaterThanOrEqual(0);
+    const box = await skip.boundingBox();
+    expect(box && box.height > 0, `hauteur visible du skip link sur ${path}`).toBeTruthy();
+
+    await captureScreenshot(page, testInfo, `skip-link-${lang}-${path.replaceAll('/', '-').replace(/^-|-$/g, '')}`);
   }
   expect(errors).toEqual([]);
 });
