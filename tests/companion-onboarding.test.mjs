@@ -261,5 +261,69 @@ check('Studio : 40 spots, aucun palier suivant ni lien offres',
   studio40 && /^Spots: 40\/40/.test(studio40.text) && /Studio/.test(studio40.text) &&
   studio40.next === '' && studio40.offer === false && studio40.atCap === true);
 
+// 11. Le lien « See offers » du compteur est MESURE (issue #405).
+//     AVANT : le lien etait cree sans data-track, donc le gestionnaire delegue
+//     d'analytics.js ne le capturait pas et aucun cta_click n'etait emis.
+//     Le test verifie la source PUIS le comportement : le vrai gestionnaire
+//     d'analytics.js est execute sur un lien portant les attributs reellement
+//     poses dans companion.html.
+const analytics = readFileSync(join(REPO, 'assets', 'analytics.js'), 'utf8');
+const capTrackAttr = (html.match(/meterLink\.setAttribute\("data-track", "([^"]+)"\)/) || [])[1];
+const capCtaAttr = (html.match(/meterLink\.setAttribute\("data-cta-id", "([^"]+)"\)/) || [])[1];
+check('le lien des offres du compteur est marque pour la mesure',
+  capTrackAttr === 'cta_click', `(data-track=${capTrackAttr})`);
+check('le lien des offres du compteur porte un identifiant stable',
+  capCtaAttr === 'cap-meter-offers', `(data-cta-id=${capCtaAttr})`);
+check('le lien des offres du compteur reste un lien vers buy.html',
+  /meterLink\.href = "\.\/buy\.html";/.test(html));
+
+async function capMeterClickEvents() {
+  const sent = [];
+  const listeners = {};
+  const store = new Map();
+  const sessionStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, value); },
+  };
+  const window = { BOTWOW_TRACK_ENDPOINT: '/api/track', doNotTrack: '0', addEventListener() {} };
+  const document = {
+    documentElement: { lang: 'en' },
+    readyState: 'complete',
+    referrer: '',
+    addEventListener(type, handler) { (listeners[type] ||= []).push(handler); },
+    querySelector() { return null; },
+  };
+  const navigator = { doNotTrack: '0', sendBeacon(_url, blob) { sent.push(blob.text()); return true; } };
+  const location = { search: '', pathname: '/companion.html', hostname: 'bot-wow.com' };
+  vm.runInNewContext(analytics, {
+    window, document, navigator, location, sessionStorage,
+    Blob, Date, Math, JSON, Object, String, Number, RegExp, console,
+  });
+  sent.length = 0;
+  const attrs = { 'data-track': capTrackAttr, 'data-cta-id': capCtaAttr, href: './buy.html' };
+  const element = {
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null; },
+    setAttribute(name, value) { attrs[name] = value; },
+    closest(selector) { return selector === '[id]' ? { id: 'cap-meter' } : null; },
+  };
+  const target = {
+    closest(selector) {
+      if (selector === '[data-track]') return capTrackAttr ? element : null;
+      if (selector === '[id]') return { id: 'cap-meter' };
+      return null;
+    },
+  };
+  for (const handler of listeners.click || []) handler({ target });
+  const bodies = await Promise.all(sent);
+  return bodies.map((body) => JSON.parse(body));
+}
+const capEvents = await capMeterClickEvents();
+const capClick = capEvents.find((e) => e.event === 'cta_click');
+check('un clic sur le lien du compteur emet cta_click',
+  !!capClick, `(${capEvents.map((e) => e.event).join(', ') || 'aucun evenement'})`);
+check('le cta_click du compteur porte le cta id et la zone du compteur',
+  !!capClick && capClick.props.cta === 'cap-meter-offers' && capClick.props.step === 'cap-meter',
+  `(${JSON.stringify(capClick && capClick.props)})`);
+
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
