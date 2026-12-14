@@ -55,6 +55,11 @@ const EVENT_SPEC = {
   // Paywall du Compagnon (2026-12-09) : affichage de la limite, clic sur
   // l'offre, choix d'une formule. Ce ne sont pas des ventes.
   paywall_open: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  // Tentative d'action verrouillee (2026-12-14) : un utilisateur gratuit a
+  // clique sur une fonction reservee ; `step` porte l'action
+  // (export|save_list|journal|load), une fois par action et par session.
+  // C'est une intention, pas une vente.
+  paywall_blocked: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   paywall_cta_click: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   plan_selected: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
 };
