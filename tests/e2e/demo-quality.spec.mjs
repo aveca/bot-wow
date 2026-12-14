@@ -412,6 +412,49 @@ test('demo EN/FR: mid offers CTA states a benefit and a price, stays above the f
 });
 
 
+test('demo EN/FR: mid offers CTA is hit-testable and emits cta_click + demo_cta_click on a real click', async ({ page }) => {
+  // Garde de mesure : le CTA du milieu doit rester cliquable (centre non
+  // recouvert par la barre mobile fixe) ET emettre les DEUX evenements
+  // attendus par D1. Un clic reel est effectue, /api/track est intercepte.
+  const routes = [
+    { path: '/demo.html', lang: 'en' },
+    { path: '/fr/demo.html', lang: 'fr' }
+  ];
+  for (const route of routes) {
+    const events = [];
+    const handler = async (r) => {
+      try { events.push(JSON.parse(r.request().postData())); } catch { /* corps non JSON : ignore */ }
+      await r.fulfill({ status: 204, body: '' });
+    };
+    await page.route('**/api/track', handler);
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok(), `HTTP response for ${route.path}`).toBeTruthy();
+    const cta = page.locator('a[data-demo-cta="mid"]');
+    await expect(cta).toHaveCount(1);
+    // Meme position que le test de geometrie : le bandeau en haut du viewport.
+    await page.locator('.demo-cta-band').evaluate((element) => {
+      window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    });
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const hitTest = await cta.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!(hit && (hit === a || a.contains(hit)));
+    });
+    expect(hitTest, 'CTA center must not be covered by a fixed element').toBe(true);
+    await Promise.all([page.waitForURL(/\/buy\.html/), cta.click()]);
+    const onDemoPage = (event, match) => events.filter((e) => e.page === route.path && e.event === event && match(e)).length;
+    await expect
+      .poll(() => onDemoPage('cta_click', (e) => e.props && e.props.cta === 'demo-mid-offers'), { timeout: 5000 })
+      .toBe(1);
+    await expect
+      .poll(() => onDemoPage('demo_cta_click', (e) => e.props && e.props.step === 'mid'), { timeout: 5000 })
+      .toBe(1);
+    await page.unroute('**/api/track', handler);
+  }
+});
+
+
 const commercialPages = [
   { name: 'modules-en', path: '/modules.html', lang: 'en' },
   { name: 'compare-en', path: '/compare.html', lang: 'en' },
