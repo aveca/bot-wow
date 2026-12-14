@@ -176,6 +176,19 @@ for (const [file, refund] of PAGES) {
     /@media\s*\(min-width\s*:\s*761px\)\s*\{\s*#buy figure\.pixel-shot\s*\{[^}]*max-width\s*:\s*480px/.test(localStyle));
   check(`${file} : aucun max-width en ligne sur la capture`,
     Boolean(figure) && !/style="[^"]*max-width/.test(figure));
+
+  /* 11. Mise en scene du prix (tache 74) : le montant deja affiche est
+     eclaire d'un degrade or, la mention « paiement unique » existante
+     devient une pastille sur les tokens du site, et le halo sonar ne se
+     joue que si l'utilisateur accepte le mouvement. Aucun texte, prix ni
+     lien nouveau n'est requis par ces regles. */
+  check(`${file} : montant mis en scene en degrade or`,
+    /#buy \.price-card \.amt b\{[^}]*linear-gradient\(180deg,#fffdf5 0%,#ffe9a8 48%,var\(--gold\) 100%\)/.test(localStyle));
+  check(`${file} : pastille de paiement unique sur les tokens existants`,
+    /#buy \.price-card \.amt small\{[^}]*border-radius:999px/.test(localStyle) &&
+    /#buy \.price-card \.amt small\{[^}]*background:var\(--gold-dim\)/.test(localStyle));
+  check(`${file} : halo reserve aux utilisateurs sans mouvement reduit`,
+    /@media\(prefers-reduced-motion:no-preference\)\{[^@]*buy-sonar/.test(localStyle));
 }
 
 console.log(failures === 0 ? '\nPAGES D ACHAT : OK' : `\nPAGES D ACHAT : ${failures} ECHEC(S)`);

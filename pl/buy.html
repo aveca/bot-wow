@@ -36,6 +36,42 @@
    13-14 px du Companion tombait a 10,5-11,3 px, sous le seuil de 12 px. */
 #buy figure.pixel-shot{max-width:320px}
 @media(min-width:761px){#buy figure.pixel-shot{max-width:480px}}
+/* Mise en scene du prix (tache 74) : le montant deja affiche devient le
+   point focal de la page d'achat. Aucun texte, prix ni lien nouveau :
+   seuls les elements existants sont eclaires, avec les tokens du site.
+   Le halo ne se joue qu'une fois, a l'apparition de la carte, et jamais
+   si l'utilisateur refuse le mouvement. */
+#buy{position:relative;overflow:hidden;
+  background:
+    radial-gradient(58% 42% at 50% 4%, rgba(201,162,39,.07), transparent 72%),
+    radial-gradient(42% 34% at 86% 58%, rgba(95,180,216,.05), transparent 72%);
+}
+#buy>.w{position:relative;z-index:1}
+#buy .price-card .amt{position:relative;isolation:isolate}
+#buy .price-card .amt b{
+  background-image:linear-gradient(180deg,#fffdf5 0%,#ffe9a8 48%,var(--gold) 100%);
+  filter:drop-shadow(0 4px 18px rgba(201,162,39,.32));
+}
+#buy .price-card .amt small{
+  display:inline-block;vertical-align:middle;
+  padding:1px 10px 2px;border:1px solid var(--gold-line);border-radius:999px;
+  background:var(--gold-dim);color:var(--gold);
+  font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+}
+#buy .price-card .amt::before{
+  content:"";position:absolute;left:50%;top:50%;width:min(270px,72vw);aspect-ratio:1;
+  border-radius:50%;pointer-events:none;z-index:-1;opacity:0;
+  transform:translate(-50%,-50%) scale(.55);
+  background:radial-gradient(circle,rgba(201,162,39,.20) 0%,rgba(201,162,39,.07) 45%,transparent 70%);
+}
+@media(prefers-reduced-motion:no-preference){
+  #buy .price-card.is-in .amt::before{animation:buy-sonar 1100ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+  @keyframes buy-sonar{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}
+  }
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner 9 € i Studio 29 €","description":"Planner kosztuje 9,00 EUR raz, a Studio 29,00 EUR raz. Stripe pobiera kwotę; BOT-WOW ją weryfikuje i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku.","url":"https://bot-wow.com/pl/buy.html"}
