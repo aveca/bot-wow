@@ -35,9 +35,26 @@ for (const source of ['tiktok', 'forums', 'https://example.com/?email=a@b.com', 
 }
 
 /* Paywall et choix d'offre (2026-12-09) : noms fermes, jamais de conversion. */
-for (const event of ['paywall_open', 'paywall_cta_click', 'plan_selected', 'demo_cta_view', 'demo_cta_click']) {
+for (const event of ['paywall_open', 'paywall_blocked', 'paywall_cta_click', 'plan_selected', 'demo_cta_view', 'demo_cta_click']) {
   const row = validateEvent({ v: 1, event, page: '/companion.html', lang: 'en', props: { step: 'free' } });
   check(`evenement autorise : ${event}`, row !== null && row.event === event, `(row=${JSON.stringify(row)})`);
+}
+
+/* Tentative d'action verrouillee (2026-12-14) : `step` porte l'action du
+   Companion avec le meme contrat jeton court que paywall_open ; une valeur
+   hors format est refusee. */
+for (const action of ['export', 'save_list', 'journal', 'load']) {
+  const row = validateEvent({ v: 1, event: 'paywall_blocked', page: '/companion.html', lang: 'en', props: { step: action, source: 'direct' } });
+  check(`paywall_blocked accepte l action : ${action}`,
+    row !== null && row.event === 'paywall_blocked' && row.step === action && row.source === 'direct',
+    `(row=${JSON.stringify(row)})`);
+}
+{
+  const other = validateEvent({ v: 1, event: 'paywall_blocked', page: '/companion.html', lang: 'en', props: { step: 'other_action' } });
+  check('paywall_blocked : step est un jeton court, pas un enum (comme paywall_open)',
+    other !== null && other.step === 'other_action');
+  const bad = validateEvent({ v: 1, event: 'paywall_blocked', page: '/companion.html', lang: 'en', props: { step: 'EXPORT NOW' } });
+  check('paywall_blocked : etape forgee refusee', bad === null, `(row=${JSON.stringify(bad)})`);
 }
 {
   const row = validateEvent({ v: 1, event: 'paywall_hack', page: '/', lang: 'en', props: {} });

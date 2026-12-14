@@ -18,6 +18,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..');
@@ -44,7 +45,7 @@ check('chaque liste rendue a un bouton "Load"',
 check('"Load" est reserve au palier Studio',
   /load\.setAttribute\("aria-disabled", state\.tier !== "studio"/.test(html));
 check('le clic "Load" re-verifie le palier et affiche l offre',
-  /if \(state\.tier !== "studio"\) \{ \$\("load-upsell"\)\.hidden = false; return; \}/.test(html));
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("load", state\.tier\); \$\("load-upsell"\)\.hidden = false; return; \}/.test(html));
 check('une liste au-dessus du plafond est refusee avec un message',
   /saved\.length > cap\(\).*above your cap/.test(html));
 
@@ -88,11 +89,11 @@ check('les spots restaures sont plafonnes par le palier confirme',
 
 // 8. Upsell contextuel sur les controles payants (mission 2026-12-10)
 check('export : garde de palier avant telechargement',
-  /if \(state\.tier === "free"\) \{ \$\("export-upsell"\)\.hidden = false; return; \}/.test(html));
+  /if \(state\.tier === "free"\) \{ trackPaywallBlocked\("export", state\.tier\); \$\("export-upsell"\)\.hidden = false; return; \}/.test(html));
 check('save-list : garde de palier',
-  /if \(state\.tier !== "studio"\) \{ \$\("save-upsell"\)\.hidden = false; return; \}/.test(html));
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("save_list", state\.tier\); \$\("save-upsell"\)\.hidden = false; return; \}/.test(html));
 check('journal : garde de palier',
-  /if \(state\.tier !== "studio"\) \{ \$\("journal-upsell"\)\.hidden = false; return; \}/.test(html));
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("journal", state\.tier\); \$\("journal-upsell"\)\.hidden = false; return; \}/.test(html));
 check('les controles payants sont decrits pour les lecteurs d ecran',
   /aria-describedby="export-upsell"/.test(html) && /aria-describedby="save-upsell"/.test(html) &&
   /aria-describedby="journal-upsell"/.test(html) && /setAttribute\("aria-describedby", "load-upsell"\)/.test(html));
@@ -104,6 +105,61 @@ check('chaque spot a un bouton de suppression accessible',
   /aria-label", `Remove \$\{s\.name\}`/.test(html));
 check('la suppression retire le spot du state et du stockage',
   /state\.spots\.splice\(s\.i, 1\);[\s\S]{0,120}writeStored\("botwow_spots", state\.spots\)/.test(html));
+
+// 10. Tentatives d'action verrouillee (tache 65) : mesurer l'intention, pas
+//     changer la limite. Chaque clic bloque sur une fonction reservee est emis
+//     UNE fois par action et par session, uniquement pour un utilisateur gratuit.
+const attemptsBlock = (html.match(/\/\* --- PAYWALL ATTEMPTS[\s\S]*?\/\* --- END PAYWALL ATTEMPTS --- \*\//) || [''])[0];
+check('le bloc de mesure des tentatives verrouillees existe', attemptsBlock.length > 0);
+check('export : tentative mesuree avant l affichage de l offre',
+  /if \(state\.tier === "free"\) \{ trackPaywallBlocked\("export", state\.tier\); \$\("export-upsell"\)\.hidden = false; return; \}/.test(html));
+check('save list : tentative mesuree avant l affichage de l offre',
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("save_list", state\.tier\); \$\("save-upsell"\)\.hidden = false; return; \}/.test(html));
+check('journal : tentative mesuree avant l affichage de l offre',
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("journal", state\.tier\); \$\("journal-upsell"\)\.hidden = false; return; \}/.test(html));
+check('Load : tentative mesuree avant l affichage de l offre',
+  /if \(state\.tier !== "studio"\) \{ trackPaywallBlocked\("load", state\.tier\); \$\("load-upsell"\)\.hidden = false; return; \}/.test(html));
+check('l evenement passe par le pont existant window.botwowTrack',
+  /window\.botwowTrack\("paywall_blocked", \{ step: action \}\)/.test(html));
+check('le handler n est appele que depuis les 4 gardes (jamais au rendu)',
+  (html.match(/trackPaywallBlocked\(/g) || []).length === 5);
+
+// Execution reelle du handler extrait du HTML (aucun DOM requis).
+const sent = [];
+let attemptsApi = null;
+if (attemptsBlock) {
+  const sandbox = { sent };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    'const window = { botwowTrack: (event, props) => sent.push({ event, props }) };\n' + attemptsBlock,
+    sandbox
+  );
+  attemptsApi = (action, tier) =>
+    vm.runInContext(`trackPaywallBlocked(${JSON.stringify(action)}, ${JSON.stringify(tier)})`, sandbox);
+}
+if (attemptsApi) {
+  attemptsApi('export', 'free');
+  check('clic verrouille Export (gratuit) : paywall_blocked, step export',
+    sent.length === 1 && sent[0].event === 'paywall_blocked' && sent[0].props.step === 'export',
+    `(${JSON.stringify(sent)})`);
+  attemptsApi('export', 'free');
+  check('second clic Export : aucun doublon', sent.length === 1, `(${sent.length} evenements)`);
+  attemptsApi('journal', 'free');
+  check('action differente : un nouvel evenement, step journal',
+    sent.length === 2 && sent[1].event === 'paywall_blocked' && sent[1].props.step === 'journal',
+    `(${JSON.stringify(sent)})`);
+  attemptsApi('save_list', 'planner');
+  check('palier payant (Planner) : aucun evenement', sent.length === 2, `(${sent.length} evenements)`);
+  attemptsApi('load', 'studio');
+  check('palier payant (Studio) : aucun evenement', sent.length === 2, `(${sent.length} evenements)`);
+  attemptsApi('load', 'free');
+  check('Load verrouille (gratuit) : evenement, step load',
+    sent.length === 3 && sent[2].props.step === 'load', `(${JSON.stringify(sent)})`);
+  check('aucun autre nom d evenement n est emis',
+    sent.every((e) => e.event === 'paywall_blocked'));
+} else {
+  check('le handler des tentatives est executable', false);
+}
 
 console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

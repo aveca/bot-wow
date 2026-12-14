@@ -244,6 +244,19 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
 const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
 let paywallShown = false;
+/* --- PAYWALL ATTEMPTS: one event per locked action and per session --------
+   A free user clicking a locked control (export, save list, journal, Load)
+   is trying to use a paid feature: that attempt is measured once per action
+   and per session, never at each render. No limit, no access and no price is
+   changed here. Tested by tests/companion-persistence.test.mjs. */
+const paywallAttempts = new Set();
+function trackPaywallBlocked(action, tier) {
+  if (tier !== "free") return;
+  if (paywallAttempts.has(action)) return;
+  paywallAttempts.add(action);
+  if (window.botwowTrack) window.botwowTrack("paywall_blocked", { step: action });
+}
+/* --- END PAYWALL ATTEMPTS --- */
 const $ = (id) => document.getElementById(id);
 function cap() { return state.tier === "studio" ? STUDIO : state.tier === "planner" ? PLANNER : FREE; }
 function readStored(key, fallback) {
@@ -443,7 +456,7 @@ function renderSaved() {
     load.setAttribute("aria-disabled", state.tier !== "studio" ? "true" : "false");
     load.setAttribute("aria-describedby", "load-upsell");
     load.addEventListener("click", () => {
-      if (state.tier !== "studio") { $("load-upsell").hidden = false; return; }
+      if (state.tier !== "studio") { trackPaywallBlocked("load", state.tier); $("load-upsell").hidden = false; return; }
       if (exampleOn) exitExample();
       const saved = readStored("botwow_lists", {})[name] || [];
       if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
@@ -622,7 +635,7 @@ $("spot-form").addEventListener("submit", (ev) => {
   render();
 });
 $("export-btn").addEventListener("click", () => {
-  if (state.tier === "free") { $("export-upsell").hidden = false; return; }
+  if (state.tier === "free") { trackPaywallBlocked("export", state.tier); $("export-upsell").hidden = false; return; }
   if (!state.spots.length) return;
   const lines = order(state.spots).map((s, n) => `${n + 1}\t${s.name}\t${s.x}\t${s.y}`);
   const blob = new Blob([lines.join("\n")], { type: "text/plain" });
@@ -632,7 +645,7 @@ $("export-btn").addEventListener("click", () => {
   a.click();
 });
 $("save-list").addEventListener("click", () => {
-  if (state.tier !== "studio") { $("save-upsell").hidden = false; return; }
+  if (state.tier !== "studio") { trackPaywallBlocked("save_list", state.tier); $("save-upsell").hidden = false; return; }
   if (exampleOn) { $("spot-msg").textContent = "Example data is not saved. Clear the example first."; return; }
   const name = $("list-name").value.trim();
   if (!name) return;
@@ -664,7 +677,7 @@ $("margin-form").addEventListener("submit", (ev) => {
 });
 $("journal-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.tier !== "studio") { $("journal-upsell").hidden = false; return; }
+  if (state.tier !== "studio") { trackPaywallBlocked("journal", state.tier); $("journal-upsell").hidden = false; return; }
   const row = { date: $("j-date").value, what: $("j-what").value.trim(), count: $("j-count").value };
   const rows = readStored("botwow_journal", []);
   rows.push(row);
