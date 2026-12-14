@@ -414,6 +414,8 @@ function render() {
       const meterLink = document.createElement("a");
       meterLink.href = "./buy.html";
       meterLink.textContent = "See offers";
+      meterLink.setAttribute("data-track", "cta_click");
+      meterLink.setAttribute("data-cta-id", "cap-meter-offers");
       meter.appendChild(meterLink);
     }
   }
