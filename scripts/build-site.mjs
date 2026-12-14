@@ -26,6 +26,10 @@ const FILES = [
   'product.html', 'fishing.html', 'getting-started.html', 'compatibility.html', 'roadmap.html',
   'faq.html', 'success.html', 'thanks.html', 'cancel.html', '404.html', 'buy.html', 'companion.html', 'positionnement.html',
   'robots.txt', 'sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'sitemap-guides-fish-without-a-bot.xml', 'sitemap-guides-index.xml', 'version.txt', '.nojekyll', '_headers', '_redirects',
+  // Cle IndexNow : PUBLIQUE par conception (le fichier doit etre servi a la
+  // racine pour prouver la propriete du host). Sans cette entree, la
+  // soumission IndexNow repond 403 et l'automatisation ne sert a rien.
+  '87603fe1da37fdb584c41d84de5e9c84.txt',
 ];
 
 /* Repertoires publies recursivement. */
