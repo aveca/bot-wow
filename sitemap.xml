@@ -215,6 +215,8 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/license.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/license.html"/>
   </url>
+  <url><loc>https://bot-wow.com/docs/mobile/</loc></url>
+  <url><loc>https://bot-wow.com/docs/commercial-reset-launcher/</loc></url>
 
   <!-- Pages légales (bilingues) -->
   <url><loc>https://bot-wow.com/legal/terms.html</loc>
