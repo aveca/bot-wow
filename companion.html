@@ -96,6 +96,15 @@ input[type=checkbox]{flex:none;width:18px;height:18px;margin-top:2px;accent-colo
 #margin-out:not(:empty){padding:12px 14px;border:1px solid var(--cyan-line);border-left:3px solid var(--cyan);border-radius:10px;background:var(--cyan-dim);color:var(--cyan);font-weight:700;font-size:16px}
 #spot-msg,#key-msg{min-height:1.4em;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mut)}
 #spot-msg a{color:var(--gold);font-weight:700}
+/* Capacity meter (2026-12-14): the spot cap is readable next to the route
+   at the moment of value, not only after a rejected 5th spot. Text only,
+   no new limit and no storage. */
+#cap-meter{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--gold-line);border-radius:10px;background:rgba(255,255,255,.02);font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--mut)}
+#cap-meter[hidden]{display:none}
+#cap-meter strong{color:var(--txt);font-weight:700}
+#cap-meter a{color:var(--gold);font-weight:700}
+#cap-meter.at-cap{border-color:var(--gold-line);border-left-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+#cap-meter.at-cap strong{color:var(--gold)}
 /* Empty state, example, preview, week summary, upsells. */
 #spot-empty{border:1px solid var(--line-bright);border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(201,162,39,.06),rgba(255,255,255,.01));border-radius:12px;padding:16px 18px;margin:14px 0 18px;font-size:14px;line-height:1.65;color:var(--mut)}
 #spot-empty p{margin:0 0 8px;color:var(--mut)}
@@ -180,6 +189,7 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
     <button class="btn btn-gold" type="submit">Add spot</button>
   </form>
   <p id="spot-msg" role="status"></p>
+  <p id="cap-meter" hidden></p>
   <ol id="route"></ol>
   <p id="distance" role="status"></p>
   <div id="route-preview" aria-hidden="true"></div>
@@ -250,6 +260,20 @@ function clearStored(key) {
 }
 function esc(v) { return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function hypot(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+/* --- CAP METER: capacity text at the moment of value ----------------------
+   Pure text, tested by tests/companion-onboarding.test.mjs. The limits are
+   the existing FREE/PLANNER/STUDIO constants: nothing new is enforced here. */
+function capMeterParts(n, tier) {
+  const limit = tier === "studio" ? STUDIO : tier === "planner" ? PLANNER : FREE;
+  const plan = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : "Free";
+  return {
+    text: `Spots: ${n}/${limit} (${plan})`,
+    next: tier === "free" ? "Planner 12 · Studio 40" : tier === "planner" ? "Studio 40" : "",
+    offer: tier !== "studio",
+    atCap: n >= limit,
+  };
+}
+/* --- END CAP METER --- */
 function order(spots) {
   const left = spots.map((s, i) => ({ ...s, i }));
   if (!left.length) return [];
@@ -375,6 +399,24 @@ function render() {
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
   renderRoutePreview(route);
   $("spot-empty").hidden = route.length > 0;
+  const meter = $("cap-meter");
+  const meterParts = capMeterParts(state.spots.length, state.tier);
+  meter.textContent = "";
+  meter.hidden = state.spots.length === 0;
+  meter.classList.toggle("at-cap", meterParts.atCap);
+  if (state.spots.length) {
+    const meterMain = document.createElement("strong");
+    meterMain.textContent = meterParts.text;
+    meter.appendChild(meterMain);
+    if (meterParts.next) meter.append(` · ${meterParts.next}`);
+    if (meterParts.offer) {
+      meter.append(" · ");
+      const meterLink = document.createElement("a");
+      meterLink.href = "./buy.html";
+      meterLink.textContent = "See offers";
+      meter.appendChild(meterLink);
+    }
+  }
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
   const canExport = state.tier !== "free" && route.length > 0;
   $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");

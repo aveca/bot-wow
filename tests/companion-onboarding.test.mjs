@@ -23,6 +23,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..');
@@ -207,6 +208,58 @@ check('le dernier spot supprime annonce un etat vide explicite',
   /state\.spots\.length === 0\s*\n\s*\? "No spot left: add one to start a new route\."/.test(html));
 check('aucun blur ni focus force sur body dans la suppression',
   !/\.blur\(\)/.test(html) && !/document\.body\.focus\(\)/.test(html));
+
+// 10. Plafond visible AU MOMENT DE LA VALEUR (tache 62).
+//     Mesure navigateur AVANT (390x844, essai gratuit reel) : a 4/4, aucun
+//     "4/4" nulle part ; le seul signal est "Spot cap: 4" en haut et le
+//     message de refus n apparait qu apres une 5e soumission. APRES : une
+//     ligne persistante "Spots: 4/4 (Free) . Planner 12 . Studio 40" est
+//     visible juste au-dessus de la route, avec un lien vers les offres.
+//     Aucune limite, aucun prix, aucun stockage, aucun reseau n est ajoute.
+const meterBlock = (html.match(/\/\* --- CAP METER[\s\S]*?\/\* --- END CAP METER --- \*\//) || [''])[0];
+check('un indicateur de capacite est present entre le statut et la route',
+  /<p id="spot-msg" role="status"><\/p>\s*<p id="cap-meter" hidden><\/p>\s*<ol id="route"><\/ol>/.test(html));
+check('l indicateur est recalcule a chaque rendu, avec le palier courant',
+  /capMeterParts\(state\.spots\.length, state\.tier\)/.test(html));
+check('l indicateur est masque sans spot et marque visuellement au plafond',
+  /meter\.hidden = state\.spots\.length === 0;/.test(html) &&
+  /meter\.classList\.toggle\("at-cap", meterParts\.atCap\);/.test(html));
+check('le lien vers les offres n est ajoute que hors Studio',
+  /if \(meterParts\.offer\) \{[\s\S]{0,220}meterLink\.href = "\.\/buy\.html";/.test(html));
+check('l indicateur n est pas une zone live (pas de double annonce)',
+  /<p id="cap-meter" hidden><\/p>/.test(html));
+check('le bloc indicateur n ajoute ni prix, ni stockage, ni reseau',
+  meterBlock.length > 0 && !/[0-9]\s*€|EUR|localStorage|writeStored|fetch\(/.test(meterBlock));
+check('le refus du 5e spot et son message restent inchanges',
+  /if \(state\.spots\.length >= cap\(\)\) \{/.test(html) &&
+  /Cap reached \(\$\{cap\(\)\}\)\./.test(html));
+
+// Comportement de la fonction pure, extraite du HTML et executee.
+let meterApi = null;
+if (meterBlock) {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(`const FREE = 4, PLANNER = 12, STUDIO = 40;\n${meterBlock}`, sandbox);
+  meterApi = (n, tier) => vm.runInContext(`capMeterParts(${Number(n)}, ${JSON.stringify(tier)})`, sandbox);
+}
+const free4 = meterApi ? meterApi(4, 'free') : null;
+const free2 = meterApi ? meterApi(2, 'free') : null;
+const planner5 = meterApi ? meterApi(5, 'planner') : null;
+const planner12 = meterApi ? meterApi(12, 'planner') : null;
+const studio40 = meterApi ? meterApi(40, 'studio') : null;
+check('au plafond gratuit : 4/4, paliers suivants annonces, lien offres',
+  free4 && /^Spots: 4\/4/.test(free4.text) && /Free/.test(free4.text) &&
+  /Planner 12/.test(free4.next) && /Studio 40/.test(free4.next) &&
+  free4.offer === true && free4.atCap === true);
+check('sous le plafond gratuit : progression lisible, pas encore au plafond',
+  free2 && /^Spots: 2\/4/.test(free2.text) && free2.atCap === false);
+check('Planner : 12 spots maximum, Studio annonce comme palier suivant',
+  planner5 && /^Spots: 5\/12/.test(planner5.text) && /Planner/.test(planner5.text) &&
+  /Studio 40/.test(planner5.next) && planner5.atCap === false &&
+  planner12 && planner12.atCap === true);
+check('Studio : 40 spots, aucun palier suivant ni lien offres',
+  studio40 && /^Spots: 40\/40/.test(studio40.text) && /Studio/.test(studio40.text) &&
+  studio40.next === '' && studio40.offer === false && studio40.atCap === true);
 
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
