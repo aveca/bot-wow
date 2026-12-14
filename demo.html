@@ -45,6 +45,22 @@
   .sim-banner strong{font-size:9px;line-height:1.35}
   .sim-banner p{margin-top:4px;font-size:12px;line-height:1.45}
 }
+/* Capture e-mail optionnelle : bande .demo-close reutilisee, formulaire sobre.
+   Le honeypot reste dans le DOM mais hors ecran (jamais focusable). */
+.demo-capture{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.demo-capture .dc-sub a{color:var(--gold)}
+.capture-form{display:grid;gap:10px;min-width:0}
+.capture-field{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.capture-form input[type=email]{width:100%;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:11px;padding:12px 14px;color:var(--txt);font-family:inherit;font-size:14.5px}
+.capture-form input[type=email]:focus{outline:none;border-color:var(--gold)}
+.capture-consent{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--mut)}
+.capture-consent input{flex:none;margin-top:3px;accent-color:var(--gold)}
+.capture-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.capture-form .btn{justify-self:start;min-height:44px}
+.capture-state{min-height:18px;margin:0;font-size:13px;color:var(--mut)}
+.capture-state.ok{color:var(--green)}
+.capture-state.err{color:var(--red)}
+@media(max-width:900px){.demo-capture{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 </head>
@@ -158,6 +174,31 @@
     </div>
   </div>
 
+  <!-- Capture e-mail optionnelle : consentement explicite obligatoire,
+       honeypot anti-spam, aucune promesse de frequence. L'adresse part dans
+       la file /api/subscribe existante (table botwow_emails). -->
+  <section class="demo-close demo-capture" aria-labelledby="capture-title">
+    <div>
+      <p class="demo-kicker">OPTIONAL UPDATES</p>
+      <h2 id="capture-title">New guides and BOT-WOW updates by email.</h2>
+      <p class="dc-sub">Optional. This does not create an account or a licence. Read our <a href="./legal/privacy.html">privacy policy</a>.</p>
+    </div>
+    <form id="captureForm" class="capture-form" novalidate>
+      <label class="capture-field" for="capture-email">Email address</label>
+      <input id="capture-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+      <label class="capture-consent">
+        <input id="capture-consent" name="consent" type="checkbox" required>
+        <span>Receive BOT-WOW updates and new guides by email. Unsubscribe at any time.</span>
+      </label>
+      <div class="capture-hp" aria-hidden="true">
+        <label for="capture-website">Website</label>
+        <input id="capture-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-gold" type="submit" data-track="cta_click" data-cta-id="demo-capture-submit">Subscribe</button>
+      <p class="capture-state" id="captureState" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
   <!-- Sortie du parcours : la demo est une etape, pas une fin. -->
   <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion.html" data-track="cta_click" data-cta-id="demo-live-companion">Open the free companion</a><a class="btn btn-ghost" href="./buy.html#buy" data-track="cta_click" data-cta-id="demo-offers">See Planner and Studio offers</a></div></section>
 </main>
@@ -219,6 +260,94 @@
         { duration: 800, easing: 'ease-in-out' });
     });
   }).observe(tbody, { subtree: true, childList: true, characterData: true });
+})();
+</script>
+<script>
+/* Capture e-mail de la demo : consentement explicite obligatoire, honeypot
+   anti-spam, envoi vers /api/subscribe (route du Worker existante et deja
+   deployee). Aucun nouvel evenement analytique : le bouton reprend
+   data-track="cta_click". */
+(() => {
+  const form = document.getElementById('captureForm');
+  if (!form) return;
+  const FR = (document.documentElement.lang || 'en').toLowerCase() === 'fr';
+  const email = document.getElementById('capture-email');
+  const consent = document.getElementById('capture-consent');
+  const hp = document.getElementById('capture-website');
+  const state = document.getElementById('captureState');
+  const btn = form.querySelector('button[type=submit]');
+  const MSG = FR ? {
+    invalid: 'Adresse e-mail invalide.',
+    consent: 'Merci de cocher la case de consentement.',
+    sending: 'Envoi…',
+    ok: 'Merci ! Votre adresse e-mail a bien été enregistrée.',
+    limited: 'Trop de tentatives. Réessayez plus tard.',
+    fail: "L'inscription a échoué (%1). Réessayez plus tard ou écrivez à botwow@outlook.com."
+  } : {
+    invalid: 'Invalid email address.',
+    consent: 'Please tick the consent box.',
+    sending: 'Sending…',
+    ok: 'Thank you! Your email address has been registered.',
+    limited: 'Too many attempts. Please try again later.',
+    fail: 'Subscription failed (%1). Please try again later or email botwow@outlook.com.'
+  };
+  const say = (text, kind) => {
+    state.textContent = text;
+    state.className = 'capture-state' + (kind ? ' ' + kind : '');
+  };
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const value = (email.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value)) {
+      email.setAttribute('aria-invalid', 'true');
+      email.focus();
+      say(MSG.invalid, 'err');
+      return;
+    }
+    email.removeAttribute('aria-invalid');
+    if (!consent.checked) {
+      consent.focus();
+      say(MSG.consent, 'err');
+      return;
+    }
+    if ((hp.value || '').trim()) {
+      /* Honeypot rempli : un robot. Rien n'est envoye ni stocke. */
+      say(MSG.ok, 'ok');
+      form.reset();
+      return;
+    }
+    btn.disabled = true;
+    say(MSG.sending);
+    let result = { ok: false, error: 'network' };
+    for (const base of ['https://api.bot-wow.com', '']) {
+      try {
+        const res = await fetch(base + '/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: value,
+            source: 'demo',
+            consent_marketing: true,
+            consent_transactional: false
+          })
+        });
+        const body = await res.json().catch(() => ({}));
+        result = { ok: res.ok && body.ok === true, status: res.status, error: body.error };
+        break; /* reponse HTTP recue : ne pas rejouer la requete */
+      } catch (e) {
+        result = { ok: false, error: 'network' };
+      }
+    }
+    btn.disabled = false;
+    if (result.ok) {
+      say(MSG.ok, 'ok');
+      form.reset();
+    } else if (result.status === 429) {
+      say(MSG.limited, 'err');
+    } else {
+      say(MSG.fail.replace('%1', result.error || ('http_' + (result.status || 0))), 'err');
+    }
+  });
 })();
 </script>
 <aside class="demo-mobile-offer" aria-label="Offers"><div class="demo-mobile-offer__price"><strong>Planner 9,00 €</strong><span>Studio 29,00 €</span></div><a class="btn btn-gold" href="./buy.html#buy" data-track="cta_click" data-cta-id="purchase-status">See the offers</a></aside>
