@@ -64,6 +64,14 @@
           "@type": "Answer",
           "text": "No. You follow the proposed route and play manually."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I work out what a fishing session earned?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For each spot, multiply (sell price − buy price) by the quantity, then add the spots. Use prices you observed yourself: BOT-WOW does not measure catches or read live Auction House prices."
+        }
       }
     ]
   }
@@ -218,6 +226,31 @@
       </section>
 
       <section>
+        <h2>What a fishing session earns: worked example</h2>
+        <p>The numbers below are an illustrative example, written by hand to show how the calculation adds up across a route. They are not a measurement of the game, a catch rate or a promise of any result. Replace them with the prices and quantities you observed yourself.</p>
+        <p>For each spot, multiply the sell price minus the buy price by the quantity. The session total is the sum of the three spots:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Spot</th><th>Sell price</th><th>Buy price</th><th>Quantity</th><th>Margin for the spot</th></tr></thead>
+            <tbody>
+              <tr><td>North bank</td><td>0.90</td><td>0.60</td><td>10</td><td>(0.90 − 0.60) × 10 = 3.00</td></tr>
+              <tr><td>Rocky point</td><td>1.20</td><td>0.70</td><td>10</td><td>(1.20 − 0.70) × 10 = 5.00</td></tr>
+              <tr><td>South cove</td><td>0.50</td><td>0.30</td><td>20</td><td>(0.50 − 0.30) × 20 = 4.00</td></tr>
+              <tr><td><strong>Session total</strong></td><td></td><td></td><td><strong>40</strong></td><td><strong>3.00 + 5.00 + 4.00 = 12.00</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>If you caught the fish yourself, enter 0 as the buy price for that spot. Auction fees, taxes and unsold stock are not in the formula: subtract them from the sell price before you type it if you want them counted.</p>
+        <h3>Route distance and the time you have</h3>
+        <p>Distance is a time cost, not an earning. In the three-spot example above, the order A → B → C measures about 8.60 coordinate units and B → A → C about 9.51. Over a fixed window of 30 minutes, the longer order spends more of the window travelling, so less time remains at the spots.</p>
+        <p>At an illustrative pace of one coordinate unit every two minutes, 8.60 units is about 17 minutes of travel and 9.51 is about 19. That leaves roughly 13 or 11 minutes of the 30 for fishing. The pace is an example, not a game measurement: the planner only compares distances between the coordinates you enter, and it cannot promise that a shorter route earns more.</p>
+        <div class="cta">
+          <a class="button" href="../../companion.html">Calculate your margin in the companion</a>
+          <a class="button secondary" href="../../buy.html#buy">See Planner and Studio</a>
+        </div>
+      </section>
+
+      <section>
         <h2>What BOT-WOW does not do</h2>
         <ul>
           <li>It does not connect to a World of Warcraft client or addon.</li>
@@ -256,6 +289,7 @@
         <details><summary>Does it find fishing spots automatically?</summary><p>No. You choose the places and enter their coordinates manually.</p></details>
         <details><summary>Does it use live Auction House prices?</summary><p>No. The margin calculation uses the buy and sell prices you type in.</p></details>
         <details><summary>Does it move or click for my character?</summary><p>No. You follow the proposed route and play manually.</p></details>
+        <details><summary>How do I work out what a fishing session earned?</summary><p>For each spot, multiply (sell price − buy price) by the quantity, then add the spots. Use prices you observed yourself: BOT-WOW does not measure catches or read live Auction House prices.</p></details>
       </section>
 
       <p>Both BOT-WOW fishing guides are listed on the <a href="../">guides hub</a>.</p>
