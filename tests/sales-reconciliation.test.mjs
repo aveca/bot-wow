@@ -123,6 +123,79 @@ const instrumented = {
       && d.ratios.checkoutRequestedFromBuy === 40 && d.ratios.paymentConfirmedFromCheckout === 50,
     JSON.stringify(d.ratios));
 }
+
+/* Tableau de bord : tentatives d'action verrouillee (paywall_blocked).
+   Le denominateur est le nombre de sessions demo_open distinctes ; le ratio
+   n'est affiche que si ce denominateur est > 0. Protocole : >= 5 % commercial,
+   < 1 % non commercial, entre les deux indetermine. */
+const paywall = {
+  ...instrumented,
+  funnel: [
+    ...instrumented.funnel,
+    { event: 'paywall_blocked', step: 'export', n: 1 },
+    { event: 'paywall_blocked', step: 'export', n: 1 },
+    { event: 'paywall_blocked', step: 'save_list', n: 1 },
+    { event: 'paywall_blocked', step: 'journal', n: 3 },
+    { event: 'paywall_blocked', step: 'load', n: 1 },
+    { event: 'paywall_blocked', step: 'journal', n: 99, test: 1 },
+  ],
+};
+{
+  const d = dashboard(paywall);
+  check('dashboard : paywall_blocked present dans le funnel', d.funnel.some((f) => f.event === 'paywall_blocked'));
+  check('dashboard : paywall_blocked cumule, test=1 exclu',
+    d.funnel.find((f) => f.event === 'paywall_blocked').n === 7,
+    String(d.funnel.find((f) => f.event === 'paywall_blocked').n));
+  check('dashboard : tentatives paywall totales hors test', d.paywall.attempts === 7, String(d.paywall.attempts));
+  check('dashboard : ventilation par action (export, save_list, journal, load)',
+    d.paywall.byAction.export === 2 && d.paywall.byAction.save_list === 1
+      && d.paywall.byAction.journal === 3 && d.paywall.byAction.load === 1,
+    JSON.stringify(d.paywall.byAction));
+  check('dashboard : ventilation = total des tentatives',
+    Object.values(d.paywall.byAction).reduce((n, v) => n + v, 0) === d.paywall.attempts,
+    JSON.stringify(d.paywall));
+  check('dashboard : ratio tentatives / sessions demo calcule',
+    d.ratios.paywallAttemptsPerDemoSession === 140, String(d.ratios.paywallAttemptsPerDemoSession));
+  check('dashboard : ratio >= 5 % classe commercial', d.paywall.band === 'commercial', String(d.paywall.band));
+}
+{
+  const d = dashboard({ ...paywall, sessions: [{ k: 'demo_open', sessions: 1000 }] });
+  check('dashboard : ratio < 1 % classe non commercial',
+    d.ratios.paywallAttemptsPerDemoSession === 0.7 && d.paywall.band === 'non_commercial',
+    JSON.stringify({ ratio: d.ratios.paywallAttemptsPerDemoSession, band: d.paywall.band }));
+}
+{
+  const d = dashboard({ ...paywall, sessions: [{ k: 'demo_open', sessions: 200 }] });
+  check('dashboard : entre 1 % et 5 % -> indetermine',
+    d.ratios.paywallAttemptsPerDemoSession === 3.5 && d.paywall.band === 'indeterminate',
+    JSON.stringify({ ratio: d.ratios.paywallAttemptsPerDemoSession, band: d.paywall.band }));
+}
+{
+  const d = dashboard({
+    ...healthy,
+    funnel: [
+      { event: 'demo_open', n: 3, sessions: 0 },
+      { event: 'paywall_blocked', step: 'export', n: 4 },
+    ],
+  });
+  check('dashboard : denominateur demo nul -> ratio n/a',
+    d.ratios.paywallAttemptsPerDemoSession === null && d.paywall.band === null,
+    JSON.stringify({ ratio: d.ratios.paywallAttemptsPerDemoSession, band: d.paywall.band }));
+  check('dashboard : ventilation conservee meme sans denominateur', d.paywall.byAction.export === 4,
+    JSON.stringify(d.paywall.byAction));
+}
+{
+  const d = dashboard({
+    ...healthy,
+    funnel: [
+      { event: 'paywall_blocked', n: 2 },
+      { event: 'paywall_blocked', step: 'mystery', n: 1 },
+    ],
+  });
+  check('dashboard : action absente ou inconnue conservee, jamais perdue',
+    d.paywall.byAction.unknown === 2 && d.paywall.byAction.mystery === 1,
+    JSON.stringify(d.paywall.byAction));
+}
 {
   const d = dashboard({
     ...instrumented,
@@ -187,6 +260,7 @@ const instrumented = {
   check('requete D1 : evenements test=1 exclus', /test\s*=\s*0/.test(FUNNEL_SQL), FUNNEL_SQL);
   check('requete D1 : sessions = journey_id distincts', /COUNT\(DISTINCT journey_id\)\s+AS\s+sessions/i.test(FUNNEL_SQL), FUNNEL_SQL);
   check('requete D1 : evenements sans journey_id conserves', /AS\s+no_session/i.test(FUNNEL_SQL), FUNNEL_SQL);
+  check('requete D1 : funnel ventile par (event, step), actions paywall separees', /GROUP BY event, step/i.test(FUNNEL_SQL), FUNNEL_SQL);
   check('requete D1 sessions : test=1 exclu et comptage exact', /test\s*=\s*0/.test(SESSIONS_SQL) && /COUNT\(DISTINCT journey_id\)/.test(SESSIONS_SQL), SESSIONS_SQL);
   check('requete D1 sessions : offer_view limite a buy', /offer_view' AND step = 'buy'/.test(SESSIONS_SQL), SESSIONS_SQL);
 }
