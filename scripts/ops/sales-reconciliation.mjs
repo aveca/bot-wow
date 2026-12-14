@@ -31,6 +31,10 @@
  *   demo_cta_view      = le CTA de la demo est devenu visible.
  *   demo_cta_click     = clic sur le CTA de la demo.
  *   paywall_open       = affichage du paywall.
+ *   paywall_blocked    = tentative d'action verrouillee (step = export |
+ *                        save_list | journal | load), une par action et par
+ *                        session cote client. C'est une intention, pas une
+ *                        vente.
  *   paywall_cta_click  = clic sur le CTA du paywall.
  *   plan_selected      = un plan a ete choisi. Ce n'est pas un paiement.
  *   checkout_requested = une session de paiement a ete demandee. Ce n'est
@@ -46,6 +50,12 @@
  *   test=1             = evenement QA (?telemetry_test=...), exclu de
  *                        TOUTES les statistiques commerciales : la requete
  *                        D1 filtre `test = 0` et le dashboard re-filtre.
+ *
+ * RATIO PAYWALL (protocole decide 2026-12-14) :
+ *   paywall_attempts_per_demo_session = occurrences paywall_blocked /
+ *   sessions distinctes demo_open. Interpretation : >= 5 % = trafic
+ *   commercial ; < 1 % = trafic non commercial ; entre les deux,
+ *   indetermine. Affiche n/a si le denominateur n'est pas > 0.
  */
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -165,7 +175,7 @@ export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
   const steps = [
     'page_view', 'offer_view', 'cta_click',
     'demo_open', 'demo_cta_view', 'demo_cta_click',
-    'paywall_open', 'paywall_cta_click', 'plan_selected',
+    'paywall_open', 'paywall_blocked', 'paywall_cta_click', 'plan_selected',
     'checkout_requested', 'payment_return',
     'payment_confirmed', 'license_created', 'delivery_sent', 'license_activated',
   ];
@@ -186,11 +196,31 @@ export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
     buy: sessions('offer_view', 'buy'),
     checkoutRequested: sessions('checkout_requested'),
   };
+
+  /* Tentatives d'action verrouillee : `paywall_blocked` porte l'action dans
+     `step` (export | save_list | journal | load). Chaque ligne est agregee ;
+     un step absent ou inconnu est conserve sous `unknown`, jamais perdu. */
+  const paywallRows = funnel.filter((e) => e.event === 'paywall_blocked');
+  const paywallAttempts = paywallRows.reduce((n, e) => n + Number(e.n || 0), 0);
+  const paywallByAction = {};
+  for (const e of paywallRows) {
+    const action = e.step === undefined || e.step === null || e.step === '' ? 'unknown' : String(e.step);
+    paywallByAction[action] = (paywallByAction[action] || 0) + Number(e.n || 0);
+  }
+  const paywallPerDemo = ratio(paywallAttempts, denominators.demo);
+  /* Protocole : >= 5 % commercial, < 1 % non commercial, entre les deux
+     indetermine. null (n/a) quand le denominateur n'est pas > 0. */
+  const paywallBand = paywallPerDemo === null ? null
+    : paywallPerDemo >= 5 ? 'commercial'
+      : paywallPerDemo < 1 ? 'non_commercial'
+        : 'indeterminate';
+
   const ratios = {
     demoOpenFromPageView: ratio(count('demo_open'), denominators.pageView),
     demoCtaClickFromDemo: ratio(count('demo_cta_click'), denominators.demo),
     checkoutRequestedFromBuy: ratio(count('checkout_requested'), denominators.buy),
     paymentConfirmedFromCheckout: ratio(count('payment_confirmed'), denominators.checkoutRequested),
+    paywallAttemptsPerDemoSession: paywallPerDemo,
   };
 
   return {
@@ -209,6 +239,11 @@ export function dashboard(data, { now = Date.now(), recentDays = 30 } = {}) {
     funnel: funnelRows,
     denominators,
     ratios,
+    paywall: {
+      attempts: paywallAttempts,
+      byAction: paywallByAction,
+      band: paywallBand,
+    },
     missingJourney,
   };
 }
@@ -290,6 +325,15 @@ function printDashboard(d) {
   console.log(`  demo_cta_click / sessions demo          : ${pct(d.ratios.demoCtaClickFromDemo)}`);
   console.log(`  checkout_requested / sessions buy       : ${pct(d.ratios.checkoutRequestedFromBuy)}`);
   console.log(`  payment_confirmed / sessions checkout   : ${pct(d.ratios.paymentConfirmedFromCheckout)}`);
+  const paywallBand = d.paywall.band === null ? ''
+    : d.paywall.band === 'commercial' ? ' -> trafic commercial (>= 5 %)'
+      : d.paywall.band === 'non_commercial' ? ' -> trafic non commercial (< 1 %)'
+        : ' -> indetermine (entre 1 % et 5 %)';
+  console.log(`  paywall_blocked / sessions demo         : ${pct(d.ratios.paywallAttemptsPerDemoSession)}${paywallBand}  (seuils : >= 5 % commercial / < 1 % non commercial)`);
+  const paywallActions = Object.entries(d.paywall.byAction);
+  if (paywallActions.length) {
+    console.log(`    tentatives par action : ${paywallActions.map(([k, v]) => k + '=' + v).join('  ')}`);
+  }
   console.log('Rappel : un clic ou un payment_return n\'est PAS une vente ; une session Stripe ouverte non plus ; seul payment_confirmed (webhook) cree une vente.');
 }
 
