@@ -105,6 +105,50 @@ test('responsive: index.html does not overflow at 320px (comparison table)', asy
 });
 
 /* ─────────────────────────────
+   RESPONSIVE — aperçu de tournée du hero (accueil).
+   La preuve interactive du premier écran doit être VISIBLE SANS DÉFILEMENT :
+   la carte de tournée (4 spots reliés, distance calculée depuis
+   assets/demo-map.json par assets/route-planner.js) doit tenir entièrement
+   dans le viewport des deux projets. Couvert en EN et FR ; les 6 autres
+   langues sont mesurées dans le rapport de mission.
+   ───────────────────────────── */
+
+const homeTourCases = [
+  { path: '/', simulated: /simulated data/i },
+  { path: '/fr/', simulated: /simulées/i },
+];
+
+for (const home of homeTourCases) {
+  test(`responsive: ${home.path} hero tour preview is visible without scrolling`, async ({ page }) => {
+    const errors = collectPageErrors(page);
+    const response = await page.goto(home.path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok()).toBeTruthy();
+    await page.evaluate(() => document.fonts.ready);
+
+    const card = page.locator('[data-aha-preview]');
+    await expect(card).toBeVisible();
+    // Libellé honnête : données simulées, jamais une session de jeu.
+    await expect(card.locator('.hero-tour__tag')).toHaveText(home.simulated);
+
+    // La tournée vient des données simulées existantes : 4 spots, 3 trajets.
+    await expect(card.locator('.tour-node')).toHaveCount(4);
+    await expect(card.locator('.tour-leg')).toHaveCount(3);
+    const distance = Number(await card.locator('[data-tour-distance]').textContent());
+    expect(distance).toBeGreaterThan(0);
+
+    // Preuve visible sans défilement : la carte est entièrement dans le viewport.
+    const box = await card.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
+
+    await expectNoHorizontalOverflow(page);
+    expect(errors).toEqual([]);
+  });
+}
+
+/* ─────────────────────────────
    RESPONSIVE — accueils localises a 320 px.
    Le hero gardait des CTA en white-space:nowrap : leur largeur min-content
    (jusqu'a 349 px mesuree sur /pl/) elargissait .hero__wrapper au-dela du

@@ -37,6 +37,33 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Gioca al posto mio?","acceptedAnswer":{"@type":"Answer","text":"No. La demo pubblica ordina solo punti simulati che puoi verificare tu. Non si collega a un gioco, non rileva alcuna finestra e non clicca al posto tuo."}},{"@type":"Question","name":"Posso comprarlo?","acceptedAnswer":{"@type":"Answer","text":"Sì. Planner costa 9,00 EUR una volta e Studio 29,00 EUR una volta. La chiave viene inviata per e-mail dopo che Stripe ha confermato il pagamento. Né l'uno né l'altro gioca al posto tuo."}},{"@type":"Question","name":"Cosa posso provare oggi?","acceptedAnswer":{"@type":"Answer","text":"Il planner nel browser su dati simulati. Seguirai tu stesso ogni rotta."}}]}
 </script>
+<style>
+/* Aperçu de tournée du hero : preuve interactive sur les données simulées
+   déjà publiées (assets/demo-map.json + assets/route-planner.js).
+   Bloc local à la page : les feuilles assets/*.css ne sont pas modifiées. */
+.hero-tour{margin:12px 0 0;padding:10px 12px;display:flex;align-items:center;gap:14px;max-width:560px;border:1px solid rgba(95,180,216,.35);border-radius:14px;background:rgba(9,14,28,.55)}
+.hero-tour[hidden]{display:none}
+.hero-tour__map{flex:0 0 auto;width:72px;height:72px;display:block}
+.hero-tour__meta{min-width:0}
+.hero-tour__tag{margin:0 0 2px;font-size:12px;line-height:1.35;color:#9fb3c8}
+.hero-tour__stat{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.4;color:#dfe9f5}
+.hero-tour__stat b{color:#ffd98a;font-weight:700}
+.tour-bg{fill:rgba(95,180,216,.05);stroke:rgba(95,180,216,.28);stroke-width:.8}
+.tour-grid{fill:none;stroke:rgba(95,180,216,.14);stroke-width:.5;stroke-dasharray:1.5 3}
+.tour-leg{stroke:#5fb4d8;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:5 4;animation:tour-in .45s ease-out both;animation-delay:calc(var(--i,0) * 180ms)}
+.tour-halo{fill:none;stroke-width:.7}
+.tour-dot{stroke:#0a0c12;stroke-width:.8}
+.tour-num{fill:#ffe6a3;font-family:"JetBrains Mono",monospace;font-size:7px;font-weight:700}
+.tour-node{animation:tour-in .35s ease-out both;animation-delay:calc(140ms + var(--i,0) * 180ms)}
+@keyframes tour-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tour-leg,.tour-node{animation:none}}
+@media (max-width:760px){
+  /* Ordre visuel seulement : le CTA et le prix gardent leur place, la preuve
+     prend celle du chapo, qui descend d'un cran. */
+  .pixel-hero-copy .hero-tour{order:5;margin:0 0 4px}
+  .pixel-hero-copy .hero__lead{order:6}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#hero">Vai al contenuto</a>
@@ -71,6 +98,13 @@
         <div class="hero__cta">
           <a class="btn btn-gold btn-lg" href="../buy.html#buy" data-track="cta_click" data-cta-id="hero-status">Vedi Planner e Studio</a>
           <a class="btn btn-ghost btn-lg" href="../demo.html" data-track="cta_click" data-cta-id="hero-demo">Prova la demo nel browser</a>
+        </div>
+        <div class="hero-tour" data-aha-preview hidden>
+          <svg class="hero-tour__map" viewBox="-42 -42 84 84" aria-hidden="true" focusable="false"></svg>
+          <div class="hero-tour__meta">
+            <p class="hero-tour__tag">Demo nel browser (dati simulati)</p>
+            <p class="hero-tour__stat"><b data-tour-spots>–</b> punti · <b data-tour-distance>–</b> u</p>
+          </div>
         </div>
         <div class="hero__price">
           <div class="hero__price-value">9,00 €</div>
@@ -188,5 +222,57 @@
 <div class="mbar" role="region" aria-label="Stato acquisto"><div class="mp">9,00 € <small>Planner · peschi da te</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Vedi le offerte</a></div>
 <script type="module" src="../assets/app.js?v=c73a9569"></script>
 <script src="../assets/lang-suggest.js?v=c73a9569"></script>
+<script type="module">
+/* Aperçu de tournée du hero : mêmes données simulées et même planificateur que
+   la démo publique (../assets/demo-map.json, ../assets/route-planner.js).
+   Aucune connexion au jeu, aucune saisie : 4 spots exemples et leur distance. */
+import { planRound } from '../assets/route-planner.js?v=c73a9569';
+const card = document.querySelector('[data-aha-preview]');
+if (card) {
+  const svg = card.querySelector('.hero-tour__map');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  fetch('../assets/demo-map.json', { cache: 'no-cache' })
+    .then((res) => { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+    .then((map) => {
+      const round = planRound(map, { maxSpots: 4 });
+      const byId = new Map((map.spots || []).map((s) => [s.id, s]));
+      const order = (round.order || []).filter((id) => byId.has(id));
+      if (order.length < 2) return;
+      svg.appendChild(el('circle', { cx: 0, cy: 0, r: 34, class: 'tour-bg' }));
+      svg.appendChild(el('circle', { cx: 0, cy: 0, r: 22, class: 'tour-grid' }));
+      (round.legs || []).forEach((leg, i) => {
+        const a = byId.get(leg.from);
+        const b = byId.get(leg.to);
+        if (!a || !b) return;
+        const line = el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'tour-leg' });
+        line.style.setProperty('--i', String(i));
+        svg.appendChild(line);
+      });
+      order.forEach((id, i) => {
+        const s = byId.get(id);
+        const rate = Number(s.expectedCatchRate || 0);
+        const color = (s.mobs || []).length || rate < 0.4 ? '#ef7a7a' : (rate < 0.7 ? '#e6c65a' : '#5ad07a');
+        const g = el('g', { class: 'tour-node' });
+        g.style.setProperty('--i', String(i));
+        g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 7.6, class: 'tour-halo', stroke: color, opacity: .45 }));
+        g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 4.6, class: 'tour-dot', fill: color }));
+        g.appendChild(el('text', { x: s.x + 6.6, y: s.y - 5.4, class: 'tour-num' }, String(i + 1)));
+        svg.appendChild(g);
+      });
+      const distance = Math.round((round.legs || [])
+        .reduce((sum, leg) => sum + (Number(leg.distance) || 0), 0));
+      card.querySelector('[data-tour-spots]').textContent = String(order.length);
+      card.querySelector('[data-tour-distance]').textContent = String(distance);
+      card.hidden = false;
+    })
+    .catch(() => { /* carte indisponible : l'aperçu reste masqué, aucune donnée inventée */ });
+}
+</script>
 </body>
 </html>
