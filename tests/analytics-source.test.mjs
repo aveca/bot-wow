@@ -236,6 +236,97 @@ check('demo CTA : vue instrumentee (IntersectionObserver)',
 check('demo_view : les URL propres servies en production sont couvertes',
   /'\/demo', '\/demo\.html', '\/fr\/demo', '\/fr\/demo\.html'/.test(client), '(seul /demo.html etait teste avant)');
 
+/* Impression du CTA demo et barre fixe mobile : a 390x844 la barre
+   `.demo-mobile-offer` (68 px) recouvre le bas du viewport. L impression ne
+   doit etre comptee que si le CTA est reellement atteignable, pas quand
+   IntersectionObserver le voit sous la barre. */
+async function demoViewHarness({ mobile }) {
+  const sent = [];
+  const observers = [];
+  const ctaRect = { left: 16, top: 826, width: 358, height: 48 };
+  const cta = {
+    getAttribute(name) { return name === 'data-demo-cta' ? 'mid' : null; },
+    getBoundingClientRect() { return ctaRect; },
+    contains() { return false; }
+  };
+  const bar = { getBoundingClientRect() { return { top: 776, height: 68, bottom: 844 }; } };
+  function FakeIntersectionObserver(callback, options) {
+    this.callback = callback;
+    this.options = options;
+    this.target = null;
+    this.disconnected = false;
+    observers.push(this);
+  }
+  FakeIntersectionObserver.prototype.observe = function (target) { this.target = target; };
+  FakeIntersectionObserver.prototype.disconnect = function () { this.disconnected = true; };
+  const store = new Map();
+  const sessionStorage = {
+    getItem(key) { return store.has(key) ? store.get(key) : null; },
+    setItem(key, value) { store.set(key, value); }
+  };
+  const window = {
+    BOTWOW_TRACK_ENDPOINT: '/api/track',
+    doNotTrack: '0',
+    innerHeight: 844,
+    IntersectionObserver: FakeIntersectionObserver,
+    getComputedStyle() { return { display: 'flex' }; },
+    addEventListener() {}
+  };
+  const document = {
+    documentElement: { lang: 'en' },
+    readyState: 'complete',
+    referrer: '',
+    addEventListener() {},
+    querySelector(selector) { return selector === '[data-demo-cta]' ? cta : null; },
+    querySelectorAll(selector) {
+      return mobile && selector === '.mbar.is-on, .demo-mobile-offer' ? [bar] : [];
+    },
+    elementFromPoint(x, y) { return y >= 776 ? bar : cta; }
+  };
+  const navigator = { doNotTrack: '0', sendBeacon(_url, blob) { sent.push(blob.text()); return true; } };
+  const location = { search: '', pathname: '/demo.html', hostname: 'bot-wow.com' };
+  runInNewContext(client, {
+    window, document, navigator, location, sessionStorage,
+    IntersectionObserver: FakeIntersectionObserver,
+    Blob, Date, Math, JSON, Object, String, Number, RegExp, console
+  });
+  const fire = () => {
+    for (const observer of observers) {
+      observer.callback([{ isIntersecting: true, target: observer.target }]);
+    }
+  };
+  const events = async () => (await Promise.all(sent))
+    .map((body) => JSON.parse(body))
+    .filter((payload) => payload.event === 'demo_cta_view');
+  return { observers, ctaRect, fire, events };
+}
+console.log('=== ANALYTICS : CTA demo reellement visible (barre fixe mobile) ===');
+{
+  const mobile = await demoViewHarness({ mobile: true });
+  check('mobile : rootMargin bas egal a la hauteur de la barre fixe',
+    mobile.observers[0].options.rootMargin === '0px 0px -68px 0px',
+    `(${mobile.observers[0].options.rootMargin})`);
+  mobile.fire();
+  check('mobile : pas de demo_cta_view tant que le CTA est sous la barre fixe',
+    (await mobile.events()).length === 0, `(${(await mobile.events()).length})`);
+  mobile.ctaRect.top = 700;
+  mobile.fire();
+  const shown = await mobile.events();
+  check('mobile : demo_cta_view emis quand le CTA est visible au-dessus de la barre',
+    shown.length === 1 && shown[0].props.step === 'mid', `(${JSON.stringify(shown.map((e) => e.props))})`);
+  mobile.fire();
+  check('mobile : une seule impression par session', (await mobile.events()).length === 1,
+    `(${(await mobile.events()).length})`);
+}
+{
+  const desktop = await demoViewHarness({ mobile: false });
+  desktop.fire();
+  check('desktop : demo_cta_view emis a la premiere intersection (comportement inchange)',
+    (await desktop.events()).length === 1, `(${(await desktop.events()).length})`);
+  check('desktop : aucun rootMargin sans barre fixe',
+    desktop.observers[0].options.rootMargin === undefined, `(${desktop.observers[0].options.rootMargin})`);
+}
+
 /* Affichage de l'offre : offer_view doit etre branche sur les sections
    d'offre REELLES (#buy sur l'accueil et les pages d'achat, #pricing sur
    docs), pas seulement sur #pricing qui n'existe sur aucune page

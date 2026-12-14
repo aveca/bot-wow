@@ -382,10 +382,58 @@
     var placement = cta.getAttribute('data-demo-cta') || 'demo';
     var seen = false;
     function view() { if (seen) return; seen = true; track('demo_cta_view', { step: placement }); }
+
+    /* Barres fixes collees en bas du viewport (achat mobile `.mbar`,
+       offre de la demo `.demo-mobile-offer`) : elles recouvrent le bas de
+       la page. Mesure 2026-12-14 a 390x844 : l'impression etait emise avec
+       un CTA entierement sous la barre (hauteur 68 px), donc invisible et
+       non cliquable ; le denominateur du ratio d'experimentation etait
+       gonfle, jamais les clics. */
+    function bottomBarHeight() {
+      var height = 0;
+      try {
+        var bars = document.querySelectorAll ? document.querySelectorAll('.mbar.is-on, .demo-mobile-offer') : [];
+        for (var i = 0; i < bars.length; i++) {
+          var bar = bars[i];
+          var style = window.getComputedStyle ? window.getComputedStyle(bar) : null;
+          if (style && style.display === 'none') continue;
+          var rect = bar.getBoundingClientRect ? bar.getBoundingClientRect() : null;
+          if (!rect || !rect.height) continue;
+          var covered = (window.innerHeight || 0) - rect.top;
+          if (covered > height) height = covered;
+        }
+      } catch (e) { /* mesure impossible : comportement historique */ }
+      return height;
+    }
+
+    /* Le CTA n'est compte que si son centre est reellement atteignable :
+       au-dessus de la barre fixe et renvoye par elementFromPoint (aucun
+       element ne le recouvre). Sans barre fixe (desktop), rien ne change. */
+    function reachable() {
+      var barHeight = bottomBarHeight();
+      if (barHeight <= 0) return true;
+      var rect = cta.getBoundingClientRect ? cta.getBoundingClientRect() : null;
+      if (!rect || !document.elementFromPoint) return true;
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      if (y > (window.innerHeight || 0) - barHeight) return false;
+      var hit = document.elementFromPoint(x, y);
+      if (!hit) return false;
+      return hit === cta || (cta.contains ? cta.contains(hit) : false) ||
+        (hit.closest ? hit.closest('[data-demo-cta]') === cta : false);
+    }
+
     if (window.IntersectionObserver) {
+      var barHeight = bottomBarHeight();
+      var options = { threshold: [0.25, 0.5, 0.75, 1] };
+      if (barHeight > 0) options.rootMargin = '0px 0px -' + Math.round(barHeight) + 'px 0px';
       var obs = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { if (entry.isIntersecting) { view(); obs.disconnect(); } });
-      }, { threshold: 0.25 });
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || !reachable()) return;
+          view();
+          obs.disconnect();
+        });
+      }, options);
       obs.observe(cta);
     } else {
       view();
