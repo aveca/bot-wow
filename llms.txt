@@ -1,0 +1,22 @@
+# BOT-WOW
+
+> BOT-WOW is a manual fishing route planner for World of Warcraft: you enter your own spot coordinates, it orders the route and computes distance and margin, with no game connection and no automation.
+
+## Docs
+
+- [Product](https://bot-wow.com/product.html): What BOT-WOW does, the Planner and Studio editions, and their limits.
+- [Demo](https://bot-wow.com/demo.html): A simulated route with no login and no game connection.
+- [Companion](https://bot-wow.com/companion.html): The in-browser companion for spots, routes and margins.
+- [Compare](https://bot-wow.com/compare.html): What BOT-WOW does and does not do, next to automation tools.
+
+## Guides
+
+- [WoW Fishing Route Planner](https://bot-wow.com/guides/wow-fishing-route-planner/): How to order spots you choose and compare a route by hand.
+- [Fishing in WoW Without a Bot](https://bot-wow.com/guides/fish-without-a-bot/): A manual four-move routine: pick spots, time a session, follow your order and log your margins.
+
+## Pages
+
+- [Home](https://bot-wow.com/): Entry point for the site.
+- [Buy](https://bot-wow.com/buy.html): Planner and Studio purchase options.
+- [FAQ](https://bot-wow.com/faq.html): Common questions about what BOT-WOW is and is not.
+- [Privacy](https://bot-wow.com/legal/privacy.html): Privacy policy.
