@@ -419,6 +419,9 @@ var STRIPE_PAYMENT_LINK_ID = "plink_1UaG0TRnrMmUAHDtXMyagAIa";
 var STRIPE_PAYMENT_LINK_PRICE_ID = "price_1UaG0TRnrMmUAHDtO3r6xVq4";
 var STRIPE_PLANNER_LINK_ID = "plink_1UbIoJRnrMmUAHDtGYXfbz3m";
 var STRIPE_STUDIO_LINK_ID = "plink_1UbIoKRnrMmUAHDtQnO7HFRk";
+// Payment Links d'offre connus : seuls ceux-la prouvent l'offre quand la
+// devise payee n'est pas l'EUR (voir handleStripeWebhook).
+var STRIPE_OFFER_LINK_IDS = [STRIPE_PLANNER_LINK_ID, STRIPE_STUDIO_LINK_ID];
 var PAYMENT_LINK_PRODUCT_LABEL = "BOT-WOW";
 // Rate limit du checkout : 5 tentatives par IP toutes les 5 minutes.
 // Valeur restauree (2026-10-21, audit V9) : la version locale avait ete
@@ -567,7 +570,15 @@ async function handleStripeWebhook(request, env2) {
   const plan = pricedOffer(session);
   const paidAmount = Math.round(parseFloat(payment.amount?.value || "0") * 100);
   const paidCurrency = String(payment.amount?.currency || "").toUpperCase();
-  if (paidAmount !== plan.amount || paidCurrency !== plan.currency) {
+  // Controle de l'offre. En EUR, montant et devise doivent correspondre
+  // EXACTEMENT a la grille serveur (900 / 2900, ou 2000 legacy).
+  // Une devise etrangere ISO 4217 n'est acceptee que si l'offre est prouvee
+  // par un Payment Link connu (planner/studio), que la session est payee et
+  // que le montant recu est > 0 : sans taux de change, le montant etranger
+  // ne peut pas etre compare a la grille EUR, mais le lien identifie l'offre.
+  // Tout le reste est refuse fail-closed.
+  const foreignCurrencyAccepted = paidCurrency !== plan.currency && isIso4217Currency(paidCurrency) && isKnownOfferPaymentLink(session) && payment.status === "paid" && paidAmount > 0;
+  if (!foreignCurrencyAccepted && (paidAmount !== plan.amount || paidCurrency !== plan.currency)) {
     console.error(`Webhook: montant inattendu pour ${sessionId}: ${paidAmount} ${paidCurrency}`);
     return new Response("Amount mismatch", { status: 400 });
   }
@@ -645,17 +656,21 @@ __name(hashPaymentReference, "hashPaymentReference");
 async function recordConversion(env2, payment, email, lang, isTest) {
   const db = env2.TELEMETRY_DB;
   if (!db) return;
+  const currency = String(payment.amount.currency || "").toUpperCase();
   const amount = Math.round(parseFloat(payment.amount.value) * 100) / 100;
   const paymentId = String(payment.id || "");
   const ref = await hashPaymentReference(paymentId);
   // value_eur reste NULL pour un paiement de test : une somme naive ne
   // peut donc jamais compter un test comme du revenu, meme si l'on oublie
-  // de filtrer sur `test = 0`.
+  // de filtrer sur `test = 0`. Il reste aussi NULL hors EUR : aucun taux de
+  // change n'est applique ici, et un montant USD/JPY ne doit jamais etre
+  // compte comme des euros. Le montant et la devise reels sont dans orders.
+  const valueEur = isTest || currency !== "EUR" ? null : amount;
   await db.prepare(
     "INSERT INTO events (ts, event, page, lang, cta, mode, years, step, ref, test, ip_hash, ua, value_eur, source) " +
     "VALUES (?, 'conversion', '/', ?, NULL, NULL, NULL, 'paid', ?, ?, NULL, NULL, ?, ?)"
-  ).bind(Date.now(), lang === "fr" ? "fr" : "en", ref, isTest ? 1 : 0, isTest ? null : amount, "stripe").run();
-  console.log("Conversion enregistree", ref, amount);
+  ).bind(Date.now(), lang === "fr" ? "fr" : "en", ref, isTest ? 1 : 0, valueEur, "stripe").run();
+  console.log("Conversion enregistree", ref, currency === "EUR" ? amount : `${amount} ${currency}`);
 }
 
 /**
@@ -730,7 +745,9 @@ async function fulfillOrder(env2, payment, email, lang, eventId, journeyId, paym
         lang,
         product: companionTierOf(payment) || (payment.metadata && payment.metadata.product) || PRODUCT_METADATA_KEY,
         price_key: companionTierOf(payment) || null,
-        payment_intent: payment.payment_intent || null
+        payment_intent: payment.payment_intent || null,
+        currency: payment.amount.currency,
+        amount
       }),
       now,
       now
@@ -931,6 +948,14 @@ function paymentLinkId(session) {
   return String(link.id || "");
 }
 __name(paymentLinkId, "paymentLinkId");
+function isKnownOfferPaymentLink(session) {
+  return STRIPE_OFFER_LINK_IDS.includes(paymentLinkId(session));
+}
+__name(isKnownOfferPaymentLink, "isKnownOfferPaymentLink");
+function isIso4217Currency(code) {
+  return /^[A-Z]{3}$/.test(String(code || ""));
+}
+__name(isIso4217Currency, "isIso4217Currency");
 function sessionLinePriceIds(session) {
   const items = session && session.line_items && session.line_items.data;
   if (!Array.isArray(items)) return [];
