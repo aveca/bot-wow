@@ -35,6 +35,15 @@ function assert(condition, message) {
     console.log(`PASS: ${message}`);
 }
 
+// Photographier les fichiers de coordination avant le test pour les restaurer
+const COORDINATION_FILES = [PROJECT_STATE_PATH, TASKS_PATH, LOCKS_PATH];
+const originals = new Map();
+for (const file of COORDINATION_FILES) {
+    if (fs.existsSync(file)) {
+        originals.set(file, fs.readFileSync(file));
+    }
+}
+
 function cleanUp() {
     const runsDir = path.join(AI_DIR, 'autopilot', 'runs');
     if (fs.existsSync(runsDir)) {
@@ -46,7 +55,14 @@ function cleanUp() {
     if (fs.existsSync(STATE_PATH)) {
         fs.unlinkSync(STATE_PATH);
     }
+    // Restaurer les fichiers de coordination dans leur état d'origine
+    for (const [file, content] of originals) {
+        fs.writeFileSync(file, content);
+    }
 }
+
+// Toujours restaurer, même en cas d'échec
+process.on('exit', cleanUp);
 
 console.log('=== Incident P0: Bout-en-boucle autonome Factory-OpenCode ===\n');
 
