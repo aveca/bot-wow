@@ -1,0 +1,182 @@
+{
+  "task": 93,
+  "mission": "BOTWOW-COMMUNITY-VERIFICATION",
+  "date": "2026-12-15",
+  "dateRequestedByMission": "2026-12-16",
+  "repository": "aveca/bot-wow",
+  "branch": "docs/community-verification",
+  "mode": "read-only",
+  "published": false,
+  "tools": {
+    "tinyfish": "available (search + fetch_content)",
+    "browse": "unavailable: connected=false, pairingState=paired-offline, 'The paired browser isn't connected right now'"
+  },
+  "summary": {
+    "verified": [
+      "existence des 9 espaces en ligne (guildes exceptees)",
+      "activite Reddit observee indirectement via l'index de recherche (posts dates)",
+      "activite des Discords FR au niveau serveur (membres/en ligne, Disdex 2026-12-15)",
+      "videos YouTube de peche/gold datees 2026-03-22 a 2026-11-25",
+      "regles Wowhead (forums + commentaires) lues"
+    ],
+    "notVerified": [
+      "regles d'autopromotion Reddit (HTTP 403 / login_required)",
+      "regles internes des Discords (non publiques, serveurs non rejoints)",
+      "regles YouTube",
+      "Code of Conduct Blizzard officiel (page vide)",
+      "activite du serveur Discord Azeroth Anglers",
+      "guildes (aucun espace public, contact interdit)"
+    ]
+  },
+  "communities": [
+    {
+      "id": 1,
+      "name": "r/classicwow",
+      "url": "https://www.reddit.com/r/classicwow/",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE INDIRECT: posts indexes 2026-11-16 (gold farm) et 2026-12-08; posts peche presents",
+      "rules": "NON VERIFIE: Reddit 403 / login_required; miroirs bloques",
+      "format": "NON VERIFIE",
+      "relevance": "MOYENNE-FORTE (peche/gold)",
+      "deletionRisk": "ELEVE (non mesure)"
+    },
+    {
+      "id": 2,
+      "name": "r/woweconomy",
+      "url": "https://www.reddit.com/r/woweconomy/",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE INDIRECT: posts indexes 2026-11-22 a 2026-11-24",
+      "rules": "NON VERIFIE: Reddit 403 / login_required",
+      "format": "NON VERIFIE",
+      "relevance": "FORTE (marge, farming)",
+      "deletionRisk": "ELEVE (non mesure)"
+    },
+    {
+      "id": 3,
+      "name": "r/wow",
+      "url": "https://www.reddit.com/r/wow/",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE INDIRECT: post indexe 2026-12-10",
+      "rules": "NON VERIFIE: Reddit 403 / login_required",
+      "format": "NON VERIFIE",
+      "relevance": "FAIBLE-MOYENNE",
+      "deletionRisk": "ELEVE (non mesure)"
+    },
+    {
+      "id": 4,
+      "name": "Discord WoW Classic FR",
+      "url": "https://disdex.io/server/692087280223125615 ; https://discord.com/servers/wow-france-horion-retail-forever-classic-557181877459353610",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE AU NIVEAU SERVEUR: WoW Classic FR (PVE) 4055 membres / 1317 en ligne (Disdex, dernier controle 2026-12-15); Horion 16950 membres / 6498 en ligne",
+      "rules": "NON VERIFIE: regles non publiques, serveur non rejoint (interdit)",
+      "format": "NON VERIFIE",
+      "relevance": "MOYENNE",
+      "deletionRisk": "INCONNU"
+    },
+    {
+      "id": 5,
+      "name": "Discords de serveurs prives",
+      "url": "ex. Turtle WoW (turtle-wow.org renvoie invalid_url)",
+      "status": "NON VERIFIE",
+      "activity": "NON VERIFIE: serveur prive actif (wiki date 2026-12-10) mais Discord non ouvert",
+      "rules": "NON VERIFIE",
+      "format": "NON VERIFIE",
+      "relevance": "MOYENNE",
+      "deletionRisk": "ELEVE (communautes anti-bot)"
+    },
+    {
+      "id": 6,
+      "name": "Discord de peche / farming",
+      "url": "https://discord.gg/yZzGaDrMY (Azeroth Anglers)",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "NON VERIFIE: activite du serveur non lue",
+      "rules": "NON VERIFIE",
+      "format": "NON VERIFIE",
+      "relevance": "FORTE (peche, routes, gold-making)",
+      "deletionRisk": "MOYEN",
+      "note": "Azeroth Anglers annonce sur les forums Blizzard le 2026-10-05. Le serveur 'WoW Classic Fishing Bot' (257 membres) est ecarte: communaute de bot."
+    },
+    {
+      "id": 7,
+      "name": "Forums WoW Classic (officiels)",
+      "url": "https://us.forums.blizzard.com/en/wow/",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE: fil peche/Discord du 2026-10-05 lisible le 2026-12-15",
+      "rules": "PARTIELLEMENT VERIFIE: spam sanctionne (forum-guidelines-information/2103657); interdiction de pub de sites tiers rapportee par un GM (fil 1448960, non officiel); Code of Conduct officiel non lu",
+      "format": "FIL DE DISCUSSION",
+      "relevance": "MOYENNE",
+      "deletionRisk": "ELEVE"
+    },
+    {
+      "id": 8,
+      "name": "Wowhead comments",
+      "url": "https://www.wowhead.com/classic/guide/fishing-leveling-1-300-wow-classic",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "NON VERIFIE: commentaires dates non extraits",
+      "rules": "VERIFIE: commentaires en anglais, informatifs; pub sur forums soumise a approbation admin; liens YouTube seulement en complement",
+      "format": "COMMENTAIRE (ANGLAIS)",
+      "relevance": "MOYENNE",
+      "deletionRisk": "ELEVE (lien commercial = publicite)"
+    },
+    {
+      "id": 9,
+      "name": "YouTube peche/gold",
+      "url": "https://www.youtube.com/results?search_query=wow+classic+fishing+gold",
+      "status": "PARTIELLEMENT VERIFIE",
+      "activity": "VERIFIE: videos datees 2026-03-22, 2026-07-25, 2026-10-13, 2026-11-07, 2026-11-25",
+      "rules": "NON VERIFIE",
+      "format": "VIDEO",
+      "relevance": "FORTE",
+      "deletionRisk": "FAIBLE (suppression)"
+    },
+    {
+      "id": 10,
+      "name": "Guildes / groupes de peche",
+      "url": null,
+      "status": "NON VERIFIE",
+      "activity": "NON VERIFIE: aucun espace public",
+      "rules": "NON VERIFIE: consentement requis",
+      "format": "BOUCHE-A-OREILLE",
+      "relevance": "FORTE",
+      "deletionRisk": "DEPEND DE LA GUILDE"
+    }
+  ],
+  "priorityChannels": [
+    {
+      "name": "Azeroth Anglers",
+      "url": "https://discord.gg/yZzGaDrMY",
+      "validated": "existence et positionnement",
+      "remaining": "regles du serveur, activite"
+    },
+    {
+      "name": "WoW Classic FR (PVE)",
+      "url": "https://discord.gg/ByH7XZ566c",
+      "validated": "existence et activite (4055 membres / 1317 en ligne, Disdex 2026-12-15)",
+      "remaining": "regles, salons outils"
+    },
+    {
+      "name": "r/classicwow",
+      "url": "https://www.reddit.com/r/classicwow/",
+      "validated": "existence et activite (indirecte)",
+      "remaining": "regles d'autopromotion (Reddit 403, navigateur hors ligne)"
+    }
+  ],
+  "limitations": [
+    "Reddit: HTTP 403 / login_required pour old.reddit et les .json; miroirs redlib 429 ou bot_blocked; page anti-bot Anubis sur safereddit",
+    "Navigateur reel browse indisponible (paired-offline) pendant toute la session",
+    "Discords non rejoints (lecture seule): regles internes illisibles",
+    "turtle-wow.org: invalid_url",
+    "support.blizzard.com/en/article/256989: aucun contenu extrait",
+    "Pages YouTube des videos non chargees (timeout)"
+  ],
+  "filesChanged": [
+    "reports/growth/campaign-20261210.md",
+    "artifacts/factory/task-93.json"
+  ],
+  "delivery": {
+    "push": true,
+    "pullRequest": "a ouvrir depuis docs/community-verification vers main",
+    "merge": false,
+    "externalPublication": "aucune"
+  }
+}
