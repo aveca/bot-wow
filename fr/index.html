@@ -41,26 +41,28 @@
 /* Aperçu de tournée du hero : preuve interactive sur les données simulées
    déjà publiées (assets/demo-map.json + assets/route-planner.js).
    Bloc local à la page : les feuilles assets/*.css ne sont pas modifiées. */
-.hero-tour{margin:12px 0 0;padding:10px 12px;display:flex;align-items:center;gap:14px;max-width:560px;border:1px solid rgba(95,180,216,.35);border-radius:14px;background:rgba(9,14,28,.55)}
+.hero-tour{margin:12px 0 0;padding:10px 14px;display:flex;align-items:center;gap:16px;max-width:430px;border:1px solid rgba(95,180,216,.48);border-radius:16px;background:linear-gradient(135deg,rgba(95,180,216,.10),rgba(9,14,28,.62));box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.18)}
 .hero-tour[hidden]{display:none}
-.hero-tour__map{flex:0 0 auto;width:72px;height:72px;display:block}
+.hero-tour__map{flex:0 0 auto;width:96px;height:96px;display:block}
 .hero-tour__meta{min-width:0}
-.hero-tour__tag{margin:0 0 2px;font-size:12px;line-height:1.35;color:#9fb3c8}
-.hero-tour__stat{margin:0;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.4;color:#dfe9f5}
+.hero-tour__tag{margin:0 0 4px;font-size:12px;line-height:1.35;color:#9fb3c8}
+.hero-tour__stat{margin:0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.5;color:#dfe9f5;font-variant-numeric:tabular-nums}
 .hero-tour__stat b{color:#ffd98a;font-weight:700}
 .tour-bg{fill:rgba(95,180,216,.05);stroke:rgba(95,180,216,.28);stroke-width:.8}
 .tour-grid{fill:none;stroke:rgba(95,180,216,.14);stroke-width:.5;stroke-dasharray:1.5 3}
 .tour-leg{stroke:#5fb4d8;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:5 4;animation:tour-in .45s ease-out both;animation-delay:calc(var(--i,0) * 180ms)}
-.tour-halo{fill:none;stroke-width:.7}
-.tour-dot{stroke:#0a0c12;stroke-width:.8}
-.tour-num{fill:#ffe6a3;font-family:"JetBrains Mono",monospace;font-size:7px;font-weight:700}
+.tour-halo{fill:none;stroke-width:.9;opacity:.6}
+.tour-dot{stroke:#0a0c12;stroke-width:1}
+.tour-num{fill:#ffe6a3;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#070814;stroke-width:1.8;stroke-linejoin:round}
 .tour-node{animation:tour-in .35s ease-out both;animation-delay:calc(140ms + var(--i,0) * 180ms)}
 @keyframes tour-in{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.tour-leg,.tour-node{animation:none}}
 @media (max-width:760px){
   /* Ordre visuel seulement : le CTA et le prix gardent leur place, la preuve
      prend celle du chapo, qui descend d'un cran. */
-  .pixel-hero-copy .hero-tour{order:5;margin:0 0 4px}
+  .pixel-hero-copy .hero-tour{order:5;margin:0;padding:10px 12px;gap:14px;max-width:none}
+  .pixel-hero-copy .hero-tour__map{width:88px;height:88px}
+  .pixel-hero-copy .hero-tour__stat{font-size:14px}
   .pixel-hero-copy .hero__lead{order:6}
 }
 /* Mise en scene du hero (2026-12-15) : mesure en 1440x900, le titre a 76 px
