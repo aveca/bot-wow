@@ -101,7 +101,7 @@ fs.writeFileSync(path.join(autopilotDir, 'config.json'), JSON.stringify({
 }, null, 2));
 
 function runLoop() {
-    execFileSync(process.execPath, [LOOP, '--once'], {
+    return execFileSync(process.execPath, [LOOP, '--once'], {
         cwd: sandbox,
         encoding: 'utf8',
         env: { ...process.env, AUTOPILOT_ROOT: sandbox },
@@ -171,6 +171,13 @@ assert(fs.existsSync(path.join(sandbox, 'dispatch-received-test-p0bis-001.txt'))
 const prompt1 = fs.readFileSync(path.join(sandbox, 'dispatch-received-test-p0bis-001.txt'), 'utf8');
 assert(prompt1.includes('decision=APPROVE') && prompt1.includes('termine la tache'), 'D: la consigne contient la réponse humaine');
 
+// D2. Signal consommé supprimé : il ne doit JAMAIS être régénéré (pas de double exécution).
+fs.unlinkSync(path.join(autopilotDir, 'runs', 'signal-test-p0bis-001.json'));
+const commentsBefore = JSON.parse(fs.readFileSync(channelStore, 'utf8')).comments.length;
+runLoop();
+assert(!fs.existsSync(path.join(autopilotDir, 'runs', 'signal-test-p0bis-001.json')), 'D2: signal consommé jamais régénéré');
+assert(JSON.parse(fs.readFileSync(channelStore, 'utf8')).comments.length === commentsBefore, 'D2: aucune nouvelle question');
+
 // E. Redémarrage : un nouveau cycle ne rejoue rien et ne duplique rien (persistance).
 const dispatchFilesBefore = fs.readdirSync(sandbox).filter(f => f.startsWith('dispatch-received-')).length;
 runLoop();
@@ -184,6 +191,21 @@ addResponse('test-p0bis-002', 'DENY', 'ne pas continuer');
 runLoop();
 assert(readState().current === 'blocked', `F: état blocked après refus (obtenu: ${readState().current})`);
 assert(readSignal('test-p0bis-002').handledBy === 'blocked-by-human', 'F: signal consommé avec preuve blocked-by-human');
+
+// F2. Réponse ambiguë (decision inconnue) -> jamais interprétée comme autorisation.
+writeReport('test-p0bis-003', true);
+runLoop();
+addResponse('test-p0bis-003', 'MAYBE', 'peut-être');
+runLoop();
+assert(readState().current === 'blocked', `F2: réponse ambiguë => blocked, jamais APPROVE (obtenu: ${readState().current})`);
+assert(readSignal('test-p0bis-003').handledBy === 'blocked-by-human', 'F2: signal consommé avec preuve blocked-by-human');
+
+// F3. Instance concurrente : verrou vivant -> cycle refusé sans rien exécuter.
+fs.writeFileSync(path.join(autopilotDir, 'loop.lock'), JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
+const lockedOut = runLoop();
+assert(lockedOut.includes('"locked": true'), 'F3: instance concurrente refusée par le verrou');
+assert(readState().current === 'blocked', 'F3: état inchangé par l\'instance refusée');
+fs.unlinkSync(path.join(autopilotDir, 'loop.lock'));
 
 // G. Rapport invalide + répertoires absents : jamais de crash.
 fs.rmSync(path.join(autopilotDir, 'runs'), { recursive: true, force: true });

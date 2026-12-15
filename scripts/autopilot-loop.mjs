@@ -42,6 +42,7 @@ const AUTOPILOT_DIR = path.join(AI_DIR, 'autopilot');
 const RUNS_DIR = path.join(AUTOPILOT_DIR, 'runs');
 const REPORTS_DIR = path.join(AUTOPILOT_DIR, 'reports');
 const STATE_PATH = path.join(AUTOPILOT_DIR, 'state.json');
+const PROCESSED_PATH = path.join(AUTOPILOT_DIR, 'processed.json');
 const CONFIG_PATH = path.join(AUTOPILOT_DIR, 'config.json');
 
 const TERMINAL_STATES = ['resumed', 'completed', 'blocked'];
@@ -151,6 +152,20 @@ function consumeSignal(signalFile, signal, by, evidence) {
         evidence
     };
     writeJson(signalFile, updated);
+    // Persister la consommation dans l'index : même si le fichier signal est
+    // perdu (nettoyage, redémarrage), le détecteur ne le régénérera jamais.
+    try {
+        const processed = readJson(PROCESSED_PATH, { reports: {} });
+        for (const entry of Object.values(processed.reports || {})) {
+            if (entry.taskId === signal.taskId) {
+                entry.consumedAt = updated.handledAt;
+                entry.consumedBy = by;
+            }
+        }
+        writeJson(PROCESSED_PATH, processed);
+    } catch (err) {
+        journal('processed_index_update_failed', { taskId: signal.taskId, error: err.message });
+    }
     journal('signal_consumed', { taskId: signal.taskId, by, evidence });
 }
 
@@ -371,8 +386,49 @@ function processSignal(cfg, signalEntry) {
     }
 }
 
+// ── Verrou d'instance unique ─────────────────────────────────────────────────
+// Empêche deux instances concurrentes (tâche planifiée + manuelle) de traiter
+// le même signal deux fois. Un verrou orphelin (processus mort) est repris.
+const LOCK_PATH = path.join(AUTOPILOT_DIR, 'loop.lock');
+
+function acquireLock() {
+    if (fs.existsSync(LOCK_PATH)) {
+        let lock = null;
+        try { lock = JSON.parse(fs.readFileSync(LOCK_PATH, 'utf8').replace(/^\uFEFF/, '')); } catch { /* illisible = orphelin */ }
+        if (lock && lock.pid) {
+            let alive = false;
+            try { process.kill(lock.pid, 0); alive = true; } catch { /* mort */ }
+            if (alive) return { acquired: false, holder: lock };
+        }
+    }
+    fs.writeFileSync(LOCK_PATH, JSON.stringify({ pid: process.pid, at: nowIso() }));
+    return { acquired: true };
+}
+
+function releaseLock() {
+    try {
+        const lock = JSON.parse(fs.readFileSync(LOCK_PATH, 'utf8'));
+        if (lock.pid === process.pid) fs.unlinkSync(LOCK_PATH);
+    } catch { /* rien à libérer */ }
+}
+
+process.on('exit', releaseLock);
+
 // ── Cycle ───────────────────────────────────────────────────────────────────
 function cycle(cfg) {
+    const lock = acquireLock();
+    if (!lock.acquired) {
+        journal('cycle_locked', { holder: lock.holder });
+        return { at: nowIso(), locked: true, holder: lock.holder, detected: 0, results: [] };
+    }
+    try {
+        return cycleUnlocked(cfg);
+    } finally {
+        releaseLock();
+    }
+}
+
+function cycleUnlocked(cfg) {
     ensureDirs();
     const summary = { at: nowIso(), detected: 0, results: [] };
 

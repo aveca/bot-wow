@@ -46,11 +46,12 @@ for (const file of COORDINATION_FILES) {
 
 function cleanUp() {
     const runsDir = path.join(AI_DIR, 'autopilot', 'runs');
-    if (fs.existsSync(runsDir)) {
-        const signalFiles = fs.readdirSync(runsDir).filter(f => f.startsWith('signal-'));
-        for (const f of signalFiles) {
-            fs.unlinkSync(path.join(runsDir, f));
-        }
+    // Ne supprimer QUE les artefacts de CE test : jamais les signaux réels
+    // d'autres tâches (un signal réel supprimé serait régénéré non consommé).
+    const ownArtifacts = ['signal-test-p0-001.json', 'question-test-p0-001.md', 'analysis-test-p0-001.json'];
+    for (const f of ownArtifacts) {
+        const p = path.join(runsDir, f);
+        if (fs.existsSync(p)) fs.unlinkSync(p);
     }
     if (fs.existsSync(STATE_PATH)) {
         fs.unlinkSync(STATE_PATH);

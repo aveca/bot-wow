@@ -205,9 +205,15 @@ function main() {
         const known = processed.reports[key];
         const { signal } = readSignal(marker.taskId);
 
-        // Déjà traité : on ne réécrit pas les fichiers de coordination,
-        // mais un signal manquant est régénéré (reprise après interruption).
+        // Déjà traité : on ne réécrit pas les fichiers de coordination.
+        // Un signal manquant n'est régénéré QUE s'il n'a jamais été consommé :
+        // un signal consommé ne doit jamais revivre (double exécution).
         if (known) {
+            if (known.consumedAt) {
+                console.log(`  Déjà consommé le ${known.consumedAt} (${known.consumedBy || 'preuve'})`);
+                summary.skipped++;
+                continue;
+            }
             const res = emitSignal(marker, 'régénération après interruption');
             if (res.emitted) {
                 console.log(`  ✓ Signal régénéré: ${res.signalPath}`);
