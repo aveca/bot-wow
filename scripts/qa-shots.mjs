@@ -163,7 +163,7 @@ async function interact(page) {
       failMsg,
       btnRestored,
       redirected: location.href.includes('mollie'),
-      supportMentioned: /support@bot-wow\.com/.test(failMsg),
+      supportMentioned: /botwow@outlook\.com/.test(failMsg),
     };
   });
   out.form = form;

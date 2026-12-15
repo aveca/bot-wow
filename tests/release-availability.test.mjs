@@ -37,7 +37,7 @@ for (const [page, file, claimRe] of [
   check(`${page} : liens LIVE Planner et Studio, support, sans formulaire`,
     html.includes('https://buy.stripe.com/4gM4gB62W4749MO78C63K01') &&
     html.includes('https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02') &&
-    /mailto:support@bot-wow.com/.test(html) &&
+    /mailto:botwow@outlook.com/.test(html) &&
     !/id="buyForm"|id="buyBtn"|type="email"/i.test(html));
   check(`${page} : l'automatisation est refusée avant tout contact`,
     /id="before-buying"/.test(html) && /EULA/i.test(flat));
@@ -85,7 +85,7 @@ for (const [page, file, forbiddenClaim, blockedLabel] of [
   const flat = html.replace(/\s+/g, ' ');
   check(page + ' : offres 9 € et 29 € sur l’accueil, sans Payment Link',
     /9,00\s*€/.test(flat) && /29,00\s*€/.test(flat) &&
-    /mailto:support@bot-wow.com/.test(html) &&
+    /mailto:botwow@outlook.com/.test(html) &&
     !/buy\.stripe\.com|id="buyForm"|id="buyBtn"|type="email"/i.test(html));
   check(page + ' : aucun message ne prétend que Mollie est actuellement actif',
     !forbiddenClaim.test(flat));
@@ -105,7 +105,9 @@ for (const [file, lang] of [['index.html', 'en'], ['fr/index.html', 'fr'], ['buy
     !/The bot itself is paid|Le bot lui-même est payant|activation on one machine|activation sur une machine|delivered by email|livré par e-mail/i.test(flat));
 }
 
-// Sales pages use the requested neutral private-server scope and non-affiliation statement.
+// Sales pages state the current offer scope (browser companion, no automation
+// for sale; private-server scope where it still applies) and the
+// non-affiliation statement.
 for (const [file, notice, footer] of [
   ['index.html', /EULA prohibits bots that automate game control/i, /BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment\. World of Warcraft is a trademark of Blizzard Entertainment\./i],
   ['fr/index.html', /EULA de Blizzard interdit les bots qui automatisent le contrôle du jeu/i, /World of Warcraft est une marque de Blizzard Entertainment\./i],
@@ -115,15 +117,15 @@ for (const [file, notice, footer] of [
   ['fr/faq.html', /n’est pas proposé|n'est pas proposé|automat/i, /Blizzard Entertainment/i],
   ['compatibility.html', /Intended for private servers, not official Blizzard servers\. The rules of each server apply\./i, /BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment\. World of Warcraft is a trademark of Blizzard Entertainment\./i],
   ['fr/compatibility.html', /Destiné aux serveurs privés, pas aux serveurs officiels Blizzard\. Les règles de chaque serveur s'appliquent\./i, /BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment\. World of Warcraft est une marque de Blizzard Entertainment\./i],
-  ['compare.html', /Use BOT-WOW only on private servers whose published rules expressly permit fishing automation/i, /BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment\. World of Warcraft is a trademark of Blizzard Entertainment\./i],
-  ['fr/compare.html', /Utilisez BOT-WOW uniquement sur des serveurs privés dont les règles publiées autorisent explicitement l’automatisation de la pêche/i, /BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment\. World of Warcraft est une marque de Blizzard Entertainment\./i],
+  ['compare.html', /BOT-WOW is a browser companion\. It does not automate game control and it is not for sale as automation software/i, /BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment\. World of Warcraft is a trademark of Blizzard Entertainment\./i],
+  ['fr/compare.html', /BOT-WOW est un compagnon dans le navigateur\. Il n’automatise pas le contrôle du jeu et n’est pas vendu comme logiciel d’automatisation/i, /BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment\. World of Warcraft est une marque de Blizzard Entertainment\./i],
   ['features.html', /Planner 9,00 €|Information only|not for sale/i, /not for sale|Planner 9,00 €/i],
   ['fr/features.html', /n'est pas en vente|n’est pas en vente|Planner 9,00 €/i, /Blizzard/i],
   ['modules.html', /Intended for private servers, not official Blizzard servers\. The rules of each server apply\./i, /BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment\. World of Warcraft is a trademark of Blizzard Entertainment\./i],
   ['fr/modules.html', /Destiné aux serveurs privés, pas aux serveurs officiels Blizzard\. Les règles de chaque serveur s'appliquent\./i, /BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment\. World of Warcraft est une marque de Blizzard Entertainment\./i],
 ]) {
   const flat = read(file).replace(/\s+/g, ' ');
-  check(file + ' : mention exacte des serveurs privés', notice.test(flat));
+  check(file + ' : périmètre de vente exact', notice.test(flat));
   check(file + ' : non-affiliation et marque', footer.test(flat));
   // A legal anti-cheating warning is allowed; evasion, bypass and detection promises are not.
   check(file + ' : aucun terme de contournement ou promesse de détection',
@@ -131,11 +133,11 @@ for (const [file, notice, footer] of [
 }
 // The comparison page must not present historical BOT-WOW features as a current offer.
 for (const [file, noOffer, sourceLink] of [
-  ['compare.html', /private servers/i, /pixelwowbot\.com/],
-  ['fr/compare.html', /serveurs privés/i, /pixelwowbot\.com/],
+  ['compare.html', /Planner 9,00 € or Studio 29,00 € for sale/i, /pixelwowbot\.com/],
+  ['fr/compare.html', /Planner 9,00 € ou Studio 29,00 € en vente/i, /pixelwowbot\.com/],
 ]) {
   const flat = read(file).replace(/\s+/g, ' ');
-  check(file + ' : offre serveurs privés visible', noOffer.test(flat));
+  check(file + ' : offre actuelle visible', noOffer.test(flat));
   check(file + ' : sources publiques du concurrent citées', sourceLink.test(flat));
   check(file + ' : aucune ancienne promesse runtime BOT-WOW',
     !/308 ms|308\s*ms|12\/12|Persistent spot memory|Mémoire persistante des spots|build du bot de pêche v1\.2\.0/i.test(flat));
@@ -180,7 +182,7 @@ for (const [file, unavailable, noMollie, noSafeHarbour, noAuthorization, noBlizz
 ]) {
   const html = read(file);
   const flat = html.replace(/\s+/g, ' ');
-  check(file + ' : disponibilité commerciale non vérifiée et paiement fermé', unavailable.test(flat) && /checkout fermé|checkout closed|paiement fermé/i.test(flat));
+  check(file + ' : disponibilité commerciale non vérifiée et paiement ouvert', unavailable.test(flat) && /checkout is open for Planner and Studio|Le paiement est ouvert pour Planner et Studio/i.test(flat));
   check(file + ' : Mollie non présenté comme moyen actif', !noMollie.test(flat));
   check(file + ' : aucune formulation de safe-harbour serveur', !noSafeHarbour.test(flat));
   check(file + ' : absence d’autorisation Blizzard clairement indiquée', noAuthorization.test(flat));
@@ -244,9 +246,9 @@ check('index.html : la vente ne décrit pas une procédure d’installation',
 // activation, recovery and delivery state. Cover both language variants and
 // the standalone licence documentation.
 const licenceTruthCases = [
-  ['docs/license.html', /Activation terms are under verification/i, /public checkout is closed/i,
+  ['docs/license.html', /Activation terms are under verification/i, /Support cannot currently guarantee reactivation/i,
     /The licence covers one machine|One licence = one active machine|machine fingerprint is recorded|old activation can be revoked|license keys are re-sent by support on request/i],
-  ['docs/fr/license.html', /Les conditions d'activation sont en cours de vérification/i, /checkout public est fermé/i,
+  ['docs/fr/license.html', /Les conditions d'activation sont en cours de vérification/i, /Le support ne peut actuellement garantir ni réactivation/i,
     /La licence porte sur une machine|Une licence = une machine active|empreinte de la machine est enregistrée|ancienne activation peut être révoquée|clé peut être renvoyée par le support/i],
   ['faq.html', /Planner is 9,00 EUR once|Planner 9,00 €/i, /Activation limits are not relevant/i,
     /one machine per licence|no seat limits beyond one machine|license keys are re-sent by support on request/i],
@@ -410,7 +412,7 @@ for (const file of ['index.html', 'fr/index.html', 'buy.html', 'fr/buy.html']) {
   check(file + ' : aucun formulaire de paiement ni collecte d’e-mail',
     !/id="buyForm"|id="buyBtn"|type="email"/i.test(html) &&
     stripeOk &&
-    /mailto:support@bot-wow.com/.test(html));
+    /mailto:botwow@outlook.com/.test(html));
 }
 
 

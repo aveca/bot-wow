@@ -60,9 +60,9 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
   check('accueil : CTA apres les etapes', /data-cta-id="steps-demo"/.test(t));
   check('accueil : CTA de statut final en fin de page', /id="final"[\s\S]{0,900}data-cta-id="final-status"/.test(t));
   check("accueil : offres 9 € et 29 €, sans Payment Link",
-    /mailto:support@bot-wow\.com/.test(t) &&
+    /mailto:botwow@outlook\.com/.test(t) &&
     /9,00 €/.test(t) && /29,00 €/.test(t) && !/buy\.stripe\.com/.test(t));
-  check('accueil : canal de secours vers le support', /mailto:support@bot-wow\.com/.test(t));
+  check('accueil : canal de secours vers le support', /mailto:botwow@outlook\.com/.test(t));
 }
 
 // 5. Comparaison publique : statut honnete, sources datees et CTA vers des pages reelles
@@ -261,7 +261,7 @@ for (const file of ['fr/index.html', 'fr/compare.html', 'fr/buy.html', 'fr/demo.
   const fr = read('fr/index.html');
   for (const [label, html] of [['index.html', en], ['fr/index.html', fr]]) {
     check(`${label} : canal de secours = lien mailto direct`,
-      /href="mailto:support@bot-wow\.com"/.test(html), '(aucun mailto)');
+      /href="mailto:botwow@outlook\.com"/.test(html), '(aucun mailto)');
     check(`${label} : le formulaire silencieux data-waitlist est retire`,
       !/data-waitlist/.test(html));
     check(`${label} : aucune promesse de reponse manuelle du support`,

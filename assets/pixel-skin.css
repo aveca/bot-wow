@@ -285,7 +285,7 @@ footer a:hover{color:var(--gold)}
   .pixel-float{width:72px;top:12px;right:16px;filter:none}
 }
 @media (max-width:760px){
-  .mbar{display:flex;box-shadow:none}
+  .mbar.is-on{display:flex;box-shadow:none}
   .mbar .btn,.hero.variant-c .hero__cta .btn{box-shadow:none}
   body{padding-bottom:84px}
   .hero.variant-c .hero__cta .btn{min-width:0;width:100%}

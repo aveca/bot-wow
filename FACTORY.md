@@ -1,5 +1,7 @@
 # FACTORY V3 — BOT-WOW Continuous Improvement System
 
+> **ARCHIVÉ 2026-10-15.** Le runner Factory V3 est arrêté depuis le 2026-10-15 ; le canal vivant est GitHub (PR + CI). Ce document est conservé comme archive historique : ne pas l'utiliser comme source de vérité pour l'offre, les prix ou le runtime. Offre actuelle (décision fondateur 2026-12-07) : Planner 9 € une fois / Studio 29 € une fois, clé par e-mail après revue manuelle — voir `PRODUCT.md`.
+
 ## Last verified delivery
 
 - **Version:** V13.1 (hero editorial bold, variant C — EN + FR)
@@ -15,7 +17,7 @@
 ## Functional contract
 
 ### Site purpose
-BOT-WOW is a companion site for the Casinobabe fishing bot for WoW Classic (1.13 + private servers). It sells a lifetime licence (€20), provides a browser-based demo (simulated map), and documents the product honestly.
+BOT-WOW is a companion site for the Casinobabe fishing bot for WoW Classic (1.13 + private servers). It sold a lifetime licence (€20) until 2026-11-13; since the founder decision of 2026-12-07 the offer is Planner 9 € once / Studio 29 € once, key by email after manual review (see `PRODUCT.md`). It provides a browser-based demo (simulated map), and documents the product honestly.
 
 ### Pages
 - `index.html` — Landing page: hero, product demo cycle, journey selector, telemetry, steps, module ledger, comparison, pricing, docs, final CTA

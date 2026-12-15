@@ -251,7 +251,7 @@ p a:not(:only-child):not(.btn):not(.radar-next-link),
 /* 5. Meme cause, autre forme : deux paragraphes ACCOLES qui portent chacun
       un lien seul. Pages de remboursement (`p.note` + `p.note`, separes par
       un `margin-top:12px` inline que le CSS ne peut pas changer), pages
-      `cancel`/`thanks` (`p` nu dans `.prose`/`.w` : « support@bot-wow.com »
+      `cancel`/`thanks` (`p` nu dans `.prose`/`.w` : « botwow@outlook.com »
       puis « Purchase status » / « Open the tool »). Les deux halos de 28px
       se recouvaient de 3 a 5px (mesure du 2026-12-02, desktop 1440x900) :
       le second lien captait le clic sur le bas du premier. Le lien du

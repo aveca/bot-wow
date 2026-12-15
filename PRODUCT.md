@@ -46,16 +46,16 @@ BOT-WOW est décrit publiquement comme un outil d'automatisation de pêche pour 
 
 ## Users — hypothèse de cible, non validée commercialement
 
-Le profil historiquement visé est un utilisateur de WoW Classic 1.13. Cette cible n'est pas validée par des ventes. Décision du 2026-11-13 : aucune offre payante. Le client qui capture la fenêtre et envoie des clics n'est pas proposé, y compris pour des serveurs privés. La direction conforme est un compagnon d'information (notes, spots, itinéraire suivi par le joueur), pas encore livrable.
+Le profil historiquement visé est un utilisateur de WoW Classic 1.13. Cette cible n'est pas validée par des ventes. Décision du 2026-11-13 : aucune offre payante. Le client qui capture la fenêtre et envoie des clics n'est pas proposé, y compris pour des serveurs privés. La direction conforme est un compagnon d'information (notes, spots, itinéraire suivi par le joueur), pas encore livrable. Décision du propriétaire du 2026-12-07 : le compagnon d'information est désormais vendu — Planner 9,00 € une fois, Studio 29,00 € une fois, clé par e-mail après vérification manuelle. Le client qui capture la fenêtre et envoie des clics reste non proposé.
 
-## Offer — intended terms, not purchasable
+## Offer — current terms (2026-12-07)
 
-- Offre publique actuelle : **aucune offre payante**. Liste d'attente par e-mail uniquement. Le Payment Link Stripe historique n'est plus promu sur le site et n'a pas été modifié dans Stripe.
-- Livraison éventuelle : manuelle par e-mail uniquement après validation finale du paquet. Aucune date n'est promise ; remboursement intégral si BOT-WOW ne peut pas livrer.
-- **Release commercial du logiciel : toujours bloqué** par les droits de redistribution du runtime et les conditions de licence client. Ne jamais présenter la réservation comme une licence livrable ou une version immédiatement utilisable.
+- Offre publique actuelle (décision du propriétaire, 2026-12-07) : **Planner 9,00 € une fois, Studio 29,00 € une fois**, paiement via Stripe sur buy.html. Le Payment Link Stripe historique n'est plus promu sur le site et n'a pas été modifié dans Stripe.
+- Livraison éventuelle : manuelle par e-mail — la clé est envoyée après vérification manuelle du paiement confirmé. Aucune date n'est promise ; remboursement intégral si BOT-WOW ne peut pas livrer. Aucun téléchargement immédiat.
+- **Release commercial du logiciel : toujours bloqué** (runtime) par les droits de redistribution du runtime et les conditions de licence client. Le produit vendu est le compagnon navigateur (clé par e-mail), pas le runtime. Ne jamais présenter l’achat comme une licence livrable immédiatement utilisable ou un téléchargement.
 - Conditions d'entitlement prévues : activation sur 1 machine ; le backend comporte toutefois un défaut de cohérence documenté avec un défaut de configuration à 2 activations. Ne pas promettre cette règle avant résolution.
-- Le Payment Link Stripe BOT-WOW existe encore en production (`plink_1UaG0TRnrMmUAHDtXMyagAIa`) mais n'est plus promu. Il ne doit pas servir de nouveau tunnel de vente. Aucun profil Mollie BOT-WOW dédié n'est disponible.
-- Livraison prévue : e-mail contenant une clé de licence et un lien de téléchargement. La livraison en production n'est pas certifiée ; le dernier relevé D1 du 2026-11-05 montre 0 livraison et 0 activation.
+- Le Payment Link Stripe BOT-WOW historique existe encore en production (`plink_1UaG0TRnrMmUAHDtXMyagAIa`) mais n'est plus promu. Il ne doit pas servir de nouveau tunnel de vente. Les liens de vente actuels sont ceux de buy.html (Planner et Studio). Aucun profil Mollie BOT-WOW dédié n'est disponible.
+- Livraison prévue : e-mail contenant une clé de licence, sans lien de téléchargement. La livraison en production n'est pas certifiée ; le dernier relevé D1 du 2026-11-05 montre 0 livraison et 0 activation.
 - Compatibilité vérifiée dans la matrice : WoW Classic 1.13 testé ; environnement de serveur tiers utilisé pour des tests techniques uniquement, sans autorisation implicite. TBC, WotLK et Live ne sont pas testés / pas pris en charge ; macOS et Linux ne sont pas pris en charge. Windows 10/11 et Python 3.11+ sont les prérequis publiés.
 
 ## Constraints — Honnêteté et règles de plateforme (non négociable)
@@ -65,7 +65,7 @@ Le profil historiquement visé est un utilisateur de WoW Classic 1.13. Cette cib
 - La lecture d'écran ne confère aucune autorisation et ne prévient pas les sanctions. Aucune promesse d'indétectabilité, d'anti-ban ou de compte protégé n'est acceptable.
 - Les modules `planned` ne sont pas livrés et ne doivent pas être présentés comme disponibles.
 - Ne jamais fabriquer des avis clients, nombres d'utilisateurs, compteurs, preuves sociales, benchmarks ou résultats mesurés non sourcés.
-- Ne pas vendre une licence logicielle, promettre un téléchargement ou lancer une livraison. Aucune offre payante tant qu'un produit conforme (information seulement, sans contrôle automatisé du jeu) n'est pas réellement livrable.
+- Ne pas vendre le runtime, promettre un téléchargement ou lancer une livraison du runtime. Le produit vendu est le compagnon navigateur (information seulement, sans contrôle automatisé du jeu) ; aucune offre payante pour le runtime tant qu'il n'est pas conforme et livrable.
 
 
 ## Assets réels disponibles

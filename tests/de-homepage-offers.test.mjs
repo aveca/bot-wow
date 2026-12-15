@@ -34,7 +34,7 @@ check('de/index.html : prix Studio 29,00 €', home.includes('29,00 €'));
 check('de/index.html : CTA vers ./buy.html', home.includes('href="./buy.html"'));
 check('de/index.html : plus de « Kein kostenpflichtiges Angebot"', !home.includes('Kein kostenpflichtiges Angebot'));
 check('de/index.html : plus de « Warteliste"', !home.includes('Warteliste'));
-check('de/index.html : support mailto conservé', home.includes('mailto:support@bot-wow.com'));
+check('de/index.html : support mailto conservé', home.includes('mailto:botwow@outlook.com'));
 check('de/index.html : pas d’ancienne automatisation', !/Windows fishing assistant|assistant de pêche Windows|Leer die|Clic comme/i.test(home));
 check('de/buy.html : Planner 9,00 €', buy.includes('9,00 €'));
 check('de/buy.html : Studio 29,00 €', buy.includes('29,00 €'));

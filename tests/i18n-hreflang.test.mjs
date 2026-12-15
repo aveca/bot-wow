@@ -11,7 +11,7 @@ const check = (name, ok, detail = '') => {
   else { failures += 1; console.log('  FAIL ' + name + ' ' + detail); }
 };
 const STRIPE = 'https://buy.stripe.com/00wbJ3gHAdHEf78fF863K00';
-const WAITLIST = 'mailto:support@bot-wow.com';
+const WAITLIST = 'mailto:botwow@outlook.com';
 const pages = [
   ['index.html', 'en', 'https://bot-wow.com/'],
   ['de/index.html', 'de', 'https://bot-wow.com/de/'],
