@@ -1,0 +1,35 @@
+{
+  "task": 94,
+  "mission": "BOTWOW-PROFIT-CALCULATOR-PAGE",
+  "repository": "aveca/bot-wow",
+  "branch": "feat/profit-calculator-page",
+  "status": "pr_open",
+  "sha": "ecc4121e6a655f95061cc55e126c94f4dd4443eb",
+  "pr_url": "https://github.com/aveca/bot-wow/pull/433",
+  "tests": {
+    "build": "node scripts/build-site.mjs _site -> exit 0, 42 top-level entries, stamp c73a9569, no forbidden file",
+    "npm_test": "npm test -> 4823 ok / 0 not ok, exit 0",
+    "validate": "npm run validate -> BOT-WOW validation PASS",
+    "link_check": "node tests/link-check.test.mjs -> OK, 106 pages, 0 dead link, 0 dead anchor",
+    "seo_meta_length": "node tests/seo-meta-length.test.mjs -> OK (both new pages included)",
+    "profit_calculator": "node tests/profit-calculator.test.mjs -> OK, 77 checks",
+    "site_artifact": "node tests/site-artifact.test.mjs -> OK (3 sitemap canonicals + hreflang alternates)",
+    "browser": "Chromium 390x844 EN+FR -> 0 px overflow, 1 H1, smallest interactive target >= 44 px, 12/12 calculator cases OK"
+  },
+  "calculator_cases": [
+    { "input": { "buy": "", "sell": "", "qty": "", "fees": "" }, "brute": "0.00", "nette": "0.00" },
+    { "input": { "buy": "0,60", "sell": "0.90", "qty": "40", "fees": "" }, "brute": "12.00", "nette": "12.00" },
+    { "input": { "buy": "0.60", "sell": "0.90", "qty": "40", "fees": "1.20" }, "brute": "12.00", "nette": "10.80" },
+    { "input": { "buy": "-0.50", "sell": "0.30", "qty": "10", "fees": "" }, "brute": "8.00", "nette": "8.00" },
+    { "input": { "buy": "abc", "sell": "2", "qty": "3", "fees": "" }, "brute": "6.00", "nette": "6.00" },
+    { "input": { "buy": "1", "sell": "3", "qty": "", "fees": "" }, "brute": "2.00", "nette": "2.00" }
+  ],
+  "mobile_capture": [
+    "artifacts/ui/profit-calculator-mobile-390x844.png",
+    "artifacts/ui/profit-calculator-fr-mobile-390x844.png"
+  ],
+  "site_url": "_site/guides/wow-fishing-profit-calculator/index.html",
+  "live_url_expected": "https://bot-wow.com/guides/wow-fishing-profit-calculator/",
+  "non_verified": "LIVE not verified: no merge and no deployment in this task.",
+  "blocked": false
+}
