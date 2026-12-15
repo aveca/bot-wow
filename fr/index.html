@@ -65,28 +65,13 @@
   .pixel-hero-copy .hero-tour__stat{font-size:14px}
   .pixel-hero-copy .hero__lead{order:6}
 }
-/* Mise en scene du hero (2026-12-15) : mesure en 1440x900, le titre a 76 px
-   occupait 310 px de haut et le prix finissait a y=975, sous la ligne de
-   flottaison. En 390x844, le bloc CTA/prix/preuve tenait deja dans le
-   premier ecran : la carte y reste compacte. Aucun libelle modifie. */
+/* Mise en scene du hero (2026-12-15) : le titre est plafonne a 54 px en
+   desktop (76 px poussait la preuve de tournee sous la ligne de
+   flottaison). La carte de tournee garde le traitement de #423 (88/96 px,
+   pastilles agrandies). Aucun libelle modifie. */
 @media (min-width:901px){
   .pixel-hero .hero__title{font-size:clamp(38px,4.1vw,54px);line-height:1.06}
   .pixel-hero .hero__wrapper{gap:16px}
-  .pixel-hero .hero__cta{margin-top:4px}
-}
-.hero-tour{
-  position:relative;overflow:hidden;
-  border-color:rgba(95,180,216,.5);
-  background:linear-gradient(180deg,rgba(20,32,58,.72),rgba(9,14,28,.62));
-  box-shadow:0 12px 28px rgba(4,6,12,.5),inset 0 1px 0 rgba(255,255,255,.05);
-}
-.hero-tour::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#5fb4d8,#ffd98a)}
-.hero-tour__meta{display:flex;flex-direction:column;gap:3px}
-.hero-tour__tag{font-size:12.5px;color:#b7c8da}
-.hero-tour__stat{font-size:13.5px}
-@media (min-width:761px){
-  .hero-tour{padding:12px 14px;gap:16px}
-  .hero-tour__map{width:84px;height:84px}
 }
 /* Revue design EN/FR (2026-12-15, tache 82) : corrections D1-D5 mesurees
    en 390x844 et 1440x900. L'ordre mobile est retabli (titre -> lead -> CTA
@@ -115,10 +100,10 @@
   .nav-links{gap:16px}
   .nav-links a{white-space:nowrap}
   .langs{gap:2px}
-  .langs a{padding:0 4px;min-height:36px}
+  .langs a{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:0 6px;min-height:36px}
   .nav-right{gap:8px}
-  .pixel-hero .hero__lead{margin-top:16px}
-  .pixel-hero .hero__cta{margin-top:20px;justify-content:flex-start}
+  .pixel-hero.hero .hero__lead{margin-top:16px}
+  .pixel-hero.hero .hero__cta{margin-top:20px;justify-content:flex-start}
   .pixel-hero .hero-tour{margin-top:20px}
   .pixel-hero .hero__price{margin-top:16px;align-items:flex-start;text-align:left}
   .hero__price-value{line-height:1.05}
