@@ -89,7 +89,7 @@
 .wow-section-head{text-align:center;max-width:720px;margin:0 auto 60px}
 .wow-eyebrow{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--wow-mono);font-size:10px;font-weight:800;letter-spacing:.3em;
+  font-family:var(--wow-mono);font-size:11px;font-weight:800;letter-spacing:.28em;
   text-transform:uppercase;color:var(--wow-gold);margin-bottom:24px;
   padding:10px 18px;border:1px solid var(--wow-gold-line);border-radius:999px;
   background:var(--wow-gold-dim);width:fit-content}
@@ -98,25 +98,32 @@
 /* ---------------------------------------------------------------- HERO — WOW */
 .wow-hero{
   position:relative;overflow:hidden;
-  padding:clamp(100px,12vw,170px) 0 clamp(120px,14vw,200px);
+  padding:clamp(84px,10vw,128px) 0 clamp(96px,12vw,150px);
   background:
     radial-gradient(ellipse 100% 80% at 25% 0%, rgba(201,162,39,.07), transparent 50%),
     radial-gradient(ellipse 90% 60% at 85% 100%, rgba(95,180,216,.05), transparent 50%),
     var(--wow-bg)}
 .wow-hero .wow-grid{
-  display:grid;grid-template-columns:1fr 520px;gap:60px;align-items:center;position:relative;z-index:4}
+  display:grid;grid-template-columns:1fr 520px;gap:60px;align-items:center;position:relative;z-index:4;
+  max-width:var(--wow-wrap);margin:0 auto;padding:0 clamp(20px,5vw,40px)}
 @media (max-width:1024px){.wow-hero .wow-grid{grid-template-columns:1fr;gap:44px}}
 
 .wow-hero-copy{max-width:600px}
 .wow-hero-copy .wow-eyebrow{margin-bottom:26px}
 .wow-hero-copy h1{margin-bottom:30px}
+.wow-hero-copy .hero__title .word{display:block}
 .wow-hero-copy .wow-lead{margin-bottom:42px;max-width:540px}
+.wow-hero-copy .hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 6px}
+@media (max-width:560px){
+  .wow-hero-copy .hero__cta{flex-direction:column;align-items:stretch}
+  .wow-hero-copy .hero__cta .btn{width:100%}
+}
 
 /* --- AHA MOMENT : carte de pêche animée --- */
 .wow-route-map{
   position:relative;border:1px solid var(--wow-line-bright);border-radius:28px;
   background:var(--wow-glass);backdrop-filter:blur(20px) saturate(120%);
-  overflow:hidden;box-shadow:var(--wow-shadow);min-height:520px}
+  overflow:hidden;box-shadow:var(--wow-shadow);min-height:500px}
 .wow-route-map::before{
   content:"";position:absolute;inset:-1px;border-radius:28px;
   background:linear-gradient(135deg,rgba(95,180,216,.45),rgba(201,162,39,.35));
@@ -146,7 +153,9 @@
 .wow-route-spot{
   fill:var(--wow-cyan);stroke:#05070c;stroke-width:1.5;cursor:pointer;
   transition:r .3s, fill .3s;opacity:0;animation:wow-spot-fade 1.2s forwards}
-.wow-route-spot:hover{r:7;fill:var(--wow-gold);stroke:var(--wow-gold)}
+.wow-route-spot:hover,.wow-route-spot:focus-visible,.wow-route-spot.active{
+  r:7;fill:var(--wow-gold);stroke:var(--wow-gold)}
+.wow-route-spot:focus-visible{outline:2px solid var(--wow-gold);outline-offset:2px}
 .wow-route-spot.spot-1{animation-delay:.4s}
 .wow-route-spot.spot-2{animation-delay:.9s}
 .wow-route-spot.spot-3{animation-delay:1.4s}
@@ -159,25 +168,29 @@
   display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:22px 26px;
   border-top:1px solid var(--wow-line);background:rgba(3,4,8,.4)}
 .wow-route-stat{display:flex;flex-direction:column;align-items:center;gap:4px}
-.wow-route-stat .k{font-family:var(--wow-mono);font-size:9px;letter-spacing:.25em;color:var(--wow-mut2);text-transform:uppercase}
+.wow-route-stat .k{font-family:var(--wow-mono);font-size:11px;letter-spacing:.22em;color:var(--wow-mut2);text-transform:uppercase}
 .wow-route-stat .v{font-family:var(--wow-mono);font-weight:800;font-size:16px;color:var(--wow-txt)}
 .wow-route-stat .v.cy{color:var(--wow-cyan)}
 .wow-route-stat .v.am{color:var(--wow-gold)}
 .wow-route-stat .v.green{color:var(--wow-green)}
 
-/* --- compteur de marge en temps réel (aha moment) --- */
-.wow-margin-meter{
+/* --- compteur de marge en temps réel (aha moment, valeurs simulées) --- */
+.wow-meter{
   position:relative;margin-top:34px;padding:26px;border-radius:24px;
   background:var(--wow-panel);border:1px solid var(--wow-line);box-shadow:var(--wow-shadow);
   overflow:hidden}
-.wow-margin-meter::before{
+.wow-meter::before{
   content:"";position:absolute;top:0;left:0;right:0;height:3px;
   background:linear-gradient(90deg,var(--wow-cyan),var(--wow-green))}
-.wow-meter-label{font-family:var(--wow-mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--wow-mut2);margin-bottom:10px;display:block}
+.wow-meter-label{font-family:var(--wow-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--wow-mut2);margin-bottom:10px;display:block}
+.wow-meter-chip{
+  display:inline-block;font-family:var(--wow-mono);font-size:10px;font-weight:700;
+  letter-spacing:.18em;color:var(--wow-cyan);border:1px solid var(--wow-cyan-line);
+  border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:2px}
 .wow-meter-value{
-  font-family:var(--wow-mono);font-weight:800;font-size:clamp(32px,5vw,56px);
+  font-family:var(--wow-mono);font-weight:800;font-size:clamp(28px,4vw,44px);
   color:var(--wow-gold);letter-spacing:-.02em;line-height:1}
-.wow-meter-note{color:var(--wow-mut);font-size:13px;margin-top:8px;max-width:42ch}
+.wow-meter-note{color:var(--wow-mut);font-size:13px;margin-top:8px;max-width:42ch;line-height:1.6}
 @media (max-width:1024px){
   .wow-hero .wow-grid{grid-template-columns:1fr}
   .wow-route-map{min-height:420px}
@@ -191,7 +204,7 @@
   font-family:var(--wow-mono);font-weight:900;font-size:clamp(30px,4.5vw,44px);
   color:var(--wow-txt);letter-spacing:-.02em;line-height:1}
 .hero__price-label{
-  font-family:var(--wow-mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  font-family:var(--wow-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;
   color:var(--wow-mut2);margin-top:6px;display:block}
 
 /* ---------------------------------------------------------------- MÉTRIQUES */
@@ -255,11 +268,11 @@
 
 /* ---------------------------------------------------------------- RÉVÉLATION AU SCROLL */
 .js [data-wow-reveal],.js .wow-reveal{
-  opacity:0;transform:translateY(24px);
+  opacity:0;transform:translateY(16px);
   transition:opacity,transform;
-  transition-duration:700ms;
-  transition-timing-function:cubic-bezier(.23,1,.32,1);
-  transition-delay:calc(var(--wow-reveal-i,0)*80ms);
+  transition-duration:var(--dur-enter,520ms);
+  transition-timing-function:var(--ease-out,cubic-bezier(.23,1,.32,1));
+  transition-delay:calc(var(--wow-reveal-i,0)*60ms);
   will-change:opacity,transform}
 .js [data-wow-reveal].wow-in,.js .wow-reveal.wow-in{opacity:1;transform:none;will-change:auto}
 

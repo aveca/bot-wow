@@ -5,7 +5,7 @@
 :root{
   --bg:#06070d; --bg2:#0a0c16; --panel:#0e1120; --panel2:#121634;
   --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-  --txt:#eef1ff; --mut:#8b93b8; --mut2:#5a6388;
+  --txt:#eef1ff; --mut:#8b93b8; --mut2:#8b93b8;
   --gold:#ffc24b; --gold2:#ff9d2f; --cyan:#36e3ff; --violet:#9b6bff;
   --green:#2fe08a; --red:#ff6b6b; --stripe:#635bff;
   --r:18px; --shadow:0 20px 60px rgba(0,0,0,.55);
@@ -36,6 +36,7 @@ h1,h2,h3{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-.02em;lin
 .btn-gold{background:linear-gradient(100deg,var(--gold),var(--gold2));color:#1a1205;box-shadow:0 12px 34px rgba(255,157,47,.32)}
 .btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 44px rgba(255,157,47,.5)}
 .btn-gold:disabled{opacity:.7;cursor:default;transform:none}
+.btn:active{transform:scale(.97)}
 .btn-ghost{background:rgba(255,255,255,.04);color:var(--txt);border:1px solid var(--line2)}
 .btn-ghost:hover{background:rgba(255,255,255,.08);transform:translateY(-2px)}
 .btn-lg{padding:18px 34px;font-size:17px}
