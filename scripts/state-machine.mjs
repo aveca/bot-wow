@@ -19,7 +19,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = process.env.AUTOPILOT_ROOT
+    ? path.resolve(process.env.AUTOPILOT_ROOT)
+    : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const AI_DIR = path.join(ROOT, '.ai');
 const STATE_DIR = path.join(AI_DIR, 'autopilot');
 const STATE_PATH = path.join(STATE_DIR, 'state.json');
@@ -61,6 +63,20 @@ const TRANSITIONS = {
     complete: 'completed'
 };
 
+// États autorisés en entrée pour chaque transition (garde anti-double-exécution).
+const ALLOWED_FROM = {
+    start: ['queued'],
+    report: ['running'],
+    analyze: ['report_received'],
+    continueAuto: ['report_received', 'ai_analysis'],
+    waitHuman: ['report_received', 'ai_analysis'],
+    humanResponse: ['waiting_for_human'],
+    resume: ['human_response_received'],
+    resumed: ['resume_pending'],
+    block: Object.values(STATES).filter(s => ![STATES.BLOCKED, STATES.COMPLETED].includes(s)),
+    complete: Object.values(STATES).filter(s => s !== STATES.COMPLETED)
+};
+
 // Initialiser l'état s'il n'existe pas
 function initState() {
     if (!fs.existsSync(STATE_DIR)) {
@@ -80,7 +96,7 @@ function initState() {
             });
             const latestMarker = path.join(REPORTS_DIR, markerFiles[0]);
             try {
-                const markerContent = JSON.parse(fs.readFileSync(latestMarker, 'utf8'));
+                const markerContent = JSON.parse(fs.readFileSync(latestMarker, 'utf8').replace(/^\uFEFF/, ''));
                 taskId = markerContent.taskId || markerContent.reportType;
                 console.log(`✓ Read taskId "${taskId}" from marker: ${markerFiles[0]}`);
             } catch (err) {
@@ -115,6 +131,7 @@ function initState() {
 // Appliquer une transition
 function applyTransition(transitionName, taskId = null, metadata = {}) {
     const state = initState();
+    const previous = state.current;
 
     // Déterminer la nouvelle état
     let newState;
@@ -144,15 +161,23 @@ function applyTransition(transitionName, taskId = null, metadata = {}) {
         process.exit(1);
     }
 
-    // Valider la transition (simplifiée : permettre n'importe quel état suivant pour l'instant)
-    // À l'avenir, ajouter une matrice de transition stricte
+    // Valider la transition : garde anti-double-exécution et anti-mauvais-état.
+    if (previous === newState) {
+        console.log(`State déjà ${newState} (${transitionName}) — no-op`);
+        return state;
+    }
+    const allowed = ALLOWED_FROM[transitionName] || [];
+    if (allowed.length && !allowed.includes(previous)) {
+        console.error(`Transition refusée: ${transitionName} impossible depuis ${previous} (attendu: ${allowed.join(', ')})`);
+        process.exit(2);
+    }
 
     // Mettre à jour l'état
     if (taskId) state.taskId = taskId;
     state.current = newState;
     if (metadata) state.metadata = { ...state.metadata, ...metadata };
     state.history.push({
-        from: state.current === STATES.QUEUED ? null : state.current,
+        from: previous,
         to: newState,
         transition: transitionName,
         timestamp: new Date().toISOString(),
@@ -248,16 +273,25 @@ function publishStateUpdates(state) {
 const args = process.argv.slice(2);
 
 if (args.length === 0) {
-    console.error('Usage: node scripts/state-machine.mjs <transition>');
-    console.log('Available transitions: start, report, analyze, continueAuto, waitHuman, humanResponse, resume, blocked, complete');
+    console.error('Usage: node scripts/state-machine.mjs <transition|status> [--task <taskId>]');
+    console.log('Available transitions: start, report, analyze, continueAuto, waitHuman, humanResponse, resume, resumed, block, complete');
     process.exit(1);
 }
 
 const transition = args[0];
+const taskFlagIndex = args.indexOf('--task');
+const taskId = taskFlagIndex >= 0 ? args[taskFlagIndex + 1] : null;
+
+if (transition === 'status') {
+    const state = initState();
+    console.log(JSON.stringify(state, null, 2));
+    process.exit(0);
+}
 
 try {
-    const state = applyTransition(transition);
+    const state = applyTransition(transition, taskId);
     console.log(`\nCurrent state: ${state.current}`);
+    console.log(`Task: ${state.taskId || 'aucun'}`);
     console.log(`History entries: ${state.history.length}`);
     process.exit(0);
 } catch (err) {

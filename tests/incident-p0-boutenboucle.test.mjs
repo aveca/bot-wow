@@ -55,6 +55,12 @@ function cleanUp() {
     if (fs.existsSync(STATE_PATH)) {
         fs.unlinkSync(STATE_PATH);
     }
+    // Supprimer aussi le marqueur de rapport et l'index de traitement :
+    // sans cela, le détecteur régénère un signal fantôme au cycle suivant.
+    const markerPath = path.join(REPORTS_DIR, 'test-p0-001-conversion-readiness.json');
+    if (fs.existsSync(markerPath)) fs.unlinkSync(markerPath);
+    const processedPath = path.join(STATE_DIR, 'processed.json');
+    if (fs.existsSync(processedPath)) fs.unlinkSync(processedPath);
     // Restaurer les fichiers de coordination dans leur état d'origine
     for (const [file, content] of originals) {
         fs.writeFileSync(file, content);
@@ -63,6 +69,9 @@ function cleanUp() {
 
 // Toujours restaurer, même en cas d'échec
 process.on('exit', cleanUp);
+
+// Test hermétique : repartir d'un état propre, quel que soit l'état local précédent.
+cleanUp();
 
 console.log('=== Incident P0: Bout-en-boucle autonome Factory-OpenCode ===\n');
 
