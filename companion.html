@@ -105,6 +105,18 @@ input[type=checkbox]{flex:none;width:18px;height:18px;margin-top:2px;accent-colo
 #cap-meter a{color:var(--gold);font-weight:700}
 #cap-meter.at-cap{border-color:var(--gold-line);border-left-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
 #cap-meter.at-cap strong{color:var(--gold)}
+/* Share route (2026-12-16): a link carries spots only, and a received link
+   is shown as a banner until the visitor explicitly loads it. */
+#share-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}
+#share-row .btn{margin:0}
+#share-msg{min-height:1.4em;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mut);overflow-wrap:anywhere}
+#shared-route-banner{margin:0 0 20px;padding:14px 16px;border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:12px;background:var(--gold-dim);font-size:14px;line-height:1.6;color:var(--mut)}
+#shared-route-banner[hidden]{display:none}
+#shared-route-banner p{margin:0 0 6px}
+#shared-route-banner strong{color:var(--txt)}
+#shared-route-info{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+#shared-route-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#shared-route-actions .btn{margin:0}
 /* Empty state, example, preview, week summary, upsells. */
 #spot-empty{border:1px solid var(--line-bright);border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(201,162,39,.06),rgba(255,255,255,.01));border-radius:12px;padding:16px 18px;margin:14px 0 18px;font-size:14px;line-height:1.65;color:var(--mut)}
 #spot-empty p{margin:0 0 8px;color:var(--mut)}
@@ -165,6 +177,14 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
   <h1>Companion</h1>
   <p class="kp">You type every coordinate and every price. Distance is ordinary Euclidean distance in those coordinates. Margin is (sell − buy) × count. Nothing on this page is a market price, a catch rate, or a click sent to a game.</p>
   <p id="tier-label">Free: 4 spots, no export, no journal. Planner (9,00 €): 12 spots and export. Studio (29,00 €): 40 spots, named lists and a journal.</p>
+  <div id="shared-route-banner" role="status" hidden>
+    <p><strong>Shared route - not saved to your spots</strong></p>
+    <p id="shared-route-info"></p>
+    <div id="shared-route-actions">
+      <button class="btn btn-gold" type="button" id="shared-route-load" data-track="cta_click" data-cta-id="shared-route-load">Load into my spots</button>
+      <button class="btn btn-ghost" type="button" id="shared-route-dismiss">Dismiss</button>
+    </div>
+  </div>
   <div class="companion-cols">
   <div class="companion-col companion-col-main">
   <h2>Spots</h2>
@@ -192,6 +212,8 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
   <p id="cap-meter" hidden></p>
   <ol id="route"></ol>
   <p id="distance" role="status"></p>
+  <p id="share-row"><button class="btn btn-ghost" type="button" id="share-btn" aria-disabled="true" data-track="cta_click" data-cta-id="share-route">Share this route</button></p>
+  <p id="share-msg" role="status"></p>
   <div id="route-preview" aria-hidden="true"></div>
   <p><button class="btn btn-ghost" type="button" id="export-btn" aria-disabled="true" aria-describedby="export-upsell">Export route</button>
   <label>List name <input id="list-name" maxlength="40"></label>
@@ -371,6 +393,61 @@ function weekStats(raw, today) {
   };
 }
 /* --- END RETENTION HELPERS --- */
+/* --- SHARE ROUTE HELPERS: a route link carries spots only -----------------
+   Format: #r=name:x:y;name:x:y with each name percent-encoded (so a name
+   cannot smuggle a ":" or ";" separator) and every coordinate a finite
+   number. The helpers below read only the spots they are given: never the
+   access key, never localStorage, never anything else stored.
+   Decoding is strict and all-or-nothing: a bad percent escape, a missing
+   field, more than SHARE_MAX_SPOTS entries, a name over SHARE_MAX_NAME
+   characters (or with control characters) or a non-finite coordinate
+   rejects the whole hash, which is then ignored without any write.
+   Tested by tests/companion-share-route.test.mjs. */
+const SHARE_BASE = "https://bot-wow.com/companion.html#r=";
+const SHARE_MAX_SPOTS = 40;
+const SHARE_MAX_NAME = 40;
+const SHARE_MAX_HASH = 24000;
+function shareableSpots(spots) {
+  const out = [];
+  if (!Array.isArray(spots)) return out;
+  for (const s of spots) {
+    if (out.length >= SHARE_MAX_SPOTS) break;
+    if (!s || typeof s !== "object") continue;
+    const x = Number(s.x), y = Number(s.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const name = String(s.name != null ? s.name : "Spot").trim().slice(0, SHARE_MAX_NAME);
+    if (!name) continue;
+    out.push({ name, x, y });
+  }
+  return out;
+}
+function encodeSharedRoute(spots) {
+  return shareableSpots(spots)
+    .map((s) => `${encodeURIComponent(s.name)}:${s.x}:${s.y}`)
+    .join(";");
+}
+function decodeSharedRoute(hash) {
+  if (typeof hash !== "string" || hash.indexOf("#r=") !== 0) return null;
+  const raw = hash.slice(3);
+  if (!raw || raw.length > SHARE_MAX_HASH) return null;
+  const parts = raw.split(";");
+  if (!parts.length || parts.length > SHARE_MAX_SPOTS) return null;
+  const spots = [];
+  for (const part of parts) {
+    const fields = part.split(":");
+    if (fields.length !== 3) return null;
+    if (!fields[0] || !fields[1] || !fields[2]) return null;
+    let name;
+    try { name = decodeURIComponent(fields[0]); } catch (e) { return null; }
+    name = name.trim();
+    if (!name || name.length > SHARE_MAX_NAME || /[\u0000-\u001f\u007f]/.test(name)) return null;
+    const x = Number(fields[1]), y = Number(fields[2]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    spots.push({ name, x, y });
+  }
+  return spots;
+}
+/* --- END SHARE ROUTE HELPERS --- */
 function render() {
   const route = order(state.spots);
   const list = $("route");
@@ -433,6 +510,7 @@ function render() {
     }
   }
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
+  $("share-btn").setAttribute("aria-disabled", state.spots.length ? "false" : "true");
   const canExport = state.tier !== "free" && route.length > 0;
   $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");
   $("export-upsell").hidden = state.tier !== "free";
@@ -610,6 +688,70 @@ function renderRoutePreview(route) {
 }
 $("example-btn").addEventListener("click", startExample);
 $("example-clear").addEventListener("click", exitExample);
+/* --- SHARED ROUTE: shown from the hash, written only after a click --------
+   Opening a #r= link NEVER touches the stored spots: the banner is the only
+   effect until "Load into my spots" is clicked. Dismiss drops it. */
+let sharedRoute = null;
+function showSharedRoute(spots) {
+  sharedRoute = spots;
+  const names = spots.map((s) => s.name).join(", ");
+  $("shared-route-info").textContent = `${spots.length} spot${spots.length === 1 ? "" : "s"}: ` +
+    (names.length > 140 ? names.slice(0, 140) + "…" : names);
+  $("shared-route-banner").hidden = false;
+}
+function hideSharedRoute() {
+  sharedRoute = null;
+  $("shared-route-banner").hidden = true;
+}
+$("shared-route-dismiss").addEventListener("click", hideSharedRoute);
+$("shared-route-load").addEventListener("click", () => {
+  if (!sharedRoute) return;
+  if (exampleOn) exitExample();
+  const wanted = sharedRoute.length;
+  state.spots = sharedRoute.slice(0, cap()).map((s) => ({ name: s.name, x: s.x, y: s.y }));
+  writeStored("botwow_spots", state.spots);
+  recordSession();
+  $("spot-msg").textContent = wanted > state.spots.length
+    ? `Loaded ${state.spots.length} of ${wanted} shared spots: your plan caps spots at ${cap()}.`
+    : `Loaded ${state.spots.length} shared spot${state.spots.length === 1 ? "" : "s"}.`;
+  hideSharedRoute();
+  render();
+});
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* clipboard API refused: try the old selection path */ }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    document.body.removeChild(area);
+    return !!copied;
+  } catch (e) { return false; }
+}
+$("share-btn").addEventListener("click", async () => {
+  const spots = shareableSpots(state.spots);
+  if (!spots.length) {
+    $("share-msg").textContent = "Add a spot first: there is no route to share.";
+    return;
+  }
+  const url = SHARE_BASE + encodeSharedRoute(spots);
+  const copied = await copyText(url);
+  $("share-msg").textContent = copied
+    ? "Route link copied. It contains only your spot names and coordinates."
+    : `Copy failed. Here is the link: ${url}`;
+});
+const sharedFromHash = decodeSharedRoute(location.hash || "");
+if (sharedFromHash) showSharedRoute(sharedFromHash);
+/* --- END SHARED ROUTE --- */
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
   if (exampleOn) exitExample();
