@@ -175,7 +175,7 @@
   ],
   "delivery": {
     "push": true,
-    "pullRequest": "a ouvrir depuis docs/community-verification vers main",
+    "pullRequest": "https://github.com/aveca/bot-wow/pull/432",
     "merge": false,
     "externalPublication": "aucune"
   }
