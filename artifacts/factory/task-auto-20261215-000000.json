@@ -9,7 +9,7 @@
     "npm_run_validate": "PASS",
     "playwright": "10/10"
   },
-  "pr": "https://github.com/aveca/bot-wow/pull/244",
+  "pr": "https://github.com/aveca/bot-wow/pull/243 (encore ouverte, non mergée ; cette PR ajoute le lien stylesheet wow-design.css)"
   "changes": [
     "assets/wow-design.css: @keyframes fix, .hero__price/.hero__price-value/.hero__price-label, .skip-link, *:focus-visible, .wow-btn:focus-visible, .center",
     "index.html: price-class rename (price-tag→wow-price-tag, amt→wow-price-amt, price-includes→wow-price-includes), .wow-price-card--featured→.wow-price-card.featured, stamp c73a9569→0909dffa"
