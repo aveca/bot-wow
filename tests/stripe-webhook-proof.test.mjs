@@ -289,6 +289,18 @@ console.log('\n[1] Paiement confirme 9,00 EUR (Planner) — succes complet du ch
     check('e-mail adresse a l\'acheteur', emails[0]?.to?.[0] === 'buyer@example.invalid');
     check('e-mail contient la cle de licence', (emails[0]?.text || '').includes(s.licenses[0]?.key));
     check('e-mail francais (lang=fr)', /acc[eè]s/i.test(emails[0]?.subject || ''), `(sujet=${emails[0]?.subject})`);
+    const mail = emails[0] || {};
+    const mailText = String(mail.text || '');
+    const deliveredKey = s.licenses[0]?.key;
+    check('objet : offre Planner nommee, pas Studio', /planner/i.test(mail.subject || '') && !/studio/i.test(mail.subject || ''), `(sujet=${mail.subject})`);
+    check('corps : lien d\'activation du Companion', mailText.includes('https://bot-wow.com/companion.html'), '(lien absent)');
+    check('corps : contact support exact', mailText.includes('botwow@outlook.com'), '(contact absent)');
+    check('corps : reçu Stripe demande en cas de probleme', /re[cç]u\s+stripe/i.test(mailText), '(reçu Stripe absent)');
+    check('corps : remboursement mentionne si livraison impossible', /remboursement/i.test(mailText) && /impossible/i.test(mailText), '(mention absente)');
+    check('corps : aucun delai promis', !/(dans|sous|within|in)\s+\d+\s*(minute|heure|hour|jour|day|semaine|week|mois|month)/i.test(mailText), '(delai promis)');
+    check('marqueur de deduplication intact dans le corps envoye', !!deliveredKey && mailText.startsWith('companion:' + deliveredKey), `(debut=${mailText.slice(0, 30)})`);
+    check('marqueur de deduplication intact dans le recu de livraison', !!deliveredKey && String(s.deliveries[0]?.body || '').startsWith('companion:' + deliveredKey));
+    check('html : cle mise en evidence et lien cliquable', !!deliveredKey && String(mail.html || '').includes('<strong>' + deliveredKey + '</strong>') && String(mail.html || '').includes('href="https://bot-wow.com/companion.html"'));
     check('evenement webhook journalise (idempotence)', s.events.length === 1 && s.events[0].id === 'payment:' + session.id);
     check('telemetrie : paiement confirme enregistre', env.TELEMETRY_DB.rows('events').length >= 1);
   } finally { restore(); }
@@ -439,6 +451,16 @@ console.log('\n[9] Paiement confirme 29,00 EUR (Studio, anglais) — livraison')
     check('licence de niveau studio', s.licenses[0]?.status === 'studio', `(status=${s.licenses[0]?.status})`);
     check('exactement 1 e-mail', emails.length === 1);
     check('objet en anglais (lang=en)', /studio/i.test(emails[0]?.subject || ''));
+    const mail = emails[0] || {};
+    const mailText = String(mail.text || '');
+    check('objet : offre Studio nommee, pas Planner', /studio/i.test(mail.subject || '') && !/planner/i.test(mail.subject || ''), `(sujet=${mail.subject})`);
+    check('corps : lien d\'activation du Companion', mailText.includes('https://bot-wow.com/companion.html'), '(lien absent)');
+    check('corps : contact support exact', mailText.includes('botwow@outlook.com'), '(contact absent)');
+    check('corps : recu Stripe demande en cas de probleme', /stripe receipt/i.test(mailText), '(recu Stripe absent)');
+    check('corps : remboursement mentionne si livraison impossible', /refund/i.test(mailText) && /impossible/i.test(mailText), '(mention absente)');
+    check('corps : aucun delai promis', !/(dans|sous|within|in)\s+\d+\s*(minute|heure|hour|jour|day|semaine|week|mois|month)/i.test(mailText), '(delai promis)');
+    check('corps : anglais, pas de francais', !/[éèàçù]/i.test(mailText), '(caractere francais)');
+    check('marqueur de deduplication intact', mailText.startsWith('companion:' + (s.licenses[0]?.key || 'SENTINEL')), `(debut=${mailText.slice(0, 30)})`);
   } finally { restore(); }
 }
 

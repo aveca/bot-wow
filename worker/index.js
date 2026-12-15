@@ -1148,29 +1148,43 @@ async function sendDeliveryEmail2(env2, email, key, downloadUrl, lang, journeyId
   const text = lang === "en" ? [
     "Thank you for your purchase.",
     "",
-    "Licence key: " + key,
-    "Download: " + downloadUrl,
+    "Your licence key:",
+    key,
     "",
+    "Download BOT-WOW: " + downloadUrl,
     "Installation guide: https://bot-wow.com/docs/install.html",
-    "Support: botwow@outlook.com",
     "",
-    "The download link is limited in time and in number of downloads."
+    "The download link is limited in time and in number of downloads: download it without waiting.",
+    "",
+    "Trouble installing? Email botwow@outlook.com with your Stripe receipt.",
+    "If delivery turns out to be impossible, you can request a refund."
   ].join("\n") : [
     "Merci pour votre achat.",
     "",
-    "Cle de licence : " + key,
-    "Telechargement : " + downloadUrl,
+    "Votre clé de licence :",
+    key,
     "",
+    "Téléchargez BOT-WOW : " + downloadUrl,
     "Guide d'installation : https://bot-wow.com/docs/install.html",
-    "Support : botwow@outlook.com",
     "",
-    "Le lien de telechargement est limite dans le temps et en nombre de downloads."
+    "Le lien de téléchargement est limité dans le temps et en nombre de téléchargements : téléchargez-le sans attendre.",
+    "",
+    "Un problème d'installation ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.",
+    "Si la livraison s'avère impossible, vous pouvez demander un remboursement."
   ].join("\n");
-  const html = "<p>Merci pour votre achat.</p>"
-    + "<p><b>Cle de licence :</b> <code>" + key + "</code></p>"
-    + "<p><b>Lien de telechargement :</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
-    + "<p>Guide d'installation : <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
-    + "<p>Support : botwow@outlook.com</p>";
+  const html = lang === "en"
+    ? "<p>Thank you for your purchase.</p>"
+      + "<p><b>Your licence key:</b><br><code>" + key + "</code></p>"
+      + "<p><b>Download BOT-WOW:</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
+      + "<p>Installation guide: <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
+      + "<p>The download link is limited in time and in number of downloads: download it without waiting.</p>"
+      + "<p>Trouble installing? Email botwow@outlook.com with your Stripe receipt.<br>If delivery turns out to be impossible, you can request a refund.</p>"
+    : "<p>Merci pour votre achat.</p>"
+      + "<p><b>Votre clé de licence :</b><br><code>" + key + "</code></p>"
+      + "<p><b>Téléchargez BOT-WOW :</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
+      + "<p>Guide d'installation : <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
+      + "<p>Le lien de téléchargement est limité dans le temps et en nombre de téléchargements : téléchargez-le sans attendre.</p>"
+      + "<p>Un problème d'installation ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.<br>Si la livraison s'avère impossible, vous pouvez demander un remboursement.</p>";
   const status = await sendEmail2(env2, email, subject, text, html);
   if (!status.sent) {
     console.error("[EMAIL] Envoi impossible (" + status.reason + ") - livraison consignee en base pour rejeu");
@@ -1511,16 +1525,47 @@ __name(handleAdminRejectOrder, "handleAdminRejectOrder");
 async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTestPayment) {
   const fr = lang === "fr";
   const tool = "https://bot-wow.com/companion.html";
+  const offer = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : tier;
   const subject = tier === "withheld"
     ? (fr ? "BOT-WOW — paiement reçu, automatisation non livrée" : "BOT-WOW — payment received, automation not delivered")
-    : (fr ? "BOT-WOW — votre accès " + tier : "BOT-WOW — your " + tier + " access");
+    : (fr ? "BOT-WOW " + offer + " : votre clé d'accès est prête" : "BOT-WOW " + offer + ": your access key is ready");
   const text = tier === "withheld"
     ? (fr
       ? "Un paiement pour l'ancien logiciel d'automatisation a été enregistré. Ce logiciel n'est pas livré. Écrivez à botwow@outlook.com pour le remboursement. Ce message ne contient aucun téléchargement."
       : "A payment for the former automation software was recorded. That software is not delivered. Email botwow@outlook.com for a refund. This message contains no download.")
     : (fr
-      ? ["Votre accès est confirmé par notre serveur.", "", "Offre : " + tier, "Clé : " + key, "Outil : " + tool, "", "L'outil ne capture pas le jeu et n'envoie pas de clics. Collez la clé dans la page.", "Support : botwow@outlook.com"].join("\n")
-      : ["Your access was confirmed by our server.", "", "Offer: " + tier, "Key: " + key, "Tool: " + tool, "", "The tool does not capture the game and does not send clicks. Paste the key on the page.", "Support: botwow@outlook.com"].join("\n"));
+      ? [
+        "Merci pour votre achat.",
+        "",
+        "Ce que vous avez acheté : BOT-WOW " + offer + (tier === "studio" ? " (40 spots, listes nommées et journal de prises)." : " (12 spots et export de parcours)."),
+        "",
+        "Votre clé d'accès :",
+        key,
+        "",
+        "Activez-la ici : " + tool,
+        "Collez la clé dans la page, puis validez.",
+        "",
+        "L'outil ne capture pas le jeu et n'envoie aucun clic : vous saisissez vous-même vos spots et vos prix.",
+        "",
+        "Un problème pour activer ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.",
+        "Si la livraison s'avère impossible, vous pouvez demander un remboursement."
+      ].join("\n")
+      : [
+        "Thanks for your purchase.",
+        "",
+        "What you bought: BOT-WOW " + offer + (tier === "studio" ? " (40 spots, named lists and a catch journal)." : " (12 spots and route export)."),
+        "",
+        "Your access key:",
+        key,
+        "",
+        "Activate it here: " + tool,
+        "Paste the key into the page, then confirm.",
+        "",
+        "The tool does not capture the game and does not send clicks: you enter your spots and prices yourself.",
+        "",
+        "Trouble activating? Email botwow@outlook.com with your Stripe receipt.",
+        "If delivery turns out to be impossible, you can request a refund."
+      ].join("\n"));
   const marker = tier === "withheld" ? "automation-withheld:" + key : "companion:" + key;
   try {
     const already = await env2.DB.prepare("SELECT id FROM deliveries WHERE kind = 'delivery' AND status = 'sent' AND body LIKE ? LIMIT 1").bind("%" + marker + "%").first();
@@ -1529,7 +1574,11 @@ async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTe
     console.error("[EMAIL] verification impossible", e && e.message);
   }
   const body = marker + "\n" + text;
-  const status = await sendEmail2(env2, email, subject, body, "<p>" + text.replace(/\n/g, "<br>") + "</p>");
+  const html = "<p>" + text
+    .replace(key, "<strong>" + key + "</strong>")
+    .replace(tool, "<a href=\"" + tool + "\">" + tool + "</a>")
+    .replace(/\n/g, "<br>") + "</p>";
+  const status = await sendEmail2(env2, email, subject, body, html);
   try {
     await env2.DB.prepare("INSERT INTO deliveries (email, subject, body, kind, status, created_at, sent_at) VALUES (?, ?, ?, 'delivery', ?, ?, ?)").bind(email, subject, body, status.sent ? "sent" : "pending", Date.now(), status.sent ? Date.now() : null).run();
   } catch (e) {
