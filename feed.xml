@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  RSS 2.0 feed of the two BOT-WOW guides.
+  pubDate / lastBuildDate = last real modification of both guide files
+  (commit 54cad0c1, 2026-12-14T22:37:15Z), not a made-up recent date.
+-->
+<rss version="2.0">
+  <channel>
+    <title>BOT-WOW Guides</title>
+    <link>https://bot-wow.com/guides/</link>
+    <description>Guides for planning WoW fishing routes and keeping a manual routine, without game automation.</description>
+    <language>en</language>
+    <lastBuildDate>Mon, 14 Dec 2026 22:37:15 GMT</lastBuildDate>
+    <item>
+      <title>WoW Fishing Route Planner | Manual Spots &amp; Routes — BOT-WOW</title>
+      <link>https://bot-wow.com/guides/wow-fishing-route-planner/</link>
+      <guid isPermaLink="true">https://bot-wow.com/guides/wow-fishing-route-planner/</guid>
+      <description>Plan a WoW fishing route from coordinates you enter yourself. Compare spot order and calculate margin from observed prices—no game connection or automation.</description>
+      <pubDate>Mon, 14 Dec 2026 22:37:15 GMT</pubDate>
+    </item>
+    <item>
+      <title>Fishing in WoW Without a Bot | Manual Routine — BOT-WOW</title>
+      <link>https://bot-wow.com/guides/fish-without-a-bot/</link>
+      <guid isPermaLink="true">https://bot-wow.com/guides/fish-without-a-bot/</guid>
+      <description>Fishing in World of Warcraft does not need automation. A manual four-move routine: pick spots, time a session, follow your order and log your margins.</description>
+      <pubDate>Mon, 14 Dec 2026 22:37:15 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
