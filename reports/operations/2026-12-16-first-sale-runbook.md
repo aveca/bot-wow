@@ -76,16 +76,18 @@ Récupération autorisée, selon le format de licence :
 Exemple admin (PowerShell, jeton jamais collé en clair) :
 
 ```powershell
-$s = Invoke-RestMethod -Method Post -Uri 'https://api.bot-wow.com/api/admin/login' `
-  -ContentType 'application/json' `
+# 1) Se connecter : le cookie admin_token (JWT 24 h) est conserve dans $admin
+Invoke-RestMethod -Method Post -Uri 'https://api.bot-wow.com/api/admin/login' `
+  -ContentType 'application/json' -SessionVariable admin `
   -Body (@{ email = $env:BOTWOW_ADMIN_EMAIL; password = (Read-Host -AsSecureString | ConvertFrom-SecureString -AsPlainText) } | ConvertTo-Json)
-# $s.user : { email, role } ; le cookie admin_token est conservé dans la session
+
+# 2) Renvoyer la livraison de la licence cible (id numerique vu dans /api/admin/licenses)
 Invoke-RestMethod -Method Post -Uri 'https://api.bot-wow.com/api/admin/licenses/resend' `
-  -ContentType 'application/json' -WebSession $PSDefaultParameterValues['*:WebSession'] `
+  -ContentType 'application/json' -WebSession $admin `
   -Body (@{ id = '<id licence>' } | ConvertTo-Json)
 ```
 
-> Le détail exact des options de session doit être vérifié au moment de l'usage ; le corps attendu est `{"id": <id licence>}` et l'authentification est le JWT admin `role=admin` (`verifyAdminAuth`).
+> `ConvertFrom-SecureString -AsPlainText` exige PowerShell 7 (ou une conversion explicite en 5.1) : adapter au poste. Le corps attendu est `{"id": <id licence>}` et l'authentification est le JWT admin `role=admin` (`verifyAdminAuth`).
 
 ### D. Devise étrangère (ex. USD)
 Le webhook accepte une devise ISO 4217 étrangère si l'offre est prouvée par un Payment Link connu, la session payée et le montant > 0 (`worker/index.js`, `foreignCurrencyAccepted`). La mesure de conversion laisse `value_eur` NULL hors EUR : aucune conversion n'est faite.
