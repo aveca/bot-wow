@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculateur de marge de pêche WoW | BOT-WOW</title>
+  <meta name="description" content="Calculez votre marge brute et nette à partir des prix, de la quantité et des frais que vous saisissez. Aucun prix en direct, aucune connexion au jeu.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/">
+  <link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+  <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BOT-WOW">
+  <meta property="og:title" content="Calculateur de marge de pêche WoW | BOT-WOW">
+  <meta property="og:description" content="Marge brute et marge nette estimée à partir des prix, de la quantité et des frais que vous saisissez. Un exemple travaillé sur trois spots.">
+  <meta property="og:url" content="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/">
+  <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BOT-WOW — planificateur de route de pêche. Planner 9,00 € et Studio 29,00 €, outil d'information, aucune automatisation du jeu.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+  <meta name="twitter:image:alt" content="BOT-WOW — planificateur de route de pêche. Planner 9,00 € et Studio 29,00 €, outil d'information, aucune automatisation du jeu.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Calculateur de marge de pêche WoW : marge brute et nette à la main",
+    "url": "https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/",
+    "description": "Un calculateur manuel de marge de pêche : prix d'achat, prix de vente, quantité et frais saisis par l'utilisateur, avec un exemple travaillé sur trois spots.",
+    "inLanguage": "fr",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "BOT-WOW",
+      "url": "https://bot-wow.com/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ce calculateur utilise-t-il les prix en direct de l'hôtel des ventes ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. Il utilise uniquement le prix d'achat, le prix de vente, la quantité et les frais que vous saisissez. BOT-WOW ne lit ni le jeu ni l'hôtel des ventes."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "La marge brute est-elle le bénéfice ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. La marge brute vaut (prix de vente − prix d'achat) × quantité, avant les coûts. La marge nette estimée retire les frais saisis, mais elle ignore encore les invendus et les variations de prix."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Puis-je utiliser la virgule comme séparateur décimal ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Oui. La virgule et le point fonctionnent, par exemple 0,60 ou 0.60. N'utilisez pas les deux dans le même champ."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Que se passe-t-il avec un champ vide ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Un prix ou des frais vides comptent pour zéro. Une quantité vide compte pour un. Un texte non numérique est ignoré avec un message, sans casser le résultat."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "BOT-WOW se connecte-t-il à World of Warcraft ?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Non. C'est un outil d'information dans le navigateur. Vous saisissez les nombres vous-même et il ne déplace pas, ne clique pas et ne joue pas à votre place."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="../../../assets/favicon.svg?v=c73a9569" type="image/svg+xml">
+  <script src="../../../assets/analytics.js?v=c73a9569"></script>
+  <style>
+    :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    a { color:var(--accent); }
+    a:focus-visible, summary:focus-visible, input:focus-visible, button:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+    .skip { position:absolute; left:-9999px; top:8px; z-index:10; padding:10px 14px; background:var(--gold); color:#17202a; border-radius:8px; }
+    .skip:focus { left:12px; }
+    header { border-bottom:1px solid var(--line); background:#0b1725; }
+    nav, main, footer { width:min(1080px,calc(100% - 40px)); margin-inline:auto; }
+    nav { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { color:var(--ink); text-decoration:none; font-weight:900; letter-spacing:.06em; min-height:44px; display:inline-flex; align-items:center; }
+    .brand span { color:var(--accent); }
+    .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
+    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+    main { padding:54px 0 72px; }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { max-width:850px; margin:10px 0 18px; font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.04; letter-spacing:-.04em; }
+    h2 { margin:0 0 12px; font-size:clamp(1.45rem,3vw,2rem); line-height:1.2; }
+    h3 { margin:20px 0 8px; font-size:1.1rem; }
+    .lead { max-width:760px; color:#d5e0eb; font-size:clamp(1.1rem,2.4vw,1.35rem); }
+    .notice { margin:28px 0 38px; padding:18px 20px; border:1px solid #3b665f; border-left:4px solid var(--accent); border-radius:12px; background:#0e2028; }
+    .toc { margin:28px 0 6px; padding:16px 20px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .toc-title { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .toc ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
+    .toc li a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; color:var(--ink); text-decoration:none; }
+    .toc li a:hover, .toc li a:focus-visible { color:var(--accent); text-decoration:underline; }
+    section { margin-top:42px; scroll-margin-top:20px; }
+    article p, article section ul, article section ol:not(.steps), article details { max-width:62ch; }
+    .table-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+    table { width:100%; border-collapse:collapse; background:var(--panel); }
+    th,td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:.85rem; }
+    .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
+    .calc { margin:18px 0 8px; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .calc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .calc-field { display:flex; flex-direction:column; }
+    .calc label { display:block; font-weight:700; }
+    .calc input { width:100%; margin-top:6px; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0b1725; color:var(--ink); font:inherit; }
+    .calc input[aria-invalid="true"] { border-color:#ff8a8a; }
+    .field-error { margin:6px 0 0; color:#ffb3b3; font-size:.9rem; }
+    .field-error:empty { display:none; }
+    .calc-note { margin:14px 0 0; padding:12px 14px; border-left:4px solid var(--gold); background:#1a160d; border-radius:8px; max-width:none; }
+    .calc-note:empty { display:none; }
+    .calc-out { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
+    .calc-out p { margin:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1725; max-width:none; }
+    .calc-out strong { display:block; font-size:1.5rem; color:var(--accent); }
+    .calc-warning { margin:14px 0 0; padding:12px 14px; border-left:4px solid var(--gold); background:#1a160d; border-radius:8px; max-width:none; }
+    .calc-errors { margin:10px 0 0; color:#ffb3b3; min-height:1.2em; }
+    .calc-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06201d; text-decoration:none; font-weight:800; }
+    .button.secondary { background:transparent; color:var(--accent); }
+    button.button { font:inherit; cursor:pointer; }
+    .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
+    details { margin:10px 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+    summary { cursor:pointer; font-weight:750; min-height:44px; padding:9px 0; }
+    details p { margin-bottom:0; color:var(--muted); }
+    .muted { color:var(--muted); }
+    main p > a:only-child:not(.button) { padding:14px 6px; }
+    footer { padding:24px 0 36px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+    footer p a { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; }
+    .gbar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:none; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:rgba(8,17,29,.97); backdrop-filter:blur(10px); }
+    .gbar-price { color:var(--ink); font-weight:800; font-size:14px; line-height:1.2; }
+    .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
+    .gbar .button { min-height:44px; min-width:44px; padding:0 16px; }
+    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } main { padding-top:38px; } .toc ol { grid-template-columns:1fr; } .calc-grid, .calc-out { grid-template-columns:1fr; } }
+    @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header>
+    <nav aria-label="Navigation principale">
+      <a class="brand" href="/">BOT<span>-WOW</span></a>
+      <div class="navlinks">
+        <a href="../../../product.html">Produit</a>
+        <a href="../../../demo.html">Démo simulée</a>
+        <a href="../../../companion.html">Compagnon navigateur</a>
+        <a href="../../../guides/">Guides</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <article>
+      <p class="eyebrow">Guide de rentabilité</p>
+      <h1>Calculateur de profit de pêche WoW : ce qu'une session rapporte vraiment</h1>
+      <p class="lead">Saisissez les prix que vous avez observés, la quantité et les frais. Le calculateur sépare la marge brute de la marge nette estimée, pour qu'un joli chiffre ne soit jamais pris pour un bénéfice.</p>
+
+      <div class="notice">
+        <strong>Important :</strong> BOT-WOW est un planificateur manuel dans le navigateur. Il ne se connecte pas à World of Warcraft, ne lit ni votre personnage ni l'hôtel des ventes, et n'automatise aucun jeu. C'est vous qui saisissez les nombres.
+      </div>
+
+      <nav class="toc" aria-label="Sommaire">
+        <p class="toc-title">Sur cette page</p>
+        <ol>
+          <li><a href="#session-profit">Ce qu'une session rapporte</a></li>
+          <li><a href="#calculator">Le calculateur</a></li>
+          <li><a href="#worked-example">Exemple travaillé : trois spots</a></li>
+          <li><a href="#mistakes">Erreurs courantes</a></li>
+          <li><a href="#limits">Ce que BOT-WOW fait et ne fait pas</a></li>
+          <li><a href="#try">Essayer le planificateur</a></li>
+          <li><a href="#offers">Ce que ça coûte</a></li>
+          <li><a href="#faq">Questions courantes</a></li>
+        </ol>
+      </nav>
+
+      <section id="session-profit">
+        <h2>Ce qu'une session de pêche rapporte vraiment</h2>
+        <p>Le résultat d'une session n'est pas un seul nombre. Chaque objet rapporté a son prix d'achat (ce que vous avez payé, ou 0 si vous l'avez pêché), son prix de vente (le prix réellement observé), sa quantité, et sa part des coûts : frais d'hôtel des ventes, déplacement, réparations, invendus.</p>
+        <p>Deux mesures répondent à deux questions différentes :</p>
+        <ul>
+          <li><strong>Marge brute</strong> = (prix de vente − prix d'achat) × quantité. Elle compare les prix saisis, avant les coûts.</li>
+          <li><strong>Marge nette estimée</strong> = marge brute − frais. C'est une meilleure estimation, pas une promesse : les invendus et les variations de prix n'y sont pas.</li>
+        </ul>
+        <p>Un résultat négatif est une information utile : à ces prix, la session a perdu de la valeur. Ce n'est pas une erreur, et le calculateur ne le masque pas.</p>
+      </section>
+
+      <section id="calculator">
+        <h2>Le calculateur</h2>
+        <p>Les prix sont par objet ; les frais sont un total de session. Un champ vide compte pour zéro, sauf la quantité, qui compte pour un. La virgule et le point fonctionnent comme séparateur décimal. Un prix négatif est accepté (il peut signifier une perte), mais une quantité négative est refusée avec une erreur. Les valeurs très grandes sont refusées au lieu de produire un résultat infini, et un champ invalide ne devient jamais un bénéfice positif.</p>
+        <form id="profit-form" class="calc" novalidate>
+          <p class="muted" id="example-note"><strong>Exemple prérempli</strong> — valeurs illustratives, pas des prix du marché : 0,60 à l'achat, 0,90 à la vente, 40 objets, 1,00 de frais.</p>
+          <div class="calc-grid">
+            <div class="calc-field">
+              <label for="buy">Prix d'achat par objet</label>
+              <input id="buy" name="buy" type="text" inputmode="decimal" autocomplete="off" value="0.60" aria-describedby="calc-help buy-error" aria-invalid="false">
+              <p class="field-error" id="buy-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="sell">Prix de vente par objet</label>
+              <input id="sell" name="sell" type="text" inputmode="decimal" autocomplete="off" value="0.90" aria-describedby="calc-help sell-error" aria-invalid="false">
+              <p class="field-error" id="sell-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="qty">Quantité</label>
+              <input id="qty" name="qty" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="calc-help qty-error" aria-invalid="false">
+              <p class="field-error" id="qty-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="fees">Frais, total (facultatif)</label>
+              <input id="fees" name="fees" type="text" inputmode="decimal" autocomplete="off" value="1.00" aria-describedby="calc-help fees-error" aria-invalid="false">
+              <p class="field-error" id="fees-error"></p>
+            </div>
+          </div>
+          <p id="calc-help" class="muted">Un champ vide compte pour zéro ; une quantité vide compte pour un. Les frais sont un total de session, pas un montant par objet. La quantité doit être 0 ou plus.</p>
+          <div class="calc-out" aria-live="polite" aria-atomic="true">
+            <p>Marge brute<strong id="out-gross">12,00</strong></p>
+            <p>Marge nette estimée<strong id="out-net">11,00</strong></p>
+          </div>
+          <p class="calc-warning"><strong>La marge brute n'est PAS un bénéfice net.</strong> Elle ignore les frais, les taxes, les invendus et le temps passé. L'estimation nette s'en approche, mais elle ne vaut que ce que valent les nombres saisis.</p>
+          <p class="calc-errors" id="calc-errors" aria-live="polite"></p>
+          <p class="calc-note" id="calc-note" aria-live="polite"></p>
+          <div class="calc-actions">
+            <button type="submit" class="button">Recalculer</button>
+            <button type="button" class="button secondary" id="calc-example">Charger les valeurs d'exemple</button>
+          </div>
+        </form>
+        <p class="formula">Marge brute = (prix de vente − prix d'achat) × quantité</p>
+        <p class="formula">Marge nette estimée = marge brute − frais</p>
+      </section>
+
+      <section id="worked-example">
+        <h2>Exemple travaillé : trois spots, à la main</h2>
+        <p>Les nombres ci-dessous sont des valeurs illustratives, écrites à la main pour montrer comment le calcul s'additionne sur une session. Ce ne sont ni des mesures du jeu, ni de vraies prises, ni une promesse de résultat. Remplacez-les par les prix et quantités que vous avez observés.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Spot</th><th>Achat</th><th>Vente</th><th>Quantité</th><th>Marge brute du spot</th></tr></thead>
+            <tbody>
+              <tr><td>Rive nord</td><td>0,60</td><td>0,90</td><td>10</td><td>(0,90 − 0,60) × 10 = 3,00</td></tr>
+              <tr><td>Pointe rocheuse</td><td>0,70</td><td>1,20</td><td>10</td><td>(1,20 − 0,70) × 10 = 5,00</td></tr>
+              <tr><td>Crique sud</td><td>0,30</td><td>0,50</td><td>20</td><td>(0,50 − 0,30) × 20 = 4,00</td></tr>
+              <tr><td><strong>Session</strong></td><td></td><td></td><td><strong>40</strong></td><td><strong>3,00 + 5,00 + 4,00 = 12,00</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Frais de la session, pour cet exemple : 1,20. Marge nette estimée = 12,00 − 1,20 = <strong>10,80</strong>.</p>
+        <p>Supposez maintenant que 10 des 20 objets de la crique sud ne se vendent jamais. Leur part de marge brute, 10 × 0,20 = 2,00, ne devient jamais de l'argent : 10,80 − 2,00 = <strong>8,80</strong>. C'est pourquoi un total brut seul n'est pas un résultat.</p>
+        <p>Le calculateur donne la même réponse : saisissez les trois spots l'un après l'autre, ou additionnez les quantités et les frais de la session. À prix égaux, le total se rejoint.</p>
+      </section>
+
+      <section id="mistakes">
+        <h2>Erreurs courantes</h2>
+        <ul>
+          <li><strong>Appeler « bénéfice » la marge brute.</strong> Les frais et les invendus y manquent.</li>
+          <li><strong>Oublier la quantité.</strong> Un objet à +0,30 n'est pas une session à +0,30.</li>
+          <li><strong>Utiliser le prix espéré</strong> au lieu du prix vu à l'hôtel des ventes.</li>
+          <li><strong>Mélanger devises ou unités</strong> dans un même total.</li>
+          <li><strong>Saisir des frais par objet</strong> dans le champ des frais : il attend un total de session.</li>
+          <li><strong>Comparer des sessions de durées différentes</strong> comme si elles étaient égales.</li>
+          <li><strong>Garder un prix périmé</strong> après un mouvement du marché.</li>
+        </ul>
+      </section>
+
+      <section id="limits">
+        <h2>Ce que BOT-WOW fait et ne fait pas</h2>
+        <h3>Ce qu'il fait</h3>
+        <ul>
+          <li>Il calcule la marge brute et une marge nette estimée à partir des nombres saisis.</li>
+          <li>Il accepte les décimales à virgule ou à point, les prix négatifs et les champs vides, refuse une quantité négative, et signale un texte non numérique au lieu d'échouer en silence.</li>
+          <li>Le calculateur n'envoie vos saisies nulle part : elles restent dans la page.</li>
+        </ul>
+        <h3>Ce qu'il ne fait pas</h3>
+        <ul>
+          <li>Il ne se connecte pas à un client ou un addon de World of Warcraft, et ne lit pas votre personnage.</li>
+          <li>Il ne fournit pas les prix en direct de l'hôtel des ventes, ni les taux de prise, la demande ou l'historique des ventes.</li>
+          <li>Il ne garantit pas de bénéfice : l'estimation ne vaut que ce que valent les prix saisis.</li>
+          <li>Il n'automatise pas le jeu : aucun clic, aucun déplacement, aucun lancer de ligne.</li>
+        </ul>
+        <p>World of Warcraft est une marque de Blizzard Entertainment. BOT-WOW est indépendant et n'est ni affilié à Blizzard Entertainment ni approuvé par elle.</p>
+      </section>
+
+      <section id="try">
+        <h2>Essayer le planificateur</h2>
+        <p>Ouvrez la démo simulée pour voir les écrans du planificateur, ou saisissez vos propres nombres dans le compagnon navigateur. Le compagnon est gratuit jusqu'à 4 spots ; Planner en garde 12 et Studio 40.</p>
+        <div class="cta">
+          <a class="button" href="../../../demo.html" data-track="cta_click" data-cta-id="profit-demo-fr">Essayer la démo simulée</a>
+          <a class="button secondary" href="../../../companion.html" data-track="cta_click" data-cta-id="profit-companion-fr">Ouvrir le compagnon navigateur</a>
+          <a class="button secondary" href="../../../buy.html#buy" data-track="cta_click" data-cta-id="profit-buy-fr">Voir Planner et Studio</a>
+        </div>
+      </section>
+
+      <section id="offers" aria-labelledby="offers-title">
+        <h2 id="offers-title">Ce que ça coûte</h2>
+        <p>Planner coûte 9,00 € une fois. Studio coûte 29,00 € une fois. La clé est envoyée par e-mail après confirmation du paiement. Aucun abonnement.</p>
+        <div class="cta">
+          <a class="button" href="../../../buy.html#buy">Voir Planner et Studio</a>
+          <a class="button secondary" href="../../../demo.html">Essayer la démo simulée</a>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>Questions courantes</h2>
+        <details><summary>Ce calculateur utilise-t-il les prix en direct de l'hôtel des ventes ?</summary><p>Non. Il utilise uniquement le prix d'achat, le prix de vente, la quantité et les frais que vous saisissez. BOT-WOW ne lit ni le jeu ni l'hôtel des ventes.</p></details>
+        <details><summary>La marge brute est-elle le bénéfice ?</summary><p>Non. La marge brute vaut (prix de vente − prix d'achat) × quantité, avant les coûts. La marge nette estimée retire les frais saisis, mais elle ignore encore les invendus et les variations de prix.</p></details>
+        <details><summary>Puis-je utiliser la virgule comme séparateur décimal ?</summary><p>Oui. La virgule et le point fonctionnent, par exemple 0,60 ou 0.60. N'utilisez pas les deux dans le même champ.</p></details>
+        <details><summary>Que se passe-t-il avec un champ vide ?</summary><p>Un prix ou des frais vides comptent pour zéro. Une quantité vide compte pour un. Un texte non numérique est ignoré avec un message, sans casser le résultat.</p></details>
+        <details><summary>BOT-WOW se connecte-t-il à World of Warcraft ?</summary><p>Non. C'est un outil d'information dans le navigateur. Vous saisissez les nombres vous-même et il ne déplace pas, ne clique pas et ne joue pas à votre place.</p></details>
+      </section>
+
+      <p>Tous les guides de pêche BOT-WOW sont listés sur le <a href="../../../guides/">hub des guides</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    <p>BOT-WOW · Planification manuelle à partir de coordonnées saisies. <a href="/">Accueil</a> · <a href="../../../product.html">Produit</a> · <a href="../../../demo.html">Démo</a> · <a href="../../../guides/wow-fishing-route-planner/">Guide itinéraire</a> · <a href="../../../guides/fish-without-a-bot/">Guide routine manuelle</a> · <a href="../../../guides/">Guides</a></p>
+  </footer>
+
+  <div class="gbar" role="complementary" aria-label="Offres">
+    <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · un paiement chacun</small></span>
+    <a class="button" href="../../../product.html">Voir les offres</a>
+  </div>
+
+  <script id="profit-calculator-script">
+  (function () {
+    'use strict';
+    /* Borne des entrees : (1e9 - -1e9) * 1e9 = 2e18, un resultat encore
+       fini et tres loin d'Infinity. Une valeur hors borne est refusee,
+       jamais calculee. */
+    var MAX_AMOUNT = 1e9;
+    function parseAmount(raw) {
+      var text = raw == null ? '' : String(raw).trim().replace(/\u00a0/g, ' ').replace(/\s+/g, '');
+      if (text === '') return { value: 0, valid: true, empty: true, code: null };
+      if (text.indexOf(',') !== -1 && text.indexOf('.') !== -1) {
+        return { value: 0, valid: false, empty: false, code: 'format' };
+      }
+      var normalized = text.replace(',', '.');
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(normalized)) return { value: 0, valid: false, empty: false, code: 'format' };
+      var n = Number(normalized);
+      if (!Number.isFinite(n)) return { value: 0, valid: false, empty: false, code: 'format' };
+      if (Math.abs(n) > MAX_AMOUNT) return { value: 0, valid: false, empty: false, code: 'range' };
+      return { value: n, valid: true, empty: false, code: null };
+    }
+    function round2(n) {
+      if (!Number.isFinite(n)) return 0;
+      var r = Math.round(n * 100) / 100;
+      return Object.is(r, -0) ? 0 : r;
+    }
+    function computeMargin(input) {
+      var source = input || {};
+      var buy = parseAmount(source.buy);
+      var sell = parseAmount(source.sell);
+      var qty = parseAmount(source.qty);
+      var fees = parseAmount(source.fees);
+      var quantity = qty.empty ? 1 : qty.value;
+      var errors = [];
+      var codes = [];
+      if (!buy.valid) { errors.push('buy'); codes.push(buy.code === 'range' ? 'buy-range' : 'buy-format'); }
+      if (!sell.valid) { errors.push('sell'); codes.push(sell.code === 'range' ? 'sell-range' : 'sell-format'); }
+      if (!qty.valid) { errors.push('qty'); codes.push(qty.code === 'range' ? 'qty-range' : 'qty-format'); }
+      if (!fees.valid) { errors.push('fees'); codes.push(fees.code === 'range' ? 'fees-range' : 'fees-format'); }
+      if (qty.valid && !qty.empty && quantity < 0) { errors.push('qty'); codes.push('qty-negative'); }
+      var valid = errors.length === 0;
+      var gross = 0;
+      var net = 0;
+      if (valid) {
+        gross = round2((sell.value - buy.value) * quantity);
+        net = round2(gross - fees.value);
+        /* Garde-fou final : meme bornees, si un resultat n'etait pas fini
+           on refuse au lieu d'afficher Infinity ou NaN comme un gain. */
+        if (!Number.isFinite(gross) || !Number.isFinite(net)) {
+          gross = 0;
+          net = 0;
+          valid = false;
+          errors.push('buy');
+          codes.push('result-overflow');
+        }
+      }
+      return {
+        gross: gross,
+        net: net,
+        quantity: quantity,
+        errors: errors,
+        codes: codes,
+        valid: valid,
+        zeroQuantity: valid && quantity === 0
+      };
+    }
+    function formatAmount(n, locale) {
+      var value = Number.isFinite(n) ? n : 0;
+      var lang = String(locale || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr-FR' : 'en-US';
+      try {
+        return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+      } catch (e) {
+        return value.toFixed(2);
+      }
+    }
+    var api = { parseAmount: parseAmount, computeMargin: computeMargin, MAX_AMOUNT: MAX_AMOUNT };
+    if (typeof window !== 'undefined') window.BOTWOW_PROFIT = api;
+    if (typeof document === 'undefined') return;
+    var form = document.getElementById('profit-form');
+    if (!form) return;
+    var fields = {
+      buy: document.getElementById('buy'),
+      sell: document.getElementById('sell'),
+      qty: document.getElementById('qty'),
+      fees: document.getElementById('fees')
+    };
+    var outGross = document.getElementById('out-gross');
+    var outNet = document.getElementById('out-net');
+    var errorsBox = document.getElementById('calc-errors');
+    var noteBox = document.getElementById('calc-note');
+    var locale = document.documentElement && document.documentElement.lang ? document.documentElement.lang : 'fr';
+    var messages = {
+      buy: "Prix d'achat : entrez un nombre entre -1 000 000 000 et 1 000 000 000 (virgule ou point, pas les deux).",
+      sell: 'Prix de vente : entrez un nombre entre -1 000 000 000 et 1 000 000 000 (virgule ou point, pas les deux).',
+      qty: 'Quantité : entrez un nombre entre 0 et 1 000 000 000.',
+      fees: 'Frais : entrez un nombre entre -1 000 000 000 et 1 000 000 000.'
+    };
+    var codeMessages = {
+      'qty-negative': 'La quantité ne peut pas être négative : entrez 0 ou plus.',
+      'qty-zero': 'La quantité est nulle : la marge brute vaut 0 et seuls les frais restent.'
+    };
+    function errorMessage(key, result) {
+      if (key === 'qty' && result.codes.indexOf('qty-negative') !== -1) return codeMessages['qty-negative'];
+      return messages[key];
+    }
+    var engaged = false;
+    var useSent = false;
+    /* Mesure d'utilisation effective : un cta_click du schema existant,
+       avec un identifiant fixe. Aucune valeur saisie n'est transmise ;
+       analytics.js dedoublonne deja par (evenement, page, cta, step). */
+    function trackUse() {
+      if (useSent) return;
+      useSent = true;
+      if (typeof window.botwowTrack === 'function') {
+        window.botwowTrack('cta_click', { cta: 'calculator_use', step: 'calculator' });
+      }
+    }
+    function render(fromUser) {
+      if (fromUser) engaged = true;
+      var result = computeMargin({
+        buy: fields.buy.value,
+        sell: fields.sell.value,
+        qty: fields.qty.value,
+        fees: fields.fees.value
+      });
+      var valid = result.valid;
+      outGross.textContent = formatAmount(valid ? result.gross : 0, locale);
+      outNet.textContent = formatAmount(valid ? result.net : 0, locale);
+      Object.keys(fields).forEach(function (key) {
+        var bad = result.errors.indexOf(key) !== -1;
+        fields[key].setAttribute('aria-invalid', bad ? 'true' : 'false');
+        var fieldError = document.getElementById(key + '-error');
+        if (fieldError) fieldError.textContent = bad ? errorMessage(key, result) : '';
+      });
+      errorsBox.textContent = result.errors.map(function (key) { return errorMessage(key, result); }).join(' ');
+      if (noteBox) noteBox.textContent = result.zeroQuantity ? codeMessages['qty-zero'] : '';
+      if (engaged && valid) trackUse();
+    }
+    Object.keys(fields).forEach(function (key) {
+      fields[key].addEventListener('input', function () { render(true); });
+    });
+    form.addEventListener('submit', function (event) { event.preventDefault(); render(true); });
+    var example = document.getElementById('calc-example');
+    if (example) {
+      example.addEventListener('click', function () {
+        fields.buy.value = '0.60';
+        fields.sell.value = '0.90';
+        fields.qty.value = '40';
+        fields.fees.value = '1.00';
+        render(true);
+      });
+    }
+    /* Exposition aux CTA : mesure distincte du clic. Le schema ferme
+       d'analytics.js n'a pas d'evenement "cta vu" ; offer_view est
+       l'evenement existant d'exposition commerciale, et step distingue ce
+       bloc. Une seule emission par page. Aucun contenu saisi n'est lu. */
+    var ctaBlock = typeof document.querySelector === 'function' ? document.querySelector('#try .cta') : null;
+    if (ctaBlock && typeof window.IntersectionObserver === 'function' && typeof window.botwowTrack === 'function') {
+      var ctaSeen = false;
+      var observer = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || ctaSeen) return;
+          ctaSeen = true;
+          window.botwowTrack('offer_view', { step: 'try' });
+          observer.disconnect();
+        });
+      }, { threshold: 0.5 });
+      observer.observe(ctaBlock);
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>
