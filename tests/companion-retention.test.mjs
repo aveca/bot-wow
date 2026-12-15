@@ -140,8 +140,8 @@ check('le bloc est rendu au chargement de la page',
   /render\(\);\s*\nrenderSaved\(\);\s*\nrenderWeek\(\);/.test(html));
 
 const recordBody = (html.match(/function recordSession\(\) \{[\s\S]*?\n\}/) || [''])[0];
-check('une session est enregistree apres ajout, suppression et chargement d un spot',
-  (html.match(/writeStored\("botwow_spots", state\.spots\);\s*\n\s*recordSession\(\);/g) || []).length === 3);
+check('une session est enregistree apres ajout, suppression, chargement d un spot ou d une route partagee',
+  (html.match(/writeStored\("botwow_spots", state\.spots\);\s*\n\s*recordSession\(\);/g) || []).length === 4);
 check('une session est enregistree apres un calcul de marge',
   /lastMargin = margin;\s*\n\s*recordSession\(\);/.test(html));
 check('l enregistrement n ecrit que botwow_sessions',
