@@ -3,8 +3,8 @@
   "mission": "BOTWOW-PROFIT-CALCULATOR-PAGE",
   "repository": "aveca/bot-wow",
   "branch": "feat/profit-calculator-page",
-  "status": "pr_open",
-  "sha": "ecc4121e6a655f95061cc55e126c94f4dd4443eb",
+  "status": "pr_open_ci_green",
+  "sha": "987c05fe147107df0db8f54009fda2fe6e944ca8",
   "pr_url": "https://github.com/aveca/bot-wow/pull/433",
   "tests": {
     "build": "node scripts/build-site.mjs _site -> exit 0, 42 top-level entries, stamp c73a9569, no forbidden file",
@@ -14,7 +14,9 @@
     "seo_meta_length": "node tests/seo-meta-length.test.mjs -> OK (both new pages included)",
     "profit_calculator": "node tests/profit-calculator.test.mjs -> OK, 77 checks",
     "site_artifact": "node tests/site-artifact.test.mjs -> OK (3 sitemap canonicals + hreflang alternates)",
-    "browser": "Chromium 390x844 EN+FR -> 0 px overflow, 1 H1, smallest interactive target >= 44 px, 12/12 calculator cases OK"
+    "browser": "Chromium 390x844 EN+FR -> 0 px overflow, 1 H1, smallest interactive target >= 44 px, 12/12 calculator cases OK",
+    "e2e_full": "npx playwright test -> 781 passed / 213 skipped / 0 failed (local Chromium, 2.9m)",
+    "ci": "PR 433 head 987c05fe -> validate pass 33s, package-candidate pass 11s, ui-quality pass 3m23s, GitGuardian pass"
   },
   "calculator_cases": [
     { "input": { "buy": "", "sell": "", "qty": "", "fees": "" }, "brute": "0.00", "nette": "0.00" },
