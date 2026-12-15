@@ -403,11 +403,15 @@ console.log('\n[7] Montant incohérent (900 au lieu de 2000 legacy) — 400');
 }
 
 // ==========================================================================
-console.log('\n[8] Devise incohérente (USD) — 400');
+console.log('\n[8] Devise incohérente (USD) sur un lien d\'offre inconnu — 400');
 {
+  /* L'offre est bien resolue (metadata.price_key=planner) mais la session ne
+     provient pas d'un Payment Link d'offre connu : une devise etrangere ne
+     doit jamais y etre acceptee. L'acceptation USD sur le vrai lien Planner
+     est couverte en [24]. */
   const { env, emails, restore } = createEnv();
   try {
-    const session = buildSession({ id: 'cs_proof_bad_ccy', currency: 'usd' });
+    const session = buildSession({ id: 'cs_proof_bad_ccy', currency: 'usd', payment_link: 'plink_inconnu' });
     const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
     check('reponse HTTP 400', res.status === 400, `status=${res.status}`);
     check('aucune licence', state(env.DB).licenses.length === 0);
@@ -732,6 +736,89 @@ console.log('\n[23] Vente reelle : notification administrative sans cle complete
     check('notification : aucun e-mail client', !!admin && !body.includes('buyer@example.invalid'));
     check('livraison client toujours envoyee', emails.some((e) => String(e.to || '').includes('buyer@example.invalid')));
   } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[24] Devises : EUR strict, devise etrangere seulement si Payment Link connu');
+{
+  /* EUR : controle EXACT inchange. */
+  const eur = createEnv();
+  try {
+    const okSession = buildSession({ id: 'cs_ccy_eur_900' });
+    const okRes = await worker.fetch(webhookRequest(completedEvent(okSession)), eur.env, {});
+    check('EUR 900 : 200', okRes.status === 200, `status=${okRes.status}`);
+    check('EUR 900 : une licence', state(eur.env.DB).licenses.length === 1);
+    const eurConv = eur.env.TELEMETRY_DB.rows('events').find((e) => /value_eur/.test(e.sql));
+    check('EUR 900 : value_eur = 9', !!eurConv && eurConv.params[4] === 9, eurConv ? `(value=${eurConv.params[4]})` : '(aucune conversion)');
+  } finally { eur.restore(); }
+
+  const eurBad = createEnv();
+  try {
+    const badSession = buildSession({ id: 'cs_ccy_eur_901', amount_total: 901 });
+    const badRes = await worker.fetch(webhookRequest(completedEvent(badSession)), eurBad.env, {});
+    check('EUR 901 : 400', badRes.status === 400, `status=${badRes.status}`);
+    check('EUR 901 : aucune licence', state(eurBad.env.DB).licenses.length === 0);
+  } finally { eurBad.restore(); }
+
+  /* USD paye sur le vrai Payment Link Planner : accepte et stocke. */
+  const usd = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_planner', currency: 'usd', amount_total: 1006 });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), usd.env, {});
+    check('USD 1006 sur lien Planner : 200', res.status === 200, `status=${res.status}`);
+    const s = state(usd.env.DB);
+    check('USD : une commande', s.orders.length === 1, `(n=${s.orders.length})`);
+    check('USD : devise reelle stockee (colonne)', s.orders[0]?.currency === 'USD', `(currency=${s.orders[0]?.currency})`);
+    check('USD : montant reel stocke', s.orders[0]?.amount === 1006, `(amount=${s.orders[0]?.amount})`);
+    let meta = {};
+    try { meta = JSON.parse(s.orders[0]?.metadata || '{}'); } catch {}
+    check('USD : devise + montant dans metadata', meta.currency === 'USD' && meta.amount === 1006, JSON.stringify(meta));
+    check('USD : une licence', s.licenses.length === 1);
+    const usdConv = usd.env.TELEMETRY_DB.rows('events').find((e) => /value_eur/.test(e.sql));
+    check('USD : value_eur non alimente (pas de faux euro)', !!usdConv && usdConv.params[4] === null, usdConv ? `(value=${usdConv.params[4]})` : '(aucune conversion)');
+  } finally { usd.restore(); }
+
+  /* USD sur un lien inconnu : refuse, meme si metadata.price_key resout l'offre. */
+  const usdUnknown = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_unknown', currency: 'usd', amount_total: 1006, payment_link: 'plink_inconnu' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), usdUnknown.env, {});
+    check('USD sur lien inconnu : 400', res.status === 400, `status=${res.status}`);
+    check('USD sur lien inconnu : aucune commande', state(usdUnknown.env.DB).orders.length === 0);
+  } finally { usdUnknown.restore(); }
+
+  /* Devise exotique ISO 4217 sur un bon lien : acceptee. */
+  const exotic = createEnv();
+  try {
+    const session = buildSession({
+      id: 'cs_ccy_jpy_studio', currency: 'jpy', amount_total: 4500,
+      metadata: { price_key: 'studio', email: 'buyer@example.invalid', lang: 'fr' },
+      payment_link: 'plink_1UbIoKRnrMmUAHDtQnO7HFRk',
+    });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), exotic.env, {});
+    check('JPY sur lien Studio : 200', res.status === 200, `status=${res.status}`);
+    const s = state(exotic.env.DB);
+    check('JPY : devise reelle stockee', s.orders[0]?.currency === 'JPY', `(currency=${s.orders[0]?.currency})`);
+    check('JPY : une licence Studio', s.licenses[0]?.status === 'studio', `(status=${s.licenses[0]?.status})`);
+  } finally { exotic.restore(); }
+
+  /* Session non payee : jamais de licence, meme en devise etrangere sur bon lien. */
+  const unpaid = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_unpaid', currency: 'usd', amount_total: 1006, payment_status: 'unpaid' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), unpaid.env, {});
+    check('USD non paye : pas 200 de livraison', res.status === 400, `status=${res.status}`);
+    check('USD non paye : aucune licence', state(unpaid.env.DB).licenses.length === 0);
+    check('USD non paye : aucune commande', state(unpaid.env.DB).orders.length === 0);
+  } finally { unpaid.restore(); }
+
+  /* Devise mal formee : refusee. */
+  const malformed = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_bad_code', currency: 'us', amount_total: 1006 });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), malformed.env, {});
+    check('code devise mal forme : 400', res.status === 400, `status=${res.status}`);
+  } finally { malformed.restore(); }
 }
 
 // ==========================================================================
