@@ -26,7 +26,8 @@ const LANGS = ['', 'fr/', 'de/', 'es/', 'it/', 'pl/', 'pt-br/', 'ru/'];
 /* Accueil + page produit dans chacune des 8 langues publiees. */
 const LOCALES = LANGS.flatMap((lang) => [`${lang}index.html`, `${lang}product.html`]);
 const KEY = ['compare.html', 'fr/compare.html', 'demo.html', 'fr/demo.html',
-  'guides/wow-fishing-route-planner/index.html', 'guides/fish-without-a-bot/index.html'];
+  'guides/wow-fishing-route-planner/index.html', 'guides/fish-without-a-bot/index.html',
+  'guides/wow-fishing-profit-calculator/index.html', 'fr/guides/wow-fishing-profit-calculator/index.html'];
 /* Backlog SEO 2026-12-13 : pages hors seuil du scan 2026-12-10, corrigees
  * par troncature a une frontiere de phrase. */
 const BACKLOG = ['modules.html', 'fr/modules.html', 'features.html', 'positionnement.html',

@@ -96,7 +96,8 @@ for (const f of ['worker/index.js', 'package.json', 'package-lock.json', 'wrangl
 for (const f of ['index.html', 'compare.html', 'modules.html', 'demo.html', 'features.html',
   'fishing.html', 'faq.html', 'success.html', 'cancel.html', '404.html',
   'robots.txt', 'sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'version.txt',
-  'fr/index.html', 'fr/compare.html', 'fr/modules.html']) {
+  'fr/index.html', 'fr/compare.html', 'fr/modules.html',
+  'guides/wow-fishing-profit-calculator/index.html', 'fr/guides/wow-fishing-profit-calculator/index.html']) {
   check(`present dans l'artefact : ${f}`, fs.existsSync(path.join(out, f)));
 }
 
@@ -119,10 +120,18 @@ const guideRobots = fs.readFileSync(path.join(out, 'robots.txt'), 'utf8');
 const guidePage = fs.readFileSync(path.join(out, 'guides/wow-fishing-route-planner/index.html'), 'utf8');
 const guideLocs = guideSitemap.split('<loc>').slice(1).map((part) => part.split('</loc>')[0]);
 const guideCanonical = 'https://bot-wow.com/guides/wow-fishing-route-planner/';
+const profitCanonicals = [
+  'https://bot-wow.com/guides/wow-fishing-profit-calculator/',
+  'https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/',
+];
 check('robots référence le sitemap guides',
   guideRobots.includes('Sitemap: https://bot-wow.com/sitemap-guides.xml'));
-check('sitemap guides contient uniquement le canonical du guide',
-  guideLocs.length === 1 && guideLocs[0] === guideCanonical);
+check('sitemap guides contient le guide planificateur et le calculateur de rentabilité',
+  guideLocs.length === 3 && [guideCanonical, ...profitCanonicals].every((c) => guideLocs.includes(c)));
+check('sitemap guides déclare les alternates hreflang en/fr/x-default du calculateur',
+  guideSitemap.includes('hreflang="en" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"') &&
+  guideSitemap.includes('hreflang="fr" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/"') &&
+  guideSitemap.includes('hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"'));
 check('guide indexable et canonical',
   guidePage.includes('<meta name="robots" content="index,follow">') &&
   guidePage.includes('<link rel="canonical" href="' + guideCanonical + '">'));
