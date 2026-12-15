@@ -114,6 +114,53 @@ check('thanks.html ne confirme ni paiement ni accès depuis l’URL',
 check('thanks.html garde un canal support accessible',
   /mailto:botwow@outlook.com/.test(thanks));
 
+/* ----- 6b. Référence support masquée : jamais le session_id complet ----- */
+/* Le script inline de thanks.html est réellement exécuté contre un DOM
+   minimal : on vérifie le rendu (masque, refus), pas la seule présence
+   d'une chaîne dans le source. */
+function runThanksSupportScript(search) {
+  const script = thanks.match(/<script>\s*\/\* Référence support[\s\S]*?<\/script>/);
+  if (!script) return null;
+  const section = (lang) => {
+    const code = { textContent: '' };
+    const state = { textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+    const hint = { hidden: true };
+    return {
+      code, state, hint,
+      getAttribute: (n) => (n === 'data-ref-lang' ? lang : null),
+      querySelector: (s) => (s === '[data-support-ref-code]' ? code
+        : s === '[data-support-ref-state]' ? state
+        : s === '[data-support-ref-hint]' ? hint : null),
+    };
+  };
+  const sections = [section('en'), section('fr')];
+  const document = { querySelectorAll: (s) => (s === '[data-support-ref]' ? sections : []) };
+  const location = { search };
+  new Function('document', 'location', script[0].replace(/^<script>|<\/script>$/g, ''))(document, location, URLSearchParams);
+  return sections;
+}
+{
+  const valid = 'cs_test_a1b2c3d4e5f6g7h8i9j0';
+  const expected = 'BW-' + valid.replace(/[^A-Za-z0-9]/g, '').slice(-6);
+  const masked = runThanksSupportScript('?session_id=' + valid);
+  check('thanks.html masque le session_id (BW- + 6 caractères, EN et FR)',
+    !!masked && masked.every((s) => s.code.textContent === expected && s.state.attrs['data-state'] === 'available'),
+    '(attendu ' + expected + ')');
+  for (const hostile of ['"><img src=x onerror=alert(1)>', '<script>alert(1)</script>', 'abc']) {
+    const hs = runThanksSupportScript('?session_id=' + encodeURIComponent(hostile));
+    check('thanks.html refuse le paramètre hostile sans le rendre : ' + hostile.slice(0, 24),
+      !!hs && hs.every((s) => s.code.textContent === '' && s.state.attrs['data-state'] === 'invalid' &&
+        !s.state.textContent.includes(hostile) && !s.code.textContent.includes(hostile)));
+  }
+  const none = runThanksSupportScript('');
+  check('thanks.html annonce l’absence de référence sans inventer de code',
+    !!none && none.every((s) => s.code.textContent === '' && s.state.attrs['data-state'] === 'none'));
+  check('thanks.html ne contient qu’un seul H1', (thanks.match(/<h1\b/g) || []).length === 1);
+  check('thanks.html garde deux blocs support avec des titres uniques',
+    (thanks.match(/\bdata-support-ref(?=[\s>])/g) || []).length === 2 &&
+    /id="support-title-en"/.test(thanks) && /id="support-title-fr"/.test(thanks));
+}
+
 /* ----- 7. Aucun gabarit de délai visible par le client ----- */
 /* Aucun délai d'envoi n'est décidé : on ne promet pas de durée, on dit
    seulement que la clé part après confirmation du paiement. */
