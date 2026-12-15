@@ -126,9 +126,14 @@
     .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
     .calc { margin:18px 0 8px; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
     .calc-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .calc-field { display:flex; flex-direction:column; }
     .calc label { display:block; font-weight:700; }
     .calc input { width:100%; margin-top:6px; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0b1725; color:var(--ink); font:inherit; }
     .calc input[aria-invalid="true"] { border-color:#ff8a8a; }
+    .field-error { margin:6px 0 0; color:#ffb3b3; font-size:.9rem; }
+    .field-error:empty { display:none; }
+    .calc-note { margin:14px 0 0; padding:12px 14px; border-left:4px solid var(--gold); background:#1a160d; border-radius:8px; max-width:none; }
+    .calc-note:empty { display:none; }
     .calc-out { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
     .calc-out p { margin:0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0b1725; max-width:none; }
     .calc-out strong { display:block; font-size:1.5rem; color:var(--accent); }
@@ -205,30 +210,39 @@
 
       <section id="calculator">
         <h2>Profit calculator</h2>
-        <p>Prices are per item; fees are a total for the session. Empty fields count as zero, except quantity, which counts as one. A comma or a dot works as the decimal separator. Negative values are accepted, and non-numeric text is ignored with a message instead of breaking the result.</p>
+        <p>Prices are per item; fees are a total for the session. Empty fields count as zero, except quantity, which counts as one. A comma or a dot works as the decimal separator. A negative price is accepted (it can mean a loss), but a negative quantity is refused with an error. Very large values are refused instead of producing an infinite result, and an invalid field never turns into a positive profit.</p>
         <form id="profit-form" class="calc" novalidate>
           <p class="muted" id="example-note"><strong>Prefilled example</strong> — illustrative values, not market prices: 0.60 buy, 0.90 sell, 40 items, 1.00 fees.</p>
           <div class="calc-grid">
-            <label for="buy">Buy price per item
-              <input id="buy" name="buy" type="text" inputmode="decimal" autocomplete="off" value="0.60" aria-describedby="calc-help">
-            </label>
-            <label for="sell">Sell price per item
-              <input id="sell" name="sell" type="text" inputmode="decimal" autocomplete="off" value="0.90" aria-describedby="calc-help">
-            </label>
-            <label for="qty">Quantity
-              <input id="qty" name="qty" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="calc-help">
-            </label>
-            <label for="fees">Fees, total (optional)
-              <input id="fees" name="fees" type="text" inputmode="decimal" autocomplete="off" value="1.00" aria-describedby="calc-help">
-            </label>
+            <div class="calc-field">
+              <label for="buy">Buy price per item</label>
+              <input id="buy" name="buy" type="text" inputmode="decimal" autocomplete="off" value="0.60" aria-describedby="calc-help buy-error" aria-invalid="false">
+              <p class="field-error" id="buy-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="sell">Sell price per item</label>
+              <input id="sell" name="sell" type="text" inputmode="decimal" autocomplete="off" value="0.90" aria-describedby="calc-help sell-error" aria-invalid="false">
+              <p class="field-error" id="sell-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="qty">Quantity</label>
+              <input id="qty" name="qty" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="calc-help qty-error" aria-invalid="false">
+              <p class="field-error" id="qty-error"></p>
+            </div>
+            <div class="calc-field">
+              <label for="fees">Fees, total (optional)</label>
+              <input id="fees" name="fees" type="text" inputmode="decimal" autocomplete="off" value="1.00" aria-describedby="calc-help fees-error" aria-invalid="false">
+              <p class="field-error" id="fees-error"></p>
+            </div>
           </div>
-          <p id="calc-help" class="muted">Empty fields count as zero; an empty quantity counts as one. Fees are a session total, not per item.</p>
-          <div class="calc-out" aria-live="polite">
+          <p id="calc-help" class="muted">Empty fields count as zero; an empty quantity counts as one. Fees are a session total, not per item. Quantity must be 0 or more.</p>
+          <div class="calc-out" aria-live="polite" aria-atomic="true">
             <p>Gross margin<strong id="out-gross">12.00</strong></p>
             <p>Estimated net margin<strong id="out-net">11.00</strong></p>
           </div>
           <p class="calc-warning"><strong>Gross margin is NOT net profit.</strong> It ignores fees, taxes, unsold stock and the time you spent. The net estimate is closer, but it is still only as good as the numbers you typed.</p>
-          <p class="calc-errors" id="calc-errors" role="alert"></p>
+          <p class="calc-errors" id="calc-errors" aria-live="polite"></p>
+          <p class="calc-note" id="calc-note" aria-live="polite"></p>
           <div class="calc-actions">
             <button type="submit" class="button">Recalculate</button>
             <button type="button" class="button secondary" id="calc-example">Load the example values</button>
@@ -275,7 +289,7 @@
         <h3>What it does</h3>
         <ul>
           <li>Calculates the gross margin and an estimated net margin from the numbers you type.</li>
-          <li>Accepts comma or dot decimals, negative values and empty fields, and reports non-numeric text instead of failing silently.</li>
+          <li>Accepts comma or dot decimals, negative prices and empty fields, refuses a negative quantity, and reports non-numeric text instead of failing silently.</li>
           <li>The calculator does not send your entries anywhere: they stay in the page.</li>
         </ul>
         <h3>What it does not do</h3>
@@ -332,19 +346,25 @@
   <script id="profit-calculator-script">
   (function () {
     'use strict';
+    /* Borne des entrees : (1e9 - -1e9) * 1e9 = 2e18, un resultat encore
+       fini et tres loin d'Infinity. Une valeur hors borne est refusee,
+       jamais calculee. */
+    var MAX_AMOUNT = 1e9;
     function parseAmount(raw) {
       var text = raw == null ? '' : String(raw).trim().replace(/\u00a0/g, ' ').replace(/\s+/g, '');
-      if (text === '') return { value: 0, valid: true, empty: true };
+      if (text === '') return { value: 0, valid: true, empty: true, code: null };
       if (text.indexOf(',') !== -1 && text.indexOf('.') !== -1) {
-        return { value: 0, valid: false, empty: false };
+        return { value: 0, valid: false, empty: false, code: 'format' };
       }
       var normalized = text.replace(',', '.');
-      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(normalized)) return { value: 0, valid: false, empty: false };
+      if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(normalized)) return { value: 0, valid: false, empty: false, code: 'format' };
       var n = Number(normalized);
-      if (!isFinite(n)) return { value: 0, valid: false, empty: false };
-      return { value: n, valid: true, empty: false };
+      if (!Number.isFinite(n)) return { value: 0, valid: false, empty: false, code: 'format' };
+      if (Math.abs(n) > MAX_AMOUNT) return { value: 0, valid: false, empty: false, code: 'range' };
+      return { value: n, valid: true, empty: false, code: null };
     }
     function round2(n) {
+      if (!Number.isFinite(n)) return 0;
       var r = Math.round(n * 100) / 100;
       return Object.is(r, -0) ? 0 : r;
     }
@@ -356,22 +376,48 @@
       var fees = parseAmount(source.fees);
       var quantity = qty.empty ? 1 : qty.value;
       var errors = [];
-      if (!buy.valid) errors.push('buy');
-      if (!sell.valid) errors.push('sell');
-      if (!qty.valid) errors.push('qty');
-      if (!fees.valid) errors.push('fees');
-      var gross = round2((sell.value - buy.value) * quantity);
-      return { gross: gross, net: round2(gross - fees.value), quantity: quantity, errors: errors };
+      var codes = [];
+      if (!buy.valid) { errors.push('buy'); codes.push(buy.code === 'range' ? 'buy-range' : 'buy-format'); }
+      if (!sell.valid) { errors.push('sell'); codes.push(sell.code === 'range' ? 'sell-range' : 'sell-format'); }
+      if (!qty.valid) { errors.push('qty'); codes.push(qty.code === 'range' ? 'qty-range' : 'qty-format'); }
+      if (!fees.valid) { errors.push('fees'); codes.push(fees.code === 'range' ? 'fees-range' : 'fees-format'); }
+      if (qty.valid && !qty.empty && quantity < 0) { errors.push('qty'); codes.push('qty-negative'); }
+      var valid = errors.length === 0;
+      var gross = 0;
+      var net = 0;
+      if (valid) {
+        gross = round2((sell.value - buy.value) * quantity);
+        net = round2(gross - fees.value);
+        /* Garde-fou final : meme bornees, si un resultat n'etait pas fini
+           on refuse au lieu d'afficher Infinity ou NaN comme un gain. */
+        if (!Number.isFinite(gross) || !Number.isFinite(net)) {
+          gross = 0;
+          net = 0;
+          valid = false;
+          errors.push('buy');
+          codes.push('result-overflow');
+        }
+      }
+      return {
+        gross: gross,
+        net: net,
+        quantity: quantity,
+        errors: errors,
+        codes: codes,
+        valid: valid,
+        zeroQuantity: valid && quantity === 0
+      };
     }
     function formatAmount(n, locale) {
+      var value = Number.isFinite(n) ? n : 0;
       var lang = String(locale || 'en').toLowerCase().indexOf('fr') === 0 ? 'fr-FR' : 'en-US';
       try {
-        return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+        return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
       } catch (e) {
-        return n.toFixed(2);
+        return value.toFixed(2);
       }
     }
-    var api = { parseAmount: parseAmount, computeMargin: computeMargin };
+    var api = { parseAmount: parseAmount, computeMargin: computeMargin, MAX_AMOUNT: MAX_AMOUNT };
     if (typeof window !== 'undefined') window.BOTWOW_PROFIT = api;
     if (typeof document === 'undefined') return;
     var form = document.getElementById('profit-form');
@@ -385,29 +431,59 @@
     var outGross = document.getElementById('out-gross');
     var outNet = document.getElementById('out-net');
     var errorsBox = document.getElementById('calc-errors');
+    var noteBox = document.getElementById('calc-note');
     var locale = document.documentElement && document.documentElement.lang ? document.documentElement.lang : 'en';
     var messages = {
-      buy: 'Buy price: enter a number (comma or dot, no both).',
-      sell: 'Sell price: enter a number (comma or dot, no both).',
-      qty: 'Quantity: enter a number.',
-      fees: 'Fees: enter a number.'
+      buy: 'Buy price: enter a number between -1,000,000,000 and 1,000,000,000 (comma or dot, not both).',
+      sell: 'Sell price: enter a number between -1,000,000,000 and 1,000,000,000 (comma or dot, not both).',
+      qty: 'Quantity: enter a number between 0 and 1,000,000,000.',
+      fees: 'Fees: enter a number between -1,000,000,000 and 1,000,000,000.'
     };
-    function render() {
+    var codeMessages = {
+      'qty-negative': 'Quantity cannot be negative: enter 0 or more.',
+      'qty-zero': 'Quantity is zero: the gross margin is 0 and only the fees remain.'
+    };
+    function errorMessage(key, result) {
+      if (key === 'qty' && result.codes.indexOf('qty-negative') !== -1) return codeMessages['qty-negative'];
+      return messages[key];
+    }
+    var engaged = false;
+    var useSent = false;
+    /* Mesure d'utilisation effective : un cta_click du schema existant,
+       avec un identifiant fixe. Aucune valeur saisie n'est transmise ;
+       analytics.js dedoublonne deja par (evenement, page, cta, step). */
+    function trackUse() {
+      if (useSent) return;
+      useSent = true;
+      if (typeof window.botwowTrack === 'function') {
+        window.botwowTrack('cta_click', { cta: 'calculator_use', step: 'calculator' });
+      }
+    }
+    function render(fromUser) {
+      if (fromUser) engaged = true;
       var result = computeMargin({
         buy: fields.buy.value,
         sell: fields.sell.value,
         qty: fields.qty.value,
         fees: fields.fees.value
       });
-      outGross.textContent = formatAmount(result.gross, locale);
-      outNet.textContent = formatAmount(result.net, locale);
+      var valid = result.valid;
+      outGross.textContent = formatAmount(valid ? result.gross : 0, locale);
+      outNet.textContent = formatAmount(valid ? result.net : 0, locale);
       Object.keys(fields).forEach(function (key) {
-        fields[key].setAttribute('aria-invalid', result.errors.indexOf(key) !== -1 ? 'true' : 'false');
+        var bad = result.errors.indexOf(key) !== -1;
+        fields[key].setAttribute('aria-invalid', bad ? 'true' : 'false');
+        var fieldError = document.getElementById(key + '-error');
+        if (fieldError) fieldError.textContent = bad ? errorMessage(key, result) : '';
       });
-      errorsBox.textContent = result.errors.map(function (key) { return messages[key]; }).join(' ');
+      errorsBox.textContent = result.errors.map(function (key) { return errorMessage(key, result); }).join(' ');
+      if (noteBox) noteBox.textContent = result.zeroQuantity ? codeMessages['qty-zero'] : '';
+      if (engaged && valid) trackUse();
     }
-    Object.keys(fields).forEach(function (key) { fields[key].addEventListener('input', render); });
-    form.addEventListener('submit', function (event) { event.preventDefault(); render(); });
+    Object.keys(fields).forEach(function (key) {
+      fields[key].addEventListener('input', function () { render(true); });
+    });
+    form.addEventListener('submit', function (event) { event.preventDefault(); render(true); });
     var example = document.getElementById('calc-example');
     if (example) {
       example.addEventListener('click', function () {
@@ -415,8 +491,25 @@
         fields.sell.value = '0.90';
         fields.qty.value = '40';
         fields.fees.value = '1.00';
-        render();
+        render(true);
       });
+    }
+    /* Exposition aux CTA : mesure distincte du clic. Le schema ferme
+       d'analytics.js n'a pas d'evenement "cta vu" ; offer_view est
+       l'evenement existant d'exposition commerciale, et step distingue ce
+       bloc. Une seule emission par page. Aucun contenu saisi n'est lu. */
+    var ctaBlock = typeof document.querySelector === 'function' ? document.querySelector('#try .cta') : null;
+    if (ctaBlock && typeof window.IntersectionObserver === 'function' && typeof window.botwowTrack === 'function') {
+      var ctaSeen = false;
+      var observer = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || ctaSeen) return;
+          ctaSeen = true;
+          window.botwowTrack('offer_view', { step: 'try' });
+          observer.disconnect();
+        });
+      }, { threshold: 0.5 });
+      observer.observe(ctaBlock);
     }
     render();
   })();
