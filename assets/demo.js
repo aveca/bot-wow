@@ -6,11 +6,11 @@
  * Le calcul de ronde utilise assets/route-planner.js, dont la parite avec le
  * planificateur Python est verifiee par tests/route-planner-parity.test.mjs.
  */
-import { planRound, confirmedSpots } from './route-planner.js?v=20533342';
+import { planRound, confirmedSpots } from './route-planner.js?v=894e9827';
 /* Meme module de collecte que les autres pages (aucune duplication) :
    la demo est une etape du parcours, elle doit donc etre mesuree au
    meme titre que l'accueil et le comparateur. */
-import './analytics.js?v=20533342';
+import './analytics.js?v=894e9827';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('oasis');
@@ -100,6 +100,11 @@ function unlockQuest(id) {
   saveQuestState();
   renderQuests();
   showQuestToast(questLabel(id));
+  // Mesure : interaction reelle avec la demo (jamais une vente). Le nom
+  // d'evenement est valide cote serveur ; l'echec de collecte est silencieux.
+  try {
+    if (typeof window.botwowTrack === 'function') window.botwowTrack('demo_quest', { step: id });
+  } catch { /* la mesure ne casse jamais la demo */ }
 }
 
 function showQuestToast(label) {
@@ -130,6 +135,10 @@ function renderQuests() {
   for (const li of document.querySelectorAll('#questList [data-quest]')) {
     li.classList.toggle('is-done', questState.unlocked.includes(li.dataset.quest));
   }
+  /* Continuite demo -> offre : le CTA n'apparait qu'apres une vraie
+     progression (3 quetes), jamais en publicite agressive. */
+  const cta = document.getElementById('questCta');
+  if (cta) cta.hidden = count < 3;
 }
 
 function trackMode(mode) {

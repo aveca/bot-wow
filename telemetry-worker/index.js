@@ -62,6 +62,10 @@ const EVENT_SPEC = {
   paywall_blocked: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   paywall_cta_click: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
   plan_selected: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
+  // Quete de demo debloquee (2026-12-16) : `step` porte l'identifiant de la
+  // quete (cast|spotter|explorer|full|collector). Interaction reelle avec la
+  // demonstration, jamais une vente.
+  demo_quest: { cta: null, mode: null, years: null, step: 'step', source: 'source' },
 };
 
 /* Provenance du trafic : liste fermee. Une valeur inconnue ou forgee est
