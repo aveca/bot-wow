@@ -127,10 +127,10 @@ function addResponse(taskId, decision, instruction) {
     fs.writeFileSync(channelStore, JSON.stringify(store, null, 2));
 }
 
-function writeReport(taskId, humanRequired) {
+function writeReport(taskId, humanRequired, mission) {
     fs.writeFileSync(path.join(autopilotDir, 'reports', `${taskId}.json`), JSON.stringify({
         taskId, reportType: 'integration', sha: 'abc1234', verdict: 'NON_VERIFIED',
-        timestamp: new Date().toISOString(), humanRequired
+        timestamp: new Date().toISOString(), humanRequired, mission
     }, null, 2));
 }
 
@@ -138,7 +138,7 @@ function writeReport(taskId, humanRequired) {
 console.log('=== P0-BIS: boucle opérationnelle (bac à sable isolé) ===\n');
 
 // A. Rapport nécessitant une décision humaine.
-writeReport('test-p0bis-001', true);
+writeReport('test-p0bis-001', true, 'Terminer la quete de test sans toucher aux prix');
 runLoop();
 let state = readState();
 assert(state.current === 'waiting_for_human', `A: état waiting_for_human (obtenu: ${state.current})`);
@@ -170,6 +170,7 @@ assert(signal1.handled === true && signal1.handledBy === 'human-approved-resume'
 assert(fs.existsSync(path.join(sandbox, 'dispatch-received-test-p0bis-001.txt')), 'D: la tâche de reprise a bien reçu la consigne');
 const prompt1 = fs.readFileSync(path.join(sandbox, 'dispatch-received-test-p0bis-001.txt'), 'utf8');
 assert(prompt1.includes('decision=APPROVE') && prompt1.includes('termine la tache'), 'D: la consigne contient la réponse humaine');
+assert(prompt1.includes('Terminer la quete de test sans toucher aux prix'), 'D: la mission du rapport est transportée jusqu au prompt de dispatch');
 
 // D2. Signal consommé supprimé : il ne doit JAMAIS être régénéré (pas de double exécution).
 fs.unlinkSync(path.join(autopilotDir, 'runs', 'signal-test-p0bis-001.json'));
