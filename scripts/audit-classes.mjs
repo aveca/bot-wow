@@ -70,3 +70,26 @@ console.log(`\nCLASSES UTILISEES MAIS NON DEFINIES : ${missing.length}`);
 for (const m of missing) {
   console.log(`  .${m.cls.padEnd(22)} x${String(m.n).padEnd(3)} ${m.files.join(', ')}`);
 }
+
+// Un audit n'est utile que s'il fait echouer la CI sur une REGRESSION. Le passif
+// existant est fige dans une baseline versionnee ; toute NOUVELLE classe non
+// definie echoue. --write-baseline enregistre l'etat courant (volontaire, revu).
+const baselinePath = path.join(root, 'scripts', 'audit-classes-baseline.json');
+let baseline = [];
+try {
+  baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+  if (!Array.isArray(baseline)) baseline = [];
+} catch { /* pas de baseline : tout est nouveau */ }
+
+if (process.argv.includes('--write-baseline')) {
+  fs.writeFileSync(baselinePath, JSON.stringify(missing.map(m => m.cls).sort(), null, 2) + '\n');
+  console.log(`\nBaseline ecrite : ${baselinePath} (${missing.length} classes)`);
+  process.exitCode = 0;
+} else {
+  const unexpected = missing.filter(m => !baseline.includes(m.cls));
+  if (unexpected.length > 0) {
+    console.log(`\nNOUVELLES CLASSES NON DEFINIES (non baselinees) : ${unexpected.length}`);
+    for (const m of unexpected) console.log(`  .${m.cls} ${m.files.join(', ')}`);
+    process.exitCode = 1;
+  }
+}
