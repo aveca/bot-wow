@@ -175,5 +175,44 @@ for (const file of ['index.html', 'fr/index.html']) {
     /No addon that automates the game is offered today|Aucun addon qui automatise le jeu n.est proposé aujourd.hui/i.test(pageOf[file]));
 }
 
+/* 7j. La même vérité de livraison vaut pour les huit locales : aucune page
+       d'achat ou produit ne promet une remise automatique de la clé. Le délai
+       n'est pas garanti et la vérification serveur reste décrite. */
+const KEY_DELIVERY_CLAIMS = [
+  ['buy.html', /sent automatically by email/i],
+  ['fr/buy.html', /envoy[ée]e automatiquement par e-mail/i],
+  ['de/buy.html', /automatisch per E-Mail gesendet/i],
+  ['es/buy.html', /enviada automáticamente por e-mail/i],
+  ['it/buy.html', /inviata automaticamente via e-mail/i],
+  ['pl/buy.html', /wysłany automatycznie e-mailem/i],
+  ['pt-br/buy.html', /enviada automaticamente por e-mail/i],
+  ['ru/buy.html', /автоматически отправ(ляется|ится) по e-mail/i],
+  ['product.html', /sent automatically by email/i],
+  ['fr/product.html', /envoy[ée]e automatiquement par e-mail/i],
+  ['de/product.html', /automatisch per E-Mail gesendet/i],
+  ['es/product.html', /enviada automáticamente por e-mail/i],
+  ['it/product.html', /inviata automaticamente via e-mail/i],
+  ['pl/product.html', /wysłany automatycznie e-mailem/i],
+  ['pt-br/product.html', /enviada automaticamente por e-mail/i],
+  ['ru/product.html', /автоматически отправ(ляется|ится) по e-mail/i],
+];
+for (const [file, re] of KEY_DELIVERY_CLAIMS) {
+  check(`${file} : aucune promesse de livraison automatique`, !re.test(read(file)));
+}
+
+/* 7k. Parité de l'échelle d'offres sur les huit pages d'achat : mêmes paliers
+       (4 / 12 / 40 spots) et mêmes prix (9,00 € / 29,00 €), sans prix fantôme. */
+for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html']) {
+  const html = read(file);
+  const scale = html.match(/id="tier-scale"[^>]*>([\s\S]*?)<\/p>/);
+  check(`${file} : echelle d'offres presente`, Boolean(scale));
+  if (scale) {
+    const text = scale[1].replace(/<[^>]+>/g, ' ');
+    check(`${file} : paliers 4/12/40 spots`, /\b4\b/.test(text) && /\b12\b/.test(text) && /\b40\b/.test(text));
+    check(`${file} : prix 9,00 € / 29,00 €`, text.includes('9,00 €') && text.includes('29,00 €'));
+    check(`${file} : aucun prix 20 € dans l'echelle`, !/20\s?€/.test(text));
+  }
+}
+
 console.log(failures === 0 ? '\nCOHERENCE COMMERCIALE : OK' : `\nCOHERENCE COMMERCIALE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
