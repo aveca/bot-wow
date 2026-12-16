@@ -205,6 +205,13 @@ Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'ag
 
 ## État vivant (2026-12-15)
 
+- **Mission GROWTH P1 (2026-12-16, boucle de conversion de la démo gamifiée)** :
+  - §1 convergence vérifiée : déploiement GitHub Pages sur `348d3498` (merge #437), `aveca.github.io/bot-wow/` et `bot-wow.com` en HTTP 200, mascotte `wow-buddy.png` présente sur les deux hôtes, `buy.html`/`demo` joignables. PR #434, #436, #437 fusionnées ; #433 laissée à son worktree propriétaire (`botwow-profitcalc-20261216`).
+  - §2 instrumentation du funnel de la démo : nouvel événement `demo_quest { step: cast|spotter|explorer|full|collector }` (client `assets/demo.js` + `EVENT_SPEC` de `telemetry-worker/index.js`), `planner_mode` étendu au sélecteur `#mode` de la démo (il n'était jamais mesuré). Preuve navigateur réelle : chaque événement reçu UNE fois par `/api/track` (0 doublon), aucune donnée personnelle, `journey_id` anonyme seulement.
+  - §4 conversion : CTA contextuel dans le panneau des quêtes, affiché après 3 quêtes débloquées (jamais avant), tracké par `cta_click` existant (`quests-offer`).
+  - Limite de mesure : la collecte réelle de `demo_quest` exige le redéploiement du Worker de télémétrie (gate humain, version live ancienne) ; le client échoue silencieusement en attendant. Aucun prix, paiement, secret ni checkout modifié.
+  - Tests : `funnel-coverage` OK, `conversion-path` OK, `telemetry` OK, `test-wiring` OK, `validate` PASS, e2e `demo-quality` 70/70.
+
 - **Branche par défaut :** `main`, HEAD `a4a5fd72` (2026-12-15).
 - **Design-wow 2026-11-28 (PR design-wow-improvement2026, commit `0345f419`)** :
   - CSS `assets/wow-design.css` créé avec @keyframes wow-fade-in (correction typo @keyworks → @keyframes)

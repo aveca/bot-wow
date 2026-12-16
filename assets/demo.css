@@ -113,6 +113,9 @@
 .quest-toast::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(201,162,39,.8)}
 .quest-toast[hidden]{display:none}
 @keyframes quest-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.quest-cta{margin:2px 0 12px}
+.quest-cta[hidden]{display:none}
+.quest-cta .btn{width:100%;justify-content:center;min-height:44px;padding:10px 12px;font-size:12.5px}
 @media(prefers-reduced-motion:reduce){
   .quests-mascot,.quests-mascot.is-cheer{animation:none}
   .quest-toast{animation:none}

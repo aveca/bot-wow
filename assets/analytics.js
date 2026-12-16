@@ -286,6 +286,15 @@
     track('planner_mode', { mode: btn.getAttribute('data-mode') });
   }, { passive: true });
 
+  /* 2b. Meme mesure pour le selecteur de mode de la demo (#mode) : un
+        <select> emet `change`, pas un clic par option. Sans cela, le mode
+        du planificateur n'etait jamais mesure sur /demo. */
+  document.addEventListener('change', function (ev) {
+    var sel = ev.target && ev.target.id === 'mode' ? ev.target : null;
+    if (!sel) return;
+    track('planner_mode', { mode: sel.value });
+  });
+
   /* 3. Horizon du calculateur de cout de possession. */
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.own-switch button[data-years]') : null;
