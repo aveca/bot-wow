@@ -77,6 +77,9 @@ function validateMarker(raw, file) {
             verdict: typeof raw.verdict === 'string' ? raw.verdict : 'UNKNOWN',
             timestamp: raw.timestamp ? new Date(raw.timestamp).toISOString() : new Date().toISOString(),
             humanRequired: raw.humanRequired === true,
+            // Cahier des charges optionnel : transporte jusqu'au prompt de
+            // dispatch sans etre tronque par le journal (borne courte).
+            mission: typeof raw.mission === 'string' ? raw.mission.slice(0, 800) : null,
             source: typeof raw.source === 'string' ? raw.source : path.basename(file)
         }
     };
@@ -154,6 +157,7 @@ function emitSignal(marker, reason) {
         sha: marker.sha,
         verdict: marker.verdict,
         humanRequired: marker.humanRequired,
+        mission: marker.mission || null,
         timestamp: new Date().toISOString(),
         regenerated: Boolean(signal),
         reason,

@@ -279,6 +279,7 @@ function buildResumePrompt(cfg, taskId, signal, response, instruction) {
     return [
         `Reprise de la tâche autonome ${taskId} (Factory x OpenCode).`,
         `Rapport détecté: ${JSON.stringify({ reportType: signal.reportType, sha: signal.sha, verdict: signal.verdict, humanRequired: signal.humanRequired })}`,
+        signal.mission ? `Mission (cahier des charges du rapport): ${signal.mission}` : '',
         response ? `Réponse humaine (${response.author}): decision=${response.decision}${response.instruction ? ` instruction=${response.instruction}` : ''}` : 'Continuation autonome autorisée (aucune décision humaine requise).',
         `Consigne: ${instruction}`,
         ackLine,
