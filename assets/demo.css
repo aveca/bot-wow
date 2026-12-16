@@ -82,3 +82,39 @@
   .demo-mobile-offer__price span{color:var(--mut);font-size:10px;line-height:1.3}
   .demo-mobile-offer .btn{min-height:46px;padding:12px 14px;font-size:12px;white-space:nowrap}
 }
+
+/* ------------------------------------------------------------------------
+   Demo quests (2026-12-15) : gamification honnete, sans recompense reelle.
+   La mascotte 3D flotte ; chaque quete debloquee allume son passe.
+   Mouvement supprime sous prefers-reduced-motion.
+   ------------------------------------------------------------------------ */
+.panel--quests{position:relative;overflow:hidden}
+.quests-head{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.quests-mascot{flex:none;width:64px;height:auto;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));animation:quest-float 4.6s ease-in-out infinite}
+.quests-mascot.is-cheer{animation:quest-cheer .6s ease-out 1}
+@keyframes quest-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+@keyframes quest-cheer{0%{transform:scale(1)}35%{transform:scale(1.12) rotate(-4deg)}70%{transform:scale(.98) rotate(2deg)}100%{transform:scale(1)}}
+.quests-head-copy h2{margin:0 0 4px}
+.quests-head-copy .sub{margin:0}
+.quest-meter{height:8px;margin:0 0 14px;border:1px solid var(--line-bright);border-radius:99px;background:rgba(0,0,0,.32);overflow:hidden}
+.quest-meter span{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#8a6c12,var(--gold),#f4dc8d);box-shadow:0 0 14px rgba(201,162,39,.45);transition:width .45s cubic-bezier(.23,1,.32,1)}
+.quest-list{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.quest-list li{display:flex;align-items:center;gap:11px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(6,7,11,.32);transition:border-color .25s ease,background .25s ease}
+.quest-n{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line-bright);border-radius:50%;color:var(--mut2);font:700 10px/1 var(--mono)}
+.quest-txt{display:grid;gap:2px;min-width:0}
+.quest-txt b{color:var(--txt);font-size:12.5px;line-height:1.3}
+.quest-txt small{color:var(--mut);font-size:11px;line-height:1.35}
+.quest-check{flex:none;margin-left:auto;width:18px;height:18px;border:1px solid var(--line-bright);border-radius:6px;position:relative}
+.quest-list li.is-done{border-color:var(--gold-line);background:linear-gradient(120deg,rgba(201,162,39,.10),rgba(201,162,39,.03))}
+.quest-list li.is-done .quest-n{border-color:var(--gold-line);color:var(--gold)}
+.quest-list li.is-done .quest-check{border-color:var(--gold);background:var(--gold)}
+.quest-list li.is-done .quest-check::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:solid #0a0c12;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.quest-toast{display:flex;align-items:center;gap:10px;margin-top:2px;padding:11px 13px;border:1px solid var(--gold-line);border-radius:11px;background:linear-gradient(120deg,rgba(201,162,39,.16),rgba(9,14,28,.9));color:var(--txt);font:600 12.5px/1.4 var(--sans);animation:quest-toast-in .4s cubic-bezier(.23,1,.32,1)}
+.quest-toast::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(201,162,39,.8)}
+.quest-toast[hidden]{display:none}
+@keyframes quest-toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+  .quests-mascot,.quests-mascot.is-cheer{animation:none}
+  .quest-toast{animation:none}
+  .quest-meter span{transition:none}
+}
