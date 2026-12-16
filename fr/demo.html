@@ -22,13 +22,13 @@
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/demo.html">
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo.html">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/demo.html">
-<link rel="icon" href="../assets/favicon.svg?v=c73a9569" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=c8a7aed2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=c73a9569">
-<link rel="stylesheet" href="../assets/style.css?v=c73a9569">
-<link rel="stylesheet" href="../assets/demo.css?v=c73a9569">
+<link rel="stylesheet" href="../assets/site.css?v=c8a7aed2">
+<link rel="stylesheet" href="../assets/style.css?v=c8a7aed2">
+<link rel="stylesheet" href="../assets/demo.css?v=c8a7aed2">
 <style>
 /* 320x568 : garder la démo interactive sur le premier écran.
    Portée <=360px pour ne pas modifier la mise en page 390x844. */
@@ -142,6 +142,29 @@
         <p class="note">Les prises attendues sont une estimation issue de l’historique simulé, pas une mesure de jeu. Les trajets non mesurés restent signalés et ne sont proposés qu’en mode exploration.</p>
       </div>
 
+      <!-- Quêtes de démo : gamification honnête (aucune récompense réelle),
+           progression conservée uniquement dans ce navigateur. La mascotte
+           réagit quand une quête est débloquée. -->
+      <section class="panel panel--quests" aria-labelledby="quests-title">
+        <div class="quests-head">
+          <img class="quests-mascot" src="../assets/mascot/wow-buddy-3d.svg" width="64" height="76" alt="" aria-hidden="true" decoding="async">
+          <div class="quests-head-copy">
+            <h2 id="quests-title">Quêtes de démo</h2>
+            <p class="sub" id="questsLine"><b id="questsCount">0</b> / 5 débloquées</p>
+          </div>
+        </div>
+        <div class="quest-meter" id="questMeter" role="progressbar" aria-labelledby="quests-title" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+        <ul class="quest-list" id="questList">
+          <li data-quest="cast"><span class="quest-n">01</span><span class="quest-txt"><b>Lancer la ligne</b><small>Modifiez un réglage</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="spotter"><span class="quest-n">02</span><span class="quest-txt"><b>Œil du pêcheur</b><small>Inspectez un banc sur la carte</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="explorer"><span class="quest-n">03</span><span class="quest-txt"><b>Explorateur</b><small>Essayez le mode Exploration</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="full"><span class="quest-n">04</span><span class="quest-txt"><b>Ronde complète</b><small>Réglez 6 bancs</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="collector"><span class="quest-n">05</span><span class="quest-txt"><b>Collectionneur</b><small>Essayez les 3 modes</small></span><span class="quest-check" aria-hidden="true"></span></li>
+        </ul>
+        <p class="note">Pour le jeu uniquement : aucune récompense, aucun point. La progression est enregistrée dans ce navigateur.</p>
+        <div class="quest-toast" id="questToast" role="status" aria-live="polite" hidden></div>
+      </section>
+
       <section class="demo-close demo-cta-band" aria-labelledby="demo-cta-title" data-demo-placement="mid">
         <div>
           <p class="demo-kicker">VOS PROPRES SPOTS</p>
@@ -201,12 +224,12 @@
   <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">PROCHAINE ÉTAPE</p><h2 id="demo-close-title">Essayez le compagnon web.</h2><p class="dc-sub">La démonstration ci-dessus utilise des données synthétiques. Le compagnon vous permet de saisir vos propres coordonnées et prix, de calculer un itinéraire et une marge, et de conserver vos notes. Il ne se connecte pas au client du jeu et ne le contrôle pas.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="../companion.html" data-track="cta_click" data-cta-id="demo-live-companion">Ouvrir le compagnon gratuit</a><a class="btn btn-ghost" href="./buy.html#buy" data-track="cta_click" data-cta-id="demo-offers">Voir les offres Planner et Studio</a></div></section>
 </main>
 
-<script type="module" src="../assets/demo.js?v=c73a9569"></script>
+<script type="module" src="../assets/demo.js?v=c8a7aed2"></script>
 <script>
 /* Retour immédiat sur chaque recalcul de la ronde : compteur, résumé chiffré
    (lu dans la table existante, aucune donnée inventée), mise en évidence des
    valeurs qui changent et de la ronde redessinée. Page locale volontairement :
-   assets/demo.js?v=c73a9569 fait partie des assets versionnés (?v= global) que cette
+   assets/demo.js?v=c8a7aed2 fait partie des assets versionnés (?v= global) que cette
    mission ne touche pas. Désactivé sous prefers-reduced-motion. */
 (() => {
   const live = document.getElementById('demoLive');

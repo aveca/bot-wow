@@ -203,6 +203,14 @@ Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'ag
   - Timestamp stamp mis à jour : `0909dffa` pour `wow-design.css`
   - `npm run validate` → PASS ; `npm test` → PASS (tests addon non liés aux CSS)
   - Branche `design-wow-improvement2026` pushée, PR en création sur GitHub
+- **Design-wow 2026-12-15 (même branche) - demo gamifiee + mascotte SVG 3D :**
+  - Nouvelle mascotte vectorielle `assets/mascot/wow-buddy-3d.svg` (volumes par gradients, reflets, occlusion, canne et flotteur) ; remplace le placeholder `buddy.png` de l'accueil EN, miroir ajoute a `fr/index.html`.
+  - `demo.html` + `fr/demo.html` : panneau « Quetes de demo » (5 quetes liees a de vraies interactions : modifier un reglage, inspecter un banc, mode exploration, 6 bancs, les 3 modes), barre de progression `role=progressbar`, toast `aria-live`, mascotte animee ; progression (identifiants seuls) dans `localStorage` ; libelle honnete « aucune recompense, aucun point ».
+  - `assets/demo.js` : moteur de quetes i18n EN/FR, hooks sur les vrais evenements ; `assets/demo.css` : styles des quetes, animations supprimees sous `prefers-reduced-motion`.
+  - `scripts/versionne-assets.mjs` : `wow-design.css` ajoute a la liste des assets versionnes (le stamp derivait sinon, 1 test rouge).
+  - Stamp global `c8a7aed2` reapplique sur toutes les pages (`node scripts/versionne-assets.mjs`, procedure du depot).
+  - QA visuelle reelle (Playwright 1259, serveur local, 1440x900 et 390x844) : 5/5 quetes debloquees par interactions reelles (`aria-valuenow=5`), panneau FR mobile sans debordement ; captures `proofs/wow-gamify/` (non commitees).
+  - `npm test` exit 0, `npm run validate` PASS. Aucun prix, paiement, checkout, secret, Worker ou deploiement touche.
 - **Branche par défaut :** `main`, HEAD `a4a5fd72` (2026-12-15).
 - **Offre en vente (décision fondateur 2026-12-07) :** Planner 9 € une fois / Studio 29 € une fois, clé envoyée par e-mail après revue manuelle. Liens Stripe inchangés. Pas de promesse de délai 24 h.
 - **Support :** `botwow@outlook.com` (remplace `support@bot-wow.com` sur les pages ; le Worker `/api/config` sert encore l'ancienne adresse + le produit fantôme `bot-wow-lifetime` 20 € — déploiement Worker sous gate humain séparé).

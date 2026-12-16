@@ -6,11 +6,11 @@
  * Le calcul de ronde utilise assets/route-planner.js, dont la parite avec le
  * planificateur Python est verifiee par tests/route-planner-parity.test.mjs.
  */
-import { planRound, confirmedSpots } from './route-planner.js?v=c73a9569';
+import { planRound, confirmedSpots } from './route-planner.js?v=c8a7aed2';
 /* Meme module de collecte que les autres pages (aucune duplication) :
    la demo est une etape du parcours, elle doit donc etre mesuree au
    meme titre que l'accueil et le comparateur. */
-import './analytics.js?v=c73a9569';
+import './analytics.js?v=c8a7aed2';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('oasis');
@@ -37,6 +37,7 @@ const T = IS_FR ? {
   stepCatches: '%K — %C prise(s) sur %V visite(s)',
   stepFallback: 'banc',
   mapUnavailable: 'Carte indisponible : %E',
+  questUnlocked: 'Quête débloquée : %Q',
 } : {
   spotEmpty: 'Click a spot on the map to see its characteristics (simulated data).',
   kindAppat: 'Bait', kindCible: 'Target', kindBanc: 'School',
@@ -55,7 +56,89 @@ const T = IS_FR ? {
   stepCatches: '%K — %C catch(es) over %V visit(s)',
   stepFallback: 'school',
   mapUnavailable: 'Map unavailable: %E',
+  questUnlocked: 'Quest unlocked: %Q',
 };
+
+/* ------------------------------------------------------- quetes de demo
+   Gamification honnete : les quetes ne s'allument que sur de vraies
+   interactions avec la demo simulee. Aucune recompense, aucun point ;
+   la progression (identifiants de quetes) reste dans ce navigateur. */
+const QUEST_KEY = 'botwow_demo_quests_v1';
+const QUEST_TOTAL = 5;
+const questState = loadQuestState();
+
+function loadQuestState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(QUEST_KEY) || '{}');
+    return {
+      unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+      modes: Array.isArray(parsed.modes) ? parsed.modes : [],
+    };
+  } catch {
+    return { unlocked: [], modes: [] };
+  }
+}
+
+function saveQuestState() {
+  try {
+    localStorage.setItem(QUEST_KEY, JSON.stringify(questState));
+  } catch {
+    /* stockage indisponible : la demo continue sans persistance */
+  }
+}
+
+let questToastTimer = null;
+
+function questLabel(id) {
+  const item = document.querySelector(`#questList [data-quest="${id}"] .quest-txt b`);
+  return item ? item.textContent : id;
+}
+
+function unlockQuest(id) {
+  if (!id || questState.unlocked.includes(id)) return;
+  questState.unlocked.push(id);
+  saveQuestState();
+  renderQuests();
+  showQuestToast(questLabel(id));
+}
+
+function showQuestToast(label) {
+  const toast = document.getElementById('questToast');
+  if (!toast) return;
+  toast.textContent = T.questUnlocked.replace('%Q', label);
+  toast.hidden = false;
+  const mascot = document.querySelector('.quests-mascot');
+  if (mascot) {
+    mascot.classList.remove('is-cheer');
+    void mascot.offsetWidth; // relance l'animation
+    mascot.classList.add('is-cheer');
+  }
+  if (questToastTimer) clearTimeout(questToastTimer);
+  questToastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+}
+
+function renderQuests() {
+  const count = Math.min(questState.unlocked.length, QUEST_TOTAL);
+  const countEl = document.getElementById('questsCount');
+  if (countEl) countEl.textContent = String(count);
+  const meter = document.getElementById('questMeter');
+  if (meter) {
+    meter.setAttribute('aria-valuenow', String(count));
+    const bar = meter.querySelector('span');
+    if (bar) bar.style.width = `${(count / QUEST_TOTAL) * 100}%`;
+  }
+  for (const li of document.querySelectorAll('#questList [data-quest]')) {
+    li.classList.toggle('is-done', questState.unlocked.includes(li.dataset.quest));
+  }
+}
+
+function trackMode(mode) {
+  if (!questState.modes.includes(mode)) {
+    questState.modes.push(mode);
+    saveQuestState();
+  }
+  if (questState.modes.length >= 3) unlockQuest('collector');
+}
 
 function el(tag, attrs = {}, text = null) {
   const n = document.createElementNS(SVG_NS, tag);
@@ -145,7 +228,7 @@ function draw() {
     }
     // zone cliquable : selection du spot
     const hit = el('circle', { cx: s.x, cy: s.y, r: 8, fill: 'transparent', style: 'cursor:pointer' });
-    hit.addEventListener('click', () => { state.selected = state.selected === s.id ? null : s.id; render(); });
+    hit.addEventListener('click', () => { state.selected = state.selected === s.id ? null : s.id; unlockQuest('spotter'); render(); });
     g.appendChild(hit);
     svg.appendChild(g);
   }
@@ -247,12 +330,22 @@ async function boot() {
   // une page sertie sous /fr/.
   const res = await fetch(new URL('demo-map.json', import.meta.url), { cache: 'no-cache' });
   state.map = await res.json();
-  document.getElementById('mode').addEventListener('change', render);
+  const modeEl = document.getElementById('mode');
+  modeEl.addEventListener('change', () => {
+    unlockQuest('cast');
+    if (modeEl.value === 'exploration') unlockQuest('explorer');
+    trackMode(modeEl.value);
+    render();
+  });
   const ms = document.getElementById('maxspots');
   ms.addEventListener('input', () => {
     document.getElementById('maxspotsv').textContent = ms.value;
+    unlockQuest('cast');
+    if (Number(ms.value) === 6) unlockQuest('full');
     render();
   });
+  trackMode(modeEl.value);
+  renderQuests();
   render();
 }
 

@@ -24,13 +24,13 @@
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/demo.html">
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo.html">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/demo.html">
-<link rel="icon" href="./assets/favicon.svg?v=c73a9569" type="image/svg+xml">
+<link rel="icon" href="./assets/favicon.svg?v=c8a7aed2" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=c73a9569">
-<link rel="stylesheet" href="./assets/style.css?v=c73a9569">
-<link rel="stylesheet" href="./assets/demo.css?v=c73a9569">
+<link rel="stylesheet" href="./assets/site.css?v=c8a7aed2">
+<link rel="stylesheet" href="./assets/style.css?v=c8a7aed2">
+<link rel="stylesheet" href="./assets/demo.css?v=c8a7aed2">
 <style>
 /* 320x568: keep the interactive demo panel on the first screen.
    Scoped to <=360px so the 390x844 layout stays byte-identical. */
@@ -144,6 +144,28 @@
         <p class="note">Expected catches are estimates from simulated history, not in-game measurements. Unmeasured legs remain flagged and are only proposed in exploration mode.</p>
       </div>
 
+      <!-- Demo quests: honest gamification (no real reward), progress kept
+           only in this browser. The mascot reacts when a quest unlocks. -->
+      <section class="panel panel--quests" aria-labelledby="quests-title">
+        <div class="quests-head">
+          <img class="quests-mascot" src="./assets/mascot/wow-buddy-3d.svg" width="64" height="76" alt="" aria-hidden="true" decoding="async">
+          <div class="quests-head-copy">
+            <h2 id="quests-title">Demo quests</h2>
+            <p class="sub" id="questsLine"><b id="questsCount">0</b> / 5 unlocked</p>
+          </div>
+        </div>
+        <div class="quest-meter" id="questMeter" role="progressbar" aria-labelledby="quests-title" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+        <ul class="quest-list" id="questList">
+          <li data-quest="cast"><span class="quest-n">01</span><span class="quest-txt"><b>Cast off</b><small>Change a setting</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="spotter"><span class="quest-n">02</span><span class="quest-txt"><b>Spotter</b><small>Inspect a spot on the map</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="explorer"><span class="quest-n">03</span><span class="quest-txt"><b>Risk explorer</b><small>Try Exploration mode</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="full"><span class="quest-n">04</span><span class="quest-txt"><b>Full round</b><small>Set 6 spots</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="collector"><span class="quest-n">05</span><span class="quest-txt"><b>Mode collector</b><small>Try all 3 modes</small></span><span class="quest-check" aria-hidden="true"></span></li>
+        </ul>
+        <p class="note">For fun only: no reward, no points. Progress is stored in this browser.</p>
+        <div class="quest-toast" id="questToast" role="status" aria-live="polite" hidden></div>
+      </section>
+
       <section class="demo-close demo-cta-band" aria-labelledby="demo-cta-title" data-demo-placement="mid">
         <div>
           <p class="demo-kicker">YOUR OWN SPOTS</p>
@@ -203,12 +225,12 @@
   <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion.html" data-track="cta_click" data-cta-id="demo-live-companion">Open the free companion</a><a class="btn btn-ghost" href="./buy.html#buy" data-track="cta_click" data-cta-id="demo-offers">See Planner and Studio offers</a></div></section>
 </main>
 
-<script type="module" src="./assets/demo.js?v=c73a9569"></script>
+<script type="module" src="./assets/demo.js?v=c8a7aed2"></script>
 <script>
 /* Retour immediat sur chaque recalcul de la ronde : compteur, resume chiffre
    (lu dans la table existante, aucune donnee inventee), mise en evidence des
    valeurs qui changent et de la ronde redessinee. Page locale volontairement :
-   assets/demo.js?v=c73a9569 fait partie des assets versionnes (?v= global) que cette
+   assets/demo.js?v=c8a7aed2 fait partie des assets versionnes (?v= global) que cette
    mission ne touche pas. Desactive sous prefers-reduced-motion. */
 (() => {
   const live = document.getElementById('demoLive');
