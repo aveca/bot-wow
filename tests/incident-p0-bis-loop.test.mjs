@@ -207,27 +207,102 @@ assert(lockedOut.includes('"locked": true'), 'F3: instance concurrente refusée 
 assert(readState().current === 'blocked', 'F3: état inchangé par l\'instance refusée');
 fs.unlinkSync(path.join(autopilotDir, 'loop.lock'));
 
-// G. Rapport invalide + répertoires absents : jamais de crash.
+// F4. Réponse humaine arrivant par le service de liaison ChatGPT (4187),
+// pas par GitHub : doit être récupérée, associée au taskId et déclencher la reprise.
+// Le faux service tourne dans SON processus (le test est bloqué pendant le cycle).
+const inboxFile = path.join(sandbox, 'inbox.json');
+const portFile = path.join(sandbox, 'inbox-port.txt');
+fs.writeFileSync(inboxFile, '[]');
+const fakeService = path.join(sandbox, 'fake-inbox-service.mjs');
+fs.writeFileSync(fakeService, `
+import fs from 'node:fs';
+import http from 'node:http';
+const [portFile, inboxFile] = process.argv.slice(2);
+const server = http.createServer((req, res) => {
+    if (req.url === '/chatgpt/messages' && req.headers.authorization === 'Bearer test-token') {
+        const messages = JSON.parse(fs.readFileSync(inboxFile, 'utf8'));
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ total: messages.length, messages }));
+    } else { res.writeHead(401); res.end('{}'); }
+});
+server.listen(0, '127.0.0.1', () => fs.writeFileSync(portFile, String(server.address().port)));
+`);
+const { spawn } = await import('node:child_process');
+const serviceProc = spawn(process.execPath, [fakeService, portFile, inboxFile], { stdio: 'ignore' });
+for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await new Promise(r => setTimeout(r, 100));
+const servicePort = fs.readFileSync(portFile, 'utf8').trim();
+
+const tokenFile = path.join(sandbox, 'service-token.json');
+fs.writeFileSync(tokenFile, JSON.stringify({ authToken: 'test-token' }));
+const cfg = JSON.parse(fs.readFileSync(path.join(autopilotDir, 'config.json'), 'utf8'));
+cfg.humanChannel.chatgptService = { enabled: true, baseUrl: `http://127.0.0.1:${servicePort}`, tokenFile };
+fs.writeFileSync(path.join(autopilotDir, 'config.json'), JSON.stringify(cfg, null, 2));
+
+writeReport('test-p0bis-004', true);
+runLoop();
+fs.writeFileSync(inboxFile, JSON.stringify([{
+    messageId: 'msg-1',
+    receivedAt: new Date(Date.now() + 5000).toISOString(),
+    conversationId: 'conv-1',
+    textPreview: 'HUMAN_RESPONSE taskId=test-p0bis-004 decision=APPROVE instruction=suite via chatgpt'
+}]));
+runLoop();
+assert(readState().current === 'resumed', `F4: reprise après réponse ChatGPT (obtenu: ${readState().current})`);
+assert(readSignal('test-p0bis-004').handledBy === 'human-approved-resume', 'F4: signal consommé par la reprise approuvée');
+const prompt4 = fs.readFileSync(path.join(sandbox, 'dispatch-received-test-p0bis-004.txt'), 'utf8');
+assert(prompt4.includes('suite via chatgpt'), 'F4: la consigne ChatGPT est transmise à la tâche OpenCode');
+
+// F5. Service de liaison injoignable : jamais fatal, cycle sans crash.
+serviceProc.kill();
+cfg.humanChannel.chatgptService = { enabled: true, baseUrl: 'http://127.0.0.1:1', tokenFile };
+fs.writeFileSync(path.join(autopilotDir, 'config.json'), JSON.stringify(cfg, null, 2));
+writeReport('test-p0bis-005', true);
+runLoop();
+assert(readState().current === 'waiting_for_human', `F5: service injoignable => attente propre sans crash (obtenu: ${readState().current})`);
+
+// G. Rapport invalide + répertoires absents : jamais de crash, jamais de transition.
+const stateBeforeG = readState().current;
 fs.rmSync(path.join(autopilotDir, 'runs'), { recursive: true, force: true });
 fs.rmSync(path.join(autopilotDir, 'reports'), { recursive: true, force: true });
-fs.writeFileSync(path.join(autopilotDir, 'reports'), ''); // sera recréé en dossier ? non : fichier parasite
-fs.rmSync(path.join(autopilotDir, 'reports'), { force: true });
 fs.mkdirSync(path.join(autopilotDir, 'reports'), { recursive: true });
 fs.writeFileSync(path.join(autopilotDir, 'reports', 'invalid.json'), '{ pas du json');
 runLoop();
 assert(fs.existsSync(path.join(autopilotDir, 'runs')), 'G: répertoire runs recréé');
-assert(readState().current === 'blocked', 'G: état inchangé (pas de crash, pas de transition)');
+assert(readState().current === stateBeforeG, `G: état inchangé quel que soit l'état valide précédent (obtenu: ${readState().current})`);
 
-// H. Garde anti-double-exécution : une transition déjà satisfaite est un no-op.
-const historyLen = readState().history.length;
+// H1. Garde anti-double-exécution : répéter une transition déjà satisfaite est un no-op.
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'state-machine.mjs'), 'block'], {
+    cwd: sandbox, encoding: 'utf8', env: { ...process.env, AUTOPILOT_ROOT: sandbox }
+});
+const historyAfterFirstBlock = readState().history.length;
+assert(readState().current === 'blocked', `H1: état terminal blocked atteint (obtenu: ${readState().current})`);
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'state-machine.mjs'), 'block'], {
+    cwd: sandbox, encoding: 'utf8', env: { ...process.env, AUTOPILOT_ROOT: sandbox }
+});
+assert(readState().history.length === historyAfterFirstBlock, 'H1: aucun historique ajouté sur transition répétée (pas de double exécution)');
+
+// H2. Transition invalide depuis un état terminal : refusée, état inchangé.
+let refused = false;
 try {
-    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'state-machine.mjs'), 'block'], {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'state-machine.mjs'), 'start'], {
         cwd: sandbox, encoding: 'utf8', env: { ...process.env, AUTOPILOT_ROOT: sandbox }
     });
-} catch { /* attendu */ }
-assert(readState().history.length === historyLen, 'H: aucun historique ajouté sur transition no-op');
+} catch { refused = true; }
+assert(refused, 'H2: start refusé depuis blocked');
+assert(readState().current === 'blocked', 'H2: état toujours blocked après refus');
+
+// H3. Redémarrage : relire l'état deux fois donne exactement le même contenu (aucune mutation).
+const snapshot1 = fs.readFileSync(path.join(autopilotDir, 'state.json'), 'utf8');
+execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'state-machine.mjs'), 'status'], {
+    cwd: sandbox, encoding: 'utf8', env: { ...process.env, AUTOPILOT_ROOT: sandbox }
+});
+assert(fs.readFileSync(path.join(autopilotDir, 'state.json'), 'utf8') === snapshot1, 'H3: redémarrage sans perte ni mutation de l\'état');
 
 // Nettoyage.
+if (failures > 0) {
+    console.log('\n--- journal (debug) ---');
+    try { console.log(fs.readFileSync(path.join(autopilotDir, 'journal.jsonl'), 'utf8').split('\n').slice(-15).join('\n')); } catch { /* absent */ }
+}
 fs.rmSync(sandbox, { recursive: true, force: true });
 
 console.log(`\n=== ${failures === 0 ? 'P0-BIS ISOLATED TEST: SUCCESS' : `P0-BIS ISOLATED TEST: ${failures} FAILURE(S)`} ===`);

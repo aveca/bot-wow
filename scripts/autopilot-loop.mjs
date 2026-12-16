@@ -202,26 +202,73 @@ function postHumanQuestion(cfg, taskId, signal) {
 
 function parseHumanResponses(cfg, taskId, sinceIso) {
     const { repo, issue, allowedLogins } = cfg.humanChannel;
-    if (!issue) return [];
-    const raw = ghCmd(cfg, ['issue', 'view', String(issue), '--repo', repo, '--json', 'comments']);
-    const comments = (JSON.parse(raw).comments || []);
     const responses = [];
-    for (const c of comments) {
-        const body = c.body || '';
-        // La réponse doit commencer par le marqueur HUMAN_RESPONSE et ne jamais
-        // être la question elle-même (elle contient le format en exemple).
-        if (!/^\s*HUMAN_RESPONSE\s/m.test(body)) continue;
-        if (body.includes('Question émise par autopilot-loop')) continue;
-        const login = c.author && c.author.login;
-        if (!allowedLogins.includes(login)) continue;
-        if (sinceIso && new Date(c.createdAt) <= new Date(sinceIso)) continue;
-        const tid = (body.match(/taskId\s*[=:]\s*["'`]?([A-Za-z0-9._-]+)/) || [])[1];
-        if (tid !== taskId) continue;
-        const decision = ((body.match(/decision\s*[=:]\s*["'`]?(APPROVE|DENY)/i) || [])[1] || '').toUpperCase();
-        const instruction = (body.match(/instruction\s*[=:]\s*(.+)/) || [])[1] || null;
-        responses.push({ taskId: tid, decision, instruction, author: login, createdAt: c.createdAt, url: c.url || null });
+    if (issue) {
+        const raw = ghCmd(cfg, ['issue', 'view', String(issue), '--repo', repo, '--json', 'comments']);
+        const comments = (JSON.parse(raw).comments || []);
+        for (const c of comments) {
+            const body = c.body || '';
+            // La réponse doit commencer par le marqueur HUMAN_RESPONSE et ne jamais
+            // être la question elle-même (elle contient le format en exemple).
+            if (!/^\s*HUMAN_RESPONSE\s/m.test(body)) continue;
+            if (body.includes('Question émise par autopilot-loop')) continue;
+            const login = c.author && c.author.login;
+            if (!allowedLogins.includes(login)) continue;
+            if (sinceIso && new Date(c.createdAt) <= new Date(sinceIso)) continue;
+            const parsed = parseResponseBody(body);
+            if (parsed.taskId !== taskId) continue;
+            responses.push({ ...parsed, author: login, createdAt: c.createdAt, url: c.url || null, source: 'github' });
+        }
     }
-    return responses;
+    responses.push(...parseChatgptInbox(cfg, taskId, sinceIso));
+    return responses.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+}
+
+function parseResponseBody(body) {
+    const taskId = (body.match(/taskId\s*[=:]\s*["'`]?([A-Za-z0-9._-]+)/) || [])[1];
+    const decision = ((body.match(/decision\s*[=:]\s*["'`]?(APPROVE|DENY)/i) || [])[1] || '').toUpperCase();
+    const instruction = (body.match(/instruction\s*[=:]\s*(.+)/) || [])[1] || null;
+    return { taskId, decision, instruction };
+}
+
+// Réponses humaines arrivées par le service de liaison ChatGPT (port 4187).
+// Le jeton n'est jamais journalisé ; le service injoignable n'est jamais fatal.
+function parseChatgptInbox(cfg, taskId, sinceIso) {
+    const svc = cfg.humanChannel.chatgptService;
+    if (!svc || !svc.enabled) return [];
+    try {
+        const token = svc.tokenFile ? (readJson(svc.tokenFile, {}).authToken || null) : null;
+        const url = new URL((svc.baseUrl || 'http://127.0.0.1:4187') + '/chatgpt/messages');
+        // Requête HTTP synchrone via un petit processus Node : le jeton passe par
+        // l'environnement (jamais en argument de commande, jamais journalisé).
+        const script = `
+            const http = require('http');
+            const req = http.get({ hostname: ${JSON.stringify(url.hostname)}, port: ${JSON.stringify(url.port)}, path: '/chatgpt/messages', headers: { Authorization: 'Bearer ' + (process.env.P0TER_BRIDGE_TOKEN || '') }, timeout: 5000 }, r => {
+                let d = ''; r.on('data', c => d += c); r.on('end', () => process.stdout.write(d));
+            });
+            req.on('error', e => { process.stderr.write(String(e.message)); process.exit(1); });
+            req.on('timeout', () => { req.destroy(); process.exit(2); });
+        `;
+        const res = spawnSync(process.execPath, ['-e', script], {
+            encoding: 'utf8', timeout: 15000,
+            env: { ...process.env, P0TER_BRIDGE_TOKEN: token || '' }
+        });
+        if (res.status !== 0) throw new Error((res.stderr || 'service 4187 injoignable').trim().slice(0, 120));
+        const messages = (JSON.parse(res.stdout).messages || []);
+        const out = [];
+        for (const m of messages) {
+            const text = m.textPreview || '';
+            if (!/^\s*HUMAN_RESPONSE\s/m.test(text)) continue;
+            if (sinceIso && m.receivedAt && new Date(m.receivedAt) <= new Date(sinceIso)) continue;
+            const parsed = parseResponseBody(text);
+            if (parsed.taskId !== taskId) continue;
+            out.push({ ...parsed, author: 'chatgpt-owner', createdAt: m.receivedAt, url: null, source: 'chatgpt-4187', messageId: m.messageId });
+        }
+        return out;
+    } catch (err) {
+        journal('chatgpt_inbox_unavailable', { taskId, error: String(err.message).slice(0, 120) });
+        return [];
+    }
 }
 
 // ── Dispatch OpenCode ───────────────────────────────────────────────────────
