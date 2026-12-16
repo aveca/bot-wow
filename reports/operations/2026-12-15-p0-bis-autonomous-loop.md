@@ -61,7 +61,27 @@ Honnêteté : la réponse « humaine » a été saisie par l'agent via le compte
 
 ## 5. Limites restantes / décisions propriétaire
 
-- **#297** (`[AUTOPILOT]` sans marqueur `AUTOPILOT_TASK`, 2500 commentaires) est rejetée toutes les 30 s par le pont et occupe le canal d'autonomie ; le commentaire de rejet échoue aussi. Décision requise : fermer #297 ou ajouter le marqueur.
-- Jeton d'authentification du service 4187 affiché en clair dans la config locale pendant ce diagnostic → **rotation recommandée**.
-- La livraison automatique des rapports vers ChatGPT dépend de l'extension Edge connectée ; non vérifiée ici.
+- ~~**#297**~~ **RÉSOLU 2026-12-15** : fermée (`CLOSED`) après preuve que sa mission était livrée sur `main` (branche `fix/agent-lock-escape-read-20261205` contenue dans `origin/main`, PR #296 puis #304 fusionnées). GitHub a refusé le commentaire explicatif (issues > 2500 commentaires) ; le motif est consigné ici et dans l'événement de fermeture.
+- Jeton d'authentification du service 4187 affiché en clair dans la config locale pendant ce diagnostic → **rotation recommandée** (inventaire complet : un seul fichier local contient le jeton, `chatgpt-opencode-bridge/config/bridge.config.json`, non suivi par git ; une seconde valeur distincte existe dans `chatgpt-opencode-bridge/src/config/bridge.config.json`, fichier **suivi par git** → rotation double recommandée).
+- La livraison automatique des rapports vers ChatGPT dépend de l'extension Edge connectée ; sonde réelle du 2026-12-15 : la file 4187 contient 342 éléments dont 340 `sent` historiquement (mécanisme prouvé), mais l'élément de test est resté `pending` (extension inactive à cet instant) et `/chatgpt/messages` retournait 0 réponse enregistrée. Ouverture du navigateur/extension par le propriétaire requise.
 - La tâche planifiée pointe vers ce worktree ; si le worktree est supprimé, re-créer la tâche (`Register-ScheduledTask`).
+
+## 6. Deuxième lot (fiabilité) — 2026-12-15
+
+Commit `d064605f` puis `83722423` sur la même branche. Cause racine : le nettoyage du test e2e supprimait TOUS les signaux (y compris déjà consommés) ; le détecteur les régénérait non consommés → questions re-postées toutes les 10 min (double exécution réelle observée).
+
+Corrections :
+
+1. Le test e2e ne supprime QUE ses propres artefacts (plus de nettoyage global).
+2. La consommation est persistée dans `processed.json` (`consumedAt`/`consumedBy`) : un signal consommé n'est **jamais** régénéré, même si son fichier disparaît.
+3. Verrou mono-instance `loop.lock` : une deuxième instance refuse le cycle (`locked:true`) sans rien exécuter ; verrou orphelin récupéré automatiquement.
+4. Réponses humaines lues aussi depuis le service ChatGPT 4187 (`GET /chatgpt/messages`) en plus de GitHub : jeton jamais journalisé (env, jamais argv), service injoignable = simple entrée de journal, jamais fatal.
+5. G/H rendus state-agnostic : invariants de progression au lieu d'un état final supposé ; aucune assertion de sécurité affaiblie.
+
+Preuves (exécutées sur `83722423` + arbre de travail, `npm test` exit 0, `npm run validate` exit 0) :
+
+- Test isolé `tests/incident-p0-bis-loop.test.mjs` : 34 assertions PASS, dont F4 (réponse via inbox ChatGPT 4187 → `human_response_received` (chatgpt-owner) → ACK → signal consommé `human-approved-resume`), F5 (service injoignable = attente propre), D2 (signal consommé jamais régénéré), F3 (verrou concurrent), E (redémarrage sans re-dispatch).
+- `tests/incident-p0-boutenboucle.test.mjs` : 13 étapes PASS.
+- État réel réparé (signaux restaurés consommés, index `processed` réparé) puis tâche planifiée relancée : cycles au vert, dernier cycle `detected: 0`.
+
+Honnêteté : dans le test isolé, le dispatch OpenCode et le service 4187 sont de vrais processus mais des **doubles** de test ; seule l'intégration réelle de la section 4 utilise les vrais services. La connexion réelle inbox 4187 → reprise n'a pas été rejouée avec une vraie réponse ChatGPT depuis le propriétaire (voir section 5).
