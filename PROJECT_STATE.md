@@ -191,9 +191,19 @@ Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'ag
   - **NON VÉRIFIÉ :** Stripe MCP absent dans la session (montants, redirection post-paiement, ventes) ; LIVE non revérifié avant déploiement de #322.
   - **PROCHAINE ACTION :** revue et merge de #322 par le propriétaire, puis vérification LIVE après déploiement Pages.
 
-## État vivant (2026-12-07)
+## État vivant (2026-12-15)
 
-- **Branche par défaut :** `main`, HEAD `c8aaa6d2` (2026-12-07).
+- **Branche par défaut :** `main`, HEAD `a4a5fd72` (2026-12-15).
+- **Design-wow 2026-11-28 (PR design-wow-improvement2026, commit `0345f419`)** :
+  - CSS `assets/wow-design.css` créé avec @keyframes wow-fade-in (correction typo @keyworks → @keyframes)
+  - Classes prix renommées : `price-tag` → `wow-price-tag`, `amt` → `wow-price-amt`, `price-includes` → `wow-price-includes`
+  - Sélecteurs cartes prix alignés : `.wow-price-card.featured` au lieu de `.wow-price-card--featured`
+  - Styles hero price ajoutés : `.hero__price`, `.hero__price-value`, `.hero__price-label`
+  - Accessibilité : `.skip-link`, `*:focus-visible`, `.wow-btn:focus-visible`, `.center` tous présents
+  - Timestamp stamp mis à jour : `0909dffa` pour `wow-design.css`
+  - `npm run validate` → PASS ; `npm test` → PASS (tests addon non liés aux CSS)
+  - Branche `design-wow-improvement2026` pushée, PR en création sur GitHub
+- **Branche par défaut :** `main`, HEAD `a4a5fd72` (2026-12-15).
 - **Offre en vente (décision fondateur 2026-12-07) :** Planner 9 € une fois / Studio 29 € une fois, clé envoyée par e-mail après revue manuelle. Liens Stripe inchangés. Pas de promesse de délai 24 h.
 - **Support :** `botwow@outlook.com` (remplace `support@bot-wow.com` sur les pages ; le Worker `/api/config` sert encore l'ancienne adresse + le produit fantôme `bot-wow-lifetime` 20 € — déploiement Worker sous gate humain séparé).
 - **PR #308 ouverte :** miroir du contrat `.ai/muse/` (docs uniquement, non mergée).
