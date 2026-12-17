@@ -1,0 +1,27 @@
+MISSION: Demo gamifiee + mascotte SVG 3D (design BOT-WOW)
+REPOSITORY: aveca/bot-wow
+BRANCH: design-wow-improvement2026 (contient aussi 2 commits design anterieurs non pousses avant ce travail)
+COMMIT: 813225ebe7da7d6d70e535f29d3d06c97d017d3b
+PUSH: oui
+
+MODIFICATIONS
+- assets/mascot/wow-buddy-3d.svg (nouveau) : mascotte robot-pecheur en volume (gradients, reflets, occlusion, canne + flotteur).
+- demo.html + fr/demo.html : panneau « Quetes de demo » (5 quetes liees a de vraies interactions), barre de progression role=progressbar, toast aria-live, mascotte animee ; mention honnete « aucune recompense, aucun point ».
+- assets/demo.js : moteur de quetes bilingue EN/FR, hooks sur les evenements reels (reglages, selection de banc, modes) ; progression locale (localStorage, identifiants seulement, try/catch).
+- assets/demo.css : styles et animations des quetes, supprimees sous prefers-reduced-motion.
+- index.html : le placeholder buddy.png est remplace par la mascotte 3D (flottement doux, reduced-motion respecte) ; fr/index.html : miroir.
+- scripts/versionne-assets.mjs : wow-design.css ajoute a la liste versionnee (le stamp derivait, 1 test rouge).
+- Stamp global c8a7aed2 reapplique (procedure du depot apres modification d'assets) sur toutes les pages.
+
+TESTS (executes sur 813225eb)
+- npm test -> exit 0
+- npm run validate -> PASS
+- node scripts/check-agent-state.mjs -> AGENT STATE : OK
+- QA visuelle reelle (Playwright chromium 1259, serveur local, 1440x900 et 390x844) : 5/5 quetes debloquees par interactions reelles (aria-valuenow=5), panneau FR mobile 390 px sans debordement, mascotte accueil desktop/mobile rendue. Captures dans proofs/wow-gamify/ (non commitees).
+
+CI: sur le SHA exact (voir checks de cette PR)
+TESTS LOCAUX REELS: navigateur Chromium reel via Playwright ; DOM reel de la demo ; aucune connexion au jeu.
+NON VERIFIE: rendu sur navigateur Safari/Firefox ; live apres deploiement (deploiement Pages uniquement apres merge).
+BLOCAGE: non
+
+Aucun prix, paiement, checkout, secret, Worker ni deploiement touche.

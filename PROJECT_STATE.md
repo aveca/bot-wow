@@ -212,6 +212,11 @@ Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'ag
   - Limite de mesure : la collecte réelle de `demo_quest` exige le redéploiement du Worker de télémétrie (gate humain, version live ancienne) ; le client échoue silencieusement en attendant. Aucun prix, paiement, secret ni checkout modifié.
   - Tests : `funnel-coverage` OK, `conversion-path` OK, `telemetry` OK, `test-wiring` OK, `validate` PASS, e2e `demo-quality` 70/70.
 
+- **Mission P1 commercial blockage #445 → PR #446 (2026-12-16, cohérence française)** :
+  - **TERMINÉ** : correction de la cohérence française en supprimant la référence runtime `v1.2.0` obsolète du pied de page de `fr/faq.html` (ligne 105). Validation : `npm run validate` PASS, `tests/commercial-consistency.test.mjs` OK, `tests/i18n-hreflang.test.mjs` OK, `tests/locale-homepages-paid-offers.test.mjs` OK. Prix Planner 9,00 € / Studio 29,00 € confirmés constants sur toutes les pages françaises. Aucun références `20 € à vie` ou `Mollie` dans les pages principales.
+  - **Fichier modifié** : `fr/faq.html` — retiré `<span class="mono">v1.2.0</span>` du footer.
+  - **Branche** : `factory/mission-in-loop-20261216`, commit `03a37732`.
+
 - **Branche par défaut :** `main`, HEAD `a4a5fd72` (2026-12-15).
 - **Design-wow 2026-11-28 (PR design-wow-improvement2026, commit `0345f419`)** :
   - CSS `assets/wow-design.css` créé avec @keyframes wow-fade-in (correction typo @keyworks → @keyframes)

@@ -1,0 +1,46 @@
+MISSION: GROWTH P1 - du funnel de la demo gamifiee a la conversion
+REPOSITORY: aveca/bot-wow
+BRANCH: growth/p1-demo-funnel-20261216
+COMMIT: a91bf3988d6ce47c785f2275196b9df63b6886de
+PUSH: oui
+
+MODIFICATIONS
+- assets/demo.js : emission de `demo_quest` (step = cast|spotter|explorer|full|collector)
+  a chaque quete reellement debloquee ; CTA contextuel `#questCta` visible a partir de 3 quetes.
+- assets/analytics.js : `planner_mode` aussi emis sur le selecteur `#mode` de la demo
+  (change), il ne l'etait jamais (le selecteur historique n'ecoutait que des boutons absents de /demo).
+- telemetry-worker/index.js : `demo_quest` ajoute a EVENT_SPEC (meme contrat que les autres
+  evenements de parcours ; aucune propriete personnelle).
+- demo.html + fr/demo.html : CTA « unlock your own spots » dans le panneau des quetes
+  (data-track=cta_click, data-cta-id=quests-offer), affiche seulement apres progression.
+- assets/demo.css : style du CTA de quetes ; stamp global 894e9827 reapplique.
+- PROJECT_STATE.md : entree datee de la mission.
+
+FUNNEL (mapping honnete sur les evenements existants)
+  landing_view          -> page_view (step=load)
+  demo_open             -> demo_open
+  demo_engagement       -> planner_mode (desormais emis sur /demo)
+  demo_quest_interaction-> demo_quest (nouveau ; collecte serveur apres redeploiement du Worker)
+  demo_cta_view         -> demo_cta_view (IntersectionObserver, placement en step)
+  demo_cta_click        -> demo_cta_click / cta_click (quests-offer)
+  checkout_requested    -> checkout_requested (+ plan_selected)
+  payment_confirmed     -> payment_confirmed (serveur uniquement, jamais le navigateur)
+
+TESTS (SQL/SHA a91bf398)
+- node tests/funnel-coverage.test.mjs -> OK
+- node tests/conversion-path.test.mjs -> OK
+- node tests/telemetry.test.mjs -> OK
+- node tests/test-wiring-coverage.test.mjs -> OK
+- node scripts/validate.mjs -> PASS
+- npx playwright test tests/e2e/demo-quality.spec.mjs -> 70 passed
+- QA navigateur dediee (interception reelle de /api/track) : chaque evenement recu
+  EXACTEMENT une fois (0 doublon), aucune donnee personnelle, journey_id anonyme seulement.
+
+CI: sur ce SHA (voir checks de la PR)
+TESTS LOCAUX REELS: Chromium reel via Playwright, interception reseau des envois reels.
+NON VERIFIE: collecte en production de `demo_quest` (le Worker de telemetrie deploye est
+  une ancienne version -> evenement rejete en 400 tant que le redeploiement, gate humain,
+  n'est pas fait). Le clic n'est jamais bloque par la collecte.
+BLOCAGE: non
+
+Aucun prix, offre, Stripe, Mollie, PayPal, checkout, secret ni donnee de production modifie.
