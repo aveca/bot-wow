@@ -13,8 +13,8 @@ includes('<html lang="fr">', 'la page doit rester déclarée en français');
 includes('<title>Fonctionnalités BOT-WOW — itinéraires et marge</title>', 'title localisé et orienté fonctionnalités');
 includes('Planifiez vos spots de pêche, ordonnez un itinéraire et calculez une marge avec vos propres prix.', 'description utile et localisée');
 includes('Démo sur données simulées, sans connexion ni automatisation du jeu.', 'description honnête sur la démo et le périmètre');
-includes('<link rel="canonical" href="https://bot-wow.com/fr/features.html">', 'canonical FR conservé');
-includes('<link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html">', 'alternate EN conservé');
+includes('<link rel="canonical" href="https://bot-wow.com/fr/features">', 'canonical FR conservé');
+includes('<link rel="alternate" hreflang="en" href="https://bot-wow.com/features">', 'alternate EN conservé');
 includes('<meta property="og:title"', 'Open Graph title présent');
 includes('<meta property="og:description"', 'Open Graph description présente');
 assert.equal(html.split('<h1').length - 1, 1, 'un seul H1');
@@ -22,8 +22,8 @@ includes('données simulées', 'la démo est explicitement décrite comme simul�
 includes('ne se connecte pas au jeu', 'absence de connexion au jeu explicitée');
 includes('ne récupère pas de prix de marché', 'source des prix explicitée');
 includes('jusqu’à 40 spots', 'capacité Studio cohérente avec la fiche produit');
-includes('href="./demo.html"', 'lien vers la démo conservé');
-includes('href="./buy.html"', 'lien vers les offres conservé');
+includes('href="./demo"', 'lien vers la démo conservé');
+includes('href="./buy"', 'lien vers les offres conservé');
 includes('Planner 9,00 € et Studio 29,00 € en paiement unique', 'prix existants inchangés');
 
 for (const staleClaim of [

@@ -62,7 +62,7 @@ const { shareableSpots, encodeSharedRoute, decodeSharedRoute, SHARE_BASE, SHARE_
 if (shareApi) {
   // 1. Format du lien : base exacte, spots seulement.
   check('l URL partagee est celle du Companion public',
-    SHARE_BASE === 'https://bot-wow.com/companion.html#r=');
+    SHARE_BASE === 'https://bot-wow.com/companion#r=');
   check('le plafond de spots partages est 40', SHARE_MAX_SPOTS === 40);
 
   const sample = [
@@ -247,7 +247,7 @@ if (sharedBlock && helpersBlock) {
   const share = runShared('', { existing: [{ name: 'Dock', x: 1, y: 2 }, { name: 'Pier', x: 3, y: 4 }] });
   await share.elements['share-btn'].handlers.click[0]();
   check('le bouton de partage copie une URL Companion',
-    share.clipboard.length === 1 && share.clipboard[0].startsWith('https://bot-wow.com/companion.html#r='),
+    share.clipboard.length === 1 && share.clipboard[0].startsWith('https://bot-wow.com/companion#r='),
     `(${share.clipboard.join(' | ')})`);
   check('l URL copiee se redecode en la route courante',
     JSON.stringify(decodeSharedRoute('#' + share.clipboard[0].split('#')[1])) ===
@@ -259,7 +259,7 @@ if (sharedBlock && helpersBlock) {
   await noClipboard.elements['share-btn'].handlers.click[0]();
   check('sans clipboard, le lien est affiche pour copie manuelle',
     /Copy failed/.test(noClipboard.elements['share-msg'].textContent) &&
-    noClipboard.elements['share-msg'].textContent.includes('https://bot-wow.com/companion.html#r='));
+    noClipboard.elements['share-msg'].textContent.includes('https://bot-wow.com/companion#r='));
 
   const emptyShare = runShared('', { existing: [] });
   await emptyShare.elements['share-btn'].handlers.click[0]();

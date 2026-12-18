@@ -7,7 +7,7 @@ import { test, expect } from '@playwright/test';
  * (3 quetes debloquees par de vraies interactions), jamais avant, et son
  * clic doit emettre l'evenement `cta_click` existant avec `cta=quests-offer`.
  * Ce test pilote un vrai Chromium et n'ouvre aucun checkout : /api/track est
- * intercepte, la navigation vers buy.html est arretee par waitForURL seule.
+ * intercepte, la navigation vers la page d'achat est arretee par waitForURL seule.
  */
 test('demo quests: quests-offer CTA appears only after 3 quests and its click emits cta_click', async ({ page }) => {
   const tracked = [];
@@ -33,7 +33,7 @@ test('demo quests: quests-offer CTA appears only after 3 quests and its click em
   await expect(meter).toHaveAttribute('aria-valuenow', '0');
   await expect(cta).toBeHidden();
   await expect(offer).toHaveAttribute('data-track', 'cta_click');
-  await expect(offer).toHaveAttribute('href', './buy.html#buy');
+  await expect(offer).toHaveAttribute('href', './buy#buy');
 
   // 2 quetes (cast + explorer) : toujours cache.
   await page.locator('#mode').selectOption('exploration');
@@ -52,9 +52,11 @@ test('demo quests: quests-offer CTA appears only after 3 quests and its click em
 
   // Clic reel : cta_click { cta: quests-offer } emis une fois, puis navigation
   // vers l'offre (aucun paiement declenche).
-  await Promise.all([page.waitForURL(/\/buy\.html/), offer.click()]);
+  // L'URL de départ peut garder .html (fichier direct) ou être réécrite en
+  // /demo par le 308 : les deux formes designent la même page servie.
+  await Promise.all([page.waitForURL(/\/buy(\.html)?($|#)/), offer.click()]);
   const offerEvents = () => tracked.filter((e) =>
-    e.event === 'cta_click' && e.page === '/demo.html' && e.props && e.props.cta === 'quests-offer');
+    e.event === 'cta_click' && (e.page === '/demo.html' || e.page === '/demo') && e.props && e.props.cta === 'quests-offer');
   await expect.poll(() => offerEvents().length, { timeout: 5000 }).toBe(1);
   expect(offerEvents()[0].props.step).toBe('questCta');
 

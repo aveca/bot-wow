@@ -175,23 +175,41 @@ if (fs.existsSync(path.join(root, "assets/modules.json"))) {
   failures.push("missing: assets/modules.json (registre des modules)");
 }
 
-// sitemap : les pages modules doivent y figurer
+// sitemap : les pages modules doivent y figurer. Le sitemap declare les
+// URL SANS extension, celles que Cloudflare Pages sert reellement (une
+// URL en `.html` repart en 308 vers sa forme propre) : les deux formes
+// sont acceptees, la forme propre est la forme canonique.
 if (fs.existsSync(path.join(root, "sitemap.xml"))) {
   const sm = fs.readFileSync(path.join(root, "sitemap.xml"), "utf8");
   for (const u of ["modules.html", "fr/modules.html"]) {
-    if (!sm.includes(u)) failures.push(`sitemap.xml : URL manquante ${u}`);
+    const clean = u.replace(/\.html$/, "");
+    if (!sm.includes(`/${u}<`) && !sm.includes(`/${clean}<`)) {
+      failures.push(`sitemap.xml : URL manquante ${u}`);
+    }
   }
 }
 
-// Chaque lien interne de la page d'accueil doit pointer vers un fichier
-// existant (une page morte est un obstacle a l'achat).
+// Chaque lien interne de la page d'accueil doit pointer vers une page
+// existante (une page morte est un obstacle a l'achat).
+// « Existante » = la forme servie par Cloudflare Pages : `/buy` designe
+// `buy.html` et `/buy.html` repart en 308 vers `/buy`. Un lien sans
+// extension n'est donc PAS un lien mort : c'est la forme canonique.
+function pageExists(rel) {
+  if (!rel) return true;
+  const base = path.join(root, rel);
+  if (fs.existsSync(base) && fs.statSync(base).isFile()) return true;
+  if (fs.existsSync(base + ".html")) return true;
+  if (fs.existsSync(path.join(base, "index.html"))) return true;
+  return false;
+}
+
 const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const hrefs = [...home.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]);
 for (const href of new Set(hrefs)) {
   if (/^(https?:|mailto:)/.test(href)) continue;
   const target = href.split("#")[0].split("?")[0].replace(/^\.\//, "");
   if (!target) continue;
-  if (!fs.existsSync(path.join(root, target))) {
+  if (!pageExists(target)) {
     failures.push(`lien interne mort dans index.html : ${href}`);
   }
 }

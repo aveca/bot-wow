@@ -30,14 +30,14 @@ const STUDIO = 'https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02';
 
 /* Une page par langue publiee, avec sa politique de remboursement locale. */
 const PAGES = [
-  ['buy.html', 'legal/refund.html'],
-  ['fr/buy.html', 'legal/fr/refund.html'],
-  ['de/buy.html', 'legal/de/refund.html'],
-  ['es/buy.html', 'legal/es/refund.html'],
-  ['it/buy.html', 'legal/it/refund.html'],
-  ['pl/buy.html', 'legal/pl/refund.html'],
-  ['pt-br/buy.html', 'legal/pt-br/refund.html'],
-  ['ru/buy.html', 'legal/ru/refund.html'],
+  ['buy.html', 'legal/refund'],
+  ['fr/buy.html', 'legal/fr/refund'],
+  ['de/buy.html', 'legal/de/refund'],
+  ['es/buy.html', 'legal/es/refund'],
+  ['it/buy.html', 'legal/it/refund'],
+  ['pl/buy.html', 'legal/pl/refund'],
+  ['pt-br/buy.html', 'legal/pt-br/refund'],
+  ['ru/buy.html', 'legal/ru/refund'],
 ];
 
 /* Termes acceptes dans les 8 langues (pas de litteralisme d'une langue). */
