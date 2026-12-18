@@ -98,7 +98,7 @@ check('les controles payants sont decrits pour les lecteurs d ecran',
   /aria-describedby="export-upsell"/.test(html) && /aria-describedby="save-upsell"/.test(html) &&
   /aria-describedby="journal-upsell"/.test(html) && /setAttribute\("aria-describedby", "load-upsell"\)/.test(html));
 check('les 4 explications renvoient vers les offres',
-  (html.match(/class="upsell" id="(?:export|save|load|journal)-upsell" hidden>[^<]*<a href="\.\/buy\.html">/g) || []).length === 4);
+  (html.match(/class="upsell" id="(?:export|save|load|journal)-upsell" hidden>[^<]*<a href="\.\/buy">/g) || []).length === 4);
 
 // 9. Suppression d'un spot (defaut produit depuis la persistance)
 check('chaque spot a un bouton de suppression accessible',

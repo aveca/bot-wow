@@ -78,7 +78,7 @@ check('contact : botwow@outlook.com uniquement', badMails.length === 0, badMails
   const capBlock = companion.match(/if \(state\.spots\.length >= cap\(\)\) \{[\s\S]*?return;\r?\n  \}/);
   check('companion : la limite gratuite propose l’offre et un lien d’achat',
     !!capBlock && /9,00 €/.test(capBlock[0]) && /29,00 €/.test(capBlock[0]) &&
-    /a\.href = "\.\/buy\.html"/.test(capBlock[0]) && /See the offers/.test(capBlock[0]),
+    /a\.href = "\.\/buy"/.test(capBlock[0]) && /See the offers/.test(capBlock[0]),
     '(bloc de limite introuvable ou sans offre)');
 }
 

@@ -37,7 +37,7 @@ for (const [file, lang, canon] of pages) {
 const ruFaq = read('ru/faq.html');
 const ruFaqDescription = (ruFaq.match(/<meta name="description" content="([^"]*)">/i) || [])[1] || '';
 check('ru FAQ lang', ruFaq.includes('<html lang="ru">'));
-check('ru FAQ canonical', ruFaq.includes('rel="canonical" href="https://bot-wow.com/ru/faq.html"'));
+check('ru FAQ canonical', ruFaq.includes('rel="canonical" href="https://bot-wow.com/ru/faq"'));
 check('ru FAQ description localized', /[А-Яа-яЁё]/.test(ruFaqDescription)
   && !['ou Studio', 'once', 'manual delivery', 'full refund'].some((term) => ruFaqDescription.toLowerCase().includes(term)));
 check('ru FAQ description <= 160 chars', ruFaqDescription.length > 0 && ruFaqDescription.length <= 160);

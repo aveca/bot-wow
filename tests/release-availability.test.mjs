@@ -188,7 +188,7 @@ for (const [file, unavailable, noMollie, noSafeHarbour, noAuthorization, noBlizz
   check(file + ' : aucune formulation de safe-harbour serveur', !noSafeHarbour.test(flat));
   check(file + ' : absence d’autorisation Blizzard clairement indiquée', noAuthorization.test(flat));
   check(file + ' : avertissement explicite contre les services Blizzard', noBlizzardUse.test(flat));
-  check(file + ' : lien vers le statut d’achat plutôt que CTA d’achat', /href="\.\/buy\.html"/.test(html) && /Purchase status|Statut de l'achat/i.test(flat));
+  check(file + ' : lien vers le statut d’achat plutôt que CTA d’achat', /href="\.\/buy"/.test(html) && /Purchase status|Statut de l'achat/i.test(flat));
   check(file + ' : aucune confusion avec un autre produit', !/Casinababe/i.test(flat));
 }
 const moduleRegistry = JSON.parse(read('assets/modules.json'));
@@ -301,7 +301,7 @@ for (const item of homepagePurchaseStatusCases) {
   check(item.file + ' : anciens identifiants de CTA d’achat supprimés',
     !/(?:hero-offer|journey-fish-buy|journey-licence-buy|steps-buy|final-buy|mbar-buy)/i.test(html));
   check(item.file + ' : aucun lien footer ne prétend ouvrir un achat',
-    !/<a\b[^>]*href="\.\/buy\.html"[^>]*>(?:Buy the licence|Acheter la licence)/i.test(html));
+    !/<a\b[^>]*href="\.\/buy"[^>]*>(?:Buy the licence|Acheter la licence)/i.test(html));
 }
 
 // The standalone Buy routes offer a beta reservation with manual delivery.
@@ -340,14 +340,14 @@ for (const item of purchaseStatusPageCases) {
 for (const item of [
   {
     file: 'compare.html',
-    cta: /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve">See the offers<\/a>/i,
+    cta: /href="\.\/buy"[^>]*data-cta-id="compare-reserve">See the offers<\/a>/i,
     bar: /data-cta-id="mbar-reserve">See the offers<\/a>/i,
     target: /9,00 €/i,
     scope: /No Blizzard authorization is claimed or documented/i,
   },
   {
     file: 'fr/compare.html',
-    cta: /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve">Voir les offres<\/a>/i,
+    cta: /href="\.\/buy"[^>]*data-cta-id="compare-reserve">Voir les offres<\/a>/i,
     bar: /data-cta-id="mbar-reserve">Voir les offres<\/a>/i,
     target: /9,00 €/i,
     scope: /Aucune autorisation de Blizzard n'est revendiquée ni documentée/i,
@@ -370,7 +370,7 @@ for (const item of [
 for (const file of ['modules.html', 'fr/modules.html']) {
   const html = read(file);
   check(file + ' : CTA de statut sans style d’achat immédiat',
-    /<a class="btn btn-ghost"[^>]*href="\.\/buy\.html">(?:Purchase status|Statut de l'achat)<\/a>/.test(html));
+    /<a class="btn btn-ghost"[^>]*href="\.\/buy">(?:Purchase status|Statut de l'achat)<\/a>/.test(html));
 }
 
 
@@ -443,29 +443,30 @@ for (const item of [
 }
 
 // Secondary EN/FR routes must describe status, not an available purchase or install.
+// Les href pointent l'URL réellement servie par Pages : sans extension.
 const secondaryStatusRoutes = [
-  ['demo.html', './buy.html'],
-  ['fr/demo.html', './buy.html'],
-  ['features.html', './buy.html'],
-  ['fr/features.html', './buy.html'],
-  ['getting-started.html', './buy.html'],
-  ['fr/getting-started.html', './buy.html'],
-  ['fishing.html', './buy.html'],
-  ['fr/fishing.html', './buy.html'],
-  ['faq.html', './buy.html'],
-  ['fr/faq.html', './buy.html'],
-  ['compatibility.html', './buy.html'],
-  ['fr/compatibility.html', './buy.html'],
-  ['roadmap.html', './buy.html'],
-  ['fr/roadmap.html', './buy.html'],
-  ['success.html', './buy.html'],
-  ['fr/success.html', './buy.html'],
-  ['docs/install.html', '../buy.html'],
-  ['docs/fr/install.html', '../../fr/buy.html'],
-  ['docs/license.html', '../buy.html'],
-  ['docs/fr/license.html', '../../fr/buy.html'],
-  ['docs/index.html', '../buy.html'],
-  ['docs/fr/index.html', '../../fr/buy.html'],
+  ['demo.html', './buy'],
+  ['fr/demo.html', './buy'],
+  ['features.html', './buy'],
+  ['fr/features.html', './buy'],
+  ['getting-started.html', './buy'],
+  ['fr/getting-started.html', './buy'],
+  ['fishing.html', './buy'],
+  ['fr/fishing.html', './buy'],
+  ['faq.html', './buy'],
+  ['fr/faq.html', './buy'],
+  ['compatibility.html', './buy'],
+  ['fr/compatibility.html', './buy'],
+  ['roadmap.html', './buy'],
+  ['fr/roadmap.html', './buy'],
+  ['success.html', './buy'],
+  ['fr/success.html', './buy'],
+  ['docs/install.html', '../buy'],
+  ['docs/fr/install.html', '../../fr/buy'],
+  ['docs/license.html', '../buy'],
+  ['docs/fr/license.html', '../../fr/buy'],
+  ['docs/index.html', '../buy'],
+  ['docs/fr/index.html', '../../fr/buy'],
 ];
 for (const [file, statusHref] of secondaryStatusRoutes) {
   const html = read(file);
@@ -503,20 +504,20 @@ for (const [file, forbidden] of [
 
 
 const additionalStatusRoutes = [
-  ['cancel.html', './buy.html'],
-  ['fr/cancel.html', './buy.html'],
-  ['docs/changelog.html', '../buy.html'],
-  ['docs/fr/changelog.html', '../../fr/buy.html'],
-  ['docs/known-issues.html', '../buy.html'],
-  ['docs/fr/known-issues.html', '../../fr/buy.html'],
-  ['404.html', './buy.html'],
-  ['fr/404.html', './buy.html'],
-  ['legal/terms.html', '../buy.html'],
-  ['legal/fr/terms.html', '../../fr/buy.html'],
-  ['legal/privacy.html', '../buy.html'],
-  ['legal/fr/privacy.html', '../../fr/buy.html'],
-  ['legal/refund.html', '../buy.html'],
-  ['legal/fr/refund.html', '../../fr/buy.html'],
+  ['cancel.html', './buy'],
+  ['fr/cancel.html', './buy'],
+  ['docs/changelog.html', '../buy'],
+  ['docs/fr/changelog.html', '../../fr/buy'],
+  ['docs/known-issues.html', '../buy'],
+  ['docs/fr/known-issues.html', '../../fr/buy'],
+  ['404.html', './buy'],
+  ['fr/404.html', './buy'],
+  ['legal/terms.html', '../buy'],
+  ['legal/fr/terms.html', '../../fr/buy'],
+  ['legal/privacy.html', '../buy'],
+  ['legal/fr/privacy.html', '../../fr/buy'],
+  ['legal/refund.html', '../buy'],
+  ['legal/fr/refund.html', '../../fr/buy'],
 ];
 for (const [file, statusHref] of additionalStatusRoutes) {
   const html = read(file);

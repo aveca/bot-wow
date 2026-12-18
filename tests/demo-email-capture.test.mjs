@@ -46,7 +46,7 @@ const pages = [
   {
     file: 'demo.html',
     lang: 'en',
-    privacy: 'href="./legal/privacy.html"',
+    privacy: 'href="./legal/privacy"',
     consent: 'Receive BOT-WOW updates and new guides by email. Unsubscribe at any time.',
     okMessage: 'Thank you! Your email address has been registered.',
     failMessage: 'Subscription failed (%1)'
@@ -54,7 +54,7 @@ const pages = [
   {
     file: 'fr/demo.html',
     lang: 'fr',
-    privacy: 'href="../legal/fr/privacy.html"',
+    privacy: 'href="../legal/fr/privacy"',
     consent: 'Recevoir les mises à jour BOT-WOW et les nouveaux guides par e-mail. Désinscription à tout moment.',
     okMessage: 'Merci ! Votre adresse e-mail a bien été enregistrée.',
     failMessage: "L'inscription a échoué (%1)"

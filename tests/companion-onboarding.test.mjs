@@ -225,7 +225,7 @@ check('l indicateur est masque sans spot et marque visuellement au plafond',
   /meter\.hidden = state\.spots\.length === 0;/.test(html) &&
   /meter\.classList\.toggle\("at-cap", meterParts\.atCap\);/.test(html));
 check('le lien vers les offres n est ajoute que hors Studio',
-  /if \(meterParts\.offer\) \{[\s\S]{0,220}meterLink\.href = "\.\/buy\.html";/.test(html));
+  /if \(meterParts\.offer\) \{[\s\S]{0,220}meterLink\.href = "\.\/buy";/.test(html));
 check('l indicateur n est pas une zone live (pas de double annonce)',
   /<p id="cap-meter" hidden><\/p>/.test(html));
 check('le bloc indicateur n ajoute ni prix, ni stockage, ni reseau',
@@ -274,8 +274,8 @@ check('le lien des offres du compteur est marque pour la mesure',
   capTrackAttr === 'cta_click', `(data-track=${capTrackAttr})`);
 check('le lien des offres du compteur porte un identifiant stable',
   capCtaAttr === 'cap-meter-offers', `(data-cta-id=${capCtaAttr})`);
-check('le lien des offres du compteur reste un lien vers buy.html',
-  /meterLink\.href = "\.\/buy\.html";/.test(html));
+check('le lien des offres du compteur reste un lien vers buy',
+  /meterLink\.href = "\.\/buy";/.test(html));
 
 async function capMeterClickEvents() {
   const sent = [];
@@ -300,7 +300,7 @@ async function capMeterClickEvents() {
     Blob, Date, Math, JSON, Object, String, Number, RegExp, console,
   });
   sent.length = 0;
-  const attrs = { 'data-track': capTrackAttr, 'data-cta-id': capCtaAttr, href: './buy.html' };
+  const attrs = { 'data-track': capTrackAttr, 'data-cta-id': capCtaAttr, href: './buy' };
   const element = {
     getAttribute(name) { return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null; },
     setAttribute(name, value) { attrs[name] = value; },

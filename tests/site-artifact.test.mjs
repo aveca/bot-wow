@@ -133,9 +133,9 @@ check('guide exclut la connexion au jeu et l’automatisation',
   /does not send clicks/i.test(guidePage) &&
   /simulated data/i.test(guidePage));
 check('guide relie la démo, le compagnon et la fiche produit',
-  guidePage.includes('href="../../demo.html"') &&
-  guidePage.includes('href="../../companion.html"') &&
-  guidePage.includes('href="../../product.html"'));
+  guidePage.includes('href="../../demo"') &&
+  guidePage.includes('href="../../companion"') &&
+  guidePage.includes('href="../../product"'));
 
 // 3a-3. Cibles tactiles du guide. Mesure navigateur du 2026-12-09
 //   (viewport mobile 430x932) : la hauteur etait deja a 44px, mais les

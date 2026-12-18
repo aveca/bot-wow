@@ -31,7 +31,8 @@ check('de/index.html : présente Planner', /Planner/.test(home));
 check('de/index.html : présente Studio', /Studio/.test(home));
 check('de/index.html : prix Planner 9,00 €', home.includes('9,00 €'));
 check('de/index.html : prix Studio 29,00 €', home.includes('29,00 €'));
-check('de/index.html : CTA vers ./buy.html', home.includes('href="./buy.html"'));
+// URL réellement servie par Pages : sans extension.
+check('de/index.html : CTA vers ./buy', home.includes('href="./buy"'));
 check('de/index.html : plus de « Kein kostenpflichtiges Angebot"', !home.includes('Kein kostenpflichtiges Angebot'));
 check('de/index.html : plus de « Warteliste"', !home.includes('Warteliste'));
 check('de/index.html : support mailto conservé', home.includes('mailto:botwow@outlook.com'));
