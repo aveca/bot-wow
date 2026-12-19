@@ -8,6 +8,14 @@ account_id = "abf2b92cf718313567b4b38eb9dda17f"
 main = "worker/index.js"
 compatibility_date = "2026-01-01"
 compatibility_flags = ["nodejs_compat"]
+# 2026-12-20 : l'API n'est servie que sur api.bot-wow.com (route ci-dessous) ;
+# pas de URLs workers.dev / preview publiques, et logs actives pour verifier
+# les webhooks de livraison en production.
+workers_dev = false
+preview_urls = false
+
+[observability]
+enabled = true
 
 # Assets statiques (le Worker sert aussi une copie du site) : le repertoire
 # par defaut est la racine du depot.
