@@ -49,7 +49,8 @@ for (const file of FAQ) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
   check(file + ' : description du companion actuel', /browser companion|compagnon dans le navigateur|compañero en el navegador/i.test(html));
   check(file + ' : prix Planner et Studio', html.includes('9,00 €') && html.includes('29,00 €'));
-  check(file + ' : réservation et livraison après revue', RESERVATION_COPY.test(html));
+  check(file + ' : livraison automatique (Option A) ou réservation legacy', /sent automatically by email|envoyée automatiquement par e-mail/i.test(html) || RESERVATION_COPY.test(html));
+  check(file + ' : aucune revue manuelle', !/manual review|vérification manuelle/i.test(html));
   check(file + ' : aucune promesse de livraison automatique non vérifiée', !NO_UNVERIFIED_DELIVERY.test(html));
   check(file + ' : aucune ancienne automatisation de jeu', !LEGACY_AUTOMATION_COPY.test(html));
 }

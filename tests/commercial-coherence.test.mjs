@@ -104,7 +104,7 @@ for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it
 /* Meme regle sur les pages qui decrivent la livraison hors achat (FAQ et
    licence EN/FR) : elles annoncaient encore une revue manuelle alors que
    la livraison automatique est le flux reel (webhook Stripe signe). */
-for (const file of ['faq.html', 'fr/faq.html', 'docs/license.html', 'docs/fr/license.html']) {
+for (const file of ['faq.html', 'fr/faq.html', 'docs/license.html', 'docs/fr/license.html', 'compare.html', 'fr/compare.html']) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
   check(file + ' : aucune promesse de contrôle manuel', !/manual review|vérification manuelle/i.test(html));
   check(file + ' : livraison automatique décrite', /sent automatically by email|envoyée automatiquement par e-mail/i.test(html));
