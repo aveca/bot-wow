@@ -232,5 +232,22 @@ for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
     /min-height:\s*44px/.test(gbarBtn) && /min-width:\s*44px/.test(gbarBtn));
 }
 
+/* 7. Maillage entrant vers les guides (2026-12-13, re-applique 2026-12-18
+      sur main 70c13a23 extensionless). Defaut re-mesure : 0 lien interne
+      depuis les pages commerciales/accueil vers /guides/ ou les deux
+      guides — pages SEO orphelines du maillage. Chaque page ci-dessous
+      doit garder son lien contextuel descriptif. */
+for (const [page, href] of [
+  ['index.html', './guides/'],
+  ['features.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/fish-without-a-bot/'],
+  ['demo.html', './guides/wow-fishing-route-planner/'],
+  ['compare.html', './guides/fish-without-a-bot/'],
+]) {
+  const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+  check(`${page} relie ${href} (maillage guides)`, html.includes(`href="${href}"`));
+}
+
 console.log(failures === 0 ? '\nLIENS INTERNES : OK' : `\nLIENS INTERNES : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
