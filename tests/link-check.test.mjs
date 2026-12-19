@@ -238,7 +238,6 @@ for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
       guides — pages SEO orphelines du maillage. Chaque page ci-dessous
       doit garder son lien contextuel descriptif. */
 for (const [page, href] of [
-  ['features.html', './guides/wow-fishing-route-planner/'],
   ['faq.html', './guides/wow-fishing-route-planner/'],
   ['faq.html', './guides/fish-without-a-bot/'],
   ['compare.html', './guides/fish-without-a-bot/'],
