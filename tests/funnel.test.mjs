@@ -175,6 +175,7 @@ function makeEnv(state) {
     STRIPE_SECRET_KEY: 'sk_test_unit',
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
     ADMIN_JWT_SECRET: 'test_admin_secret',
+    LEGACY_CHECKOUT_ENABLED: 'true',
     RELEASE_STATUS: 'confirmed',
     state,
   };

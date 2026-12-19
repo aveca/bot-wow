@@ -21,7 +21,7 @@ const check = (name, ok, detail = '') => {
   else { failures += 1; console.log(`  FAIL ${name} ${detail}`); }
 };
 
-function makeEnv(releaseStatus) {
+function makeEnv(releaseStatus, legacy = false) {
   const store = new Map();
   const kv = {
     get: async (k) => { const v = store.get(k); return v === undefined ? null : v; },
@@ -41,6 +41,7 @@ function makeEnv(releaseStatus) {
   return {
     DB: db,
     RATE_LIMIT: kv,
+    LEGACY_CHECKOUT_ENABLED: legacy ? 'true' : '',
     RELEASE_STATUS: releaseStatus,
     STRIPE_SECRET_KEY: 'sk_test_unit',
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
@@ -71,13 +72,24 @@ globalThis.fetch = async (url) => {
   return new Response('{}', { status: 500 });
 };
 
+// 2026-12-20 : par defaut (sans flag), la route legacy /api/checkout est
+// retiree : 410 checkout_disabled, aucun appel Stripe.
+{
+  STRIPE_CALLS = 0;
+  const res = await call({ email: 'a@test.fr', lang: 'fr' }, makeEnv('pending'));
+  const body = await res.json().catch(() => ({}));
+  check('sans flag legacy -> 410 checkout_disabled et aucun appel Stripe',
+    res.status === 410 && body.error === 'checkout_disabled' && STRIPE_CALLS === 0,
+    `(status ${res.status} stripe ${STRIPE_CALLS} ${JSON.stringify(body)})`);
+}
+
 for (const [label, status] of [
   ['absent', undefined],
   ['pending', 'pending'],
   ['confirmed', 'confirmed'],
 ]) {
   STRIPE_CALLS = 0;
-  const res = await call({ email: 'a@test.fr', lang: 'fr' }, makeEnv(status));
+  const res = await call({ email: 'a@test.fr', lang: 'fr' }, makeEnv(status, true));
   const body = await res.json().catch(() => ({}));
   check(label + ' -> 200 et une URL Stripe',
     res.status === 200 && /checkout\.stripe\.com/.test(body.checkoutUrl || ''),
@@ -86,7 +98,7 @@ for (const [label, status] of [
 }
 
 {
-  const res = await call({ email: 'b@test.fr', lang: 'fr', amount: 100, RELEASE_STATUS: 'pending' }, makeEnv('pending'));
+  const res = await call({ email: 'b@test.fr', lang: 'fr', amount: 100, RELEASE_STATUS: 'pending' }, makeEnv('pending', true));
   const body = await res.json().catch(() => ({}));
   check('un montant navigateur différent est refusé', res.status === 400 && body.error === 'invalid_amount', `(status ${res.status})`);
 }

@@ -352,6 +352,25 @@ console.log('\n[3b] Signature perimee (tolerance 300 s) — rejet 400');
 }
 
 // ==========================================================================
+console.log('\n[3c] Signature avec timestamp non numerique — rejet 400 (pas de NaN)');
+{
+  const { env, restore } = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_proof_nants' });
+    const payload = JSON.stringify(completedEvent(session));
+    const badTs = 'abc';
+    const sig = createHmac('sha256', WEBHOOK_SECRET).update(`${badTs}.${payload}`).digest('hex');
+    const res = await worker.fetch(new Request('https://api.bot-wow.com/api/stripe-webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${badTs},v1=${sig}` },
+      body: payload,
+    }), env, {});
+    check('reponse HTTP 400 (timestamp invalide)', res.status === 400, `status=${res.status}`);
+    check('aucune commande', state(env.DB).orders.length === 0);
+  } finally { restore(); }
+}
+
+// ==========================================================================
 console.log('\n[4] Evenement duplique — 200 puis 200, une seule licence');
 {
   const { env, emails, restore } = createEnv();
@@ -527,13 +546,13 @@ console.log('\n[12] Reprise apres erreur D1 — le verrou ne bloque pas le rejeu
 }
 
 // ==========================================================================
-console.log('\n[13] Erreur Resend — livraison consignee en attente, 200');
+console.log('\n[13] Erreur Resend (cle configuree) — droits durables, 500 pour rejeu Stripe');
 {
   const { env, emails, restore } = createEnv({ resend: 'fail' });
   try {
     const session = buildSession({ id: 'cs_proof_resendfail' });
     const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
-    check('reponse HTTP 200 (commande et licence durables)', res.status === 200, `status=${res.status}`);
+    check('reponse HTTP 500 (Stripe doit rejouer)', res.status === 500, `status=${res.status}`);
     const s = state(env.DB);
     check('commande creee (droit conserve)', s.orders.length === 1);
     check('licence creee (droit conserve)', s.licenses.length === 1);
@@ -550,7 +569,7 @@ console.log('\n[14] Retry apres erreur Resend — un seul e-mail au total');
     const session = buildSession({ id: 'cs_proof_resendretry' });
     const evt = completedEvent(session, 'evt_proof_resendretry');
     const r1 = await worker.fetch(webhookRequest(evt), env, {});
-    check('premier envoi 200 (e-mail en attente)', r1.status === 200);
+    check('premier envoi 500 (e-mail en attente, rejeu Stripe)', r1.status === 500, `status=${r1.status}`);
     check('aucun e-mail tant que Resend echoue', emails.length === 0, `(n=${emails.length})`);
 
     /* Resend redevient sain : on rejoue le meme evenement signe. */
