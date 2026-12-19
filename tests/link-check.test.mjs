@@ -238,8 +238,11 @@ for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
       guides — pages SEO orphelines du maillage. Chaque page ci-dessous
       doit garder son lien contextuel descriptif. */
 for (const [page, href] of [
+  ['index.html', './guides/'],
+  ['features.html', './guides/wow-fishing-route-planner/'],
   ['faq.html', './guides/wow-fishing-route-planner/'],
   ['faq.html', './guides/fish-without-a-bot/'],
+  ['demo.html', './guides/wow-fishing-route-planner/'],
   ['compare.html', './guides/fish-without-a-bot/'],
 ]) {
   const html = fs.readFileSync(path.join(REPO, page), 'utf8');
