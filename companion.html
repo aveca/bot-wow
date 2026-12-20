@@ -218,10 +218,10 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
   <p><button class="btn btn-ghost" type="button" id="export-btn" aria-disabled="true" aria-describedby="export-upsell">Export route</button>
   <label>List name <input id="list-name" maxlength="40"></label>
   <button class="btn btn-ghost" type="button" id="save-list" aria-disabled="true" aria-describedby="save-upsell">Save named list</button></p>
-  <p class="upsell" id="export-upsell" hidden>Reserved for Planner and Studio. <a href="./buy">See the offers</a>.</p>
-  <p class="upsell" id="save-upsell" hidden>Reserved for Studio. <a href="./buy">See the offers</a>.</p>
+  <p class="upsell" id="export-upsell" hidden>Export is in Planner (9,00 € once, 12 spots, one route) and Studio (29,00 € once, 40 spots, several routes + journal). <a href="./buy">See Planner and Studio</a>.</p>
+  <p class="upsell" id="save-upsell" hidden>Named lists are in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and a catch journal. <a href="./buy">See Studio</a>.</p>
   <ul id="lists"></ul>
-  <p class="upsell" id="load-upsell" hidden>Loading a saved list is reserved for Studio. <a href="./buy">See the offers</a>.</p>
+  <p class="upsell" id="load-upsell" hidden>Loading a saved list is in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and a catch journal. <a href="./buy">See Studio</a>.</p>
   <h2>This week</h2>
   <div id="week-summary" class="callout" aria-live="polite"></div>
   </div>
@@ -256,7 +256,7 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
     <label>Count <input id="j-count" type="number" step="1"></label>
     <button class="btn btn-ghost" type="submit" id="journal-add" aria-disabled="true" aria-describedby="journal-upsell">Add note</button>
   </form>
-  <p class="upsell" id="journal-upsell" hidden>Reserved for Studio. <a href="./buy">See the offers</a>.</p>
+  <p class="upsell" id="journal-upsell" hidden>The catch journal is in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and named lists. <a href="./buy">See Studio</a>.</p>
   <ul id="journal"></ul>
   </div>
   </div>
@@ -303,7 +303,7 @@ function capMeterParts(n, tier) {
   const plan = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : "Free";
   return {
     text: `Spots: ${n}/${limit} (${plan})`,
-    next: tier === "free" ? "Planner 12 · Studio 40" : tier === "planner" ? "Studio 40" : "",
+    next: tier === "free" ? "Planner 12 spots · 9,00 € once — Studio 40 spots · 29,00 € once" : tier === "planner" ? "Studio 40 spots · 29,00 € once (20 euros more than Planner)" : "",
     offer: tier !== "studio",
     atCap: n >= limit,
   };
