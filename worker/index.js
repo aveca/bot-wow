@@ -449,8 +449,18 @@ var CANONICAL_REDIRECT_URL = "https://bot-wow.com/success.html";
 var CANONICAL_CANCEL_URL = "https://bot-wow.com/cancel.html";
 var CANONICAL_WEBHOOK_URL = "https://api.bot-wow.com/api/stripe-webhook";
 async function handleCheckout(request, env2) {
-  // 2026-11-12 : l'achat public est ouvert. Le prix reste fixé ici.
-  // La vitrine utilise aussi un lien Stripe direct ; cette route crée une Checkout Session.
+  // 2026-12-20 : route LEGACY retiree du parcours public. Elle vendait
+  // l'ancien produit bot-wow-lifetime a 20 EUR (PRICE_TABLE), sans page qui
+  // l'appelle : les 8 pages vendent par Payment Links Stripe (Planner 9 EUR /
+  // Studio 29 EUR). Sans ce verrou, ajouter STRIPE_SECRET_KEY exposerait une
+  // vente fantome. Reouverture volontaire uniquement via flag explicite.
+  if (String(env2 && env2.LEGACY_CHECKOUT_ENABLED || "") !== "true") {
+    return jsonResponse2({
+      ok: false,
+      error: "checkout_disabled",
+      message: "Legacy checkout is retired. Use the published Stripe Payment Links."
+    }, 410);
+  }
   const ip = getClientIp2(request);
   const rl = await checkRateLimit2(env2.RATE_LIMIT, "checkout", ip, CHECKOUT_RATE_LIMIT);
   if (!rl.allowed) {
@@ -540,7 +550,11 @@ async function handleStripeWebhook(request, env2) {
     await emitFunnelEvent(env2, "payment_failed", null, "/api/stripe-webhook", "en", { step: "payment_failed", test: 0 });
     return new Response("OK", { status: 200 });
   }
-  if (event.type !== "checkout.session.completed") {
+  // 2026-12-20 : async_payment_succeeded est le pendant differe de
+  // checkout.session.completed pour les moyens de paiement asynchrones
+  // (paiement encaisse apres retour du client). Il delivre exactement comme
+  // completed ; l'idempotence (webhook_events) evite tout doublon.
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return new Response("OK", { status: 200 });
   }
   const sessionId = event.data && event.data.object && event.data.object.id;
@@ -565,6 +579,13 @@ async function handleStripeWebhook(request, env2) {
   const isTestPayment = payment.mode === "test";
   if (!isBotWowCheckoutSession(session)) {
     console.log(`Webhook: session ${sessionId} ignoree - autre produit`);
+    return new Response("OK", { status: 200 });
+  }
+  // 2026-12-20 : un paiement Stripe en mode TEST (livemode=false) ne doit
+  // JAMAIS creer de licence reelle ni envoyer d'e-mail de livraison. On
+  // acquitte l'evenement (200) pour arreter les rejeux Stripe, sans effet.
+  if (isTestPayment) {
+    console.log(`Webhook: session ${sessionId} en mode test ignoree (aucune licence)`);
     return new Response("OK", { status: 200 });
   }
   const plan = pricedOffer(session);
@@ -782,6 +803,15 @@ async function fulfillOrder(env2, payment, email, lang, eventId, journeyId, paym
       delivered: !!(delivery && delivery.sent),
       isTestPayment,
     });
+    // 2026-12-20 : si Resend est configure et que l'envoi echoue, on renvoie
+    // une erreur 500 pour que Stripe rejoue le webhook (la commande et la
+    // licence sont deja durables ; le rejeu passe par resumeFulfillment et
+    // renvoie l'e-mail sans recreer de licence). Sans cle Resend, le
+    // comportement historique "pending + /api/resend" est conserve.
+    if ((!delivery || !delivery.sent) && env2.RESEND_API_KEY) {
+      console.error(`Order delivery email failed: ${payment.id}`);
+      throw new Error("delivery_email_failed");
+    }
     console.log(`Order recorded: ${payment.id}`);
     return;
   }
@@ -1038,8 +1068,13 @@ function verifyStripeSignature(payload, signatureHeader, secret) {
       if (key === "v1") signatures.push(value);
     }
     if (!timestamp || signatures.length === 0) return false;
+    // 2026-12-20 : un timestamp non numerique donnait parseInt(...) = NaN,
+    // Math.abs(now - NaN) > 300 etant false, la signature passait. Refus
+    // explicite si le timestamp n'est pas un entier positif fini.
+    if (!/^\d+$/.test(timestamp)) return false;
+    const ts = Number(timestamp);
     const now = Math.floor(Date.now() / 1e3);
-    if (Math.abs(now - parseInt(timestamp, 10)) > 300) return false;
+    if (!Number.isFinite(ts) || Math.abs(now - ts) > 300) return false;
     const expected = createHmac("sha256", secret).update(timestamp + "." + payload).digest("hex");
     return signatures.some((signature) => timingSafeEqual(signature, expected));
   } catch {
@@ -1630,7 +1665,11 @@ async function handleStripeRevocation(event, env2) {
     return new Response("Server Error", { status: 500 });
   }
   const obj = event.data && event.data.object || {};
-  const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : "";
+  // 2026-12-20 : selon l'evenement et la version d'API, payment_intent peut
+  // etre une chaine ("pi_...") ou un objet etendu ({ id: "pi_..." }).
+  const pi = typeof obj.payment_intent === "string"
+    ? obj.payment_intent
+    : String(obj.payment_intent && obj.payment_intent.id || "");
   if (!/^pi_[A-Za-z0-9]+$/.test(pi)) {
     console.log("Revocation sans payment_intent exploitable");
     return new Response("OK", { status: 200 });

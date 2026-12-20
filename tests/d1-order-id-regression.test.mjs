@@ -107,6 +107,9 @@ globalThis.fetch = async (url, opts = {}) => {
       id: ps.id, payment_status: 'paid', amount_total: 2000, currency: 'eur', livemode: true, metadata: ps.metadata,
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
+  if (u.startsWith('https://api.resend.com/')) {
+    return new Response(JSON.stringify({ id: 'email_regr_mock' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   return realFetch(url, opts);
 };
 

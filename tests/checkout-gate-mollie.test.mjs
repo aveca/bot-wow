@@ -58,7 +58,7 @@ function makeEnv(releaseStatus) {
     },
     batch: async () => [],
   };
-  return { DB: db, RATE_LIMIT: kv, RELEASE_STATUS: releaseStatus, STRIPE_SECRET_KEY: 'sk_test_unit', STRIPE_WEBHOOK_SECRET: 'whsec_test' };
+  return { DB: db, RATE_LIMIT: kv, RELEASE_STATUS: releaseStatus, LEGACY_CHECKOUT_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_test_unit', STRIPE_WEBHOOK_SECRET: 'whsec_test' };
 }
 
 let MOLLIE_CALLS = [];
