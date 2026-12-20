@@ -38,11 +38,11 @@ for (const id of ['save-upsell', 'load-upsell', 'journal-upsell']) {
   const block = upsell(id);
   check(`${id} : Studio 29,00 € une fois`, block.includes('Studio (29,00 € once'), block);
   check(`${id} : delta explicite 20 euros`, block.includes('20 euros more than Planner'), block);
-  check(`${id} : lien ./buy conservé`, block.includes('<a href="./buy">'), block);
+  check(`${id} : lien ./buy ancré Studio (S3)`, block.includes('<a href="./buy#studio" data-upsell='), block);
   check(`${id} : aucune fausse urgence`,
     !/limited|hurry|only today|last chance/i.test(block), block);
 }
-check('export : lien ./buy conservé', exp.includes('<a href="./buy">'), exp);
+check('export : lien ./buy ancré Planner (S3)', exp.includes('<a href="./buy#offer-planner" data-upsell="export">'), exp);
 
 check('compteur capacité inchangé (garde existante : aucun prix dans le bloc)',
   html.includes('"Planner 12 · Studio 40"'));
