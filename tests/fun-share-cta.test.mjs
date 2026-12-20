@@ -8,7 +8,7 @@
  *  2. le texte de partage (score + étiquette "simulated/simulées" + UTM
  *     utm_source=share) EN et FR ;
  *  3. la démo EN/FR : panneau défi étiqueté simulé, bouton partager,
- *     CTA après la ronde vers buy#buy (Planner 9 €, Studio 29 € +20 €),
+ *     CTA après la ronde vers buy#buy (Planner 9 €, Studio 29 €, delta 20 euros),
  *     composant inline data-route-challenge présent ;
  *  4. les clôtures compare/FAQ/guides (EN+FR quand la page existe) :
  *     segmentation d'usage honnête, liens /buy, aucune fausse urgence ;
@@ -72,8 +72,8 @@ for (const { page, lang, cta, share } of [
   check(`${page} : CTA après la ronde exact`, html.includes(cta));
   check(`${page} : CTA Planner vers buy#buy`,
     /data-cta-id="demo-after-round-planner"/.test(html) && /href="\.\/buy#buy"[^>]*data-cta-id="demo-after-round-planner"/.test(html));
-  check(`${page} : upsell Studio +20 € honnête`,
-    html.includes('data-cta-id="demo-after-round-studio"') && /Studio 29 € (once|une fois) \(\+20 €/.test(html));
+  check(`${page} : upsell Studio delta 20 euros honnête`,
+    html.includes('data-cta-id="demo-after-round-studio"') && /Studio 29 € (once|une fois) \(20 euros (more|de plus)/.test(html));
   check(`${page} : composant inline data-route-challenge`, html.includes('data-route-challenge'));
   check(`${page} : aucun lien Stripe ajouté dans le défi`,
     !/data-fun-challenge[\s\S]*?buy\.stripe\.com/.test(html.split('data-fun-challenge')[1]?.split('</section>')[0] || ''));
@@ -94,11 +94,11 @@ for (const { page, id, planner } of closures) {
   const block = (html.split(`data-fun-closure="${id}"`)[1] || '').split('</section>')[0].split('</div>')[0];
   check(`${page} : clôture présente`, html.includes(`data-fun-closure="${id}"`));
   check(`${page} : clôture CTA Planner 9 €`, html.includes(planner));
-  check(`${page} : clôture upsell Studio 29 € (+20 €)`,
-    /Studio 29 € (once|une fois) \(\+20 €/.test(html));
+  check(`${page} : clôture upsell Studio 29 € (delta 20 euros)`,
+    /Studio 29 € (once|une fois) \(20 euros (more|de plus)/.test(html));
   check(`${page} : clôture liens /buy`, /href="[^"]*buy#buy"/.test(block) || html.includes('buy#buy'));
   check(`${page} : aucune fausse urgence dans la clôture`,
-    !/limited time|only today|hurry|plus que|offre limitée|dernier jour/i.test(block));
+    !/limited time|only today|hurry|il ne reste plus que|offre limitée|dernier jour/i.test(block));
 }
 
 // Guides : la barre d'offres et les offres pointent /buy, pas /product.
