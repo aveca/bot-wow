@@ -6,11 +6,11 @@
  * Le calcul de ronde utilise assets/route-planner.js, dont la parite avec le
  * planificateur Python est verifiee par tests/route-planner-parity.test.mjs.
  */
-import { planRound, confirmedSpots } from './route-planner.js?v=894e9827';
+import { planRound, confirmedSpots } from './route-planner.js?v=5ebe008b';
 /* Meme module de collecte que les autres pages (aucune duplication) :
    la demo est une etape du parcours, elle doit donc etre mesuree au
    meme titre que l'accueil et le comparateur. */
-import './analytics.js?v=894e9827';
+import './analytics.js?v=5ebe008b';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('oasis');
@@ -58,6 +58,29 @@ const T = IS_FR ? {
   mapUnavailable: 'Map unavailable: %E',
   questUnlocked: 'Quest unlocked: %Q',
 };
+
+/* --- COMPANION LINK HELPERS: la ronde de la demo continue dans le Companion ---
+   Le lien reutilise le format de partage du Companion (#r=nom:x:y;...), lu
+   strictement par companion.html. Seuls des noms generes et des coordonnees
+   sont transmis : jamais une cle, jamais un stockage local, aucune donnee
+   personnelle. Le plafond du palier reste applique a l'import par le Companion.
+   Teste par tests/demo-to-companion-path.test.mjs. */
+const COMPANION_MAX_SPOTS = 40;
+const COMPANION_MAX_NAME = 40;
+function companionRouteHash(spots, isFr) {
+  const parts = [];
+  if (!Array.isArray(spots)) return '';
+  for (const s of spots) {
+    if (parts.length >= COMPANION_MAX_SPOTS) break;
+    if (!s || typeof s !== 'object') continue;
+    const x = Number(s.x), y = Number(s.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const name = ((isFr ? 'Banc ' : 'Spot ') + (parts.length + 1)).slice(0, COMPANION_MAX_NAME);
+    parts.push(encodeURIComponent(name) + ':' + x + ':' + y);
+  }
+  return parts.length ? '#r=' + parts.join(';') : '';
+}
+/* --- END COMPANION LINK HELPERS --- */
 
 /* ------------------------------------------------------- quetes de demo
    Gamification honnete : les quetes ne s'allument que sur de vraies
@@ -288,6 +311,19 @@ function renderExplanation() {
   box.innerHTML = '<ul>' + lines.map((l) => `<li>${l}</li>`).join('') + '</ul>';
 }
 
+/* Enrichit les liens vers le Companion avec la ronde courante. Le href de base
+   reste celui ecrit dans la page (aucun hash) : sans ronde, rien ne change. */
+function updateCompanionLinks() {
+  const order = (state.round && state.round.order) || [];
+  const spots = order.map((id) => (state.map.spots || []).find((s) => s.id === id));
+  const hash = companionRouteHash(spots, IS_FR);
+  for (const a of document.querySelectorAll('a[data-companion-share]')) {
+    const base = a.getAttribute('data-base-href') || (a.getAttribute('href') || '').split('#')[0];
+    a.setAttribute('data-base-href', base);
+    a.setAttribute('href', base + hash);
+  }
+}
+
 function render() {
   const map = state.map;
   const mode = document.getElementById('mode').value;
@@ -331,6 +367,7 @@ function render() {
   renderSpotPanel();
   renderExplanation();
   draw();
+  updateCompanionLinks();
 }
 
 async function boot() {
