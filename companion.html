@@ -303,7 +303,7 @@ function capMeterParts(n, tier) {
   const plan = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : "Free";
   return {
     text: `Spots: ${n}/${limit} (${plan})`,
-    next: tier === "free" ? "Planner 12 spots · 9,00 € once — Studio 40 spots · 29,00 € once" : tier === "planner" ? "Studio 40 spots · 29,00 € once (20 euros more than Planner)" : "",
+    next: tier === "free" ? "Planner 12 · Studio 40" : tier === "planner" ? "Studio 40" : "",
     offer: tier !== "studio",
     atCap: n >= limit,
   };

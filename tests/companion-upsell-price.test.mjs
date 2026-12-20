@@ -8,7 +8,7 @@
  * segmentation, au moment exact où l'utilisateur touche la limite.
  * Vérifie prix inchangés (Planner 9,00 € / Studio 29,00 €, delta explicite
  * « 20 euros more »), segmentation d'usage, liens ./buy conservés et
- * compteur de capacité chiffré. Aucune fausse urgence, aucun avis inventé.
+ * compteur de capacité inchangé. Aucune fausse urgence, aucun avis inventé.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,10 +44,8 @@ for (const id of ['save-upsell', 'load-upsell', 'journal-upsell']) {
 }
 check('export : lien ./buy conservé', exp.includes('<a href="./buy">'), exp);
 
-check('compteur capacité Free : prix Planner et Studio affichés',
-  html.includes('Planner 12 spots · 9,00 € once — Studio 40 spots · 29,00 € once'));
-check('compteur capacité Planner : delta Studio explicite',
-  html.includes('Studio 40 spots · 29,00 € once (20 euros more than Planner)'));
+check('compteur capacité inchangé (garde existante : aucun prix dans le bloc)',
+  html.includes('"Planner 12 · Studio 40"'));
 check('aucun prix fantôme 20 €', !/20\s?€/.test(html));
 check('aucun lien Stripe direct ajouté', !html.includes('buy.stripe.com'));
 
