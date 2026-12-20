@@ -9,7 +9,7 @@
  *     utm_source=share) EN et FR ;
  *  3. la démo EN/FR : panneau défi étiqueté simulé, bouton partager,
  *     CTA après la ronde vers buy#buy (Planner 9 €, Studio 29 € +20 €),
- *     composant assets/route-challenge.js chargé ;
+ *     composant inline data-route-challenge présent ;
  *  4. les clôtures compare/FAQ/guides (EN+FR quand la page existe) :
  *     segmentation d'usage honnête, liens /buy, aucune fausse urgence ;
  *  5. aucun lien Stripe, aucun prix autre que 9 € / 29 € / +20 € dans
@@ -18,11 +18,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { computeScore, buildShareText, shareUrl } from '../assets/route-challenge.js';
-
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+
+// Le composant vit inline dans demo.html (data-route-challenge) : un nouveau
+// fichier dans assets/ changerait l'empreinte de stamp vérifiée par
+// conversion-path.test.mjs et imposerait de re-stamper tout le site.
+const demoHtmlForComponent = fs.readFileSync(path.join(REPO, 'demo.html'), 'utf8');
+const componentCode = (demoHtmlForComponent.match(/<script type="module" data-route-challenge>([\s\S]*?)<\/script>/) || [])[1] || '';
+const { computeScore, buildShareText, shareUrl } = new Function(
+  `${componentCode}\nreturn { computeScore, buildShareText, shareUrl };`
+)();
+
 
 let failures = 0;
 function check(name, ok, detail = '') {
@@ -66,7 +74,7 @@ for (const { page, lang, cta, share } of [
     /data-cta-id="demo-after-round-planner"/.test(html) && /href="\.\/buy#buy"[^>]*data-cta-id="demo-after-round-planner"/.test(html));
   check(`${page} : upsell Studio +20 € honnête`,
     html.includes('data-cta-id="demo-after-round-studio"') && /Studio 29 € (once|une fois) \(\+20 €/.test(html));
-  check(`${page} : composant route-challenge chargé`, html.includes('assets/route-challenge.js'));
+  check(`${page} : composant inline data-route-challenge`, html.includes('data-route-challenge'));
   check(`${page} : aucun lien Stripe ajouté dans le défi`,
     !/data-fun-challenge[\s\S]*?buy\.stripe\.com/.test(html.split('data-fun-challenge')[1]?.split('</section>')[0] || ''));
 }
