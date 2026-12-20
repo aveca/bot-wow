@@ -142,6 +142,23 @@
         <p class="note">Les prises attendues sont une estimation issue de l’historique simulé, pas une mesure de jeu. Les trajets non mesurés restent signalés et ne sont proposés qu’en mode exploration.</p>
       </div>
 
+
+      <!-- Défi de route : score de marge sur données SIMULÉES, partageable.
+           Formule affichée, aucun prix réel, aucune donnée de jeu. -->
+      <section class="panel panel--challenge" aria-labelledby="challenge-title" data-fun-challenge>
+        <h2 id="challenge-title">Défi de route <span class="note">(données simulées)</span></h2>
+        <p class="sub">Change le mode et le nombre de bancs ci-dessus : tu peux dépasser <b>65/100</b> ?</p>
+        <p class="sub" style="font-size:28px;margin:8px 0"><b id="challengeScore">–/100</b> <span class="note" id="challengeBest"></span></p>
+        <div class="quest-meter" aria-hidden="true"><span id="challengeMeterFill" style="width:0%"></span></div>
+        <p class="note">Score de marge simulé = taux de prise attendu × part de la ronde passée à pêcher plutôt qu’à voyager, calculé depuis les métriques simulées ci-dessus. Aucun prix réel, aucune donnée de jeu, aucune récompense — juste pour le jeu.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-ghost" type="button" id="challengeShare" data-track="cta_click" data-cta-id="demo-share-result">Partager mon score</button>
+          <a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a>
+        </p>
+        <p class="note" id="challengeShareStatus" role="status" aria-live="polite"></p>
+        <p class="note">Une ronde, 12 bancs + export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés + journal de prises, 40 bancs : <a href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € une fois (+20 € vs Planner)</a> — toujours un seul paiement, sans abonnement.</p>
+      </section>
+
       <!-- Quêtes de démo : gamification honnête (aucune récompense réelle),
            progression conservée uniquement dans ce navigateur. La mascotte
            réagit quand une quête est débloquée. -->
@@ -226,6 +243,7 @@
 </main>
 
 <script type="module" src="../assets/demo.js?v=5ebe008b"></script>
+<script type="module" src="../assets/route-challenge.js"></script>
 <script>
 /* Retour immédiat sur chaque recalcul de la ronde : compteur, résumé chiffré
    (lu dans la table existante, aucune donnée inventée), mise en évidence des
