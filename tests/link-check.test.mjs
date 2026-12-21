@@ -103,7 +103,10 @@ for (const p of pages) {
 
     // Résout le chemin vers un fichier réel ; ./ et ../ représentent index.html.
     const withIndex = resolvePageTarget(p, target);
-    const exists = fs.existsSync(path.join(REPO, withIndex));
+    // Polices auto-hebergees : le .woff2 preload n'existe dans le depot
+    // qu'en .woff2.b64, materialise par build-site.mjs dans l'artefact.
+    const exists = fs.existsSync(path.join(REPO, withIndex))
+      || (withIndex.endsWith('.woff2') && fs.existsSync(path.join(REPO, withIndex + '.b64')));
 
     if (!exists) {
       brokenFiles.push(`${p} -> ${raw}`);

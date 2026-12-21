@@ -49,6 +49,7 @@ const DENY = [
   /(^|\/)tests?(\/|$)/i,
   /(^|\/)node_modules(\/|$)/i,
   /\.(map|ts|sql|py|mjs|cjs)$/i,
+  /\.b64$/i,
   /(^|\/)package(-lock)?\.json$/i,
   /(^|\/)wrangler\.toml$/i,
   /(^|\/)README/i,
@@ -149,6 +150,32 @@ export function expandStyleImports(out) {
   return { cssImports: imports.length, pages };
 }
 
+
+/* Polices auto-hebergees : les woff2 sont stockes dans le depot en
+   assets/fonts/*.woff2.b64 (les pushes passent par un canal UTF-8
+   uniquement, le binaire brut y est rejete) et materialises ici en
+   vrais .woff2 dans l'artefact. Les .b64 ne sont jamais publies
+   (motif DENY ci-dessus). Echec bruyant si un fichier decode n'est
+   pas un woff2 valide : mieux vaut un build rouge qu'une police
+   cassee en production. */
+export function materializeFonts(out) {
+  const srcDir = path.join(ROOT, 'assets', 'fonts');
+  const dstDir = path.join(out, 'assets', 'fonts');
+  if (!fs.existsSync(srcDir)) return 0;
+  let count = 0;
+  for (const name of fs.readdirSync(srcDir).sort()) {
+    if (!name.endsWith('.woff2.b64')) continue;
+    const data = Buffer.from(fs.readFileSync(path.join(srcDir, name), 'utf8'), 'base64');
+    if (data.length < 1000 || data.subarray(0, 4).toString('latin1') !== 'wOF2') {
+      throw new Error(`police invalide apres decodage base64 : assets/fonts/${name}`);
+    }
+    fs.mkdirSync(dstDir, { recursive: true });
+    fs.writeFileSync(path.join(dstDir, name.slice(0, -4)), data);
+    count++;
+  }
+  return count;
+}
+
 export function build(outDir = OUT) {
 const out = path.resolve(outDir);
 fs.rmSync(out, { recursive: true, force: true });
@@ -179,6 +206,7 @@ const listed = fs.readdirSync(out).sort();
 const stamp = computeStamp(ROOT);
 applyStamp(out, stamp);
 
+const fonts = materializeFonts(out);
 const expanded = expandStyleImports(out);
 
 console.log(`Artefact construit : ${path.relative(ROOT, out)}/`);
@@ -195,6 +223,7 @@ if (bad.length) {
 }
 console.log('  securite : aucun fichier interdit dans l\'artefact');
 console.log(`  style.css : ${expanded.cssImports} import(s) remplaces par des liens directs dans ${expanded.pages} page(s)`);
+console.log(`  polices : ${fonts} fichier(s) woff2 materialise(s) depuis assets/fonts/*.b64`);
 return { out, count, bad };
 }
 
