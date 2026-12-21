@@ -198,6 +198,10 @@ function pageExists(rel) {
   if (!rel) return true;
   const base = path.join(root, rel);
   if (fs.existsSync(base) && fs.statSync(base).isFile()) return true;
+  // Polices auto-hebergees : le .woff2 preload n'existe dans le depot
+  // qu'en .woff2.b64, materialise en .woff2 par build-site.mjs dans
+  // l'artefact publie. La source .b64 presente = lien valide.
+  if (rel.endsWith(".woff2") && fs.existsSync(base + ".b64")) return true;
   if (fs.existsSync(base + ".html")) return true;
   if (fs.existsSync(path.join(base, "index.html"))) return true;
   return false;
