@@ -113,6 +113,9 @@
     .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
     .gbar .cta { min-height:44px; min-width:44px; padding:0 16px; }
     @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+    /* Signature CTA achat unique (2026-12-21) : meme marqueur btn-buy que les pages site.css (or = Planner/offres, contour = Studio). */
+    .btn-buy { font-weight:800; box-shadow:0 10px 28px rgba(255,157,47,.28); }
+    .btn-buy--studio { background:transparent; box-shadow:none; color:var(--accent); border:1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -168,7 +171,7 @@
         <h2 id="offers-title">What it costs</h2>
         <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no subscription.</p>
         <div class="cta-row">
-          <a class="cta" href="../buy#buy" data-track="cta_click" data-cta-id="guides-offers-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-offers-planner">Use this planner on my own spots — 9 € once</a>
           <a class="cta" href="../demo">Try the simulated demo</a>
         </div>
       </section>
@@ -187,8 +190,8 @@
         <h2 id="guides-close-title">One route, or several?</h2>
         <p>One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription. Or start with the free simulated demo and its route challenge.</p>
         <div class="cta-row">
-          <a class="cta" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-planner">Use this planner on my own spots — 9 € once</a>
-          <a class="cta" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-studio">Studio 29 € once (20 euros more)</a>
+          <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="cta btn-buy btn-buy--studio" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-studio">Studio 29 € once (20 euros more)</a>
           <a class="cta" href="../demo" data-track="cta_click" data-cta-id="guides-close-demo">Try the simulated demo</a>
         </div>
       </section>
@@ -201,7 +204,7 @@
 
   <div class="gbar" role="complementary" aria-label="Offers">
     <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
-    <a class="cta" href="../buy#buy" data-track="cta_click" data-cta-id="guides-gbar-buy">Planner 9 € once</a>
+    <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-gbar-buy">Planner 9 € once</a>
   </div>
 </body>
 </html>

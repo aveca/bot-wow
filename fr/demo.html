@@ -152,10 +152,10 @@
         <p class="note">Score de marge simulé = taux de prise attendu × part de la ronde passée à pêcher plutôt qu’à voyager, calculé depuis les métriques simulées ci-dessus. Aucun prix réel, aucune donnée de jeu, aucune récompense — juste pour le jeu.</p>
         <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-ghost" type="button" id="challengeShare" data-track="cta_click" data-cta-id="demo-share-result">Partager mon score</button>
-          <a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a>
+          <a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a>
         </p>
         <p class="note" id="challengeShareStatus" role="status" aria-live="polite"></p>
-        <p class="note">Une ronde, 12 bancs + export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés + journal de prises, 40 bancs : <a href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € une fois (20 euros de plus que Planner)</a> — toujours un seul paiement, sans abonnement.</p>
+        <p class="note">Une ronde, 12 bancs + export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés + journal de prises, 40 bancs : <a class="btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € une fois (20 euros de plus que Planner)</a> — toujours un seul paiement, sans abonnement.</p>
       </section>
 
       <!-- Quêtes de démo : gamification honnête (aucune récompense réelle),
@@ -178,7 +178,7 @@
           <li data-quest="collector"><span class="quest-n">05</span><span class="quest-txt"><b>Collectionneur</b><small>Essayez les 3 modes</small></span><span class="quest-check" aria-hidden="true"></span></li>
         </ul>
         <p class="note">Pour le jeu uniquement : aucune récompense, aucun point. La progression est enregistrée dans ce navigateur.</p>
-        <p class="quest-cta" id="questCta" hidden><a class="btn btn-gold" href="../buy#buy" data-track="cta_click" data-cta-id="quests-offer">Vous avez exploré la ronde - débloquez vos propres spots · Planner 9,00 €</a></p>
+        <p class="quest-cta" id="questCta" hidden><a class="btn btn-gold btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="quests-offer">Vous avez exploré la ronde - débloquez vos propres spots · Planner 9,00 € une fois</a></p>
         <div class="quest-toast" id="questToast" role="status" aria-live="polite" hidden></div>
       </section>
 
@@ -189,7 +189,7 @@
           <p class="dc-sub">Planner 9,00 € une fois : 12 bancs et l’export. Studio 29,00 € une fois : 40 bancs, listes nommées et journal. Rien ici ne se connecte à un client de jeu ni ne le contrôle.</p>
           <p class="dc-sub"><a href="../companion" data-track="cta_click" data-cta-id="demo-mid-companion" data-companion-share>Ou essayez d’abord le compagnon gratuit</a></p>
         </div>
-        <div class="demo-close-cta"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mid-offers" data-demo-cta="mid">Débloquer 12 bancs et l’export · 9,00 €</a></div>
+        <div class="demo-close-cta"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mid-offers" data-demo-cta="mid">Débloquer 12 bancs et l’export · 9,00 € une fois</a></div>
       </section>
 
       <div class="panel">
@@ -238,7 +238,7 @@
   </section>
 
   <!-- Sortie du parcours : la demo est une etape, pas une fin. -->
-  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">PROCHAINE ÉTAPE</p><h2 id="demo-close-title">Essayez le compagnon web.</h2><p class="dc-sub">La démonstration ci-dessus utilise des données synthétiques. Le compagnon vous permet de saisir vos propres coordonnées et prix, de calculer un itinéraire et une marge, et de conserver vos notes. Il ne se connecte pas au client du jeu et ne le contrôle pas.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="../companion" data-track="cta_click" data-cta-id="demo-live-companion" data-companion-share>Ouvrir le compagnon gratuit</a><a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="demo-offers">Voir les offres Planner et Studio</a></div></section>
+  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">PROCHAINE ÉTAPE</p><h2 id="demo-close-title">Essayez le compagnon web.</h2><p class="dc-sub">La démonstration ci-dessus utilise des données synthétiques. Le compagnon vous permet de saisir vos propres coordonnées et prix, de calculer un itinéraire et une marge, et de conserver vos notes. Il ne se connecte pas au client du jeu et ne le contrôle pas.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="../companion" data-track="cta_click" data-cta-id="demo-live-companion" data-companion-share>Ouvrir le compagnon gratuit</a><a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-offers">Planner 9 € une fois · Studio 29 € une fois</a></div></section>
 </main>
 
 <script type="module" src="../assets/demo.js?v=8c0087db"></script>

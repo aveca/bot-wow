@@ -154,10 +154,10 @@
         <p class="note">Simulated margin score = expected catch rate × share of the round spent fishing instead of travelling, computed from the simulated metrics above. No real prices, no game data, no reward — just for fun.</p>
         <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
           <button class="btn btn-ghost" type="button" id="challengeShare" data-track="cta_click" data-cta-id="demo-share-result">Share my score</button>
-          <a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Use this planner on my own spots — 9 € once</a>
         </p>
         <p class="note" id="challengeShareStatus" role="status" aria-live="polite"></p>
-        <p class="note">One route, 12 spots + export: <b>Planner 9 € once</b>. Several named routes + catch journal, 40 spots: <a href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € once (20 euros more than Planner)</a> — still one payment, no subscription.</p>
+        <p class="note">One route, 12 spots + export: <b>Planner 9 € once</b>. Several named routes + catch journal, 40 spots: <a class="btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € once (20 euros more than Planner)</a> — still one payment, no subscription.</p>
       </section>
 
       <!-- Demo quests: honest gamification (no real reward), progress kept
@@ -179,7 +179,7 @@
           <li data-quest="collector"><span class="quest-n">05</span><span class="quest-txt"><b>Mode collector</b><small>Try all 3 modes</small></span><span class="quest-check" aria-hidden="true"></span></li>
         </ul>
         <p class="note">For fun only: no reward, no points. Progress is stored in this browser.</p>
-        <p class="quest-cta" id="questCta" hidden><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="quests-offer">You explored the round - unlock your own spots · Planner 9,00 €</a></p>
+        <p class="quest-cta" id="questCta" hidden><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="quests-offer">You explored the round - unlock your own spots · Planner 9,00 € once</a></p>
         <div class="quest-toast" id="questToast" role="status" aria-live="polite" hidden></div>
       </section>
 
@@ -190,7 +190,7 @@
           <p class="dc-sub">Planner 9,00 € once: 12 spots and export. Studio 29,00 € once: 40 spots, named lists and a journal. Nothing here connects to or controls a game client.</p>
           <p class="dc-sub"><a href="./companion" data-track="cta_click" data-cta-id="demo-mid-companion" data-companion-share>Or try the free companion first</a></p>
         </div>
-        <div class="demo-close-cta"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mid-offers" data-demo-cta="mid">Unlock 12 spots and export · 9,00 €</a></div>
+        <div class="demo-close-cta"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mid-offers" data-demo-cta="mid">Unlock 12 spots and export · 9,00 € once</a></div>
       </section>
 
       <div class="panel">
@@ -239,7 +239,7 @@
   </section>
 
   <!-- Sortie du parcours : la demo est une etape, pas une fin. -->
-  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion" data-track="cta_click" data-cta-id="demo-live-companion" data-companion-share>Open the free companion</a><a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="demo-offers">See Planner and Studio offers</a><a class="btn btn-ghost" href="./guides/wow-fishing-route-planner/">Read the route planner guide</a></div></section>
+  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion" data-track="cta_click" data-cta-id="demo-live-companion" data-companion-share>Open the free companion</a><a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-offers">Planner 9 € once · Studio 29 € once</a><a class="btn btn-ghost" href="./guides/wow-fishing-route-planner/">Read the route planner guide</a></div></section>
 </main>
 
 <script type="module" src="./assets/demo.js?v=8c0087db"></script>

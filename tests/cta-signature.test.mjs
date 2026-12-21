@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/**
+ * cta-signature.test.mjs — signature CTA achat unique (2026-12-21).
+ * Baseline main 64bb4338 : au moins 5 recettes de bouton primaire
+ * (btn-gold, btn-gold+btn-lg, btn-ghost, .cta guides, .button guides,
+ * lien nu Studio démo) et points de décision sans prix : hero/final/
+ * sticky mobile « See the offers » 8 locales, product « Choose Planner »
+ * sans prix, FAQ/compare réserve sans prix.
+ * Signature : marqueur btn-buy (btn-buy--studio en secondaire), visuel
+ * or/ghost existant, libellé prix + once/une fois (mot de la locale),
+ * data-track=cta_click et data-cta-id inchangés (continuité KPI J+7 :
+ * clics par surface/locale, part Studio via les ids *-studio).
+ * Prix inchangés : Planner 9 € / Studio 29 € une fois, information
+ * seulement, clé automatique par e-mail, aucune promesse 24 h.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.resolve(HERE, '..');
+const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
+let failures = 0;
+function check(name, ok, detail = '') {
+  if (ok) console.log(`  ok   ${name}`);
+  else { failures += 1; console.log(`  FAIL ${name} ${detail}`); }
+}
+console.log('=== CTA : SIGNATURE ACHAT UNIQUE ===');
+const ONCE = { en:'once', fr:'une fois', de:'einmal', es:'una vez', it:'una volta',
+               pl:'raz', 'pt-br':'uma vez', ru:'один раз' };
+function anchor(html, id) {
+  const m = html.match(new RegExp(`<a\\b([^>]*data-cta-id="${id}"[^>]*)>([\\s\\S]*?)</a>`));
+  return m ? { attrs: m[1], label: m[2].replace(/<[^>]+>/g, '').trim() } : null;
+}
+function expect(page, id, priceRe, onceWord) {
+  const a = anchor(read(page), id);
+  check(`${page} ${id} : signature btn-buy trackée prix+once`,
+    !!a && /class="[^"]*\bbtn-buy\b/.test(a.attrs)
+      && a.attrs.includes('data-track="cta_click"')
+      && priceRe.test(a.label) && a.label.includes(onceWord),
+    a ? `label="${a.label}" attrs=${a.attrs.slice(0, 120)}` : 'ancre absente');
+}
+for (const [loc, page] of Object.entries({ en:'index.html', fr:'fr/index.html',
+    de:'de/index.html', es:'es/index.html', it:'it/index.html', pl:'pl/index.html',
+    'pt-br':'pt-br/index.html', ru:'ru/index.html' })) {
+  expect(page, 'hero-status', /9 €/, ONCE[loc]);
+  expect(page, 'final-status', /29 €/, ONCE[loc]);
+  expect(page, 'mbar-status', /9 €/, ONCE[loc]);
+  expect(page, 'planner-buy', /9,00 €/, ONCE[loc]);
+  expect(page, 'studio-buy', /29,00 €/, ONCE[loc]);
+}
+for (const [loc, pre] of [['en',''],['fr','fr/']]) {
+  const o = ONCE[loc];
+  expect(pre+'demo.html', 'demo-after-round-planner', /9 €/, o);
+  expect(pre+'demo.html', 'demo-after-round-studio', /29 €/, o);
+  expect(pre+'demo.html', 'quests-offer', /9,00 €/, o);
+  expect(pre+'demo.html', 'demo-mid-offers', /9,00 €/, o);
+  expect(pre+'demo.html', 'demo-offers', /29 €/, o);
+  expect(pre+'faq.html', 'faq-reserve', /9 €/, o);
+  expect(pre+'faq.html', 'faq-close-planner', /9 €/, o);
+  expect(pre+'faq.html', 'faq-close-studio', /29 €/, o);
+  expect(pre+'compare.html', 'compare-hero-offers', /29 €/, o);
+  expect(pre+'compare.html', 'compare-close-planner', /9 €/, o);
+  expect(pre+'compare.html', 'compare-close-studio', /29 €/, o);
+  expect(pre+'compare.html', 'compare-reserve', /9 €/, o);
+  expect(pre+'compare.html', 'mbar-reserve', /9 €/, o);
+  expect(pre+'product.html', 'product-planner-buy', /9 €/, o);
+  expect(pre+'product.html', 'product-studio-buy', /29 €/, o);
+  expect(pre+'product.html', 'product-why-buy', /29 €/, o);
+  expect(pre+'product.html', 'product-offers', /9 €/, o);
+  expect(pre+'product.html', 'product-nav-offers', /9 €/, o);
+}
+for (const id of ['guides-offers-planner','guides-close-planner','guides-gbar-buy'])
+  expect('guides/index.html', id, /9 €/, 'once');
+expect('guides/index.html', 'guides-close-studio', /29 €/, 'once');
+for (const [page, p] of [['guides/wow-fishing-route-planner/index.html','guide-route'],
+                         ['guides/fish-without-a-bot/index.html','guide-manual']]) {
+  expect(page, `${p}-close-planner`, /9 €/, 'once');
+  expect(page, `${p}-close-studio`, /29 €/, 'once');
+  expect(page, `${p}-gbar-buy`, /9 €/, 'once');
+  check(`${page} : CSS signature inline présente`, read(page).includes('.btn-buy {'));
+}
+check('guides/index.html : CSS signature inline présente',
+  read('guides/index.html').includes('.btn-buy {'));
+// Aucun libellé décision sans prix restant sur les surfaces traitées.
+for (const page of ['index.html','fr/index.html','compare.html','fr/compare.html',
+                    'faq.html','fr/faq.html','product.html','fr/product.html']) {
+  const html = read(page);
+  check(`${page} : plus de CTA or « See/Voir les offres » sans prix`,
+    !/btn-gold[^>]*>(See the offers|Voir les offres)</.test(html));
+}
+console.log(failures === 0 ? '\nCTA SIGNATURE : OK' : `\nCTA SIGNATURE : ${failures} ECHEC(S)`);
+process.exit(failures === 0 ? 0 : 1);
