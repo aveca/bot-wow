@@ -31,3 +31,8 @@
 /tests/*
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
+
+# Polices auto-hebergees : noms de fichiers versionnes (v17/v24),
+# un changement de police change le nom, cache long sans risque.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
