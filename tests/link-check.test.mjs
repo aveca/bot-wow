@@ -62,7 +62,12 @@ for (const p of pages) {
 function resolvePageTarget(fromPage, rawTarget) {
   const dir = path.posix.dirname(fromPage);
   const target = rawTarget.split('?')[0];
-  let key = path.posix.normalize(path.posix.join(dir, target));
+  /* Chemin absolu (/buy, /assets/...) : resolu depuis la racine du site,
+     pas depuis le dossier de la page. Indispensable pour la 404, servie
+     a toute profondeur (QA 2026-12-21 : ses liens sont absolus). */
+  let key = target.startsWith('/')
+    ? path.posix.normalize(target.slice(1))
+    : path.posix.normalize(path.posix.join(dir, target));
   if (!key || key === '.') key = 'index.html';
   else {
     const absolute = path.join(REPO, key);

@@ -510,8 +510,8 @@ const additionalStatusRoutes = [
   ['docs/fr/changelog.html', '../../fr/buy'],
   ['docs/known-issues.html', '../buy'],
   ['docs/fr/known-issues.html', '../../fr/buy'],
-  ['404.html', './buy'],
-  ['fr/404.html', './buy'],
+  ['404.html', '/buy'], /* 404 servie a toute profondeur : lien absolu (QA 2026-12-21) */
+  ['fr/404.html', '/fr/buy'],
   ['legal/terms.html', '../buy'],
   ['legal/fr/terms.html', '../../fr/buy'],
   ['legal/privacy.html', '../buy'],
