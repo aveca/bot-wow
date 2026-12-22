@@ -89,6 +89,51 @@ for (const [page, p] of [['guides/wow-fishing-route-planner/index.html','guide-r
 }
 check('guides/index.html : CSS signature inline présente',
   read('guides/index.html').includes('.btn-buy {'));
+
+// Locales QA5 (2026-12-21 soir) : les CTA product de/es/it/pl/pt-br/ru
+// pointaient vers la page EN ou sans prix, le hero des 7 index non-EN et
+// fr/demo quests-offer vers le buy EN, es/faq sans bloc de clôture prix,
+// fr/product vers la démo EN. Garde : signature + href local partout.
+function expectHref(page, id, href) {
+  const a = anchor(read(page), id);
+  check(`${page} ${id} : href local ${href}`,
+    !!a && a.attrs.includes(`href="${href}"`),
+    a ? `attrs=${a.attrs.slice(0, 140)}` : 'ancre absente');
+}
+for (const loc of ['de','es','it','pl','pt-br','ru']) {
+  const page = `${loc}/product.html`, o = ONCE[loc];
+  expect(page, 'product-nav-offers', /9 €/, o);
+  expect(page, 'product-planner-buy', /9 €/, o);
+  expect(page, 'product-studio-buy', /29 €/, o);
+  expect(page, 'product-why-buy', /29 €/, o);
+  expect(page, 'product-offers', /9 €/, o);
+  expectHref(page, 'product-nav-offers', `https://bot-wow.com/${loc}/buy`);
+  expectHref(page, 'product-planner-buy', `https://bot-wow.com/${loc}/buy`);
+  expectHref(page, 'product-studio-buy', `https://bot-wow.com/${loc}/buy`);
+  expectHref(page, 'product-why-buy', './buy#buy');
+  expectHref(page, 'product-offers', `https://bot-wow.com/${loc}/buy`);
+  check(`${page} : plus de CTA « voir en anglais » vers /product EN`,
+    !/data-cta-id="product-[^"]*"[^>]*>(Auf Englisch|Vedi in inglese|Zobacz po angielsku|Ver em inglês|Посмотреть на английском)/.test(read(page)));
+}
+for (const loc of ['fr','de','es','it','pl','pt-br','ru'])
+  expectHref(`${loc}/index.html`, 'hero-status', './buy#buy');
+expectHref('fr/demo.html', 'quests-offer', './buy#buy');
+expect('es/faq.html', 'faq-close-planner', /9 €/, ONCE.es);
+expect('es/faq.html', 'faq-close-studio', /29 €/, ONCE.es);
+expectHref('es/faq.html', 'faq-close-planner', './buy#buy');
+expectHref('es/faq.html', 'faq-close-studio', './buy#buy');
+check('fr/product.html : démo FR (plus de lien démo EN)',
+  !read('fr/product.html').includes('href="https://bot-wow.com/demo"')
+  && read('fr/product.html').includes('href="https://bot-wow.com/fr/demo"'));
+check('pt-br/buy.html : lang="pt-BR" comme les autres pages pt-br',
+  read('pt-br/buy.html').includes('<html lang="pt-BR">'));
+for (const page of ['guides/index.html','guides/fish-without-a-bot/index.html',
+                    'guides/wow-fishing-route-planner/index.html']) {
+  const html = read(page);
+  check(`${page} : hreflang en + x-default présents`,
+    html.includes('hreflang="en"') && html.includes('hreflang="x-default"'));
+}
+
 // Aucun libellé décision sans prix restant sur les surfaces traitées.
 for (const page of ['index.html','fr/index.html','compare.html','fr/compare.html',
                     'faq.html','fr/faq.html','product.html','fr/product.html']) {
