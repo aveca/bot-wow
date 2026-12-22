@@ -68,6 +68,14 @@ for (const [loc, pre] of [['en',''],['fr','fr/']]) {
   expect(pre+'product.html', 'product-why-buy', /29 €/, o);
   expect(pre+'product.html', 'product-offers', /9 €/, o);
   expect(pre+'product.html', 'product-nav-offers', /9 €/, o);
+  // Recovery/closing restants EN/FR (2026-12-21 soir) : abandon Stripe,
+  // registre modules et 404 portaient un CTA sans prix (« Back to the
+  // offers », « Check purchase status », accueil/démo seuls).
+  expect(pre+'cancel.html', 'cancel-close-planner', /9 €/, o);
+  expect(pre+'cancel.html', 'cancel-close-studio', /29 €/, o);
+  expect(pre+'modules.html', 'modules-close-planner', /9 €/, o);
+  expect(pre+'modules.html', 'modules-close-studio', /29 €/, o);
+  expect(pre+'404.html', 'notfound-offers', /29 €/, o);
 }
 for (const id of ['guides-offers-planner','guides-close-planner','guides-gbar-buy'])
   expect('guides/index.html', id, /9 €/, 'once');
