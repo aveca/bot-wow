@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  RSS 2.0 feed of the two BOT-WOW guides.
-  pubDate / lastBuildDate = last real modification of both guide files
-  (commit 54cad0c1, 2026-12-14T22:37:15Z), not a made-up recent date.
+  RSS 2.0 feed of the three BOT-WOW guides.
+  pubDate = last real modification of each guide file (route planner and
+  manual routine: commit 54cad0c1, 2026-12-14T22:37:15Z; profit calculator:
+  commit e588fb1c, 2026-12-22T04:15:21Z). lastBuildDate = newest pubDate.
+  No made-up recent date.
 -->
 <rss version="2.0">
   <channel>
@@ -10,7 +12,7 @@
     <link>https://bot-wow.com/guides/</link>
     <description>Guides for planning WoW fishing routes and keeping a manual routine, without game automation.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 14 Dec 2026 22:37:15 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 04:15:21 GMT</lastBuildDate>
     <item>
       <title>WoW Fishing Route Planner | Manual Spots &amp; Routes — BOT-WOW</title>
       <link>https://bot-wow.com/guides/wow-fishing-route-planner/</link>
@@ -24,6 +26,13 @@
       <guid isPermaLink="true">https://bot-wow.com/guides/fish-without-a-bot/</guid>
       <description>Fishing in World of Warcraft does not need automation. A manual four-move routine: pick spots, time a session, follow your order and log your margins.</description>
       <pubDate>Mon, 14 Dec 2026 22:37:15 GMT</pubDate>
+    </item>
+    <item>
+      <title>WoW Fishing Profit Calculator | Gross, Net &amp; Unsold Stock — BOT-WOW</title>
+      <link>https://bot-wow.com/guides/wow-fishing-profit-calculator/</link>
+      <guid isPermaLink="true">https://bot-wow.com/guides/wow-fishing-profit-calculator/</guid>
+      <description>Did your fishing session really pay? Gross, net after fees, and the unsold-stock number, from buy and sell prices you observed yourself—no game connection or automation.</description>
+      <pubDate>Tue, 22 Dec 2026 04:15:21 GMT</pubDate>
     </item>
   </channel>
 </rss>
