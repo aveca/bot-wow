@@ -137,8 +137,8 @@ test('homepage EN/FR: reservation CTAs never start internal checkout', async ({ 
   });
 
   for (const route of [
-    { path: '/', label: 'See Planner & Studio', bar: 'Purchase status' },
-    { path: '/fr/', label: 'Voir Planner & Studio', bar: 'Statut de l’achat' },
+    { path: '/', label: 'Planner 9 € once · Studio 29 € once', bar: 'Purchase status' },
+    { path: '/fr/', label: 'Planner 9 € une fois · Studio 29 € une fois', bar: 'Statut de l’achat' },
   ]) {
     const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok()).toBeTruthy();
@@ -172,8 +172,8 @@ test('comparison EN/FR: beta reservation CTAs navigate to the reservation page a
   for (const route of [
     // Le 308 du serveur peut laisser l'URL en .html localement : les deux formes
     // designent la même page d'achat servie sans extension.
-    { path: '/compare.html', label: 'See the offers', bar: 'Purchase status', target: /\/buy(\.html)?$/ },
-    { path: '/fr/compare.html', label: 'Voir les offres', bar: 'Statut de disponibilité', target: /\/fr\/buy(\.html)?$/ },
+    { path: '/compare.html', label: 'Planner 9 € once · Studio 29 € once', bar: 'Purchase status', target: /\/buy(\.html)?$/ },
+    { path: '/fr/compare.html', label: 'Planner 9 € une fois · Studio 29 € une fois', bar: 'Statut de disponibilité', target: /\/fr\/buy(\.html)?$/ },
   ]) {
     const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok()).toBeTruthy();
