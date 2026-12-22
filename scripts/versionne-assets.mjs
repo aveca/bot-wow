@@ -102,8 +102,8 @@ export function applyStamp(dir, stamp) {
     const before = t;
     for (const a of ASSETS) {
       const esc = a.replace(/\./g, '\\.');
-      t = t.replace(new RegExp(`((?:\\.\\./|\\./)?assets/${esc})\\?v=[0-9a-zA-Z._-]+`, 'g'), `$1?v=${stamp}`);
-      t = t.replace(new RegExp(`((?:\\.\\./|\\./)?assets/${esc})(["'\\s>])`, 'g'), `$1?v=${stamp}$2`);
+      t = t.replace(new RegExp(`((?:\\.\\./|\\./|/)?assets/${esc})\\?v=[0-9a-zA-Z._-]+`, 'g'), `$1?v=${stamp}`);
+      t = t.replace(new RegExp(`((?:\\.\\./|\\./|/)?assets/${esc})(["'\\s>])`, 'g'), `$1?v=${stamp}$2`);
     }
     if (t !== before) {
       fs.writeFileSync(file, t, 'utf8');

@@ -345,3 +345,20 @@ footer a:hover{color:var(--gold)}
   .btn:hover{transform:none}
   .pixel-film video{display:block}
 }
+
+/* QA fondateur 2026-12-21 (390 px, Chromium reel) : les CTA d'achat
+   (.btn nowrap de site.css) etaient tronques des deux cotes dans les
+   cartes pricing home/buy toutes locales ("et the Planner - 9,00 EUR onc"
+   mesure scrollWidth 283 > clientWidth 231), le CTA demo FR depassait
+   aussi en desktop, et le hero compare FR etait coupe a droite
+   (hero-copy right=411 sur viewport 390 : le badge long en nowrap
+   imposait sa largeur min-content a la grille .hero .w).
+   Correctif : sous 760 px les boutons peuvent passer a la ligne et
+   sont plafonnes a 100 %, la grille hero ne peut plus etre elargie
+   par un min-content, le badge peut se replier. */
+@media (max-width:760px){
+  .btn{white-space:normal;text-align:center;max-width:100%}
+  .hero .w{grid-template-columns:minmax(0,1fr)}
+  .hero-copy{min-width:0}
+  .badge{white-space:normal;max-width:100%;text-align:center;justify-content:center}
+}
