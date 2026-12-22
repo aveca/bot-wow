@@ -55,7 +55,10 @@ export function assetFingerprint(root = ROOT) {
   (function walk(dir, rel = '') {
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    /* Tri par codepoints, pas localeCompare : l'ordre ICU depend de la
+       locale du runner (ponctuation ignoree au premier niveau), donc
+       l'empreinte variait selon la machine. */
+    for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p, r);
@@ -70,7 +73,12 @@ export function assetFingerprint(root = ROOT) {
        Sans cette normalisation, le stamp calcule par le build differedait
        de celui du HTML versionne dans les sources, et le controle
        "stamp a jour" echouait a tort. */
-    h.update(fs.readFileSync(p, 'utf8').replace(STAMP_RE, '').replace(/\r\n/g, '\n'));
+    /* Octets bruts (latin1 = 1 octet par caractere) : lire en utf8
+       remplacait les octets invalides des assets binaires (mp4, woff2,
+       png) par U+FFFD selon une regle propre a Node, irreproductible
+       hors Node et perte d'information. Le hachage porte donc sur les
+       octets reels, stamp retire et CRLF normalise comme avant. */
+    h.update(fs.readFileSync(p).toString('latin1').replace(STAMP_RE, '').replace(/\r\n/g, '\n'), 'latin1');
   }
   return h.digest('hex').slice(0, 8);
 }
