@@ -5,7 +5,8 @@
  *
  * Baseline : CTA secondaire hero « Try the browser demo », prix hero
  * Planner seul (Studio absent du premier écran), barre sticky mobile
- * déjà présente (mbar-status, libellés verrouillés, inchangée).
+ * déjà présente (mbar-status ; libellé prix+once depuis la signature
+ * CTA unique du 2026-12-21, voir tests/cta-signature.test.mjs).
  * Vérifie l'accroche défi étiquetée simulée EN/FR, les deux prix au
  * hero, CTA principal et sticky inchangés.
  */
@@ -26,8 +27,8 @@ function check(name, ok, detail = '') {
 console.log('=== HERO : DÉFI DE ROUTE + DEUX PRIX ===');
 
 for (const { page, demoText, priceLabel, mbarText } of [
-  { page: 'index.html', demoText: 'Beat the route challenge (simulated)', priceLabel: 'Studio 29,00 € once', mbarText: 'See the offers' },
-  { page: 'fr/index.html', demoText: 'Relever le défi de route (simulé)', priceLabel: 'Studio 29,00 € une fois', mbarText: 'Voir les offres' },
+  { page: 'index.html', demoText: 'Beat the route challenge (simulated)', priceLabel: 'Studio 29,00 € once', mbarText: 'Planner 9 € once' },
+  { page: 'fr/index.html', demoText: 'Relever le défi de route (simulé)', priceLabel: 'Studio 29,00 € une fois', mbarText: 'Planner 9 € une fois' },
 ]) {
   const html = read(page);
   check(`${page} : CTA démo = défi étiqueté simulé`,
@@ -35,7 +36,7 @@ for (const { page, demoText, priceLabel, mbarText } of [
   check(`${page} : prix hero Planner 9,00 €`, html.includes('hero__price-value">9,00 €'));
   check(`${page} : prix hero Studio affiché`, html.includes(priceLabel));
   check(`${page} : CTA principal hero inchangé`, html.includes('data-cta-id="hero-status"'));
-  check(`${page} : sticky mobile inchangée`,
+  check(`${page} : sticky mobile signature prix+once`,
     html.includes('data-cta-id="mbar-status"') && html.includes(`>${mbarText}</a>`));
   check(`${page} : aucun prix fantôme 20 €`, !/20\s?€/.test(html));
 }
