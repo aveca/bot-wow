@@ -5,7 +5,7 @@
  * Verrouille trois fichiers publiables, sans dependance externe :
  *  - llms.txt : resume lisible par un agent, tous les liens internes resolus
  *    dans l'artefact construit ;
- *  - feed.xml : RSS 2.0 bien forme, 2 items, dates fixes et honnetes ;
+ *  - feed.xml : RSS 2.0 bien forme, 3 items, dates fixes et honnetes ;
  *  - robots.txt : sitemaps conserves, aucune interdiction globale.
  *
  * L'artefact est construit ici dans un _site temporaire (comme
@@ -80,6 +80,7 @@ const required = [
   'compare.html',
   'guides/wow-fishing-route-planner/index.html',
   'guides/fish-without-a-bot/index.html',
+  'guides/wow-fishing-profit-calculator/index.html',
   'faq.html',
   'legal/privacy.html',
 ];
@@ -123,8 +124,13 @@ check('feed.xml : racine RSS 2.0', /<rss version="2\.0">/.test(feed) && feed.tri
 check('feed.xml : un seul canal', (feed.match(/<channel>/g) || []).length === 1 && (feed.match(/<\/channel>/g) || []).length === 1);
 
 const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-check('feed.xml : exactement 2 items', items.length === 2, `(${items.length})`);
-const PUBDATE = 'Mon, 14 Dec 2026 22:37:15 GMT'; // derniere modification reelle des guides (54cad0c1)
+check('feed.xml : exactement 3 items', items.length === 3, `(${items.length})`);
+const PUBDATES = {
+  'https://bot-wow.com/guides/wow-fishing-route-planner/': 'Mon, 14 Dec 2026 22:37:15 GMT', // 54cad0c1
+  'https://bot-wow.com/guides/fish-without-a-bot/': 'Mon, 14 Dec 2026 22:37:15 GMT', // 54cad0c1
+  'https://bot-wow.com/guides/wow-fishing-profit-calculator/': 'Tue, 22 Dec 2026 04:15:21 GMT', // e588fb1c (#476)
+};
+const PUBDATE = 'Tue, 22 Dec 2026 04:15:21 GMT'; // plus recente modification reelle (e588fb1c)
 const RFC822 = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 const feedLinks = [];
 for (const [i, item] of items.entries()) {
@@ -139,14 +145,15 @@ for (const [i, item] of items.entries()) {
   check(`feed.xml : item ${i + 1} lien resolu dans _site`, rel !== null && fs.existsSync(path.join(site, rel)), `(${rel})`);
   const pub = (item.match(/<pubDate>([^<]+)<\/pubDate>/) || [])[1] || '';
   check(`feed.xml : item ${i + 1} pubDate RFC 822`, RFC822.test(pub), `(${pub})`);
-  check(`feed.xml : item ${i + 1} pubDate stable et documentee`, pub === PUBDATE, `(${pub})`);
+  check(`feed.xml : item ${i + 1} pubDate stable et documentee`, pub === PUBDATES[link], `(${pub})`);
   check(`feed.xml : item ${i + 1} description non vide`,
     ((item.match(/<description>([^<]+)<\/description>/) || [])[1] || '').trim().length > 40);
 }
-check('feed.xml : les 2 guides couverts',
-  feedLinks.length === 2 &&
+check('feed.xml : les 3 guides couverts',
+  feedLinks.length === 3 &&
   feedLinks.includes('https://bot-wow.com/guides/wow-fishing-route-planner/') &&
-  feedLinks.includes('https://bot-wow.com/guides/fish-without-a-bot/'));
+  feedLinks.includes('https://bot-wow.com/guides/fish-without-a-bot/') &&
+  feedLinks.includes('https://bot-wow.com/guides/wow-fishing-profit-calculator/'));
 const lastBuild = (feed.match(/<lastBuildDate>([^<]+)<\/lastBuildDate>/) || [])[1] || '';
 check('feed.xml : lastBuildDate RFC 822 et stable', RFC822.test(lastBuild) && lastBuild === PUBDATE, `(${lastBuild})`);
 check('feed.xml : publie dans _site', fs.existsSync(path.join(site, 'feed.xml')));

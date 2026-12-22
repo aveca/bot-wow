@@ -13,6 +13,7 @@
 
 - [WoW Fishing Route Planner](https://bot-wow.com/guides/wow-fishing-route-planner/): How to order spots you choose and compare a route by hand.
 - [Fishing in WoW Without a Bot](https://bot-wow.com/guides/fish-without-a-bot/): A manual four-move routine: pick spots, time a session, follow your order and log your margins.
+- [WoW Fishing Profit Calculator](https://bot-wow.com/guides/wow-fishing-profit-calculator/): Gross, net after fees, and unsold-stock margin from prices you observed yourself (French version: https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/).
 
 ## Pages
 
