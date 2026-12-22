@@ -87,6 +87,22 @@ for (const [page, p] of [['guides/wow-fishing-route-planner/index.html','guide-r
   expect(page, `${p}-gbar-buy`, /9 €/, 'once');
   check(`${page} : CSS signature inline présente`, read(page).includes('.btn-buy {'));
 }
+// Maillage décision guides<->compare (2026-12-21 soir) : le hub et le
+// guide route ne liaient pas /compare, compare ne liait ni le guide
+// route/marge ni le hub, et le CTA offres du guide route était sans prix.
+expect('guides/index.html', 'hub-compare', /9 €/, 'once');
+expectHref('guides/index.html', 'hub-compare', '../compare');
+expect('guides/wow-fishing-route-planner/index.html', 'guide-route-offers-planner', /9 €/, 'once');
+expect('guides/wow-fishing-route-planner/index.html', 'guide-route-close-compare', /9 €/, 'once');
+expectHref('guides/wow-fishing-route-planner/index.html', 'guide-route-close-compare', '../../compare');
+for (const [id, href] of [['compare-guide-route','./guides/wow-fishing-route-planner/'],
+                          ['compare-guide-manual','./guides/fish-without-a-bot/'],
+                          ['compare-guides-hub','./guides/']]) {
+  const a = anchor(read('compare.html'), id);
+  check(`compare.html ${id} : lien guide tracké ${href}`,
+    !!a && a.attrs.includes(`href="${href}"`) && a.attrs.includes('data-track="cta_click"'),
+    a ? `attrs=${a.attrs.slice(0, 140)}` : 'ancre absente');
+}
 check('guides/index.html : CSS signature inline présente',
   read('guides/index.html').includes('.btn-buy {'));
 
