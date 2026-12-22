@@ -107,6 +107,19 @@
   .pixel-hero .hero__price{margin-top:16px;align-items:flex-start;text-align:left}
   .hero__price-value{line-height:1.05}
 }
+
+/* Carnet du pecheur (2026-12-22, front AHA) : exemple statique, lisible
+   sans JS, route ordonnee + marge par spot. Valeurs illustratives. */
+.hero-carnet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;padding:12px 14px;max-width:560px;border:1px solid rgba(255,217,138,.45);border-radius:16px;background:linear-gradient(135deg,rgba(255,217,138,.08),rgba(9,14,28,.62));color:#dfe9f5;text-decoration:none}
+.hero-carnet:hover{border-color:rgba(255,217,138,.85)}
+.hero-carnet:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.hero-carnet__route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700;font-size:14px;line-height:1.4}
+.hero-carnet__spot{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(95,180,216,.55);border-radius:999px;background:rgba(95,180,216,.10);white-space:nowrap}
+.hero-carnet__n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#ffd98a;color:#14100a;font-size:12px;font-weight:800}
+.hero-carnet__arrow{color:#ffd98a;font-weight:800}
+.hero-carnet__margin{flex:1 1 100%;font-size:13.5px;line-height:1.5;color:#c3d4e6}
+.hero-carnet__margin b{color:#ffd98a}
+@media (max-width:1023px){.pixel-hero-copy .hero-carnet{order:6;margin:0}.pixel-hero-copy .hero__price{order:7}}
 </style>
 </head>
 <body>
@@ -150,6 +163,7 @@
             <p class="hero-tour__stat"><b data-tour-spots>–</b> spots · <b data-tour-distance>–</b> unités</p>
           </div>
         </div>
+        <a class="hero-carnet" href="./demo" data-track="cta_click" data-cta-id="hero-carnet-demo" aria-label="Voir la démo simulée : vos spots de carnet ordonnés, avec la marge par spot"><span class="hero-carnet__route"><span class="hero-carnet__spot"><span class="hero-carnet__n">1</span>Votre spot</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">2</span>Spot suivant</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">3</span>Spot suivant</span></span><span class="hero-carnet__margin">Votre carnet, ordonné. <b>Marge par spot = (vente − achat) × nombre</b> — exemple illustratif, vos chiffres décident. Essayer sur données simulées →</span></a>
         <div class="hero__price">
           <div class="hero__price-value">9,00 €</div>
           <div class="hero__price-label">Planner · une fois · Studio 29,00 € une fois · vous pêchez vous-même</div>
