@@ -3,9 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>Fonctionnalités BOT-WOW — itinéraires et marge</title>
 <meta name="description" content="Planifiez vos spots, ordonnez un itinéraire et calculez une marge avec vos propres prix. Démo sur données simulées, sans connexion ni automatisation du jeu.">
-<link rel="canonical" href="https://bot-wow.com/fr/features.html">
+<link rel="canonical" href="https://bot-wow.com/fr/features">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:type" content="image/png">
@@ -17,22 +27,21 @@
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="Fonctionnalités BOT-WOW — itinéraires et marge">
 <meta property="og:description" content="Planifiez vos spots de pêche, ordonnez un itinéraire et calculez une marge avec vos propres prix. Démo sur données simulées, sans connexion ni automatisation du jeu.">
-<meta property="og:url" content="https://bot-wow.com/fr/features.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/features.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features.html">
-<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features.html">
-<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/features.html">
-<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/features.html">
-<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/features.html">
-<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features.html">
-<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features.html">
-<link rel="icon" href="../assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=74633577">
-<link rel="stylesheet" href="../assets/style.css?v=74633577">
+<meta property="og:url" content="https://bot-wow.com/fr/features">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/features">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/features">
+<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/features">
+<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/features">
+<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/features">
+<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/features">
+<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features">
+<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
 </head>
 <body>
 
@@ -43,13 +52,13 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a>
-      <a href="../">Accueil</a><a href="./demo.html">Démo</a><a href="./compatibility.html">Compatibilité</a>
-      <a href="./roadmap.html">Feuille de route</a><a href="../docs/fr/">Docs</a><a href="./faq.html">FAQ</a>
+        <a href="./modules">Modules</a>
+      <a href="../">Accueil</a><a href="./demo">Démo</a><a href="./compatibility">Compatibilité</a>
+      <a href="./roadmap">Feuille de route</a><a href="../docs/fr/">Docs</a><a href="./faq">FAQ</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a href="../features.html" lang="en" hreflang="en">EN</a><a class="on" href="./features.html" lang="fr" hreflang="fr">FR</a><a href="../de/features.html" lang="de" hreflang="de">DE</a><a href="../es/features.html" lang="es" hreflang="es">ES</a><a href="../pt-br/features.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/features.html" lang="ru" hreflang="ru">RU</a><a href="../it/features.html" lang="it" hreflang="it">IT</a><a href="../pl/features.html" lang="pl" hreflang="pl">PL</a></div>
-      <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../features" lang="en" hreflang="en">EN</a><a class="on" href="./features" lang="fr" hreflang="fr">FR</a><a href="../de/features" lang="de" hreflang="de">DE</a><a href="../es/features" lang="es" hreflang="es">ES</a><a href="../pt-br/features" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/features" lang="ru" hreflang="ru">RU</a><a href="../it/features" lang="it" hreflang="it">IT</a><a href="../pl/features" lang="pl" hreflang="pl">PL</a></div></details>
+      <a class="btn btn-ghost" href="./buy" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
     </div>
   </div>
 </nav>
@@ -71,11 +80,15 @@
     </div>
     <div class="feats">
       <div class="feat"><h3 style="margin-top:0">Vos spots, vos données</h3><p>Ajoutez vous-même les coordonnées des lieux à comparer. Le planificateur utilise les informations que vous saisissez ; il ne détecte pas automatiquement les positions dans le jeu.</p></div>
-      <div class="feat"><h3 style="margin-top:0">Un itinéraire à suivre vous-même</h3><p>BOT-WOW ordonne les étapes à partir des coordonnées fournies. Vous examinez l’ordre proposé et suivez votre itinéraire manuellement, sans connexion au jeu.</p><a href="./demo.html">Essayer la démo du planificateur</a></div>
+      <div class="feat"><h3 style="margin-top:0">Un itinéraire à suivre vous-même</h3><p>BOT-WOW ordonne les étapes à partir des coordonnées fournies. Vous examinez l’ordre proposé et suivez votre itinéraire manuellement, sans connexion au jeu.</p><a href="./demo">Essayer la démo du planificateur</a></div>
       <div class="feat"><h3 style="margin-top:0">Un calcul de marge fondé sur vos prix</h3><p>Saisissez vos prix d’achat, de vente et la quantité. Le calcul utilise uniquement ces valeurs ; BOT-WOW ne récupère pas de prix de marché.</p></div>
       <div class="feat"><h3 style="margin-top:0">Listes et journal dans Studio</h3><p>Studio permet de gérer jusqu’à 40 spots, plusieurs listes nommées et un journal de prises saisi par vous et conservé dans ce navigateur.</p></div>
     </div>
-    <div class="center"><a class="btn btn-ghost" href="./product.html">Fiche produit</a> <a class="btn btn-gold" href="./buy.html">Voir les offres Planner et Studio</a></div>
+    <section data-fun-closure="features" aria-labelledby="features-close-title" style="text-align:center;margin-top:36px">
+      <h2 id="features-close-title">Une ronde, ou plusieurs ?</h2>
+      <p class="kp">Une ronde avec 12 bancs et l’export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés, 40 bancs et un journal de prises : <b>Studio 29 € une fois (20 euros de plus que Planner)</b> — un seul paiement dans les deux cas, sans abonnement, information seulement. Clé envoyée automatiquement par e-mail après confirmation Stripe.</p>
+      <p class="center"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a> <a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-studio">Studio 29 € une fois (20 euros de plus)</a> <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="features-close-demo">Essayer la démo simulée</a></p>
+    </section>
   </div>
 </main>
 
@@ -89,20 +102,19 @@
       <div>
         <h3>Produit</h3>
         <ul>
-          <li><a href="./product.html">Fiche produit — planificateur de pêche</a></li>
-          <li><a href="./demo.html">Démo (données simulées)</a></li>
-          <li><a href="./compatibility.html">Compatibilité</a></li>
-          <li><a href="./roadmap.html">Feuille de route</a></li>
-          <li><a class="btn btn-gold" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a></li>
+          <li><a href="./product">Fiche produit — planificateur de pêche</a></li>
+          <li><a href="./demo">Démo (données simulées)</a></li>
+          <li><a href="./compatibility">Compatibilité</a></li>
+          <li><a href="./roadmap">Feuille de route</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs &amp; légal</h3>
         <ul>
-          <li><a href="../docs/fr/install.html">Installation</a></li>
-          <li><a href="../docs/fr/known-issues.html">Problèmes connus</a></li>
+          <li><a href="../docs/fr/install">Installation</a></li>
+          <li><a href="../docs/fr/known-issues">Problèmes connus</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
-          <li><a href="../legal/fr/terms.html">CGV · Confidentialité · Remboursements</a></li>
+          <li><a href="../legal/fr/terms">CGV · Confidentialité · Remboursements</a></li>
         </ul>
       </div>
     </div>
@@ -110,6 +122,6 @@
   </div>
 </footer>
 
-<script src="../assets/lang-suggest.js?v=74633577"></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>

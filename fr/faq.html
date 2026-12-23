@@ -3,14 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>FAQ — BOT-WOW</title>
 <meta name="description" content="BOT-WOW FAQ : Planner et Studio en achat unique pour un compagnon navigateur. Aucune connexion ni automatisation du jeu.">
-<link rel="canonical" href="https://bot-wow.com/fr/faq.html">
+<link rel="canonical" href="https://bot-wow.com/fr/faq">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="FAQ — BOT-WOW">
 <meta property="og:description" content="BOT-WOW FAQ : Planner et Studio en achat unique pour un compagnon navigateur. Aucune connexion ni automatisation du jeu.">
-<meta property="og:url" content="https://bot-wow.com/fr/faq.html">
+<meta property="og:url" content="https://bot-wow.com/fr/faq">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:type" content="image/png">
@@ -18,21 +28,20 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/faq.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq.html">
-<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq.html">
-<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/faq.html">
-<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/faq.html">
-<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/faq.html">
-<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq.html">
-<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq.html">
-<link rel="icon" href="../assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=74633577">
-<link rel="stylesheet" href="../assets/style.css?v=74633577">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/faq">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq">
+<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq">
+<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/faq">
+<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/faq">
+<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/faq">
+<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/faq">
+<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/faq">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
 </head>
 <body>
 
@@ -43,13 +52,13 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a>
-      <a href="../">Accueil</a><a href="./features.html">Fonctions</a><a href="./demo.html">Démo</a>
-      <a href="./compatibility.html">Compatibilité</a><a href="../docs/fr/">Docs</a>
+        <a href="./modules">Modules</a>
+      <a href="../">Accueil</a><a href="./features">Fonctions</a><a href="./demo">Démo</a>
+      <a href="./compatibility">Compatibilité</a><a href="../docs/fr/">Docs</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a href="../faq.html" lang="en" hreflang="en">EN</a><a class="on" href="./faq.html" lang="fr" hreflang="fr">FR</a><a href="../de/faq.html" lang="de" hreflang="de">DE</a><a href="../es/faq.html" lang="es" hreflang="es">ES</a><a href="../pt-br/faq.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/faq.html" lang="ru" hreflang="ru">RU</a><a href="../it/faq.html" lang="it" hreflang="it">IT</a><a href="../pl/faq.html" lang="pl" hreflang="pl">PL</a></div>
-      <a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../faq" lang="en" hreflang="en">EN</a><a class="on" href="./faq" lang="fr" hreflang="fr">FR</a><a href="../de/faq" lang="de" hreflang="de">DE</a><a href="../es/faq" lang="es" hreflang="es">ES</a><a href="../pt-br/faq" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/faq" lang="ru" hreflang="ru">RU</a><a href="../it/faq" lang="it" hreflang="it">IT</a><a href="../pl/faq" lang="pl" hreflang="pl">PL</a></div></details>
+      <a href="./buy" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
     </div>
   </div>
 </nav>
@@ -58,7 +67,7 @@
   <div class="w">
     <a class="backlink2" href="./">← Accueil</a>
     <h1>Questions <span class="grad">fréquentes</span></h1>
-    <p class="kp">Planner coûte 9,00 € et Studio 29,00 € en paiement unique pour le compagnon dans le navigateur. Cette FAQ ne déclenche aucun paiement ; consultez la page d’achat pour acheter. Un achat n’est pas un téléchargement ni une activation immédiate : la clé est transmise par e-mail après vérification manuelle. Le compagnon ne se connecte pas à World of Warcraft et n’envoie aucun clic. Questions : <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</p><p class="center"><a class="btn btn-gold" href="./buy.html" data-track="cta_click" data-cta-id="faq-reserve">Voir les offres</a></p>
+    <p class="kp">Planner coûte 9,00 € et Studio 29,00 € en paiement unique pour le compagnon dans le navigateur. Cette FAQ ne déclenche aucun paiement ; consultez la page d’achat pour acheter. Un achat n’est pas un téléchargement ni une activation immédiate : la clé est envoyée automatiquement par e-mail dès que Stripe confirme le paiement. Le compagnon ne se connecte pas à World of Warcraft et n’envoie aucun clic. Questions : <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</p><p class="center"><a class="btn btn-gold btn-buy" href="./buy" data-track="cta_click" data-cta-id="faq-reserve">Planner 9 € une fois · Studio 29 € une fois</a></p>
     <figure class="pixel-shot" style="max-width:720px;margin:0 auto 28px">
       <img src="../assets/pixel/buddy.png" width="192" height="192" alt="Mascotte pixel provisoire. Ce n’est pas une capture du produit." loading="lazy" decoding="async" style="width:160px;margin:12px auto">
       <figcaption>Mascotte provisoire à côté des questions. Les réponses ci-dessous restent la source.</figcaption>
@@ -68,11 +77,16 @@
       <details class="qa" open><summary>Qu’est-ce que BOT-WOW aujourd’hui ?</summary><div class="ans">BOT-WOW est un compagnon dans le navigateur pour organiser les spots et les prix que vous saisissez vous-même. L’offre gratuite comprend 4 spots ; Planner (9,00 € en paiement unique) comprend 12 spots et l’export d’itinéraire ; Studio (29,00 € en paiement unique) comprend 40 spots, des listes nommées et un journal de prises enregistré dans ce navigateur. Il s’agit d’achats en paiement unique, sans activation immédiate.</div></details>
       <details class="qa"><summary>Le compagnon se connecte-t-il à World of Warcraft ou automatise-t-il le jeu ?</summary><div class="ans">Non. Il ne lit ni le processus ni la fenêtre du jeu, ne déplace aucun personnage, ne pêche pas et n’envoie aucun clic. Il n’est pas destiné à automatiser des serveurs officiels ou des serveurs privés. Vous suivez vous-même l’itinéraire.</div></details>
       <details class="qa"><summary>Quelles données dois-je saisir ?</summary><div class="ans">Vous saisissez le nom et les coordonnées des spots. Pour calculer une marge, vous entrez le prix d’achat, le prix de vente et la quantité ; la formule est (vente − achat) × quantité. Aucun prix live de l’hôtel des ventes, taux de prise ou relevé du jeu n’est fourni.</div></details>
-      <details class="qa"><summary>Puis-je essayer avant d’acheter ?</summary><div class="ans">Oui. La démo publique dans le navigateur utilise des données simulées, sans compte ni installation. Elle n’est pas connectée à un jeu.</div></details>
-      <details class="qa"><summary>Quels sont les prix ?</summary><div class="ans">Planner coûte 9,00 € une fois et Studio 29,00 € une fois. Ce sont des prix en paiement unique, pas des abonnements. Un achat ne garantit pas une activation immédiate.</div></details>
-      <details class="qa"><summary>Comment recevoir l’accès ?</summary><div class="ans">Cette FAQ ne déclenche aucun paiement ; la page d’achat présente les liens de paiement. Après confirmation du paiement, la clé est transmise par e-mail après vérification manuelle ; aucun téléchargement ni accès immédiat n’est promis. Les conditions d’activation ne sont pas encore confirmées. Pour une commande existante, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</div></details>
-      <details class="qa"><summary>Que faire en cas de problème ou pour un remboursement ?</summary><div class="ans">Pour une clé, une livraison ou un ancien paiement, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. Les demandes de remboursement sont traitées selon la <a href="../legal/fr/refund.html">politique publiée</a> ; cette FAQ ne promet pas de remboursement automatique.</div></details>
+      <details class="qa"><summary>Puis-je essayer avant d’acheter ?</summary><div class="ans">Oui. La démo publique dans le navigateur utilise des données simulées, sans compte ni installation. Elle n’est pas connectée à un jeu.</div><p style="margin:12px 0 4px"><a class="btn btn-ghost" style="display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin-top:12px;padding:12px 18px;box-sizing:border-box;max-width:100%" href="./demo" data-track="cta_click" data-cta-id="faq-answer-demo">Essayer la démo simulée — gratuite, sans compte</a></p></details>
+      <details class="qa"><summary>Quels sont les prix ?</summary><div class="ans">Planner coûte 9,00 € une fois et Studio 29,00 € une fois. Ce sont des prix en paiement unique, pas des abonnements. Un achat ne garantit pas une activation immédiate.</div><p style="margin:12px 0 4px"><a class="btn btn-gold btn-buy" style="display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin-top:12px;padding:12px 18px;box-sizing:border-box;max-width:100%" href="./buy#buy" data-track="cta_click" data-cta-id="faq-answer-prices">Planner 9 € une fois · Studio 29 € une fois</a></p></details>
+      <details class="qa"><summary>Comment recevoir l’accès ?</summary><div class="ans">Cette FAQ ne déclenche aucun paiement ; la <a href="./buy#buy" data-track="cta_click" data-cta-id="faq-answer-access">page d’achat</a> présente les liens de paiement. Après confirmation Stripe, le serveur vérifie le montant et l’offre, puis la clé est envoyée automatiquement par e-mail ; aucun délai de livraison n’est garanti et aucun téléchargement immédiat n’est promis. Les conditions d’activation ne sont pas encore confirmées. Pour une commande existante, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</div></details>
+      <details class="qa"><summary>Que faire en cas de problème ou pour un remboursement ?</summary><div class="ans">Pour une clé, une livraison ou un ancien paiement, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. Les demandes de remboursement sont traitées selon la <a href="../legal/fr/refund">politique publiée</a> ; cette FAQ ne promet pas de remboursement automatique.</div></details>
     </div>
+    <section data-fun-closure="faq" aria-labelledby="faq-close-title" style="text-align:center;margin-top:36px">
+      <h2 id="faq-close-title">Une ronde, ou plusieurs ?</h2>
+      <p class="kp">Une ronde avec 12 bancs et l’export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés, 40 bancs et un journal de prises : <b>Studio 29 € une fois (20 euros de plus que Planner)</b> — un seul paiement dans les deux cas, sans abonnement, information seulement.</p>
+      <p class="center"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="faq-close-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a> <a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="faq-close-studio">Studio 29 € une fois (20 euros de plus)</a> <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="faq-close-demo">Essayer la démo simulée</a></p>
+    </section>
   </div>
 </main>
 
@@ -86,19 +100,18 @@
       <div>
         <h3>Produit</h3>
         <ul>
-          <li><a href="./features.html">Fonctions</a></li>
-          <li><a href="./demo.html">Démo (données simulées)</a></li>
-          <li><a href="./compatibility.html">Compatibilité</a></li>
-          <li><a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a></li>
+          <li><a href="./features">Fonctions</a></li>
+          <li><a href="./demo">Démo (données simulées)</a></li>
+          <li><a href="./compatibility">Compatibilité</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs &amp; légal</h3>
         <ul>
-          <li><a href="../docs/fr/install.html">Notes d’installation archivées (instructions non actuelles)</a></li>
-          <li><a href="../docs/fr/known-issues.html">Problèmes connus</a></li>
+          <li><a href="../docs/fr/install">Notes d’installation archivées (instructions non actuelles)</a></li>
+          <li><a href="../docs/fr/known-issues">Problèmes connus</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
-          <li><a href="../legal/fr/terms.html">CGV · Confidentialité · Remboursements</a></li>
+          <li><a href="../legal/fr/terms">CGV · Confidentialité · Remboursements</a></li>
         </ul>
       </div>
     </div>
@@ -107,6 +120,6 @@
   </div>
 </footer>
 
-<script src="../assets/lang-suggest.js?v=74633577"></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>

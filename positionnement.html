@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>BOT-WOW — Compagnon de planification manuel · test de positionnement</title>
+<title>BOT-WOW — Compagnon de planification manuel</title>
+<meta name="description" content="Test de positionnement : carnet de spots et planificateur de route manuel dans le navigateur. Aucune automatisation du jeu, aucune installation.">
+<meta property="og:title" content="BOT-WOW — Compagnon de planification manuel">
 <style>
   :root{
     --bg:#070d16; --bg2:#0b1624; --panel:#0f1e30; --line:#1d344b;
@@ -27,6 +29,7 @@
   nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--panel);outline:2px solid var(--cyan)}
   .lang{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
   .hero{padding:64px 0 40px;display:grid;gap:28px;grid-template-columns:1.1fr .9fr;align-items:center}
+  .hero>*{min-width:0}
   h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
   .accent{color:var(--cyan)}
   .lead{color:var(--muted);font-size:clamp(17px,2.4vw,20px);max-width:56ch}
@@ -45,8 +48,8 @@
   input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);border-color:var(--cyan)}
   .row{display:flex;gap:10px;flex-wrap:wrap}
   .row>*{flex:1 1 140px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
   th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
   .pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12px;background:#123;color:var(--cyan);border:1px solid var(--line)}
   section{padding:46px 0;border-top:1px solid var(--line)}
@@ -58,7 +61,7 @@
   footer{padding:36px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
   form.demo{margin:0}
   .out{margin-top:14px;min-height:60px}
-  .status{font-size:13px;color:var(--cyan)}
+  .status{font-size:13px;color:var(--cyan);overflow-wrap:anywhere}
   @media (max-width:760px){
     .hero{grid-template-columns:1fr;padding-top:40px}
     .grid{grid-template-columns:1fr}

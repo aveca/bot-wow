@@ -82,7 +82,7 @@ async function expectNoHorizontalOverflow(page) {
 
 async function verifyBetaReservation(page, testInfo, lang) {
   const navStatus = page.locator('a[data-cta-id="nav-status"]');
-  const heroStatus = page.locator('a[data-cta-id="buy-status-primary"]');
+  const heroStatus = page.locator('a[data-cta-id="planner-buy"]');
   await expect(navStatus).toBeAttached();
   const viewportWidth = page.viewportSize()?.width ?? 1280;
   if (viewportWidth <= 520) await expect(navStatus).toBeHidden();
@@ -92,11 +92,11 @@ async function verifyBetaReservation(page, testInfo, lang) {
 
   if (lang === 'fr') {
     await expect(navStatus).toContainText('Voir les offres');
-    await expect(heroStatus).toContainText('Voir les offres');
+    await expect(heroStatus).toContainText('Payer 9,00 €');
     await expect(page.locator('.mbar')).toHaveAttribute('aria-label', 'Statut de disponibilité');
   } else {
     await expect(navStatus).toContainText('See the offers');
-    await expect(heroStatus).toContainText('See the offers');
+    await expect(heroStatus).toContainText('Pay 9,00 €');
     await expect(page.locator('.mbar')).toHaveAttribute('aria-label', 'Purchase status');
   }
 
@@ -121,7 +121,7 @@ test('homepage: demo and beta-reservation paths remain visible and responsive', 
   await expect(page.locator('#before-buying')).toContainText(/EULA/i);
   await expect(page.locator('a[data-cta-id="hero-demo"]')).toBeVisible();
   await expect(page.locator('a[data-cta-id="hero-status"]')).toBeVisible();
-  await expect(page.locator('nav .nav-links a[href="./features.html"]')).toHaveCount(1);
+  await expect(page.locator('nav .nav-links a[href="./features"]')).toHaveCount(1);
   await expectNoHorizontalOverflow(page);
   await captureScreenshot(page, testInfo, 'homepage');
   expect(errors).toEqual([]);
@@ -137,8 +137,8 @@ test('homepage EN/FR: reservation CTAs never start internal checkout', async ({ 
   });
 
   for (const route of [
-    { path: '/', label: 'See the offers', bar: 'Purchase status' },
-    { path: '/fr/', label: 'Voir les offres', bar: 'Statut de l’achat' },
+    { path: '/', label: 'Planner 9 € once · Studio 29 € once', bar: 'Purchase status' },
+    { path: '/fr/', label: 'Planner 9 € une fois · Studio 29 € une fois', bar: 'Statut de l’achat' },
   ]) {
     const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok()).toBeTruthy();
@@ -170,8 +170,10 @@ test('comparison EN/FR: beta reservation CTAs navigate to the reservation page a
   });
 
   for (const route of [
-    { path: '/compare.html', label: 'See the offers', bar: 'Purchase status', target: /\/buy\.html$/ },
-    { path: '/fr/compare.html', label: 'Voir les offres', bar: 'Statut de disponibilité', target: /\/fr\/buy\.html$/ },
+    // Le 308 du serveur peut laisser l'URL en .html localement : les deux formes
+    // designent la même page d'achat servie sans extension.
+    { path: '/compare.html', label: 'Planner 9 € once · Studio 29 € once', bar: 'Purchase status', target: /\/buy(\.html)?$/ },
+    { path: '/fr/compare.html', label: 'Planner 9 € une fois · Studio 29 € une fois', bar: 'Statut de disponibilité', target: /\/fr\/buy(\.html)?$/ },
   ]) {
     const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
     expect(response && response.ok()).toBeTruthy();
@@ -266,14 +268,17 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
   const response = await page.goto('/demo.html', { waitUntil: 'domcontentloaded' });
   expect(response && response.ok()).toBeTruthy();
   await expect(page.locator('#demo-title')).toHaveText('Explore the route planner.');
+  // The interactive demo must start within the first screen: it is the page's
+  // purpose, and an intro taller than the viewport pushes it out of sight.
+  await expect(page.locator('.panel--map')).toBeInViewport();
   await expect(page.locator('.sim-banner')).toContainText('SIMULATED DATA');
   await expect(page.locator('.sim-banner')).toContainText('does not control the game client');
-  await expect(page.locator('nav a[data-cta-id="purchase-status"]')).toHaveAttribute('href', './buy.html');
-  await expect(page.locator('nav .langs a[lang="fr"]')).toHaveAttribute('href', './fr/demo.html');
+  await expect(page.locator('nav a[data-cta-id="purchase-status"]')).toHaveAttribute('href', './buy');
+  await expect(page.locator('nav .langs a[lang="fr"]')).toHaveAttribute('href', './fr/demo');
   const mobileOffer = page.locator('.demo-mobile-offer');
   if ((page.viewportSize()?.width ?? 1440) <= 640) {
     await expect(mobileOffer).toBeVisible();
-    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html');
+    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy#buy');
     await expect(mobileOffer).toContainText('9,00 €');
     await expect(mobileOffer).toContainText('See the offers');
   } else {
@@ -286,17 +291,31 @@ test('English demo: simulation disclosure, interactions and purchase handoff wor
     getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).filter(Boolean).length
   );
   expect(timelineColumns).toBe(1);
+  // Retour immediat : le premier calcul s'affiche avec un compteur et un resume
+  // chiffre lu dans la table existante (aucune donnee inventee).
+  const live = page.locator('#demoLive');
+  await expect(live).toHaveAttribute('data-updates', '1');
+  await expect(live).toContainText('Round ready #1');
+  await expect(live).toContainText('spots');
+  // Le CTA principal garde sa destination et son identifiant de mesure.
+  await expect(page.locator('a[data-cta-id="demo-mid-offers"]')).toHaveAttribute('href', './buy#buy');
   await captureScreenshot(page, testInfo, 'demo-en');
   await expectNoHorizontalOverflow(page);
 
   await page.locator('#oasis circle[style*="cursor:pointer"]').first().click();
   await expect(page.locator('#spotPanel table.metrics')).toHaveCount(1);
+  // Une selection de banc n'est pas un recalcul de ronde : pas de faux compteur.
+  await expect(live).toHaveAttribute('data-updates', '1');
   await page.locator('#mode').selectOption('exploration');
+  await expect(live).toHaveAttribute('data-updates', '2');
+  await expect(live).toContainText('Round updated #2');
   await page.locator('#maxspots').evaluate((element) => {
     element.value = '3';
     element.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await expect(page.locator('#maxspotsv')).toHaveText('3');
+  await expect(live).toHaveAttribute('data-updates', '3');
+  await expect(live).toContainText('Round updated #3');
   const renderedSteps = await page.locator('#steps li').count();
   expect(renderedSteps).toBeGreaterThan(0);
   expect(renderedSteps).toBeLessThanOrEqual(3);
@@ -310,15 +329,18 @@ test('French demo: locale stays French and all key navigation targets are locali
   expect(response && response.ok()).toBeTruthy();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#demo-title')).toHaveText('Explorez le planificateur de ronde.');
+  // Same first-screen guarantee as the English demo.
+  await expect(page.locator('.panel--map')).toBeInViewport();
   await expect(page.locator('.sim-banner')).toContainText('DONNÉES SIMULÉES');
   await expect(page.locator('.sim-banner')).toContainText('ne démontre pas le déplacement automatique');
-  await expect(page.locator('nav .langs a[lang="en"]')).toHaveAttribute('href', '../demo.html');
-  await expect(page.locator('nav .langs a[lang="fr"]')).toHaveAttribute('href', './demo.html');
-  await expect(page.locator('nav a[data-cta-id="purchase-status"]')).toHaveAttribute('href', './buy.html');
+  // URLs réellement servies (sans extension) : le lien de langue suit la même forme.
+  await expect(page.locator('nav .langs a[lang="en"]')).toHaveAttribute('href', '../demo');
+  await expect(page.locator('nav .langs a[lang="fr"]')).toHaveAttribute('href', './demo');
+  await expect(page.locator('nav a[data-cta-id="purchase-status"]')).toHaveAttribute('href', './buy');
   const mobileOffer = page.locator('.demo-mobile-offer');
   if ((page.viewportSize()?.width ?? 1440) <= 640) {
     await expect(mobileOffer).toBeVisible();
-    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy.html');
+    await expect(mobileOffer.locator('a')).toHaveAttribute('href', './buy#buy');
     await expect(mobileOffer).toContainText('9,00 €');
     await expect(mobileOffer).toContainText('Voir les offres');
   } else {
@@ -327,9 +349,114 @@ test('French demo: locale stays French and all key navigation targets are locali
   await expect(page.locator('a[href="../#offre"]')).toHaveCount(0);
   await expect(page.locator('a[href="../#features"]')).toHaveCount(0);
   await expect(page.locator('#m-spots')).not.toHaveText('–', { timeout: 10000 });
+  await expect(page.locator('#demoLive')).toHaveAttribute('data-updates', '1');
+  await expect(page.locator('#demoLive')).toContainText('Ronde prête #1');
   await expectNoHorizontalOverflow(page);
   await captureScreenshot(page, testInfo, 'demo-fr');
   expect(errors).toEqual([]);
+});
+
+test('demo EN/FR: mid offers CTA states a benefit and a price, stays above the fixed bar and keeps its contract', async ({ page }) => {
+  const routes = [
+    {
+      path: '/demo.html',
+      label: 'Unlock 12 spots and export',
+      price: '9,00 €',
+      sub: /Planner 9,00 € once: 12 spots and export\. Studio 29,00 € once: 40 spots/,
+      bar: 'See the offers'
+    },
+    {
+      path: '/fr/demo.html',
+      label: 'Débloquer 12 bancs et l’export',
+      price: '9,00 €',
+      sub: /Planner 9,00 € une fois : 12 bancs et l’export\. Studio 29,00 € une fois : 40 bancs/,
+      bar: 'Voir les offres'
+    }
+  ];
+  for (const route of routes) {
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok(), `HTTP response for ${route.path}`).toBeTruthy();
+    // One tracked CTA, same destination and same measurement identity as before.
+    const cta = page.locator('a[data-demo-cta="mid"]');
+    await expect(cta).toHaveCount(1);
+    await expect(cta).toHaveAttribute('data-cta-id', 'demo-mid-offers');
+    await expect(cta).toHaveAttribute('href', './buy#buy');
+    // The label must carry a benefit and a price; the band must name both offers.
+    await expect(cta).toContainText(route.label);
+    await expect(cta).toContainText(route.price);
+    await expect(page.locator('.demo-cta-band .dc-sub').first()).toContainText(route.sub);
+    // Scroll the band to the top of the viewport: the whole button must be
+    // visible there and never hidden behind the fixed mobile offer bar.
+    await page.locator('.demo-cta-band').evaluate((element) => {
+      window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    });
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const geometry = await page.evaluate(() => {
+      const button = document.querySelector('a[data-demo-cta="mid"]').getBoundingClientRect();
+      const bar = document.querySelector('.demo-mobile-offer');
+      const barRect = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
+      return {
+        height: Math.round(button.height),
+        overlap: barRect ? Math.max(0, Math.min(button.bottom, barRect.bottom) - Math.max(button.top, barRect.top)) : 0
+      };
+    });
+    expect(geometry.height).toBeGreaterThanOrEqual(44);
+    expect(geometry.overlap).toBe(0);
+    // Same destination as the fixed bar, but the mid CTA adds information
+    // (the benefit and the price) instead of repeating "see the offers".
+    if ((page.viewportSize()?.width ?? 1280) <= 640) {
+      const bar = page.locator('.demo-mobile-offer');
+      await expect(bar).toBeVisible();
+      await expect(bar.locator('a')).toHaveAttribute('href', './buy#buy');
+      await expect(bar).toContainText(route.bar);
+      await expect(bar).not.toContainText(route.label);
+    }
+  }
+});
+
+
+test('demo EN/FR: mid offers CTA is hit-testable and emits cta_click + demo_cta_click on a real click', async ({ page }) => {
+  // Garde de mesure : le CTA du milieu doit rester cliquable (centre non
+  // recouvert par la barre mobile fixe) ET emettre les DEUX evenements
+  // attendus par D1. Un clic reel est effectue, /api/track est intercepte.
+  const routes = [
+    { path: '/demo.html', lang: 'en' },
+    { path: '/fr/demo.html', lang: 'fr' }
+  ];
+  for (const route of routes) {
+    const events = [];
+    const handler = async (r) => {
+      try { events.push(JSON.parse(r.request().postData())); } catch { /* corps non JSON : ignore */ }
+      await r.fulfill({ status: 204, body: '' });
+    };
+    await page.route('**/api/track', handler);
+    const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+    expect(response && response.ok(), `HTTP response for ${route.path}`).toBeTruthy();
+    const cta = page.locator('a[data-demo-cta="mid"]');
+    await expect(cta).toHaveCount(1);
+    // Meme position que le test de geometrie : le bandeau en haut du viewport.
+    await page.locator('.demo-cta-band').evaluate((element) => {
+      window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    });
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    const hitTest = await cta.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !!(hit && (hit === a || a.contains(hit)));
+    });
+    expect(hitTest, 'CTA center must not be covered by a fixed element').toBe(true);
+    // La cible réellement servie est /buy (sans extension) ; la forme .html reste
+    // acceptée si le serveur local conserve l'extension (308 en production).
+    await Promise.all([page.waitForURL(/\/buy(\.html)?($|#)/), cta.click()]);
+    const onDemoPage = (event, match) => events.filter((e) => e.page === route.path && e.event === event && match(e)).length;
+    await expect
+      .poll(() => onDemoPage('cta_click', (e) => e.props && e.props.cta === 'demo-mid-offers'), { timeout: 5000 })
+      .toBe(1);
+    await expect
+      .poll(() => onDemoPage('demo_cta_click', (e) => e.props && e.props.step === 'mid'), { timeout: 5000 })
+      .toBe(1);
+    await page.unroute('**/api/track', handler);
+  }
 });
 
 
@@ -357,11 +484,11 @@ for (const route of commercialPages) {
     await expect(page.locator('.mark')).toHaveCount(0);
     await expect(page.locator('footer .logo-mark')).toHaveCount(1);
     await expect(page.locator('nav .nav-links a').first()).toBeAttached();
-    await expect(page.locator('a[href*="demo.html"]:visible').first()).toBeVisible();
-    const purchasePaths = await page.locator('a[href*="#offre"], a[href*="#buy"], a[href*="buy.html"]').count();
+    await expect(page.locator('a[href*="/demo"]:visible').first()).toBeVisible();
+    const purchasePaths = await page.locator('a[href*="#offre"], a[href*="#buy"], a[href*="buy"]').count();
     expect(purchasePaths).toBeGreaterThan(0);
     if (route.name.startsWith('modules-')) {
-      await expect(page.locator('a[href*="buy.html"]:visible').first()).toBeVisible();
+      await expect(page.locator('a[href*="buy"]:visible').first()).toBeVisible();
     }
     await expectNoHorizontalOverflow(page);
     await captureScreenshot(page, testInfo, route.name);

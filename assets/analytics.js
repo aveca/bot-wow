@@ -83,6 +83,20 @@
 
   var JID = journeyId();
 
+  /* Relie le parcours navigateur au webhook Stripe : le Payment Link accepte
+     le parametre documente client_reference_id. Aucune donnee personnelle :
+     c'est l'identifiant anonyme de session deja envoye avec chaque evenement. */
+  function bridgeJourney(el) {
+    try {
+      var raw = el.getAttribute && el.getAttribute('href');
+      if (!raw || raw.indexOf('https://buy.stripe.com/') !== 0) return;
+      var u = new URL(raw);
+      u.searchParams.set('client_reference_id', JID);
+      if (typeof el.setAttribute === 'function') el.setAttribute('href', u.toString());
+      else el.href = u.toString();
+    } catch (e) { /* URL indisponible : ne jamais bloquer le clic */ }
+  }
+
   /* Dernier evenement piste de la session : utilise pour detecter
      l'abandon d'entonnoir (depart de page apres checkout sans
      finalisation). Aucune donnee personnelle : seul le type
@@ -272,6 +286,15 @@
     track('planner_mode', { mode: btn.getAttribute('data-mode') });
   }, { passive: true });
 
+  /* 2b. Meme mesure pour le selecteur de mode de la demo (#mode) : un
+        <select> emet `change`, pas un clic par option. Sans cela, le mode
+        du planificateur n'etait jamais mesure sur /demo. */
+  document.addEventListener('change', function (ev) {
+    var sel = ev.target && ev.target.id === 'mode' ? ev.target : null;
+    if (!sel) return;
+    track('planner_mode', { mode: sel.value });
+  });
+
   /* 3. Horizon du calculateur de cout de possession. */
   document.addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.own-switch button[data-years]') : null;
@@ -302,7 +325,16 @@
       el = link;
     }
     track('checkout_requested', { step: el.getAttribute('data-cta-id') || 'unknown' });
+    var plan = el.getAttribute('data-price-key');
+    if (plan === 'planner' || plan === 'studio') {
+      bridgeJourney(el);
+      track('plan_selected', { step: plan });
+    }
   }, { passive: true });
+
+  /* Pont public minimal pour les pages hors vitrine (Compagnon) : la liste
+     fermee des evenements reste validee cote serveur. */
+  window.botwowTrack = track;
 
   /* 5. Depart et echec du checkout (soumission du formulaire). */
   document.addEventListener('submit', function (ev) {
@@ -319,10 +351,107 @@
     track('page_view', { step: 'load' });
   }
 
-  /* Ouverture de la demonstration. */
-  if (location.pathname === '/demo.html' || location.pathname === '/fr/demo.html') {
+  /* 6b. Retour depuis Stripe (success/thanks/cancel) : evenement de MESURE,
+        jamais une confirmation de paiement. Le session_id n'est jamais
+        transmis brut : empreinte SHA-256 tronquee quand elle est disponible,
+        sinon simple marqueur de presence. Seul le webhook signe confirme. */
+  (function () {
+    var path = location.pathname || '';
+    var kind = /(^|\/)(success|thanks)(\.html)?$/.test(path) ? 'success'
+      : /(^|\/)cancel(\.html)?$/.test(path) ? 'cancel' : null;
+    if (!kind) return;
+    var sid = null;
+    try { sid = new URLSearchParams(location.search).get('session_id'); } catch (e) { /* URLSearchParams absent */ }
+    function emit(ref) { track('payment_return', { step: kind, ref: ref }); }
+    if (sid && window.crypto && window.crypto.subtle && window.TextEncoder) {
+      window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(sid).slice(0, 200)))
+        .then(function (buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          emit('sid_' + hex.slice(0, 24));
+        })
+        .catch(function () { emit('sid_hash_error'); });
+    } else {
+      emit(sid ? 'sid_unhashed' : 'sid_none');
+    }
+  })();
+
+  /* Ouverture de la demonstration (demo_view). Les URL propres /demo et
+     /fr/demo sont celles servies en production ; /demo.html reste accepte
+     pour le developpement local. */
+  if (['/demo', '/demo.html', '/fr/demo', '/fr/demo.html'].indexOf(location.pathname) !== -1) {
     track('demo_open', { step: 'demo_open' });
   }
+
+  /* CTA commercial de la demo : vue (IntersectionObserver) et clic, avec le
+     placement en `step`. Aucune donnee personnelle, aucun doublon : la vue
+     n'est emise qu'une fois par placement. */
+  (function () {
+    var cta = document.querySelector('[data-demo-cta]');
+    if (!cta) return;
+    var placement = cta.getAttribute('data-demo-cta') || 'demo';
+    var seen = false;
+    function view() { if (seen) return; seen = true; track('demo_cta_view', { step: placement }); }
+
+    /* Barres fixes collees en bas du viewport (achat mobile `.mbar`,
+       offre de la demo `.demo-mobile-offer`) : elles recouvrent le bas de
+       la page. Mesure 2026-12-14 a 390x844 : l'impression etait emise avec
+       un CTA entierement sous la barre (hauteur 68 px), donc invisible et
+       non cliquable ; le denominateur du ratio d'experimentation etait
+       gonfle, jamais les clics. */
+    function bottomBarHeight() {
+      var height = 0;
+      try {
+        var bars = document.querySelectorAll ? document.querySelectorAll('.mbar.is-on, .demo-mobile-offer') : [];
+        for (var i = 0; i < bars.length; i++) {
+          var bar = bars[i];
+          var style = window.getComputedStyle ? window.getComputedStyle(bar) : null;
+          if (style && style.display === 'none') continue;
+          var rect = bar.getBoundingClientRect ? bar.getBoundingClientRect() : null;
+          if (!rect || !rect.height) continue;
+          var covered = (window.innerHeight || 0) - rect.top;
+          if (covered > height) height = covered;
+        }
+      } catch (e) { /* mesure impossible : comportement historique */ }
+      return height;
+    }
+
+    /* Le CTA n'est compte que si son centre est reellement atteignable :
+       au-dessus de la barre fixe et renvoye par elementFromPoint (aucun
+       element ne le recouvre). Sans barre fixe (desktop), rien ne change. */
+    function reachable() {
+      var barHeight = bottomBarHeight();
+      if (barHeight <= 0) return true;
+      var rect = cta.getBoundingClientRect ? cta.getBoundingClientRect() : null;
+      if (!rect || !document.elementFromPoint) return true;
+      var x = rect.left + rect.width / 2;
+      var y = rect.top + rect.height / 2;
+      if (y > (window.innerHeight || 0) - barHeight) return false;
+      var hit = document.elementFromPoint(x, y);
+      if (!hit) return false;
+      return hit === cta || (cta.contains ? cta.contains(hit) : false) ||
+        (hit.closest ? hit.closest('[data-demo-cta]') === cta : false);
+    }
+
+    if (window.IntersectionObserver) {
+      var barHeight = bottomBarHeight();
+      var options = { threshold: [0.25, 0.5, 0.75, 1] };
+      if (barHeight > 0) options.rootMargin = '0px 0px -' + Math.round(barHeight) + 'px 0px';
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting || !reachable()) return;
+          view();
+          obs.disconnect();
+        });
+      }, options);
+      obs.observe(cta);
+    } else {
+      view();
+    }
+    document.addEventListener('click', function (ev) {
+      var el = ev.target.closest ? ev.target.closest('[data-demo-cta]') : null;
+      if (el) track('demo_cta_click', { step: el.getAttribute('data-demo-cta') || 'demo' });
+    }, { passive: true });
+  })();
 
   /* 7. Fin de page : abandon d'entonnoir puis vidage du tampon.
 
@@ -341,20 +470,31 @@
     window.botwowTrackFlush();
   });
 
-  /* 8. Affichage de la section offre (offre_view) : quand la section
-        #pricing entre dans le viewport. */
+  /* 8. Affichage de l'offre (offer_view) : quand la section des offres
+        entre dans le viewport. Les sections reelles sont #buy sur
+        l'accueil et les pages d'achat, #pricing sur la page docs
+        (commercial-reset) : l'ancien selecteur #pricing seul ne
+        correspondait a aucune page commerciale, donc offer_view n'etait
+        jamais mesure (0 ligne en D1 depuis toujours). Chaque section est
+        observee une fois et porte son nom en `step`. */
   (function () {
-    var pricing = document.querySelector('#pricing');
-    if (!pricing || !window.IntersectionObserver) return;
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          track('offer_view', { step: 'pricing' });
-          observer.disconnect();
-        }
-      });
-    }, { threshold: 0.1 });
-    observer.observe(pricing);
+    if (!window.IntersectionObserver) return;
+    var sections = [['#pricing', 'pricing'], ['#buy', 'buy']];
+    for (var i = 0; i < sections.length; i++) {
+      (function (selector, step) {
+        var section = document.querySelector(selector);
+        if (!section) return;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              track('offer_view', { step: step });
+              observer.disconnect();
+            }
+          });
+        }, { threshold: 0.1 });
+        observer.observe(section);
+      })(sections[i][0], sections[i][1]);
+    }
   })();
 
 })();

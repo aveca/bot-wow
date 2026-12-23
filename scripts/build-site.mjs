@@ -25,7 +25,11 @@ const FILES = [
   'index.html', 'demo.html', 'compare.html', 'modules.html', 'features.html',
   'product.html', 'fishing.html', 'getting-started.html', 'compatibility.html', 'roadmap.html',
   'faq.html', 'success.html', 'thanks.html', 'cancel.html', '404.html', 'buy.html', 'companion.html', 'positionnement.html',
-  'robots.txt', 'sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'version.txt', '.nojekyll', '_headers', '_redirects',
+  'robots.txt', 'llms.txt', 'feed.xml', 'sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml', 'sitemap-guides-fish-without-a-bot.xml', 'sitemap-guides-index.xml', 'version.txt', '.nojekyll', '_headers', '_redirects',
+  // Cle IndexNow : PUBLIQUE par conception (le fichier doit etre servi a la
+  // racine pour prouver la propriete du host). Sans cette entree, la
+  // soumission IndexNow repond 403 et l'automatisation ne sert a rien.
+  '87603fe1da37fdb584c41d84de5e9c84.txt',
 ];
 
 /* Repertoires publies recursivement. */
@@ -45,6 +49,7 @@ const DENY = [
   /(^|\/)tests?(\/|$)/i,
   /(^|\/)node_modules(\/|$)/i,
   /\.(map|ts|sql|py|mjs|cjs)$/i,
+  /\.b64$/i,
   /(^|\/)package(-lock)?\.json$/i,
   /(^|\/)wrangler\.toml$/i,
   /(^|\/)README/i,
@@ -91,6 +96,86 @@ export function scanForbidden(dir) {
   return bad;
 }
 
+/* Supprime la chaine @import de assets/style.css DANS L'ARTEFACT (pas dans
+   les sources) et la remplace par des <link> directs dans chaque page.
+
+   POURQUOI : style.css n'est qu'un shim de 7 @import. Le navigateur doit
+   d'abord telecharger style.css, le parser, PUIS decouvrir et charger les 7
+   feuilles - un aller-retour serialise de plus sur le chemin critique du
+   rendu. Des liens directs sont decouverts des le HTML et charges en
+   parallele. Mesure en mobile 4G (390x844, CPU x4, Chromium) : LCP
+   -652 ms sur index.html (HTTP/1.1 local brut) sans degradation ailleurs.
+   Les sources restent canoniques (style.css garde ses @import ;
+   validate.mjs exige sa reference dans index.html) : seul l'artefact
+   publie est transforme. La cascade est preservee : les liens sont inseres
+   dans l'ordre exact des @import, juste avant le lien style.css. */
+const IMPORT_ORDER = ['theme.css', 'hero.css', 'compare.css', 'components.css', 'motion.css', 'premium.css', 'pixel-skin.css'];
+const IMPORT_RE = /@import\s+url\("([^"]+)"\)\s*;/g;
+const STYLE_LINK_RE = /<link\b[^>]*\bhref="([^"]*?)assets\/style\.css\?v=([0-9a-zA-Z._-]+)"[^>]*>/g;
+
+function walkHtml(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walkHtml(p, out);
+    else if (e.name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}
+
+export function expandStyleImports(out) {
+  const styleFile = path.join(out, 'assets', 'style.css');
+  if (!fs.existsSync(styleFile)) return { cssImports: 0, pages: 0 };
+  const css = fs.readFileSync(styleFile, 'utf8');
+  const imports = [...css.matchAll(IMPORT_RE)];
+  if (!imports.length) return { cssImports: 0, pages: 0 };
+
+  // 1. style.css : les @import disparaissent, ses propres regles restent.
+  fs.writeFileSync(styleFile, css.replace(IMPORT_RE, ''), 'utf8');
+
+  // 2. chaque page : les 7 liens directs, dans l'ordre, avant style.css.
+  let pages = 0;
+  for (const file of walkHtml(out)) {
+    let html = fs.readFileSync(file, 'utf8');
+    let touched = false;
+    html = html.replace(STYLE_LINK_RE, (link, prefix, stamp) => {
+      if (touched) return link; // un seul jeu de liens par page
+      touched = true;
+      const links = IMPORT_ORDER
+        .map((f) => `<link rel="stylesheet" href="${prefix}assets/${f}?v=${stamp}">`)
+        .join('\n');
+      return `${links}\n${link}`;
+    });
+    if (touched) { fs.writeFileSync(file, html, 'utf8'); pages++; }
+  }
+  return { cssImports: imports.length, pages };
+}
+
+
+/* Polices auto-hebergees : les woff2 sont stockes dans le depot en
+   assets/fonts/*.woff2.b64 (les pushes passent par un canal UTF-8
+   uniquement, le binaire brut y est rejete) et materialises ici en
+   vrais .woff2 dans l'artefact. Les .b64 ne sont jamais publies
+   (motif DENY ci-dessus). Echec bruyant si un fichier decode n'est
+   pas un woff2 valide : mieux vaut un build rouge qu'une police
+   cassee en production. */
+export function materializeFonts(out) {
+  const srcDir = path.join(ROOT, 'assets', 'fonts');
+  const dstDir = path.join(out, 'assets', 'fonts');
+  if (!fs.existsSync(srcDir)) return 0;
+  let count = 0;
+  for (const name of fs.readdirSync(srcDir).sort()) {
+    if (!name.endsWith('.woff2.b64')) continue;
+    const data = Buffer.from(fs.readFileSync(path.join(srcDir, name), 'utf8'), 'base64');
+    if (data.length < 1000 || data.subarray(0, 4).toString('latin1') !== 'wOF2') {
+      throw new Error(`police invalide apres decodage base64 : assets/fonts/${name}`);
+    }
+    fs.mkdirSync(dstDir, { recursive: true });
+    fs.writeFileSync(path.join(dstDir, name.slice(0, -4)), data);
+    count++;
+  }
+  return count;
+}
+
 export function build(outDir = OUT) {
 const out = path.resolve(outDir);
 fs.rmSync(out, { recursive: true, force: true });
@@ -121,6 +206,9 @@ const listed = fs.readdirSync(out).sort();
 const stamp = computeStamp(ROOT);
 applyStamp(out, stamp);
 
+const fonts = materializeFonts(out);
+const expanded = expandStyleImports(out);
+
 console.log(`Artefact construit : ${path.relative(ROOT, out)}/`);
 console.log(`  ${count} entree(s) de premier niveau`);
 console.log(`  racine : ${listed.join(', ')}`);
@@ -134,6 +222,8 @@ if (bad.length) {
   process.exit(1);
 }
 console.log('  securite : aucun fichier interdit dans l\'artefact');
+console.log(`  style.css : ${expanded.cssImports} import(s) remplaces par des liens directs dans ${expanded.pages} page(s)`);
+console.log(`  polices : ${fonts} fichier(s) woff2 materialise(s) depuis assets/fonts/*.b64`);
 return { out, count, bad };
 }
 

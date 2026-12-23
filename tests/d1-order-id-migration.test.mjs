@@ -269,7 +269,7 @@ const env = {
   STRIPE_WEBHOOK_SECRET: 'whsec_test',
   ADMIN_JWT_SECRET: 'test_admin_secret',
   LICENSE_SECRET: 'test_license_secret',
-  CONTACT_EMAIL: 'support@bot-wow.com',
+  CONTACT_EMAIL: 'botwow@outlook.com',
   RESEND_API_KEY: 'test_resend_key',
 };
 
