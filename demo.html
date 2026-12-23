@@ -155,7 +155,11 @@ body .steps li{font-size:15.5px;color:var(--bd-mut)}
 body .quest-txt b{font-size:16px}
 body .quest-txt small{font-size:14.5px;color:var(--bd-mut)}
 body .quest-cta .btn{min-height:52px;font-size:16px}
-body .demo-close{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r)}
+/* demo-close une colonne : la colonne auto des CTA (4 boutons 17px) ecrasait
+   le texte companion a ~135px, un mot par ligne, boutons superposes
+   (mesure navigateur 2026-12-23 14:27 -04) — texte pleine largeur, CTA dessous. */
+body .demo-close{grid-template-columns:minmax(0,1fr);border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r)}
+body .demo-close-cta{justify-content:flex-start}
 body .demo-close h2{font-size:clamp(24px,3vw,32px)}
 body .demo-close .dc-sub{font-size:16.5px;color:var(--bd-mut)}
 body .demo-close-cta .btn{min-height:60px;font-size:17px;max-width:440px}
