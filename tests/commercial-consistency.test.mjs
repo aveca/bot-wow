@@ -95,5 +95,121 @@ for (const [name, html] of [['faq.html', FAQ_EN], ['fr/faq.html', FAQ_FR]]) {
   check(`${name} : support joignable`, html.includes('mailto:botwow@outlook.com'));
 }
 
+/* 7. Vérité produit EN/FR : les routes jumelles décrivent le même produit et
+       le même état de disponibilité, sans formulation contradictoire. */
+const ROUTE_PAIRS = [
+  ['home', 'index.html', 'fr/index.html'],
+  ['product', 'product.html', 'fr/product.html'],
+  ['buy', 'buy.html', 'fr/buy.html'],
+  ['faq', 'faq.html', 'fr/faq.html'],
+];
+const ROUTES = ROUTE_PAIRS.flatMap(([, en, fr]) => [en, fr]);
+const pageOf = Object.fromEntries(ROUTE_PAIRS.flatMap(([, en, fr]) => [[en, read(en)], [fr, read(fr)]]));
+
+/* 7a. Convergence 2026-12-23 : main a retenu l'Option A (la livraison
+       automatique de la cle apres Stripe est le flux reel, webhook signe) et la
+       verrouille dans commercial-coherence, buy-trust-strip et live-offers. La
+       garde du 2026-12-16 ne vaut donc plus pour accueil/buy/FAQ ; elle reste
+       sur les pages produit, ou aucune promesse de livraison automatique ne
+       doit reapparaitre. */
+for (const file of ['product.html', 'fr/product.html']) {
+  check(`${file} : aucune promesse de livraison automatique`,
+    !/sent automatically by email|envoy[ée]e automatiquement par e-mail/i.test(pageOf[file]));
+}
+
+/* 7b. Le carnet de prises n'est plus présenté comme futur : Studio le fournit
+       déjà dans le navigateur. */
+for (const file of ['index.html', 'fr/index.html']) {
+  check(`${file} : carnet de prises décrit comme existant`,
+    !/future catch notebook|futur carnet de prises/i.test(pageOf[file]));
+}
+
+/* 7c. Phrase FR grammaticale sur l'exclusion de l'automatisation. */
+check('fr/index.html : exclusion de l’automatisation grammaticale',
+  !/ne couvre l.automatisation/i.test(pageOf['fr/index.html']));
+
+/* 7d. FAQ d'accueil FR : le lien des offres n'est pas présenté comme un e-mail. */
+check('fr/index.html : lien des offres sans action e-mail',
+  !/Voir les offres<\/a>\s*par e-mail/i.test(pageOf['fr/index.html']));
+
+/* 7e. Chaque route annonce les deux offres, sans prix fantôme. */
+for (const [, en, fr] of ROUTE_PAIRS) {
+  for (const file of [en, fr]) {
+    check(`${file} : offre Planner/Studio annoncée`,
+      /Planner/.test(pageOf[file]) && /Studio/.test(pageOf[file]));
+    check(`${file} : aucun prix 20 €`, !/20\s?€|€\s?20\b|20\.00/.test(pageOf[file]));
+  }
+}
+
+/* 7f. Le statut de l'automatisation est le même des deux côtés : non proposée. */
+for (const [file, re] of [
+  ['index.html', /automation client is not for sale/i],
+  ['fr/index.html', /client d.automatisation n.est pas en vente/i],
+  ['buy.html', /not included/i],
+  ['fr/buy.html', /n.est pas inclus/i],
+]) {
+  check(`${file} : automatisation non proposée`, re.test(pageOf[file]));
+}
+
+/* 7g. Les pages d'achat et produit ne garantissent aucun délai ; les FAQ ne
+       promettent ni téléchargement ni activation immédiats. */
+for (const file of ['buy.html', 'fr/buy.html', 'product.html', 'fr/product.html']) {
+  check(`${file} : délai de livraison non garanti`,
+    /No delivery delay is guaranteed|Aucun délai de livraison n.est garanti/i.test(pageOf[file]));
+}
+for (const file of ['faq.html', 'fr/faq.html']) {
+  check(`${file} : aucune activation immédiate promise`,
+    /not an immediate download or activated licence|no immediate download or activation is promised|n.est pas un téléchargement ni une activation immédiate|aucun téléchargement ni accès immédiat n.est promis/i.test(pageOf[file]));
+}
+
+/* 7h. Identité produit : aucune page fonctionnalités ne nomme l'ancien
+       runtime « Fishing Assistant 1.2.0 » ; le produit actuel est le
+       compagnon de planification dans le navigateur. */
+for (const file of ['features.html', 'fr/features.html', 'de/features.html', 'es/features.html', 'it/features.html', 'pl/features.html', 'pt-br/features.html', 'ru/features.html']) {
+  check(`${file} : pas d'identité produit héritée`, !/Fishing Assistant 1\.2\.0/.test(read(file)));
+}
+
+/* 7i. L'addon de notes gratuit est réellement servi (assets/addon/BotWowNotes,
+       lié depuis l'accueil EN) : l'accueil ne peut pas nier tout addon, il
+       borne la promesse à la non-automatisation. */
+for (const file of ['index.html', 'fr/index.html']) {
+  check(`${file} : pas de négation globale des addons`,
+    !/No addon is offered today|Aucun addon n.est proposé aujourd.hui/i.test(pageOf[file]));
+  check(`${file} : addon borné à la non-automatisation`,
+    /No addon that automates the game is offered today|Aucun addon qui automatise le jeu n.est proposé aujourd.hui/i.test(pageOf[file]));
+}
+
+/* 7j. Meme convergence que 7a : les pages d'achat des huit locales sont
+       desormais couvertes par l'Option A de main (buy-trust-strip exige la
+       livraison automatique, 7g verifie l'absence de delai garanti). La garde
+       de non-promesse reste sur les pages produit des huit locales. */
+const KEY_DELIVERY_CLAIMS = [
+  ['product.html', /sent automatically by email/i],
+  ['fr/product.html', /envoy[ée]e automatiquement par e-mail/i],
+  ['de/product.html', /automatisch per E-Mail gesendet/i],
+  ['es/product.html', /enviada automáticamente por e-mail/i],
+  ['it/product.html', /inviata automaticamente via e-mail/i],
+  ['pl/product.html', /wysłany automatycznie e-mailem/i],
+  ['pt-br/product.html', /enviada automaticamente por e-mail/i],
+  ['ru/product.html', /автоматически отправ(ляется|ится) по e-mail/i],
+];
+for (const [file, re] of KEY_DELIVERY_CLAIMS) {
+  check(`${file} : aucune promesse de livraison automatique`, !re.test(read(file)));
+}
+
+/* 7k. Parité de l'échelle d'offres sur les huit pages d'achat : mêmes paliers
+       (4 / 12 / 40 spots) et mêmes prix (9,00 € / 29,00 €), sans prix fantôme. */
+for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it/buy.html', 'pl/buy.html', 'pt-br/buy.html', 'ru/buy.html']) {
+  const html = read(file);
+  const scale = html.match(/id="tier-scale"[^>]*>([\s\S]*?)<\/p>/);
+  check(`${file} : echelle d'offres presente`, Boolean(scale));
+  if (scale) {
+    const text = scale[1].replace(/<[^>]+>/g, ' ');
+    check(`${file} : paliers 4/12/40 spots`, /\b4\b/.test(text) && /\b12\b/.test(text) && /\b40\b/.test(text));
+    check(`${file} : prix 9,00 € / 29,00 €`, text.includes('9,00 €') && text.includes('29,00 €'));
+    check(`${file} : aucun prix 20 € dans l'echelle`, !/20\s?€/.test(text));
+  }
+}
+
 console.log(failures === 0 ? '\nCOHERENCE COMMERCIALE : OK' : `\nCOHERENCE COMMERCIALE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
