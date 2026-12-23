@@ -64,6 +64,14 @@ function urlToFile(u) {
   let p = u.replace('https://bot-wow.com/', '');
   if (p === '' || p === u) return 'index.html';
   if (p.endsWith('/')) return p + 'index.html';
+  /* 2026-12-23 (fusion main) : le site sert des URL SANS extension
+     (Cloudflare Pages : /features -> features.html, commit 9e9afb29
+     "extensionless-urls"). Un loc doit donc etre resolu vers le fichier
+     reel, comme le fait deja tests/link-check.test.mjs. */
+  if (!fs.existsSync(path.join(ROOT, p))) {
+    if (fs.existsSync(path.join(ROOT, p + '.html'))) return p + '.html';
+    if (fs.existsSync(path.join(ROOT, p, 'index.html'))) return p + '/index.html';
+  }
   return p;
 }
 
@@ -158,7 +166,10 @@ if (shallow) {
 }
 
 // 6) regressions specifiques (orphelines mesurees en prod avant correctif)
-check('fr/buy.html est un loc du sitemap', locSet.has('https://bot-wow.com/fr/buy.html'));
+// 2026-12-23 (fusion main) : le depot est passe aux URL sans extension
+// (9e9afb29), fr/buy.html n'apparait donc plus sous cette forme exacte.
+// L'invariant verrouille reste le meme : la page fr/buy.html est couverte.
+check('fr/buy.html est couvert par un sitemap', coveredBy.has('fr/buy.html'));
 check('docs/commercial-reset-launcher/ est un loc', locSet.has('https://bot-wow.com/docs/commercial-reset-launcher/'));
 check('sitemap.xml porte des lastmod', /<lastmod>/.test(fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8')));
 

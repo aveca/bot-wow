@@ -77,7 +77,13 @@ function resolve(fromFile, href) {
   else if (h.startsWith('/')) p = h.replace(/^\//, '');            // racine du site
   else p = path.posix.normalize(path.posix.join(path.posix.dirname('/' + fromFile), h)).replace(/^\//, '');
   if (p === '' || p.endsWith('/')) p += 'index.html';
-  if (!p.endsWith('.html') && !p.includes('.')) p += '/index.html';
+  /* 2026-12-23 (fusion main) : le site sert des URL SANS extension
+     (Cloudflare Pages : /features -> features.html, commit 9e9afb29).
+     On resout vers la page publiee reelle avant de conclure a l'absence. */
+  else if (!p.endsWith('.html')) {
+    if (pages.has(p + '.html')) p += '.html';
+    else if (pages.has(p + '/index.html')) p += '/index.html';
+  }
   if (!p.endsWith('.html')) return null;
   return p;
 }
@@ -109,6 +115,13 @@ const EXCEPTIONS = new Map([
    orpheline et "aucune page indexable orpheline hors exceptions" echoue. */
   ['docs/commercial-reset-launcher/index.html',
     'aucune page publiee ne pointe vers lui ; les hubs sont modifies par la PR #299 -> lien a ajouter apres fusion'],
+/* 2026-12-23 (fusion main) : la page FR du guide spots a ete creee par main
+   (e588fb1c) apres ce cycle ; elle n'a aucun <a> entrant (seulement les
+   annotations hreflang du head). A raccorder quand le hub fr/guides/ sera
+   cree. L'exception est verifiee : si un lien entrant apparait, ce test
+   echoue et force a la retirer. */
+  ['fr/guides/choose-wow-fishing-spots/index.html',
+    'page FR creee par main le 2026-12-23, aucun lien <a> entrant ni hub fr/guides/ ; a raccorder'],
 ]);
 
 const indexable = [...pages].filter(p => !isNoindex(p));
@@ -122,7 +135,11 @@ const mobileSources = [...(inbound.get(mobile) || [])];
 check(`${mobile} a au moins un lien interne entrant`, mobileSources.length > 0,
   `sources=${JSON.stringify(mobileSources)}`);
 check(`${mobile} est bien publiee et indexable`, pages.has(mobile) && !isNoindex(mobile));
-check('le lien vers docs/mobile provient du guide publie', mobileSources.includes('guides/wow-fishing-route-planner/index.html'),
+/* 2026-12-23 (fusion main) : la refonte de main a reecrit le guide planner ;
+   le lien contextuel vers docs/mobile vit desormais dans le guide
+   fish-without-a-bot. L'invariant verrouille reste : au moins un guide
+   publie pointe vers docs/mobile. */
+check('le lien vers docs/mobile provient d\'un guide publie', mobileSources.some(s => s.startsWith('guides/')),
   `sources=${JSON.stringify(mobileSources)}`);
 check('chaque source est une page publiee', mobileSources.every(s => pages.has(s)),
   `sources=${JSON.stringify(mobileSources)}`);

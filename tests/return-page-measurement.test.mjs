@@ -77,10 +77,11 @@ for (const page of RETURN_PAGES) {
   }
   const html = fs.readFileSync(abs, 'utf8');
 
-  /* Police du site : la balise exacte que portent les autres pages, pas
-     une approximation — une balise differente ne chargerait pas Sora. */
+  /* Police du site : depuis le 2026-12-21 les polices sont AUTO-HEBERGEES
+     (assets/fonts.css remplace le lien Google Fonts). Le point verrouille
+     reste le meme : la page charge la police du site, pas une approximation. */
   check(`${page} : charge la police du site (Sora / JetBrains Mono)`,
-    html.includes(FONT_HREF) || /fonts\.googleapis\.com\/css2\?family=Sora/.test(html));
+    /<link[^>]+href="[^"]*assets\/fonts\.css/.test(html) || html.includes(FONT_HREF) || /fonts\.googleapis\.com\/css2\?family=Sora/.test(html));
 
   /* Mesure first-party : assets/analytics.js, meme domaine, aucun tier.
      Verification par le nom de fichier, pas par une balise recopiee :

@@ -6,7 +6,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
-const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml'];
+const SITEMAPS = ['sitemap.xml', 'sitemap-commercial.xml', 'sitemap-guides.xml',
+  'sitemap-guides-fish-without-a-bot.xml', 'sitemap-guides-index.xml'];
 const checkOnly = process.argv.includes('--check');
 // Style de fin de ligne du fichier (les sitemaps du depot sont en CRLF) :
 // l'insurrection doit respecter le style existant pour rester idempotente
@@ -18,6 +19,11 @@ function urlToFile(u) {
   let p = u.replace('https://bot-wow.com/', '');
   if (p === '' || p === u) return 'index.html';
   if (p.endsWith('/')) return p + 'index.html';
+  // URL sans extension (Cloudflare Pages) : /features -> features.html
+  if (!existsSync(p)) {
+    if (existsSync(p + '.html')) return p + '.html';
+    if (existsSync(p + '/index.html')) return p + '/index.html';
+  }
   return p;
 }
 
@@ -44,6 +50,11 @@ for (const name of SITEMAPS) {
     let next = inner.replace(/[ \t]*<lastmod>[^<]*<\/lastmod>(\r?\n)?/g, '');
     // Format canonique sitemap : <loc> puis <lastmod>
     next = next.replace(/(<loc>\s*[^<]+?\s*<\/loc>)(\r?\n)/, `$1$2    <lastmod>${date}</lastmod>$2`);
+    // Entree compacte sur une seule ligne (<url><loc>..</loc></url>) : pas de
+    // fin de ligne apres <loc>, on insere avant </url> en respectant l'EOL.
+    if (!/<\/lastmod>/.test(next)) {
+      next = next.replace(/(<loc>\s*[^<]+?\s*<\/loc>)/, `$1${eol}    <lastmod>${date}</lastmod>${eol}  `);
+    }
     if (next !== inner) changed++;
     return open + next + close;
   });
