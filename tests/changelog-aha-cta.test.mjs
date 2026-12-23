@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 let ok = 0, fail = 0;
 const check = (name, cond) => { if (cond) ok++; else { fail++; console.error('FAIL', name); } };
 for (const [lang, path, once, sim, info, archived, demoHref, buyHref] of [
-  ['en', 'docs/changelog.html', 'once', 'simulated demo', 'Information only', 'Archived history', '../demo', '../buy#buy'],
-  ['fr', 'docs/fr/changelog.html', 'une fois', 'Démo simulée', 'Information seulement', 'Historique archivé', '../../fr/demo', '../../fr/buy#buy'],
+  ['en', 'docs/changelog.html', 'once', 'simulated demo', 'Information only', 'Archived history', '../demo', '../buy'],
+  ['fr', 'docs/fr/changelog.html', 'une fois', 'Démo simulée', 'Information seulement', 'Historique archivé', '../../fr/demo', '../../fr/buy'],
 ]) {
   const html = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   check(lang + ' aha block once', (html.match(/data-changelog-aha/g) || []).length === 1);
