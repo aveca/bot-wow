@@ -22,6 +22,10 @@ for (const f of ['buy.html','fr/buy.html','demo.html','fr/demo.html']) {
   check(f+' une seule couche', s.split('data-refonte-buy-demo').length === 2);
   check(f+' cibles langues 44px (#501 inclus)', /body \.langs a\{min-width:44px;min-height:44px/.test(s));
   check(f+' CTA 56px', /body \.btn\{min-height:56px/.test(s));
+  // Anti-recurrence e2e 2026-12-23 : sans repli, le nowrap de site.css
+  // ecrasait la colonne texte du bandeau CTA demo desktop (bandeau FR
+  // mesure a 1764px, CTA hors viewport).
+  check(f+' boutons qui se replient', /body \.btn\{[^}]*white-space:normal/.test(s));
   check(f+' focus visible 3px', s.includes('outline:3px solid var(--bd-gold)'));
   check(f+' reduced-motion', s.includes('prefers-reduced-motion:reduce'));
   check(f+' prix 9 et 29 presents', /9[,.]00|9 €/.test(s) && /29/.test(s));
@@ -39,6 +43,11 @@ for (const f of ['demo.html','fr/demo.html']) {
   check(f+' metriques 16px', /body \.metrics\{font-size:16px\}/.test(s));
   check(f+' controles 48px', s.includes('body .ctl select{min-height:48px'));
   check(f+' legende 15px', /body \.legend\{font-size:15px/.test(s));
+  check(f+' CTA demo borne 440px', s.includes('max-width:440px'));
+  check(f+' bandeau demo une colonne', s.includes('body .demo-cta-band{grid-template-columns:minmax(0,1fr)}'));
+  // Anti-recurrence : sans resserrement mobile, la carte sortait du
+  // premier ecran 390x844 (FR mesuree a 874px).
+  check(f+' intro mobile resserree', s.includes('body .sim-banner{padding:10px 12px'));
 }
 console.log(`${ok} ok / ${ko} not ok`);
 process.exit(ko ? 1 : 0);
