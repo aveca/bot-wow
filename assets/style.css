@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=07341ae7");
-@import url("hero.css?v=07341ae7");
-@import url("compare.css?v=07341ae7");
-@import url("components.css?v=07341ae7");
-@import url("motion.css?v=07341ae7");
-@import url("premium.css?v=07341ae7");
-@import url("pixel-skin.css?v=07341ae7");
+@import url("theme.css?v=299cd41c");
+@import url("hero.css?v=299cd41c");
+@import url("compare.css?v=299cd41c");
+@import url("components.css?v=299cd41c");
+@import url("motion.css?v=299cd41c");
+@import url("premium.css?v=299cd41c");
+@import url("pixel-skin.css?v=299cd41c");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -126,3 +126,16 @@ body .skip-link:focus{top:0;transform:none}
 }
 
 /* CI rerun 2026-12-23 : e2e local complet 787 passed / 217 skipped / 0 failed (workers=2). */
+/* Performance/lisibilité : le flou d'arrière-plan (backdrop-filter) coûte
+   cher en rendu logiciel et voile le texte ; fonds pleins, contraste net.
+   Mesure : tests accessibilité e2e (captures pleine page) timeoutaient à
+   30 s sous charge parallèle ; sans flou, 22,4 s desktop / 13,3 s mobile.
+   Fond plein derrière le texte : --glass valait rgba(26,38,54,.55)
+   (theme.css) — translucide sur halos/dégradés, contraste non mesurable
+   et variable au scroll ; remplacé par son équivalent opaque composé sur
+   le fond #0a0c12. Ratios mesurés sur #131a25 : --txt 16,33:1,
+   --mut 12,65:1, --mut2 8,84:1 (AA ≥ 4,5:1 partout). Nav sticky idem :
+   rgba(6,7,13,.78) -> plein, le texte ne flotte plus sur le contenu. */
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root{--glass:#131a25}
+nav{background:#06070d}
