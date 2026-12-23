@@ -93,6 +93,116 @@ body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner and Studio","description":"Planner is 9,00 EUR once and Studio is 29,00 EUR once. The key is emailed after payment is confirmed.","url":"https://bot-wow.com/buy"}
 </script>
+<style data-refonte-buy-demo>
+/* Refonte buy+demo (2026-12-23, approbation fondateur 03:14 -04).
+   Un seul systeme pour les 4 pages buy/demo EN+FR, couche inline en fin de
+   <head> : aucun asset touche (donc aucun re-stamp, front disjoint de #500
+   lisibilite globale et de #495 contraste), insertion loin du bloc #501
+   (apres le meta viewport) dont les cibles 44px sont ici incluses pour
+   buy/demo. Principes page de conversion : hierarchie evidente, une page =
+   un objectif = un CTA prix dominant, benefice avant fonction, objections
+   lisibles au point de decision. Aucun contenu, prix, lien Stripe ou
+   checkout modifie : Planner 9 EUR / Studio 29 EUR une fois, information
+   seulement, jamais un bot, demo simulee dite simulee.
+   Defauts mesures avant (CSS servi, main 24f0b1a) : demo metriques 12px,
+   legende 11px, controles 12px/labels 10px, bandeau simule 13.5px,
+   sous-titres panneaux 13px, CTA de cloture 12.5px, quetes 12.5/11px ;
+   buy inclusions prix 14.5px, mention "une fois" 14px ; --mut2 #7a8496
+   = 4,24:1 sur carte #1b2133 (sous AA). Apres : plancher 15px hors
+   kickers mono 13px, texte courant >=17px, CTA prix 60px.
+   Contrastes recalcules (WCAG) : encre #f7f9ff 15,21:1, secondaire
+   #d7def2 11,91:1, tertiaire #aeb8d6 8,10:1, or #ffc24b 9,96:1 sur carte
+   #1b2133 ; texte bouton #1a1205 sur or #ffc24b 11,54:1. AA partout. */
+body{--bd-ink:#f7f9ff;--bd-mut:#d7def2;--bd-mut2:#aeb8d6;--bd-gold:#ffc24b;
+  --bd-card:#1b2133;--bd-line:rgba(255,255,255,.18);--bd-r:20px;
+  --txt:var(--bd-ink);--mut:var(--bd-mut);--mut2:var(--bd-mut2);
+  font-size:18px;line-height:1.65}
+body p{font-size:max(17px,1em);line-height:1.65}
+body .small,body small{font-size:max(15px,1em);line-height:1.55}
+body a:focus-visible,body button:focus-visible,body input:focus-visible,
+body select:focus-visible{outline:3px solid var(--bd-gold);outline-offset:3px}
+/* Navigation : cibles tactiles 44px incluses (#501, buy/demo seulement). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .nav-links a{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+/* CTA : un seul dominant (or, prix), secondaires en retrait mais tactiles. */
+body .btn{min-height:56px;padding:15px 28px;font-size:17px;line-height:1.3;max-width:100%;white-space:normal}
+body .btn-gold{font-weight:800}
+body .btn-ghost{border:1px solid var(--bd-line);color:var(--bd-ink)}
+/* BUY — hero court, decision tot, cartes prix = point focal unique. */
+body .hero__title{font-size:clamp(38px,5.6vw,62px);line-height:1.05}
+body .hero__lead,body .lead{font-size:clamp(19px,2.2vw,21px);line-height:1.6;color:var(--bd-mut)}
+body #buy{padding-top:clamp(40px,6vw,72px)}
+body #buy .section-head{margin-bottom:36px}
+body #buy .price-wrap{gap:24px;align-items:stretch}
+body #buy .price-card{background:linear-gradient(180deg,#20273c,var(--bd-card));
+  border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  padding:clamp(26px,3.4vw,38px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+body #buy .price-card--offer{border:2px solid var(--bd-gold);
+  box-shadow:0 24px 64px rgba(255,194,75,.16)}
+body #buy .price-card h3{font-size:23px}
+body #buy .price-card .amt b{font-size:clamp(54px,7vw,68px)}
+body #buy .price-card .once{font-size:16px;color:var(--bd-mut)}
+body #buy .price-card li,body .price-includes li{font-size:17px;line-height:1.55}
+body #buy .pay-link{width:100%;min-height:60px;font-size:18px;justify-content:center;text-align:center}
+body #buy .pay-trust{font-size:15.5px;color:var(--bd-mut)}
+body .buy-trust{border:1px solid rgba(255,194,75,.45);border-radius:var(--bd-r);padding:22px}
+body .buy-trust p{font-size:17px}
+/* DEMO — simule dit simule, lisible ; controles et metriques au plancher. */
+body .demo-title{font-size:clamp(38px,5.2vw,62px);line-height:1.04}
+body .demo-lead{font-size:clamp(18px,2vw,20px);line-height:1.65;color:var(--bd-mut)}
+body .demo-kicker,body .sim-banner strong{font-size:13px;color:var(--bd-gold)}
+body .sim-banner{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r);padding:20px 22px}
+body .sim-banner p{font-size:16.5px;color:var(--bd-mut)}
+body .panel{border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  background:linear-gradient(160deg,#1d2438,var(--bd-card));padding:clamp(20px,2.4vw,28px)}
+body .panel h2{font-size:20px}
+body .panel .sub,body .dim,body .note{font-size:15.5px;color:var(--bd-mut)}
+body .legend{font-size:15px;color:var(--bd-mut)}
+body .ctl{font-size:16px;padding:10px 12px;border-radius:14px}
+body .ctl label{font-size:13px;color:var(--bd-mut)}
+body .ctl select{min-height:48px;font-size:16px;padding:8px 10px}
+body .ctl input[type="range"]{min-height:48px}
+body .ctl output{font-size:16px;color:var(--bd-gold)}
+body .capture-consent{font-size:15.5px;color:var(--bd-mut)}
+body .capture-consent input[type="checkbox"]{width:24px;height:24px;flex:none}
+body .metrics{font-size:16px}
+body .metrics th{color:var(--bd-mut);font-size:16px;line-height:1.5}
+body .metrics td{font-size:16px;color:var(--bd-ink)}
+body .steps li{font-size:15.5px;color:var(--bd-mut)}
+body .quest-txt b{font-size:16px}
+body .quest-txt small{font-size:14.5px;color:var(--bd-mut)}
+body .quest-cta .btn{min-height:52px;font-size:16px}
+body .demo-close{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r)}
+body .demo-close h2{font-size:clamp(24px,3vw,32px)}
+body .demo-close .dc-sub{font-size:16.5px;color:var(--bd-mut)}
+body .demo-close-cta .btn{min-height:60px;font-size:17px;max-width:440px}
+/* Bandeau demo dans la colonne laterale (~497px) : deux colonnes dont la
+   colonne bouton a 17px ecrasait le texte a 0px (bandeau FR mesure a
+   1764px, CTA hors viewport) — une colonne, texte pleine largeur. */
+body .demo-cta-band{grid-template-columns:minmax(0,1fr)}
+body .demo-mobile-offer .btn{min-height:52px;font-size:15.5px}
+body .demo-mobile-offer__price{font-size:17px}
+body .demo-mobile-offer__price span{font-size:13.5px;color:var(--bd-mut)}
+@media(max-width:640px){
+  body{font-size:17.5px}
+  body .btn{white-space:normal;text-align:center;justify-content:center}
+  body #buy .price-card{padding:24px 20px}
+  body .demo-close-cta .btn{width:100%}
+  /* Demo mobile : l'intro (titre+lead+bandeau simule) poussait la carte hors
+     du premier ecran (FR mesuree a 874px sur viewport 844) — on resserre
+     l'intro mobile, jamais la lecture desktop. */
+  body .demo-wrap{padding-top:4px}
+  body .demo-intro{margin-bottom:12px}
+  body .demo-title{font-size:clamp(30px,8vw,36px);margin-bottom:10px}
+  body .demo-lead{font-size:16.5px;line-height:1.5}
+  body .sim-banner{padding:10px 12px;margin-bottom:10px}
+  body .sim-banner p{font-size:14.5px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+  body .btn,body .price-card{transition:none;animation:none}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#hero">Skip to main content</a>
