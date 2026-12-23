@@ -177,8 +177,10 @@ console.log('=== CONTRAT API/ACCESS (activation Companion) ===');
   const page = readFileSync(join(REPO, 'companion.html'), 'utf8');
   check('B1 companion.html appelle exactement https://api.bot-wow.com/api/access',
     /fetch\("https:\/\/api\.bot-wow\.com\/api\/access"/.test(page));
+  /* `key` peut etre en propriete raccourcie et accompagne de `journey_id`
+     (mesure 2026-12-23) : le contrat exige POST + JSON contenant `key`. */
   check('B2 companion.html utilise POST et un corps JSON {key}',
-    /method:\s*"POST"/.test(page) && /JSON\.stringify\(\{\s*key:/.test(page));
+    /method:\s*"POST"/.test(page) && /JSON\.stringify\(\{\s*key\b/.test(page));
 
   const wrangler = readFileSync(join(REPO, 'wrangler.toml'), 'utf8');
   check('B3 wrangler.toml expose api.bot-wow.com en custom domain du Worker',
