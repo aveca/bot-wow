@@ -147,6 +147,18 @@ for (const file of ['buy.html', 'fr/buy.html', 'de/buy.html', 'es/buy.html', 'it
     /cannot deliver your licence key, the purchase is refunded in full|ne peut pas livrer votre clé de licence, l’achat est intégralement remboursé|Ihren Lizenzschlüssel nicht liefern kann, wird der Kauf vollständig|no puede entregar su clave de licencia, la compra se reembolsa por completo|non può consegnare la tua chiave di licenza, l’acquisto viene rimborsato per intero|nie może dostarczyć Twojego klucza licencyjnego, zakup jest zwracany w całości|não puder entregar a sua chave de licença, a compra é reembolsada por completo|не сможет доставить ваш лицензионный ключ, покупка возвращается полностью/i.test(html));
 }
 
+/* 2026-12-23 : aucune formulation de fermeture du checkout sur les pages
+   vendeuses EN/FR ; l'achat est ouvert, cle automatique apres Stripe. */
+{
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const homeFr = fs.readFileSync(path.join(ROOT, 'fr/index.html'), 'utf8');
+  check('index.html : aucune fermeture du checkout', !/cannot take a new payment|no new payment|payments are closed/i.test(home));
+  check('index.html : renvoi achat + cle automatique', /buy page/.test(home) && /key is emailed automatically after Stripe confirms/.test(home));
+  check('fr/index.html : aucune fermeture du checkout', !/n’a pas de paiement|pas de paiement|paiements fermés/i.test(homeFr));
+  check('fr/index.html : cle automatique apres Stripe', /clé est envoyée automatiquement par e-mail après confirmation Stripe/.test(homeFr));
+  check('fr/index.html : grammaire automatisation', /ne couvrent pas l’automatisation/.test(homeFr) && !/ne couvre l’automatisation/.test(homeFr));
+}
+
 console.log('');
 console.log(failures === 0 ? 'COHERENCE COMMERCIALE : OK' : 'COHERENCE COMMERCIALE : ' + failures + ' ECHEC(S)');
 process.exit(failures === 0 ? 0 : 1);
