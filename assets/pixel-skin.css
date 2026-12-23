@@ -285,7 +285,7 @@ footer a:hover{color:var(--gold)}
   .pixel-float{width:72px;top:12px;right:16px;filter:none}
 }
 @media (max-width:760px){
-  .mbar{display:flex;box-shadow:none}
+  .mbar.is-on{display:flex;box-shadow:none}
   .mbar .btn,.hero.variant-c .hero__cta .btn{box-shadow:none}
   body{padding-bottom:84px}
   .hero.variant-c .hero__cta .btn{min-width:0;width:100%}
@@ -323,12 +323,42 @@ footer a:hover{color:var(--gold)}
 .price-card--offer{border-color:#ffc24b}
 .pad{padding:clamp(36px,5vw,64px) 0}
 @media (max-width:900px){
-  .pixel-hero .hero__wrapper{grid-template-columns:1fr}
-  .pixel-hero .hero__cta .btn{width:100%}
+  /* A 320 px, la colonne du hero depassait le viewport (jusqu'a right=397
+     mesure sur /pl/) : le bouton CTA gardait white-space:nowrap (.btn de
+     site.css) + 80 px de padding, donc sa largeur min-content (349 px)
+     imposait la largeur de .hero__wrapper via min-width:auto, et
+     .hero{overflow:hidden} coupait le reste sans scroll possible. */
+  .pixel-hero .hero__wrapper{grid-template-columns:1fr;min-width:0}
+  .pixel-hero-copy,.pixel-hero .hero__cta{min-width:0}
+  .pixel-hero .hero__cta .btn{width:100%;min-width:0;max-width:100%;white-space:normal}
+}
+@media (max-width:480px){
+  /* Le texte des CTA est centre : reduire le padding lateral sous 480 px ne
+     deplace rien quand le libelle tient sur une ligne, et evite des lignes
+     supplementaires inutiles quand il ne tient plus. Specificite volontaire
+     au-dessus de `.variant-c .hero__cta .btn` (variant-c.css, charge apres). */
+  .pixel-hero.hero .hero__cta .btn{padding-left:20px;padding-right:20px}
 }
 
 @media (prefers-reduced-motion:reduce){
   .btn,.pixel-float,.topbar .w span{transition:none}
   .btn:hover{transform:none}
   .pixel-film video{display:block}
+}
+
+/* QA fondateur 2026-12-21 (390 px, Chromium reel) : les CTA d'achat
+   (.btn nowrap de site.css) etaient tronques des deux cotes dans les
+   cartes pricing home/buy toutes locales ("et the Planner - 9,00 EUR onc"
+   mesure scrollWidth 283 > clientWidth 231), le CTA demo FR depassait
+   aussi en desktop, et le hero compare FR etait coupe a droite
+   (hero-copy right=411 sur viewport 390 : le badge long en nowrap
+   imposait sa largeur min-content a la grille .hero .w).
+   Correctif : sous 760 px les boutons peuvent passer a la ligne et
+   sont plafonnes a 100 %, la grille hero ne peut plus etre elargie
+   par un min-content, le badge peut se replier. */
+@media (max-width:760px){
+  .btn{white-space:normal;text-align:center;max-width:100%}
+  .hero .w{grid-template-columns:minmax(0,1fr)}
+  .hero-copy{min-width:0}
+  .badge{white-space:normal;max-width:100%;text-align:center;justify-content:center}
 }

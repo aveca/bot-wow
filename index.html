@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BOT-WOW — Fishing route planner · Planner 9,00 € · Studio 29,00 € · Information only</title>
+<title>BOT-WOW — Fishing route planner · Planner 9 €, Studio 29 €</title>
 <meta name="description" content="Plan your fishing route and calculate your margin. Planner 9,00 € once, Studio 29,00 € once. Information only — no game automation.">
 <meta name="theme-color" content="#070814">
 <link rel="canonical" href="https://bot-wow.com/">
@@ -18,7 +18,7 @@
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
-<meta property="og:title" content="BOT-WOW — Fishing route planner · Planner 9,00 € · Studio 29,00 € · Information only">
+<meta property="og:title" content="BOT-WOW — Fishing route planner · Planner 9 €, Studio 29 €">
 <meta property="og:description" content="Planner 9,00 € and Studio 29,00 €, each paid once. You follow the route yourself. Automation that plays the game is not for sale.">
 <meta property="og:url" content="https://bot-wow.com/">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
@@ -30,19 +30,140 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
-<link rel="icon" href="./assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=625a9dcd">
-<link rel="stylesheet" href="./assets/style.css?v=625a9dcd">
-<link rel="stylesheet" href="./assets/variant-c.css?v=625a9dcd">
+<link rel="icon" href="./assets/favicon.svg?v=807d8988" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="./assets/site.css?v=807d8988">
+<link rel="stylesheet" href="./assets/style.css?v=807d8988">
+<link rel="stylesheet" href="./assets/variant-c.css?v=807d8988">
+<link rel="stylesheet" href="./assets/wow-design.css?v=807d8988">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Fishing companion, information only","description":"Planner is 9,00 EUR once and Studio is 29,00 EUR once. The key is emailed after payment is confirmed. Software that automates game control is not offered.","url":"https://bot-wow.com/"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does BOT-WOW play the game for me?","acceptedAnswer":{"@type":"Answer","text":"No. The public demo only orders spots you can inspect. It does not connect to a game, capture a window, or click for you."}},{"@type":"Question","name":"Can I buy it?","acceptedAnswer":{"@type":"Answer","text":"Yes. Planner is 9,00 EUR once and Studio is 29,00 EUR once. The key is emailed after Stripe confirms the payment. Neither tool plays the game."}},{"@type":"Question","name":"What can I try today?","acceptedAnswer":{"@type":"Answer","text":"The browser route planner on simulated data. You would follow any route yourself."}}]}
 </script>
+<style>
+/* Aperçu de tournée du hero : preuve interactive sur les données simulées
+   déjà publiées (assets/demo-map.json + assets/route-planner.js).
+   Bloc local à la page : les feuilles assets/*.css ne sont pas modifiées. */
+.hero-tour{margin:12px 0 0;padding:10px 14px;display:flex;align-items:center;gap:16px;max-width:430px;border:1px solid rgba(95,180,216,.48);border-radius:16px;background:linear-gradient(135deg,rgba(95,180,216,.10),rgba(9,14,28,.62));box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 24px rgba(0,0,0,.18)}
+.hero-tour[hidden]{display:none}
+.hero-tour__map{flex:0 0 auto;width:96px;height:96px;display:block}
+.hero-tour__meta{min-width:0}
+.hero-tour__tag{margin:0 0 4px;font-size:12px;line-height:1.35;color:#9fb3c8}
+.hero-tour__stat{margin:0;font-family:"JetBrains Mono",monospace;font-size:15px;line-height:1.5;color:#dfe9f5;font-variant-numeric:tabular-nums}
+.hero-tour__stat b{color:#ffd98a;font-weight:700}
+.tour-bg{fill:rgba(95,180,216,.05);stroke:rgba(95,180,216,.28);stroke-width:.8}
+.tour-grid{fill:none;stroke:rgba(95,180,216,.14);stroke-width:.5;stroke-dasharray:1.5 3}
+.tour-leg{stroke:#5fb4d8;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:5 4;animation:tour-in .45s ease-out both;animation-delay:calc(var(--i,0) * 180ms)}
+.tour-halo{fill:none;stroke-width:.9;opacity:.6}
+.tour-dot{stroke:#0a0c12;stroke-width:1}
+.tour-num{fill:#ffe6a3;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#070814;stroke-width:1.8;stroke-linejoin:round}
+.tour-node{animation:tour-in .35s ease-out both;animation-delay:calc(140ms + var(--i,0) * 180ms)}
+@keyframes tour-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tour-leg,.tour-node{animation:none}}
+@media (max-width:760px){
+  /* Ordre visuel seulement : le CTA et le prix gardent leur place, la preuve
+     prend celle du chapo, qui descend d'un cran. */
+  .pixel-hero-copy .hero-tour{order:5;margin:0;padding:10px 12px;gap:14px;max-width:none}
+  .pixel-hero-copy .hero-tour__map{width:88px;height:88px}
+  .pixel-hero-copy .hero-tour__stat{font-size:14px}
+  .pixel-hero-copy .hero__lead{order:6}
+}
+/* Mise en scene du hero (2026-12-15) : le titre est plafonne a 54 px en
+   desktop (76 px poussait la preuve de tournee sous la ligne de
+   flottaison). La carte de tournee garde le traitement de #423 (88/96 px,
+   pastilles agrandies). Aucun libelle modifie. */
+@media (min-width:901px){
+  .pixel-hero .hero__title{font-size:clamp(38px,4.1vw,54px);line-height:1.06}
+  .pixel-hero .hero__wrapper{gap:16px}
+}
+/* Revue design EN/FR (2026-12-15, tache 82) : corrections D1-D5 mesurees
+   en 390x844 et 1440x900. L'ordre mobile est retabli (titre -> lead -> CTA
+   -> tournee -> prix : le lead commencait a 383,8 px sous le H1), l'en-tete
+   desktop est resserre (logo sur une ligne, paddings), le rythme vertical
+   passe a 16-20 px et l'alignement optique est unique (a gauche). Aucun
+   libelle, prix, CTA ou lien modifie ; assets/*.css intacts. */
+@media (max-width:1023px){
+  .pixel-hero-copy .hero__lead{order:3}
+  .pixel-hero-copy .hero__cta{order:4}
+  .pixel-hero-copy .hero-tour{order:5}
+  .pixel-hero-copy .hero__price{order:6}
+}
+@media (max-width:760px){
+  .pixel-hero .hero__cta{justify-content:flex-start}
+  .pixel-hero .hero__price{align-items:flex-start;text-align:left}
+}
+@media (min-width:901px){
+  .logo{white-space:nowrap;flex:none}
+  .topbar .w{padding:4px 0;gap:16px;flex-wrap:nowrap}
+  .topbar .w span{white-space:nowrap}
+  nav{padding-top:6px;padding-bottom:6px}
+  nav .w{padding:4px 0}
+  .nav-links{gap:16px}
+  .nav-links a{white-space:nowrap}
+  .langs{gap:2px}
+  .langs a{display:inline-flex;align-items:center;justify-content:center;min-width:24px;padding:0 6px;min-height:36px}
+  .nav-right{gap:8px}
+  .pixel-hero.hero .hero__lead{margin-top:16px}
+  .pixel-hero.hero .hero__cta{margin-top:20px;justify-content:flex-start}
+  .pixel-hero .hero-tour{margin-top:20px}
+  .pixel-hero .hero__price{margin-top:16px;align-items:flex-start;text-align:left}
+  .hero__price-value{line-height:1.05}
+}
+/* Mascotte vintage (2026-12-15) : le SVG s'anime lui-meme (style GIF),
+   la page ne fait que poser l'ombre portee. */
+.mascot-art{display:block;margin:0 auto;width:min(192px,62%);height:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.42))}
+.mascot-showcase figcaption{text-align:center}
+
+/* Carnet du pecheur (2026-12-22, front AHA) : exemple statique, lisible
+   sans JS, route ordonnee + marge par spot. Valeurs illustratives. */
+.hero-carnet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 0;padding:12px 14px;max-width:560px;border:1px solid rgba(255,217,138,.45);border-radius:16px;background:linear-gradient(135deg,rgba(255,217,138,.08),rgba(9,14,28,.62));color:#dfe9f5;text-decoration:none}
+.hero-carnet:hover{border-color:rgba(255,217,138,.85)}
+.hero-carnet:focus-visible{outline:3px solid #ffd98a;outline-offset:3px}
+.hero-carnet__route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-weight:700;font-size:14px;line-height:1.4}
+.hero-carnet__spot{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid rgba(95,180,216,.55);border-radius:999px;background:rgba(95,180,216,.10);white-space:nowrap}
+.hero-carnet__n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#ffd98a;color:#14100a;font-size:12px;font-weight:800}
+.hero-carnet__arrow{color:#ffd98a;font-weight:800}
+.hero-carnet__margin{flex:1 1 100%;font-size:13.5px;line-height:1.5;color:#c3d4e6}
+.hero-carnet__margin b{color:#ffd98a}
+@media (max-width:1023px){.pixel-hero-copy .hero-carnet{order:6;margin:0}.pixel-hero-copy .hero__price{order:7}}
+/* Carnet vivant (2026-12-23, retour fondateur « pas anime, pas amusant ») :
+   storytelling CSS-only, zero JS, zero donnee inventee. Boucle 9 s :
+   spot 1 se pose, la fleche avance, spot 2, fleche, spot 3, puis la
+   marge se revele en or ; pause lisible, puis rejeu. Transform/opacity
+   uniquement (compositeur), couleurs inchangees (AA conserve). */
+.hero__title .word{animation:carnet-word .7s cubic-bezier(.23,1,.32,1) both}
+.hero__title .word:nth-child(2){animation-delay:.14s}
+.hero__title .word:nth-child(3){animation-delay:.28s}
+@keyframes carnet-word{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero-carnet{transition:border-color .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}
+.hero-carnet:hover,.hero-carnet:focus-visible{transform:translateY(-2px)}
+.hero-carnet__spot{animation:carnet-spot 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__spot:nth-child(3){animation-delay:1.1s}
+.hero-carnet__route .hero-carnet__spot:nth-child(5){animation-delay:2.2s}
+@keyframes carnet-spot{0%{opacity:.55;transform:translateY(6px) scale(.94)}6%{opacity:1;transform:translateY(-3px) scale(1.06)}11%,88%{opacity:1;transform:none}96%,100%{opacity:.55;transform:translateY(6px) scale(.94)}}
+.hero-carnet__n{animation:carnet-pin 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__spot:nth-child(3) .hero-carnet__n{animation-delay:1.1s}
+.hero-carnet__route .hero-carnet__spot:nth-child(5) .hero-carnet__n{animation-delay:2.2s}
+@keyframes carnet-pin{0%,3%{transform:scale(1)}7%{transform:scale(1.35) rotate(-8deg)}12%,100%{transform:scale(1)}}
+.hero-carnet__arrow{animation:carnet-arrow 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__arrow:nth-child(4){animation-delay:1.1s}
+@keyframes carnet-arrow{0%,4%{opacity:.25;transform:translateX(-4px)}10%,88%{opacity:1;transform:translateX(2px)}96%,100%{opacity:.25;transform:translateX(-4px)}}
+.hero-carnet__margin{animation:carnet-margin 9s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes carnet-margin{0%,34%{opacity:.72;transform:translateY(4px)}44%,88%{opacity:1;transform:none}96%,100%{opacity:.72;transform:translateY(4px)}}
+.hero-carnet__margin b{animation:carnet-gold 9s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes carnet-gold{0%,38%{opacity:.8}48%{opacity:1}56%,88%{opacity:1}96%,100%{opacity:.8}}
+.mascot-art{animation:carnet-bob 3.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes carnet-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){
+.hero__title .word,.hero-carnet__spot,.hero-carnet__n,.hero-carnet__arrow,.hero-carnet__margin,.hero-carnet__margin b,.mascot-art{animation:none}
+.hero-carnet{transition:none}
+.hero-carnet:hover,.hero-carnet:focus-visible{transform:none}
+}
+</style>
+<link rel="stylesheet" href="./assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 <a class="skip-link" href="#hero">Skip to main content</a>
@@ -54,14 +175,14 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./features.html">Feature register</a>
+      <a href="./features">Feature register</a>
       <a href="#how">How it works</a>
-      <a href="./demo.html" data-track="cta_click" data-cta-id="nav-demo">Demo</a>
-      <a href="./faq.html">FAQ</a>
-      <a href="./buy.html" data-track="cta_click" data-cta-id="nav-buy">See Planner &amp; Studio</a>
+      <a href="./demo" data-track="cta_click" data-cta-id="nav-demo">Demo</a>
+      <a href="./faq">FAQ</a>
+      <a href="./buy" data-track="cta_click" data-cta-id="nav-buy">See Planner &amp; Studio</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./" lang="en" hreflang="en">EN</a><a href="./fr/" lang="fr" hreflang="fr">FR</a><a href="./de/" lang="de" hreflang="de">DE</a><a href="./es/" lang="es" hreflang="es">ES</a><a href="./pt-br/" lang="pt-BR" hreflang="pt-BR">PT</a><a href="./ru/" lang="ru" hreflang="ru">RU</a><a href="./it/" lang="it" hreflang="it">IT</a><a href="./pl/" lang="pl" hreflang="pl">PL</a></div>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./" lang="en" hreflang="en">EN</a><a href="./fr/" lang="fr" hreflang="fr">FR</a><a href="./de/" lang="de" hreflang="de">DE</a><a href="./es/" lang="es" hreflang="es">ES</a><a href="./pt-br/" lang="pt-BR" hreflang="pt-BR">PT</a><a href="./ru/" lang="ru" hreflang="ru">RU</a><a href="./it/" lang="it" hreflang="it">IT</a><a href="./pl/" lang="pl" hreflang="pl">PL</a></div></details>
       <a class="btn btn-ghost" href="#buy" data-track="cta_click" data-cta-id="nav-status">See the offers</a>
     </div>
   </div>
@@ -72,23 +193,28 @@
       <div class="pixel-hero-copy">
         <p class="eyebrow">Fishing companion · information only</p>
         <h1 class="hero__title"><span class="word">Note the spot.</span><span class="word">Plan the route.</span><span class="word">You fish.</span></h1>
-        <p class="hero__lead">BOT-WOW is not offering a bot. Planner is 9,00 € once and Studio is 29,00 € once. You type the spots and the prices. The tool orders a route and a margin from those numbers, and you fish yourself. The key is emailed after the payment is confirmed.</p>
-        <p class="scope-callout"><b>Blizzard’s EULA prohibits bots that automate game control. BOT-WOW does not offer software that captures the game window or clicks for you. “Private servers only” does not change that.</b></p>
+        <p class="hero__lead">Type your spots and prices: route and margin in 2 minutes. BOT-WOW is not a bot: no game capture, no clicks. Key emailed once payment is confirmed.</p>
+        
         <div class="hero__cta">
-          <a class="btn btn-gold btn-lg" href="#buy" data-track="cta_click" data-cta-id="hero-status">See the offers</a>
-          <a class="btn btn-ghost btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="hero-demo">Try the browser demo</a>
+          <a class="btn btn-gold btn-lg btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="hero-status">Planner 9 € once · Studio 29 € once</a>
+          <a class="btn btn-ghost btn-lg" href="./demo" data-track="cta_click" data-cta-id="hero-demo">Beat the route challenge (simulated)</a>
         </div>
+        <div class="hero-tour" data-aha-preview hidden>
+          <svg class="hero-tour__map" viewBox="-42 -42 84 84" aria-hidden="true" focusable="false"></svg>
+          <div class="hero-tour__meta">
+            <p class="hero-tour__tag">Browser demo (simulated data)</p>
+            <p class="hero-tour__stat"><b data-tour-spots>–</b> spots · <b data-tour-distance>–</b> units</p>
+          </div>
+        </div>
+        <a class="hero-carnet" href="./demo" data-track="cta_click" data-cta-id="hero-carnet-demo" aria-label="See the simulated route demo: your notebook spots ordered, with margin per spot"><span class="hero-carnet__route"><span class="hero-carnet__spot"><span class="hero-carnet__n">1</span>Your spot</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">2</span>Next spot</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">3</span>Next spot</span></span><span class="hero-carnet__margin">Your notebook, ordered. <b>Margin per spot = (sell − buy) × count</b> — illustrative example, your numbers decide. Try it on simulated data →</span></a>
         <div class="hero__price">
           <div class="hero__price-value">9,00 €</div>
-          <div class="hero__price-label">Planner · one time · you fish yourself</div>
+          <div class="hero__price-label">Planner · one time · Studio 29,00 € once · you fish yourself</div>
         </div>
       </div>
       <figure class="pixel-film">
-        <video data-film poster="./assets/media/demo-film-poster.jpg" muted playsinline preload="metadata" width="960" height="540">
-          <source src="./assets/media/demo-film.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="btn btn-ghost" data-film-replay hidden data-play-label="Play the clip">Replay the clip</button>
-        <figcaption>Browser planner on simulated data. The clip shows the planner, not a live game.</figcaption>
+        <img src="./assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulated fishing map used by the browser planner." decoding="async">
+        <figcaption>Demo — the route planner on simulated data. You note the spots, it orders the route, you fish yourself.</figcaption>
       </figure>
     </div>
   </section>
@@ -104,9 +230,9 @@
           <img src="./assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulated fishing map used by the browser planner." decoding="async">
           <figcaption>Simulated map from the public demo. Positions are synthetic.</figcaption>
         </figure>
-        <figure class="pixel-shot">
-          <img class="pixel-sprite" src="./assets/pixel/buddy.png" data-gif="./assets/pixel/buddy.gif" width="192" height="192" alt="Placeholder pixel mascot." decoding="async">
-          <figcaption>Placeholder mascot until the owner’s artwork replaces it.</figcaption>
+        <figure class="pixel-shot mascot-showcase">
+          <img class="mascot-art" src="./assets/mascot/wow-buddy.png" width="192" height="228" alt="BOT-WOW mascot: a chibi fisher in pixel art." decoding="async">
+          <figcaption>Meet the BOT-WOW buddy: your fishing companion. Brand mascot, not a product screenshot.</figcaption>
         </figure>
       </div>
       <div class="grid">
@@ -115,9 +241,11 @@
         <article class="card"><h3>Notes, not inputs</h3><p>A future catch notebook would store what you type. No addon is offered today, including any addon that would play the game.</p></article>
         <article class="card"><h3>Two one-time prices</h3><p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no download of a program that plays the game.</p></article>
       </div>
-      <p class="center"><a class="radar-next-link" href="./demo.html" data-track="cta_click" data-cta-id="telemetry-demo">Open the simulated planner</a></p>
+      <p class="center"><a class="radar-next-link" href="./demo" data-track="cta_click" data-cta-id="telemetry-demo">Open the simulated planner</a></p>
     </div>
   </section>
+
+  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Two tools, one payment each</h2><p class="lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy" style="width:100%;justify-content:center" href="./buy#planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 € once</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy btn-buy--studio" style="width:100%;justify-content:center" href="./buy#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 € once</a></article></div><p class="center"><a href="./companion">Open the tool</a> · <a href="./legal/terms">Terms</a> · <a href="./legal/refund">Refunds</a> · <a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes addon</a></p></div></section>
 
   <section class="pad" id="how"><span id="demo"></span>
     <div class="w">
@@ -130,7 +258,7 @@
         <article class="card"><h3>2. Read the order</h3><p>The planner proposes an order of those spots. You can try the same planner in the browser on simulated data.</p></article>
         <article class="card"><h3>3. Fish yourself</h3><p>You follow the route. The product does not send clicks and does not move a character.</p></article>
       </div>
-      <p class="center"><a class="btn btn-ghost btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="steps-demo">Explore the browser demo</a></p>
+      <p class="center"><a class="btn btn-ghost btn-lg" href="./demo" data-track="cta_click" data-cta-id="steps-demo">Explore the browser demo</a></p>
     </div>
   </section>
 
@@ -146,51 +274,105 @@
           <tbody>
             <tr><td>A route planner on simulated data</td><td>A program that casts, clicks or walks for you</td></tr>
             <tr><td>Planner 9,00 € or Studio 29,00 €, paid once</td><td>A program that casts, clicks or walks for you</td></tr>
-            <tr><td>Email support at support@bot-wow.com</td><td>A claim that automation is allowed on any server</td></tr>
+            <tr><td>Email support at botwow@outlook.com</td><td>A claim that automation is allowed on any server</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="center"><a class="btn btn-ghost" href="./compare.html">See the public comparison</a> <a class="btn btn-ghost" href="./product.html">Read the product sheet</a></p>
+      <p class="center"><a class="btn btn-ghost" href="./compare">See the public comparison</a> <a class="btn btn-ghost" href="./product">Read the product sheet</a></p>
     </div>
   </section>
 
-  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Two tools, one payment each</h2><p class="lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 €</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b> <small>EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy.html#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 €</a></article></div><p class="center"><a href="./companion.html">Open the tool</a> · <a href="./legal/terms.html">Terms</a> · <a href="./legal/refund.html">Refunds</a> · <a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes addon</a></p></div></section>
+  <section class="pad" id="b2b"><div class="w"><header class="section-head"><h2 class="h2">For fishing guides &amp; agencies</h2><p class="lead">You run guided trips or manage a fleet? BOT-WOW helps you plan routes across multiple spots and compute margins per client. No automation, no game connection — you stay in control.</p></header><p class="center"><a class="btn btn-ghost" href="mailto:botwow@outlook.com">B2B / reseller inquiry</a> · <a href="./features">Feature register</a></p></div></section>
 
-  <section class="pad" id="b2b"><div class="w"><header class="section-head"><h2 class="h2">For fishing guides &amp; agencies</h2><p class="lead">You run guided trips or manage a fleet? BOT-WOW helps you plan routes across multiple spots and compute margins per client. No automation, no game connection — you stay in control.</p></header><p class="center"><a class="btn btn-ghost" href="mailto:b2b@bot-wow.com">B2B / reseller inquiry</a> · <a href="./features.html">Feature register</a></p></div></section>
-
-  <section class="pad" id="before-buying"><div class="w"><div class="honest-note"><h2 class="h2">Why the bot is not for sale</h2><p><b>The paid tools do not include automation.</b> A bot that automates game control is prohibited by Blizzard’s EULA (section 1.C.2), including on private servers. The former client did that, by capturing the window and sending clicks. It is not offered. BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</p></div></div></section>
+  <section class="pad" id="before-buying"><div class="w"><div class="honest-note"><h2 class="h2">Why the bot is not for sale</h2><p><b>The paid tools do not include automation.</b> A bot that automates game control is prohibited by Blizzard’s EULA (section 1.C.2), including on private servers. The former client did that, by capturing the window and sending clicks. It is not offered. BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment. Blizzard’s EULA prohibits bots that automate game control.</p></div></div></section>
 
   <section class="pad" id="faq">
     <div class="w">
       <header class="section-head"><h2 class="h2">Questions</h2></header>
       <div class="faq">
+      <details class="qa"><summary>Is BOT-WOW a bot?</summary><div class="ans">Blizzard’s EULA prohibits bots that automate game control. BOT-WOW does not offer software that captures the game window or clicks for you. “Private servers only” does not change that.</div></details>
+      
         <details class="qa" open><summary>Does it play for me?</summary><div class="ans">No. It does not capture the game window and it does not click for you. The demo only orders simulated spots.</div></details>
         <details class="qa"><summary>Is there a price?</summary><div class="ans">Planner is 9,00 € once. Studio is 29,00 € once. Neither one plays the game. The old automation client is not for sale.</div></details>
         <details class="qa"><summary>Does the demo connect to a game?</summary><div class="ans">No. The public demo is a browser planner on simulated data.</div></details>
-        <details class="qa"><summary>I already paid the old reservation. What happens?</summary><div class="ans">Write to <a href="mailto:support@bot-wow.com">support@bot-wow.com</a>. The <a href="./legal/refund.html">refund policy</a> still applies to a payment already made. This page cannot take a new payment.</div></details>
+        <details class="qa"><summary>I already paid before. What happens?</summary><div class="ans">Write to <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. The <a href="./legal/refund">refund policy</a> still applies to a payment already made. New purchases are completed on the <a href="./buy">buy page</a>; the key is emailed automatically after Stripe confirms payment.</div></details>
       </div>
     </div>
   </section>
 
-  <section class="pad" id="final"><div class="w"><header class="section-head"><h2 class="h2">What is for sale</h2><p class="lead">Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. The automation client is not for sale.</p></header><p class="center"><a class="btn btn-gold btn-lg" href="#buy" data-track="cta_click" data-cta-id="final-status">See the offers</a></p></div></section>
+  <section class="pad" id="final"><div class="w"><header class="section-head"><h2 class="h2">What is for sale</h2><p class="lead">Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. The automation client is not for sale.</p></header><p class="center"><a class="btn btn-gold btn-lg btn-buy" href="#buy" data-track="cta_click" data-cta-id="final-status">Planner 9 € once · Studio 29 € once</a></p></div></section>
 </main>
 <footer><div class="w"><div class="grid">
   <div><a class="logo" href="./">BOT-WOW</a><p class="small">Planner 9,00 € and Studio 29,00 €. The key is emailed after confirmation. Software that automates game control is not offered.</p></div>
   <div><h3>Explore</h3><ul>
-    <li><a href="./demo.html">Browser demo (simulated data)</a></li>
-    <li><a href="./product.html">Product sheet</a></li>
-    <li><a href="./features.html">Feature register</a></li>
-    <li><a href="./buy.html" data-track="cta_click" data-cta-id="offer-status">See Planner &amp; Studio</a></li>
+    <li><a href="./demo">Browser demo (simulated data)</a></li>
+    <li><a href="./product">Product sheet</a></li>
+    <li><a href="./features">Feature register</a></li>
+    <li><a href="./guides/">WoW fishing guides</a></li>
+    <li><a href="./buy" data-track="cta_click" data-cta-id="offer-status">See Planner &amp; Studio</a></li>
   </ul></div>
   <div><h3>Information</h3><ul>
-    <li><a href="./legal/terms.html">Terms</a></li>
-    <li><a href="./legal/privacy.html">Privacy</a></li>
-    <li><a href="./legal/refund.html">Refunds</a></li>
-    <li><a href="mailto:support@bot-wow.com">support@bot-wow.com</a></li>
+    <li><a href="./legal/terms">Terms</a></li>
+    <li><a href="./legal/privacy">Privacy</a></li>
+    <li><a href="./legal/refund">Refunds</a></li>
+    <li><a href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
   </ul></div>
 </div><div class="foot-bottom"><div class="disclaimer">BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</div><span class="mono small">BOT-WOW · information only</span></div></div></footer>
-<div class="mbar" role="region" aria-label="Purchase status"><div class="mp">9,00 € <small>Planner · you fish yourself</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">See the offers</a></div>
-<script type="module" src="./assets/app.js?v=625a9dcd"></script>
-<script src="./assets/lang-suggest.js?v=625a9dcd"></script>
+<div class="mbar" role="region" aria-label="Purchase status"><div class="mp">9,00 € <small>Planner · you fish yourself</small></div><a class="btn btn-gold btn-buy" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Planner 9 € once</a></div>
+<script type="module" src="./assets/app.js?v=807d8988"></script>
+<script src="./assets/lang-suggest.js?v=807d8988"></script>
+<script type="module">
+/* Aperçu de tournée du hero : mêmes données simulées et même planificateur que
+   la démo publique (./assets/demo-map.json, ./assets/route-planner.js).
+   Aucune connexion au jeu, aucune saisie : 4 spots exemples et leur distance. */
+import { planRound } from './assets/route-planner.js?v=807d8988';
+const card = document.querySelector('[data-aha-preview]');
+if (card) {
+  const svg = card.querySelector('.hero-tour__map');
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  fetch('./assets/demo-map.json', { cache: 'no-cache' })
+    .then((res) => { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+    .then((map) => {
+      const round = planRound(map, { maxSpots: 4 });
+      const byId = new Map((map.spots || []).map((s) => [s.id, s]));
+      const order = (round.order || []).filter((id) => byId.has(id));
+      if (order.length < 2) return;
+      svg.appendChild(el('circle', { cx: 0, cy: 0, r: 34, class: 'tour-bg' }));
+      svg.appendChild(el('circle', { cx: 0, cy: 0, r: 22, class: 'tour-grid' }));
+      (round.legs || []).forEach((leg, i) => {
+        const a = byId.get(leg.from);
+        const b = byId.get(leg.to);
+        if (!a || !b) return;
+        const line = el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'tour-leg' });
+        line.style.setProperty('--i', String(i));
+        svg.appendChild(line);
+      });
+      order.forEach((id, i) => {
+        const s = byId.get(id);
+        const rate = Number(s.expectedCatchRate || 0);
+        const color = (s.mobs || []).length || rate < 0.4 ? '#ef7a7a' : (rate < 0.7 ? '#e6c65a' : '#5ad07a');
+        const g = el('g', { class: 'tour-node' });
+        g.style.setProperty('--i', String(i));
+        g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 7.6, class: 'tour-halo', stroke: color, opacity: .45 }));
+        g.appendChild(el('circle', { cx: s.x, cy: s.y, r: 4.6, class: 'tour-dot', fill: color }));
+        g.appendChild(el('text', { x: s.x + 6.6, y: s.y - 5.4, class: 'tour-num' }, String(i + 1)));
+        svg.appendChild(g);
+      });
+      const distance = Math.round((round.legs || [])
+        .reduce((sum, leg) => sum + (Number(leg.distance) || 0), 0));
+      card.querySelector('[data-tour-spots]').textContent = String(order.length);
+      card.querySelector('[data-tour-distance]').textContent = String(distance);
+      card.hidden = false;
+    })
+    .catch(() => { /* carte indisponible : l'aperçu reste masqué, aucune donnée inventée */ });
+}
+</script>
+<script src="./assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

@@ -56,11 +56,12 @@ for (const [name, html] of [...HOMES, ['faq.html', FAQ_EN], ['fr/faq.html', FAQ_
   check(`${name} : lien Stripe retire absent`, !html.includes(REMOVED_LINK));
 }
 
-/* 3. Les accueils gardent le parcours en deux étapes : CTA vers ./buy.html. */
+/* 3. Les accueils gardent le parcours en deux étapes : CTA vers ./buy
+   (URL réellement servie par Pages, sans extension). */
 for (const [name, html] of HOMES) {
-  check(`${name} : CTA Planner vers ./buy.html#planner`, html.includes('href="./buy.html#planner"'));
-  check(`${name} : CTA Studio vers ./buy.html#studio`, html.includes('href="./buy.html#studio"'));
-  check(`${name} : CTA nav/footer vers ./buy.html`, html.includes('href="./buy.html"'));
+  check(`${name} : CTA Planner vers ./buy#planner`, html.includes('href="./buy#planner"'));
+  check(`${name} : CTA Studio vers ./buy#studio`, html.includes('href="./buy#studio"'));
+  check(`${name} : CTA nav/footer vers ./buy`, html.includes('href="./buy"'));
   check(`${name} : aucun lien Stripe en dur sur l'accueil`, !html.includes('buy.stripe.com/'));
   check(`${name} : ne charge pas payment-links.js`, !html.includes('payment-links.js'));
 }
@@ -91,7 +92,7 @@ check('fr/faq.html : désaveu explicite du remboursement automatique',
 for (const [name, html] of [['faq.html', FAQ_EN], ['fr/faq.html', FAQ_FR]]) {
   check(`${name} : politique de remboursement publiée référencée`,
     /refund policy|politique (publiée|de remboursement)/i.test(html));
-  check(`${name} : support joignable`, html.includes('mailto:support@bot-wow.com'));
+  check(`${name} : support joignable`, html.includes('mailto:botwow@outlook.com'));
 }
 
 console.log(failures === 0 ? '\nCOHERENCE COMMERCIALE : OK' : `\nCOHERENCE COMMERCIALE : ${failures} ECHEC(S)`);

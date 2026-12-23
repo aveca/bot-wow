@@ -3,20 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+body .ctl select{min-height:44px;font-size:16px}
+body .ctl input[type="range"]{min-height:44px}
+body .capture-consent input[type="checkbox"]{width:24px;height:24px;flex:none}
+</style>
 <meta name="description" content="Explore BOT-WOW’s route planner on a simulated fishing map. Positions are synthetic; automatic in-game movement is not demonstrated.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BOT-WOW">
+<meta property="og:title" content="BOT-WOW — Interactive route planner demo">
+<meta property="og:description" content="Explore BOT-WOW’s route planner on a simulated fishing map. Positions are synthetic; automatic in-game movement is not demonstrated.">
+<meta property="og:url" content="https://bot-wow.com/demo">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
 <meta name="theme-color" content="#08080d">
 <title>BOT-WOW — Interactive route planner demo</title>
-<link rel="canonical" href="https://bot-wow.com/demo.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/demo.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo.html">
-<link rel="icon" href="./assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=625a9dcd">
-<link rel="stylesheet" href="./assets/style.css?v=625a9dcd">
-<link rel="stylesheet" href="./assets/demo.css?v=625a9dcd">
+<link rel="canonical" href="https://bot-wow.com/demo">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/demo">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/demo">
+<link rel="icon" href="./assets/favicon.svg?v=807d8988" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="./assets/site.css?v=807d8988">
+<link rel="stylesheet" href="./assets/style.css?v=807d8988">
+<link rel="stylesheet" href="./assets/demo.css?v=807d8988">
+<style>
+/* 320x568: keep the interactive demo panel on the first screen.
+   Scoped to <=360px so the 390x844 layout stays byte-identical. */
+@media (max-width:360px){
+  .demo-wrap{padding-top:12px}
+  .backlink{margin-bottom:6px}
+  .demo-intro{margin-bottom:8px}
+  .demo-kicker{margin-bottom:6px;font-size:9px}
+  .demo-title{max-width:none;margin-bottom:8px;font-size:27px}
+  .demo-lead{font-size:13.5px;line-height:1.5}
+  .sim-banner{padding:11px 12px;gap:9px;margin-bottom:8px}
+  .sim-banner strong{font-size:9px;line-height:1.35}
+  .sim-banner p{margin-top:4px;font-size:12px;line-height:1.45}
+}
+/* Capture e-mail optionnelle : bande .demo-close reutilisee, formulaire sobre.
+   Le honeypot reste dans le DOM mais hors ecran (jamais focusable). */
+.demo-capture{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.demo-capture .dc-sub a{color:var(--gold)}
+.capture-form{display:grid;gap:10px;min-width:0}
+.capture-field{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.capture-form input[type=email]{width:100%;min-width:0;background:rgba(255,255,255,.03);border:1px solid var(--line2);border-radius:11px;padding:12px 14px;color:var(--txt);font-family:inherit;font-size:14.5px}
+.capture-form input[type=email]:focus{outline:none;border-color:var(--gold)}
+.capture-consent{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--mut)}
+.capture-consent input{flex:none;margin-top:3px;accent-color:var(--gold)}
+.capture-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.capture-form .btn{justify-self:start;min-height:44px}
+.capture-state{min-height:18px;margin:0;font-size:13px;color:var(--mut)}
+.capture-state.ok{color:var(--green)}
+.capture-state.err{color:var(--red)}
+@media(max-width:900px){.demo-capture{grid-template-columns:minmax(0,1fr)}}
+</style>
 
+<style data-refonte-buy-demo>
+/* Refonte buy+demo (2026-12-23, approbation fondateur 03:14 -04).
+   Un seul systeme pour les 4 pages buy/demo EN+FR, couche inline en fin de
+   <head> : aucun asset touche (donc aucun re-stamp, front disjoint de #500
+   lisibilite globale et de #495 contraste), insertion loin du bloc #501
+   (apres le meta viewport) dont les cibles 44px sont ici incluses pour
+   buy/demo. Principes page de conversion : hierarchie evidente, une page =
+   un objectif = un CTA prix dominant, benefice avant fonction, objections
+   lisibles au point de decision. Aucun contenu, prix, lien Stripe ou
+   checkout modifie : Planner 9 EUR / Studio 29 EUR une fois, information
+   seulement, jamais un bot, demo simulee dite simulee.
+   Defauts mesures avant (CSS servi, main 24f0b1a) : demo metriques 12px,
+   legende 11px, controles 12px/labels 10px, bandeau simule 13.5px,
+   sous-titres panneaux 13px, CTA de cloture 12.5px, quetes 12.5/11px ;
+   buy inclusions prix 14.5px, mention "une fois" 14px ; --mut2 #7a8496
+   = 4,24:1 sur carte #1b2133 (sous AA). Apres : plancher 15px hors
+   kickers mono 13px, texte courant >=17px, CTA prix 60px.
+   Contrastes recalcules (WCAG) : encre #f7f9ff 15,21:1, secondaire
+   #d7def2 11,91:1, tertiaire #aeb8d6 8,10:1, or #ffc24b 9,96:1 sur carte
+   #1b2133 ; texte bouton #1a1205 sur or #ffc24b 11,54:1. AA partout. */
+body{--bd-ink:#f7f9ff;--bd-mut:#d7def2;--bd-mut2:#aeb8d6;--bd-gold:#ffc24b;
+  --bd-card:#1b2133;--bd-line:rgba(255,255,255,.18);--bd-r:20px;
+  --txt:var(--bd-ink);--mut:var(--bd-mut);--mut2:var(--bd-mut2);
+  font-size:18px;line-height:1.65}
+body p{font-size:max(17px,1em);line-height:1.65}
+body .small,body small{font-size:max(15px,1em);line-height:1.55}
+body a:focus-visible,body button:focus-visible,body input:focus-visible,
+body select:focus-visible{outline:3px solid var(--bd-gold);outline-offset:3px}
+/* Navigation : cibles tactiles 44px incluses (#501, buy/demo seulement). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .nav-links a{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+/* CTA : un seul dominant (or, prix), secondaires en retrait mais tactiles. */
+body .btn{min-height:56px;padding:15px 28px;font-size:17px;line-height:1.3;max-width:100%;white-space:normal}
+body .btn-gold{font-weight:800}
+body .btn-ghost{border:1px solid var(--bd-line);color:var(--bd-ink)}
+/* BUY — hero court, decision tot, cartes prix = point focal unique. */
+body .hero__title{font-size:clamp(38px,5.6vw,62px);line-height:1.05}
+body .hero__lead,body .lead{font-size:clamp(19px,2.2vw,21px);line-height:1.6;color:var(--bd-mut)}
+body #buy{padding-top:clamp(40px,6vw,72px)}
+body #buy .section-head{margin-bottom:36px}
+body #buy .price-wrap{gap:24px;align-items:stretch}
+body #buy .price-card{background:linear-gradient(180deg,#20273c,var(--bd-card));
+  border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  padding:clamp(26px,3.4vw,38px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+body #buy .price-card--offer{border:2px solid var(--bd-gold);
+  box-shadow:0 24px 64px rgba(255,194,75,.16)}
+body #buy .price-card h3{font-size:23px}
+body #buy .price-card .amt b{font-size:clamp(54px,7vw,68px)}
+body #buy .price-card .once{font-size:16px;color:var(--bd-mut)}
+body #buy .price-card li,body .price-includes li{font-size:17px;line-height:1.55}
+body #buy .pay-link{width:100%;min-height:60px;font-size:18px;justify-content:center;text-align:center}
+body #buy .pay-trust{font-size:15.5px;color:var(--bd-mut)}
+body .buy-trust{border:1px solid rgba(255,194,75,.45);border-radius:var(--bd-r);padding:22px}
+body .buy-trust p{font-size:17px}
+/* DEMO — simule dit simule, lisible ; controles et metriques au plancher. */
+body .demo-title{font-size:clamp(38px,5.2vw,62px);line-height:1.04}
+body .demo-lead{font-size:clamp(18px,2vw,20px);line-height:1.65;color:var(--bd-mut)}
+body .demo-kicker,body .sim-banner strong{font-size:13px;color:var(--bd-gold)}
+body .sim-banner{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r);padding:20px 22px}
+body .sim-banner p{font-size:16.5px;color:var(--bd-mut)}
+body .panel{border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  background:linear-gradient(160deg,#1d2438,var(--bd-card));padding:clamp(20px,2.4vw,28px)}
+body .panel h2{font-size:20px}
+body .panel .sub,body .dim,body .note{font-size:15.5px;color:var(--bd-mut)}
+body .legend{font-size:15px;color:var(--bd-mut)}
+body .ctl{font-size:16px;padding:10px 12px;border-radius:14px}
+body .ctl label{font-size:13px;color:var(--bd-mut)}
+body .ctl select{min-height:48px;font-size:16px;padding:8px 10px}
+body .ctl input[type="range"]{min-height:48px}
+body .ctl output{font-size:16px;color:var(--bd-gold)}
+body .capture-consent{font-size:15.5px;color:var(--bd-mut)}
+body .capture-consent input[type="checkbox"]{width:24px;height:24px;flex:none}
+body .metrics{font-size:16px}
+body .metrics th{color:var(--bd-mut);font-size:16px;line-height:1.5}
+body .metrics td{font-size:16px;color:var(--bd-ink)}
+body .steps li{font-size:15.5px;color:var(--bd-mut)}
+body .quest-txt b{font-size:16px}
+body .quest-txt small{font-size:14.5px;color:var(--bd-mut)}
+body .quest-cta .btn{min-height:52px;font-size:16px}
+body .demo-close{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r)}
+body .demo-close h2{font-size:clamp(24px,3vw,32px)}
+body .demo-close .dc-sub{font-size:16.5px;color:var(--bd-mut)}
+body .demo-close-cta .btn{min-height:60px;font-size:17px;max-width:440px}
+/* Bandeau demo dans la colonne laterale (~497px) : deux colonnes dont la
+   colonne bouton a 17px ecrasait le texte a 0px (bandeau FR mesure a
+   1764px, CTA hors viewport) — une colonne, texte pleine largeur. */
+body .demo-cta-band{grid-template-columns:minmax(0,1fr)}
+body .demo-mobile-offer .btn{min-height:52px;font-size:15.5px}
+body .demo-mobile-offer__price{font-size:17px}
+body .demo-mobile-offer__price span{font-size:13.5px;color:var(--bd-mut)}
+@media(max-width:640px){
+  body{font-size:17.5px}
+  body .btn{white-space:normal;text-align:center;justify-content:center}
+  body #buy .price-card{padding:24px 20px}
+  body .demo-close-cta .btn{width:100%}
+  /* Demo mobile : l'intro (titre+lead+bandeau simule) poussait la carte hors
+     du premier ecran (FR mesuree a 874px sur viewport 844) — on resserre
+     l'intro mobile, jamais la lecture desktop. */
+  body .demo-wrap{padding-top:4px}
+  body .demo-intro{margin-bottom:12px}
+  body .demo-title{font-size:clamp(30px,8vw,36px);margin-bottom:10px}
+  body .demo-lead{font-size:16.5px;line-height:1.5}
+  body .sim-banner{padding:10px 12px;margin-bottom:10px}
+  body .sim-banner p{font-size:14.5px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+  body .btn,body .price-card{transition:none;animation:none}
+}
+</style>
+<link rel="stylesheet" href="./assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 <nav aria-label="Main navigation">
@@ -26,15 +195,15 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./modules.html">Modules</a>
-      <a href="./compare.html">Versus</a>
-      <a href="./demo.html" aria-current="page">Demo</a>
-      <a href="./features.html">Features</a>
-      <a href="./faq.html">FAQ</a>
+      <a href="./modules">Modules</a>
+      <a href="./compare">Versus</a>
+      <a href="./demo" aria-current="page">Demo</a>
+      <a href="./features">Features</a>
+      <a href="./faq">FAQ</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./demo.html" lang="en" aria-current="page">EN</a><a href="./fr/demo.html" lang="fr">FR</a></div>
-      <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./demo" lang="en" aria-current="page">EN</a><a href="./fr/demo" lang="fr">FR</a></div></details>
+      <a class="btn btn-ghost" href="./buy" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
     </div>
   </div>
 </nav>
@@ -44,10 +213,7 @@
   <section class="demo-intro" aria-labelledby="demo-title">
     <p class="demo-kicker">ROUTE PLANNER · INTERACTIVE DEMO</p>
     <h1 class="demo-title" id="demo-title">Explore the route planner.</h1>
-    <p class="demo-lead">Adjust the risk preference and number of fishing spots; the proposed round and its estimates recalculate immediately. This is a simulated browser demonstration only. It is not a downloadable release and does not connect to or control a game client.</p>
-    <figure class="pixel-shot" style="max-width:220px;margin:16px 0 0">
-      <img src="./assets/pixel/buddy.png" width="160" height="160" alt="Placeholder pixel mascot. Not a product screenshot." decoding="async">
-    </figure>
+    <p class="demo-lead">See the proposed round, travel time and expected catches update as you adjust risk and spot count. Simulated browser demo on synthetic data, not connected to the game.</p>
   </section>
   <aside class="sim-banner" role="note" aria-label="Demo limitations">
     <svg class="sim-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l7.2 13.4H2.8L10 2.8z"/><path d="M10 7.6v3.8"/><path d="M10 13.8h.01"/></svg>
@@ -84,6 +250,9 @@
             <output id="maxspotsv" for="maxspots">6</output>
           </div>
         </div>
+        <!-- Retour immediat des recalculs (visuel seulement : la table ci-dessous
+             reste la region live annoncee aux lecteurs d'ecran). -->
+        <p class="sub" id="demoLive" data-updates="0" aria-hidden="true"><span id="demoLiveText">Adjust a setting to see the round update.</span></p>
         <table class="metrics" aria-label="Estimates computed from simulated data">
           <caption class="demo-sr-only">Estimates computed from simulated data</caption>
           <tbody aria-live="polite">
@@ -96,7 +265,61 @@
           </tbody>
         </table>
         <p class="note">Expected catches are estimates from simulated history, not in-game measurements. Unmeasured legs remain flagged and are only proposed in exploration mode.</p>
+        <div data-demo-metrics-cta style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+          <p style="margin:0 0 10px;font-size:13px;line-height:1.6"><b>Like this round?</b> Run it on your own spots — information only, this demo stays simulated.</p>
+          <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-metrics-planner">Planner 9 € once · 12 spots + export</a><a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-metrics-studio">Studio 29 € once · 40 spots + journal</a></p>
+        </div>
       </div>
+
+
+      <!-- Défi de route : score de marge sur données SIMULÉES, partageable.
+           Formule affichée, aucun prix réel, aucune donnée de jeu. -->
+      <section class="panel" aria-labelledby="challenge-title" data-fun-challenge>
+        <h2 id="challenge-title">Route challenge <span class="note">(simulated data)</span></h2>
+        <p class="sub">Tweak the mode and spot count above: can you beat <b>65/100</b>?</p>
+        <p class="sub" style="font-size:28px;margin:8px 0"><b id="challengeScore">–/100</b> <span class="note" id="challengeBest"></span></p>
+        <div class="quest-meter" aria-hidden="true"><span id="challengeMeterFill" style="width:0%"></span></div>
+        <p class="note">Simulated margin score = expected catch rate × share of the round spent fishing instead of travelling, computed from the simulated metrics above. No real prices, no game data, no reward — just for fun.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-ghost" type="button" id="challengeShare" data-track="cta_click" data-cta-id="demo-share-result">Share my score</button>
+          <a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-planner">Use this planner on my own spots — 9 € once</a>
+        </p>
+        <p class="note" id="challengeShareStatus" role="status" aria-live="polite"></p>
+        <p class="note">One route, 12 spots + export: <b>Planner 9 € once</b>. Several named routes + catch journal, 40 spots: <a class="btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-after-round-studio">Studio 29 € once (20 euros more than Planner)</a> — still one payment, no subscription.</p>
+      </section>
+
+      <!-- Demo quests: honest gamification (no real reward), progress kept
+           only in this browser. The mascot reacts when a quest unlocks. -->
+      <section class="panel panel--quests" aria-labelledby="quests-title">
+        <div class="quests-head">
+          <img class="quests-mascot" src="./assets/mascot/wow-buddy.png" width="64" height="76" alt="" aria-hidden="true" decoding="async">
+          <div class="quests-head-copy">
+            <h2 id="quests-title">Demo quests</h2>
+            <p class="sub" id="questsLine"><b id="questsCount">0</b> / 5 unlocked</p>
+          </div>
+        </div>
+        <div class="quest-meter" id="questMeter" role="progressbar" aria-labelledby="quests-title" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+        <ul class="quest-list" id="questList">
+          <li data-quest="cast"><span class="quest-n">01</span><span class="quest-txt"><b>Cast off</b><small>Change a setting</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="spotter"><span class="quest-n">02</span><span class="quest-txt"><b>Spotter</b><small>Inspect a spot on the map</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="explorer"><span class="quest-n">03</span><span class="quest-txt"><b>Risk explorer</b><small>Try Exploration mode</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="full"><span class="quest-n">04</span><span class="quest-txt"><b>Full round</b><small>Set 6 spots</small></span><span class="quest-check" aria-hidden="true"></span></li>
+          <li data-quest="collector"><span class="quest-n">05</span><span class="quest-txt"><b>Mode collector</b><small>Try all 3 modes</small></span><span class="quest-check" aria-hidden="true"></span></li>
+        </ul>
+        <p class="note">For fun only: no reward, no points. Progress is stored in this browser.</p>
+        <p class="quest-cta" id="questCta" hidden><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="quests-offer">You explored the round - unlock your own spots · Planner 9,00 € once</a></p>
+        <div class="quest-toast" id="questToast" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="demo-close demo-cta-band" aria-labelledby="demo-cta-title" data-demo-placement="mid">
+        <div>
+          <p class="demo-kicker">YOUR OWN SPOTS</p>
+          <h2 id="demo-cta-title">Want this round on your spots and prices?</h2>
+          <p class="dc-sub">Planner 9,00 € once: 12 spots and export. Studio 29,00 € once: 40 spots, named lists and a journal. Nothing here connects to or controls a game client.</p>
+          <p class="dc-sub"><a href="./companion" data-track="cta_click" data-cta-id="demo-mid-companion" data-companion-share>Or try the free companion first</a></p>
+        </div>
+        <div class="demo-close-cta"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mid-offers" data-demo-cta="mid">Unlock 12 spots and export · 9,00 € once</a></div>
+      </section>
 
       <div class="panel">
         <h2>Round timeline</h2>
@@ -118,11 +341,309 @@
     </div>
   </div>
 
+  <!-- Capture e-mail optionnelle : consentement explicite obligatoire,
+       honeypot anti-spam, aucune promesse de frequence. L'adresse part dans
+       la file /api/subscribe existante (table botwow_emails). -->
+  <section class="demo-close demo-capture" aria-labelledby="capture-title">
+    <div>
+      <p class="demo-kicker">OPTIONAL UPDATES</p>
+      <h2 id="capture-title">New guides and BOT-WOW updates by email.</h2>
+      <p class="dc-sub">Optional. This does not create an account or a licence. Read our <a href="./legal/privacy">privacy policy</a>.</p>
+    </div>
+    <form id="captureForm" class="capture-form" novalidate>
+      <label class="capture-field" for="capture-email">Email address</label>
+      <input id="capture-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+      <label class="capture-consent">
+        <input id="capture-consent" name="consent" type="checkbox" required>
+        <span>Receive BOT-WOW updates and new guides by email. Unsubscribe at any time.</span>
+      </label>
+      <div class="capture-hp" aria-hidden="true">
+        <label for="capture-website">Website</label>
+        <input id="capture-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="btn btn-gold" type="submit" data-track="cta_click" data-cta-id="demo-capture-submit">Subscribe</button>
+      <p class="capture-state" id="captureState" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
   <!-- Sortie du parcours : la demo est une etape, pas une fin. -->
-  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion.html" data-track="cta_click" data-cta-id="demo-live-companion">Open the free companion</a><a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="demo-offers">See Planner and Studio offers</a></div></section>
+  <section class="demo-close" aria-labelledby="demo-close-title"><div><p class="demo-kicker">NEXT STEP</p><h2 id="demo-close-title">Try the live browser companion.</h2><p class="dc-sub">The demonstration above uses synthetic data. The companion lets you enter your own coordinates and prices, calculate a route and margin, and keep your notes. It does not connect to or control a game client.</p></div><div class="demo-close-cta"><a class="btn btn-gold" href="./companion" data-track="cta_click" data-cta-id="demo-live-companion" data-companion-share>Open the free companion</a><a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="demo-offers">Planner 9 € once · Studio 29 € once</a><a class="btn btn-ghost" href="./guides/wow-fishing-profit-calculator/" data-track="cta_click" data-cta-id="demo-profit-guide">Did your session really pay? Check the margin</a><a class="btn btn-ghost" href="./guides/wow-fishing-route-planner/">Read the route planner guide</a></div></section>
 </main>
 
-<script type="module" src="./assets/demo.js?v=625a9dcd"></script>
-<aside class="demo-mobile-offer" aria-label="Offers"><div class="demo-mobile-offer__price"><strong>Planner 9,00 €</strong><span>Studio 29,00 €</span></div><a class="btn btn-gold" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">See the offers</a></aside>
+<script type="module" src="./assets/demo.js?v=807d8988"></script>
+<script type="module" data-route-challenge>
+/**
+ * route-challenge.js — défi de route partageable de la démo BOT-WOW.
+ *
+ * Score de marge SIMULÉ, formule affichée sur la page :
+ *   score = 100 × (prises attendues / bancs) × (temps de pêche /
+ *           (temps de pêche + temps de trajet))
+ * Il récompense une ronde qui rapporte (taux de prise attendu) sans
+ * brûler la session en trajets. Toutes les entrées viennent des
+ * métriques déjà calculées par la démo sur données simulées
+ * (#m-spots, #m-travel, #m-fish, #m-exp) : aucun prix réel, aucune
+ * donnée de jeu, aucune connexion au client. Information seulement.
+ *
+ * Partage : texte + lien UTM (utm_source=share) via l'API Web Share
+ * quand elle existe, sinon presse-papiers. Aucun envoi serveur.
+ */
+
+function computeScore({ spots, travelSec, fishSec, expected }) {
+  const s = Number(spots);
+  const travel = Number(travelSec);
+  const fish = Number(fishSec);
+  const exp = Number(expected);
+  if (![s, travel, fish, exp].every(Number.isFinite)) return null;
+  if (s <= 0 || fish <= 0 || travel < 0 || exp < 0) return null;
+  const catchRate = Math.min(exp / s, 1);
+  const fishingShare = fish / (fish + travel);
+  return Math.max(0, Math.min(100, Math.round(100 * catchRate * fishingShare)));
+}
+
+function shareUrl(lang) {
+  const base = lang === 'fr' ? 'https://bot-wow.com/fr/demo' : 'https://bot-wow.com/demo';
+  return `${base}?utm_source=share&utm_medium=demo_challenge&utm_campaign=route_score`;
+}
+
+function buildShareText({ score, spots, expected, lang }) {
+  const url = shareUrl(lang);
+  if (lang === 'fr') {
+    return `Mon score de marge simulé BOT-WOW : ${score}/100 (${spots} bancs, ${expected} prises attendues, données simulées). Tu peux faire mieux ? ${url}`;
+  }
+  return `My BOT-WOW simulated margin score: ${score}/100 (${spots} spots, ${expected} expected catches, simulated data). Can you beat it? ${url}`;
+}
+
+function parseMetric(id) {
+  const el = document.getElementById(id);
+  if (!el) return NaN;
+  return Number.parseFloat(String(el.textContent).replace(',', '.').replace(/[^0-9.]/g, ''));
+}
+
+function init() {
+  const scoreEl = document.getElementById('challengeScore');
+  const bestEl = document.getElementById('challengeBest');
+  const meterEl = document.getElementById('challengeMeterFill');
+  const shareBtn = document.getElementById('challengeShare');
+  const statusEl = document.getElementById('challengeShareStatus');
+  if (!scoreEl || !shareBtn) return;
+
+  const lang = (document.documentElement.lang || 'en').toLowerCase() === 'fr' ? 'fr' : 'en';
+  const T = lang === 'fr'
+    ? { best: 'Ton meilleur score (ce navigateur) : ', copied: 'Résultat copié — colle-le où tu veux.', shared: 'Merci !', failed: 'Partage impossible ici : copie le score à la main.' }
+    : { best: 'Your best score (this browser): ', copied: 'Result copied — paste it anywhere.', shared: 'Thanks!', failed: 'Sharing is not available here: copy the score manually.' };
+
+  const BEST_KEY = 'botwow_demo_best_score_v1';
+  let current = null;
+
+  function renderBest() {
+    if (!bestEl) return;
+    let best = null;
+    try { best = Number(localStorage.getItem(BEST_KEY)); } catch { best = null; }
+    bestEl.textContent = Number.isFinite(best) && best > 0 ? `${T.best}${best}/100` : '';
+  }
+
+  function update() {
+    const spots = parseMetric('m-spots');
+    const expected = parseMetric('m-exp');
+    const score = computeScore({
+      spots,
+      travelSec: parseMetric('m-travel'),
+      fishSec: parseMetric('m-fish'),
+      expected,
+    });
+    if (score === null) return;
+    current = { score, spots, expected };
+    scoreEl.textContent = `${score}/100`;
+    if (meterEl) meterEl.style.width = `${score}%`;
+    try {
+      const best = Number(localStorage.getItem(BEST_KEY)) || 0;
+      if (score > best) localStorage.setItem(BEST_KEY, String(score));
+    } catch { /* stockage indisponible : le défi reste jouable */ }
+    renderBest();
+  }
+
+  const metrics = document.querySelector('.metrics tbody');
+  if (metrics && 'MutationObserver' in window) {
+    new MutationObserver(update).observe(metrics, { childList: true, subtree: true, characterData: true });
+  }
+  update();
+
+  shareBtn.addEventListener('click', async () => {
+    if (!current) update();
+    if (!current) return;
+    const text = buildShareText({ ...current, lang });
+    try {
+      if (navigator.share) {
+        await navigator.share({ text, url: shareUrl(lang) });
+        if (statusEl) statusEl.textContent = T.shared;
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        if (statusEl) statusEl.textContent = T.copied;
+      } else if (statusEl) {
+        statusEl.textContent = T.failed;
+      }
+    } catch {
+      /* partage annulé par l'utilisateur : rien à signaler */
+    }
+  });
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+}
+</script>
+<script>
+/* Retour immediat sur chaque recalcul de la ronde : compteur, resume chiffre
+   (lu dans la table existante, aucune donnee inventee), mise en evidence des
+   valeurs qui changent et de la ronde redessinee. Page locale volontairement :
+   assets/demo.js?v=807d8988 fait partie des assets versionnes (?v= global) que cette
+   mission ne touche pas. Desactive sous prefers-reduced-motion. */
+(() => {
+  const live = document.getElementById('demoLive');
+  const text = document.getElementById('demoLiveText');
+  const tbody = document.querySelector('.panel--controls table.metrics tbody');
+  if (!live || !text || !tbody) return;
+  const FR = (document.documentElement.lang || 'en').toLowerCase() === 'fr';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ids = ['m-spots', 'm-travel', 'm-fish', 'm-exp', 'm-h', 'm-unv'];
+  let previous = null;
+  let updates = 0;
+  const values = () => ids.map((id) => ((document.getElementById(id) || {}).textContent || '').trim());
+  const order = () => [...document.querySelectorAll('#steps .n')].map((n) => n.textContent).join(',');
+  const animate = (node, frames, options) => {
+    if (!reduced && node && node.animate) node.animate(frames, options);
+  };
+  const describe = (v) => FR
+    ? `${v[0]} bancs · ${v[1]} de trajet · ${v[3]} prises attendues`
+    : `${v[0]} spots · ${v[1]} travel · ${v[3]} expected catches`;
+  new MutationObserver(() => {
+    const current = values();
+    if (!current[0] || current[0] === '–') return;
+    const key = current.join('|') + '|' + order();
+    if (key === previous) return;
+    const first = previous === null;
+    const before = previous ? previous.split('|') : [];
+    previous = key;
+    updates += 1;
+    live.setAttribute('data-updates', String(updates));
+    text.textContent = (first ? (FR ? 'Ronde prête' : 'Round ready') : (FR ? 'Ronde mise à jour' : 'Round updated'))
+      + ' #' + updates + ' · ' + describe(current);
+    animate(text, [{ color: '#ffd98a' }, { color: getComputedStyle(text).color }],
+      { duration: 900, easing: 'ease-out' });
+    ids.forEach((id, i) => {
+      const cell = document.getElementById(id);
+      if (!cell || current[i] === before[i]) return;
+      animate(cell, [
+        { backgroundColor: 'rgba(201,162,39,.32)', color: '#ffe6a3' },
+        { backgroundColor: 'rgba(201,162,39,0)', color: getComputedStyle(cell).color }
+      ], { duration: 900, easing: 'ease-out' });
+    });
+    if (first) return;
+    document.querySelectorAll('#steps li').forEach((li, i) => {
+      animate(li, [{ opacity: .25, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 320, delay: Math.min(i * 40, 160), easing: 'ease-out' });
+    });
+    document.querySelectorAll('#oasis line[stroke="#6ea8ff"]').forEach((line) => {
+      animate(line, [{ opacity: .15 }, { opacity: .95 }, { opacity: .35 }, { opacity: .95 }],
+        { duration: 800, easing: 'ease-in-out' });
+    });
+  }).observe(tbody, { subtree: true, childList: true, characterData: true });
+})();
+</script>
+<script>
+/* Capture e-mail de la demo : consentement explicite obligatoire, honeypot
+   anti-spam, envoi vers /api/subscribe (route du Worker existante et deja
+   deployee). Aucun nouvel evenement analytique : le bouton reprend
+   data-track="cta_click". */
+(() => {
+  const form = document.getElementById('captureForm');
+  if (!form) return;
+  const FR = (document.documentElement.lang || 'en').toLowerCase() === 'fr';
+  const email = document.getElementById('capture-email');
+  const consent = document.getElementById('capture-consent');
+  const hp = document.getElementById('capture-website');
+  const state = document.getElementById('captureState');
+  const btn = form.querySelector('button[type=submit]');
+  const MSG = FR ? {
+    invalid: 'Adresse e-mail invalide.',
+    consent: 'Merci de cocher la case de consentement.',
+    sending: 'Envoi…',
+    ok: 'Merci ! Votre adresse e-mail a bien été enregistrée.',
+    limited: 'Trop de tentatives. Réessayez plus tard.',
+    fail: "L'inscription a échoué (%1). Réessayez plus tard ou écrivez à botwow@outlook.com."
+  } : {
+    invalid: 'Invalid email address.',
+    consent: 'Please tick the consent box.',
+    sending: 'Sending…',
+    ok: 'Thank you! Your email address has been registered.',
+    limited: 'Too many attempts. Please try again later.',
+    fail: 'Subscription failed (%1). Please try again later or email botwow@outlook.com.'
+  };
+  const say = (text, kind) => {
+    state.textContent = text;
+    state.className = 'capture-state' + (kind ? ' ' + kind : '');
+  };
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const value = (email.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(value)) {
+      email.setAttribute('aria-invalid', 'true');
+      email.focus();
+      say(MSG.invalid, 'err');
+      return;
+    }
+    email.removeAttribute('aria-invalid');
+    if (!consent.checked) {
+      consent.focus();
+      say(MSG.consent, 'err');
+      return;
+    }
+    if ((hp.value || '').trim()) {
+      /* Honeypot rempli : un robot. Rien n'est envoye ni stocke. */
+      say(MSG.ok, 'ok');
+      form.reset();
+      return;
+    }
+    btn.disabled = true;
+    say(MSG.sending);
+    let result = { ok: false, error: 'network' };
+    for (const base of ['https://api.bot-wow.com', '']) {
+      try {
+        const res = await fetch(base + '/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: value,
+            source: 'demo',
+            consent_marketing: true,
+            consent_transactional: false
+          })
+        });
+        const body = await res.json().catch(() => ({}));
+        result = { ok: res.ok && body.ok === true, status: res.status, error: body.error };
+        break; /* reponse HTTP recue : ne pas rejouer la requete */
+      } catch (e) {
+        result = { ok: false, error: 'network' };
+      }
+    }
+    btn.disabled = false;
+    if (result.ok) {
+      say(MSG.ok, 'ok');
+      form.reset();
+    } else if (result.status === 429) {
+      say(MSG.limited, 'err');
+    } else {
+      say(MSG.fail.replace('%1', result.error || ('http_' + (result.status || 0))), 'err');
+    }
+  });
+})();
+</script>
+<aside class="demo-mobile-offer" aria-label="Offers"><div class="demo-mobile-offer__price"><strong>Planner 9,00 € once</strong><span>Studio 29,00 € once · no subscription</span></div><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="demo-mobile-offers">See the offers</a></aside>
+<script src="./assets/lang-suggest.js?v=807d8988"></script>
+<script src="./assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

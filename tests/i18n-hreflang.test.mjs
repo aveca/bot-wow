@@ -11,7 +11,7 @@ const check = (name, ok, detail = '') => {
   else { failures += 1; console.log('  FAIL ' + name + ' ' + detail); }
 };
 const STRIPE = 'https://buy.stripe.com/00wbJ3gHAdHEf78fF863K00';
-const WAITLIST = 'mailto:support@bot-wow.com';
+const WAITLIST = 'mailto:botwow@outlook.com';
 const pages = [
   ['index.html', 'en', 'https://bot-wow.com/'],
   ['de/index.html', 'de', 'https://bot-wow.com/de/'],
@@ -37,13 +37,15 @@ for (const [file, lang, canon] of pages) {
 const ruFaq = read('ru/faq.html');
 const ruFaqDescription = (ruFaq.match(/<meta name="description" content="([^"]*)">/i) || [])[1] || '';
 check('ru FAQ lang', ruFaq.includes('<html lang="ru">'));
-check('ru FAQ canonical', ruFaq.includes('rel="canonical" href="https://bot-wow.com/ru/faq.html"'));
+check('ru FAQ canonical', ruFaq.includes('rel="canonical" href="https://bot-wow.com/ru/faq"'));
 check('ru FAQ description localized', /[А-Яа-яЁё]/.test(ruFaqDescription)
   && !['ou Studio', 'once', 'manual delivery', 'full refund'].some((term) => ruFaqDescription.toLowerCase().includes(term)));
 check('ru FAQ description <= 160 chars', ruFaqDescription.length > 0 && ruFaqDescription.length <= 160);
 
 const terms = read('legal/de/terms.html');
-check('de terms third-party risk', /eigenes Risiko|Drittanbieter/.test(terms));
+check('de terms scope and local data (S1: no third-party beta wording)',
+  /Umfang und lokale Daten/.test(terms) && /in diesem Browser gespeichert/.test(terms)
+  && !/eigenes Risiko|Drittanbieter/.test(terms));
 const worker = read('worker/index.js');
 check('worker accepts it and pt-br', worker.includes('"pt-br"') && worker.includes('"it"') && worker.includes('"pl"'));
 check('worker sets stripe locale', worker.includes('body.set("locale", stripeLocale(params.lang))'));

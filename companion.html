@@ -3,31 +3,206 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BOT-WOW">
+<meta property="og:title" content="BOT-WOW companion — spots, route, margin">
+<meta property="og:description" content="Enter your own spots and prices. The page orders the route and computes a margin. It does not read the game or click.">
+<meta property="og:url" content="https://bot-wow.com/companion">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
 <title>BOT-WOW companion — spots, route, margin</title>
 <meta name="description" content="Enter your own spots and prices. The page orders the route and computes a margin. It does not read the game or click.">
-<link rel="canonical" href="https://bot-wow.com/companion.html">
+<link rel="canonical" href="https://bot-wow.com/companion">
 <meta name="robots" content="index,follow">
-<link rel="icon" href="./assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=625a9dcd">
-<link rel="stylesheet" href="./assets/style.css?v=625a9dcd">
+<link rel="icon" href="./assets/favicon.svg?v=807d8988" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=807d8988">
+<link rel="stylesheet" href="./assets/style.css?v=807d8988">
+<style>
+#spot-empty{border:1px solid rgba(255,194,75,.35);background:rgba(255,194,75,.06);border-radius:12px;padding:14px 18px;margin:14px 0 18px;font-size:14px;line-height:1.6}
+#spot-empty[hidden]{display:none}
+#spot-empty ol{margin:8px 0;padding-left:22px}
+#spot-empty li{margin:4px 0}
+#spot-empty .first{color:var(--gold);font-weight:700}
+/* Example mode: one tap shows a full route, distance and margin. The example
+   is clearly labelled and never written to the real spots storage. */
+#example-bar{margin:0 0 14px}
+#example-bar .btn{margin:0 8px 8px 0}
+#example-btn[hidden],#example-clear[hidden]{display:none}
+#example-banner{margin:10px 0 0;border:1px solid rgba(255,194,75,.5);background:rgba(255,194,75,.08);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}
+#example-banner[hidden]{display:none}
+#route-preview{margin:10px 0 0}
+#route-preview svg{display:block;width:100%;max-width:320px;height:auto}
+/* ------------------------------------------------------------------------
+   Finishing pass (2026-12-13): one component language built on the existing
+   site tokens (--gold, --cyan, --panel, --line, --r, --shadow). Composition,
+   spacing, typography, states and button hierarchy only. No behaviour, no
+   contractual text, no tier, no storage change.
+   ------------------------------------------------------------------------ */
+/* Page rhythm: one column edge, one vertical cadence. */
+.page{padding:clamp(30px,5vw,52px) 0 clamp(48px,7vw,72px)}
+.page h1{margin-bottom:10px}
+.page .kp{max-width:68ch;margin-bottom:20px;line-height:1.7}
+#tier-label{display:block;margin:0 0 26px;padding:10px 14px;font-size:12.5px;line-height:1.65;color:var(--mut);border:1px dashed var(--line-bright);border-radius:10px;background:rgba(255,255,255,.015)}
+/* Section headings read as data labels: small, mono, gold, never competing
+   with the h1. */
+.page h2{display:flex;align-items:center;gap:12px;margin:34px 0 12px;font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);line-height:1.4}
+.page h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.page h2:first-of-type{margin-top:6px}
+.page h2 + p{margin-bottom:12px}
+/* Fields: dark, 44px targets, one radius, visible focus. */
+form{display:grid;gap:12px;margin:0 0 14px}
+form label{display:grid;gap:6px;min-width:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut2);line-height:1.45}
+input:not([type=checkbox]):not([type=radio]){width:100%;min-width:0;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-bright);background:rgba(255,255,255,.03);color:var(--txt);font:inherit;font-size:15px;transition:border-color .15s,background-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):hover{border-color:rgba(255,255,255,.2)}
+input:not([type=checkbox]):not([type=radio]):focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.05);box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+input[type=checkbox]{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--gold)}
+#spot-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#spot-form label:first-of-type{grid-column:1/-1}
+#spot-form .btn{grid-column:1/-1}
+#margin-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#margin-form label:first-of-type{grid-column:1/-1}
+#margin-form .btn{grid-column:1/-1}
+#journal-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#journal-form label:nth-of-type(1),#journal-form label:nth-of-type(2){grid-column:1/-1}
+#journal-form .btn{grid-column:1/-1}
+#key-form label{font-size:12px;font-weight:600;letter-spacing:.01em;text-transform:none;color:var(--mut)}
+/* Buttons: solid gold = the main workflow action, gold outline = compute,
+   neutral ghost = tertiary, square icon = row action. */
+.btn{min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;white-space:normal;text-align:center}
+#example-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+#example-bar .btn{margin:0}
+#margin-form .btn,#key-form .btn{color:var(--gold);border-color:var(--gold-line);background:var(--gold-dim)}
+#margin-form .btn:hover,#key-form .btn:hover{background:rgba(201,162,39,.16);border-color:var(--gold)}
+.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
+.btn[aria-disabled="true"]:hover{transform:none;box-shadow:none;border-color:var(--line-bright);background:rgba(255,255,255,.04)}
+.spot-remove{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:9px;font-size:18px;line-height:1;color:var(--mut)}
+.spot-remove:hover{color:var(--txt);border-color:var(--gold-line);background:rgba(201,162,39,.1)}
+/* Lists become quiet rows instead of raw browser bullets. */
+#route,#lists,#journal{list-style:none;display:grid;gap:8px;margin:0 0 14px;padding:0}
+#route li,#lists li,#journal li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);font-size:14px;color:var(--txt);line-height:1.5}
+#route li{border-left:3px solid var(--gold-line)}
+#lists li,#journal li{font-size:13px;color:var(--mut)}
+/* Computed results are the payoff: readable, monospaced, colour-coded. */
+#distance,#margin-out{font-family:var(--mono);font-size:14px;line-height:1.55;margin:0 0 14px;min-height:0}
+#distance:empty,#margin-out:empty{margin:0}
+#distance:not(:empty){padding:12px 14px;border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:10px;background:var(--gold-dim);color:var(--gold);font-weight:700;font-size:16px}
+#margin-out:not(:empty){padding:12px 14px;border:1px solid var(--cyan-line);border-left:3px solid var(--cyan);border-radius:10px;background:var(--cyan-dim);color:var(--cyan);font-weight:700;font-size:16px}
+#spot-msg,#key-msg{min-height:1.4em;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mut)}
+#spot-msg a{color:var(--gold);font-weight:700}
+/* Capacity meter (2026-12-14): the spot cap is readable next to the route
+   at the moment of value, not only after a rejected 5th spot. Text only,
+   no new limit and no storage. */
+#cap-meter{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-left:3px solid var(--gold-line);border-radius:10px;background:rgba(255,255,255,.02);font-family:var(--mono);font-size:12.5px;line-height:1.55;color:var(--mut)}
+#cap-meter[hidden]{display:none}
+#cap-meter strong{color:var(--txt);font-weight:700}
+#cap-meter a{color:var(--gold);font-weight:700}
+#cap-meter.at-cap{border-color:var(--gold-line);border-left-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+#cap-meter.at-cap strong{color:var(--gold)}
+/* Share route (2026-12-16): a link carries spots only, and a received link
+   is shown as a banner until the visitor explicitly loads it. */
+#share-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}
+#share-row .btn{margin:0}
+#share-msg{min-height:1.4em;margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--mut);overflow-wrap:anywhere}
+#shared-route-banner{margin:0 0 20px;padding:14px 16px;border:1px solid var(--gold-line);border-left:3px solid var(--gold);border-radius:12px;background:var(--gold-dim);font-size:14px;line-height:1.6;color:var(--mut)}
+#shared-route-banner[hidden]{display:none}
+#shared-route-banner p{margin:0 0 6px}
+#shared-route-banner strong{color:var(--txt)}
+#shared-route-info{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+#shared-route-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+#shared-route-actions .btn{margin:0}
+/* Empty state, example, preview, week summary, upsells. */
+#spot-empty{border:1px solid var(--line-bright);border-left:3px solid var(--gold);background:linear-gradient(180deg,rgba(201,162,39,.06),rgba(255,255,255,.01));border-radius:12px;padding:16px 18px;margin:14px 0 18px;font-size:14px;line-height:1.65;color:var(--mut)}
+#spot-empty p{margin:0 0 8px;color:var(--mut)}
+#spot-empty p:last-child{margin-bottom:0}
+#spot-empty strong{color:var(--txt)}
+#spot-empty ol{margin:8px 0;padding-left:20px;display:grid;gap:6px}
+#spot-empty li{margin:0}
+#example-banner{margin:10px 0 0;border:1px solid var(--gold-line);border-left:3px solid var(--gold);background:var(--gold-dim);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:var(--mut);width:100%}
+#route-preview:not(:empty){margin:12px 0 16px;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015);display:flex;justify-content:center}
+#week-summary{margin:12px 0 8px;border:1px solid var(--line-bright);border-radius:12px;background:rgba(255,255,255,.02);font-size:13px;line-height:1.6}
+#week-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#week-summary li{position:relative;padding-left:14px}
+#week-summary li::before{content:"";position:absolute;left:0;top:.65em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.upsell{margin:10px 0 14px;padding:8px 12px;border-left:2px solid var(--gold-line);border-radius:0 8px 8px 0;background:rgba(201,162,39,.05);font-size:12.5px;line-height:1.6;color:var(--mut)}
+.upsell a{color:var(--gold);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+/* Checklist: three readable rows, not a bare bullet list. */
+h2 + ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+h2 + ul li{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+h2 + ul label{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--mut);text-transform:none;letter-spacing:0;font-weight:400}
+/* Export / save row: actions align, the name field keeps its space. */
+p:has(#export-btn){display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+p:has(#export-btn) label{flex:1 1 180px;margin:0}
+@media (max-width:640px){
+  input:not([type=checkbox]):not([type=radio]){font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,input{transition:none}
+}
+/* Desktop (1440): the tool used to be a single 920px column, leaving a third
+   of the screen empty and forcing ~2 screens of scrolling. From 1024px the
+   tool uses the available width and splits into two balanced columns:
+   route work on the left, margin/checklist/key/journal on the right.
+   Below 1024px the wrappers are plain blocks: the mobile layout is unchanged. */
+@media (min-width:1024px){
+  .page .w{width:min(1100px,94%)}
+  .page .kp{max-width:78ch}
+  .companion-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0 56px;align-items:start}
+  .companion-col{min-width:0}
+  /* Desktop composition: a hairline separates the two work areas and the
+     spot form uses the extra width (name on its own row, X/Y/action aligned). */
+  .companion-cols{position:relative}
+  .companion-cols::before{content:"";position:absolute;top:0;bottom:0;left:calc((100% - 56px) * .575 + 28px);width:1px;background:var(--line)}
+  #spot-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #spot-form label:first-of-type{grid-column:1/-1}
+  #spot-form .btn{grid-column:auto;align-self:end}
+  #route li,#lists li,#journal li{padding:9px 12px}
+  #example-bar{margin-top:2px}
+}
+</style>
+<link rel="stylesheet" href="./assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 <a class="skip-link" href="#tool">Skip to the tool</a>
 <nav><div class="w">
   <a class="logo" href="./">BOT-WOW</a>
-  <div class="nav-links"><a href="./buy.html">Offers</a><a href="./demo.html">Demo</a><a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free addon</a></div>
+  <div class="nav-links"><a href="./buy">Offers</a><a href="./demo">Demo</a><a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free addon</a></div>
 </div></nav>
 <main class="page" id="tool"><div class="w">
   <h1>Companion</h1>
   <p class="kp">You type every coordinate and every price. Distance is ordinary Euclidean distance in those coordinates. Margin is (sell − buy) × count. Nothing on this page is a market price, a catch rate, or a click sent to a game.</p>
   <p id="tier-label">Free: 4 spots, no export, no journal. Planner (9,00 €): 12 spots and export. Studio (29,00 €): 40 spots, named lists and a journal.</p>
-  <form id="key-form">
-    <label for="access-key">Access key from the payment email</label>
-    <input id="access-key" name="key" autocomplete="off" maxlength="64">
-    <button class="btn btn-ghost" type="submit">Check key</button>
-    <p id="key-msg" role="status"></p>
-  </form>
+  <div id="shared-route-banner" role="status" hidden>
+    <p><strong>Shared route - not saved to your spots</strong></p>
+    <p id="shared-route-info"></p>
+    <div id="shared-route-actions">
+      <button class="btn btn-gold" type="button" id="shared-route-load" data-track="cta_click" data-cta-id="shared-route-load">Load into my spots</button>
+      <button class="btn btn-ghost" type="button" id="shared-route-dismiss">Dismiss</button>
+    </div>
+  </div>
+  <div class="companion-cols">
+  <div class="companion-col companion-col-main">
   <h2>Spots</h2>
+  <div id="spot-empty">
+    <p><strong>Start here — your first route in 3 steps:</strong></p>
+    <ol>
+      <li><span class="first">First, name the spot</span> (for example “Dock”).</li>
+      <li>Type its <strong>X</strong> and <strong>Y</strong> coordinates, as you see them in game.</li>
+      <li>Tap <strong>Add spot</strong>.</li>
+    </ol>
+    <p>Add at least 2 spots: the page then orders the route and shows the total distance.</p>
+  </div>
+  <div id="example-bar">
+    <button class="btn btn-gold" type="button" id="example-btn">Try an example</button>
+    <button class="btn btn-ghost" type="button" id="example-clear" hidden>Clear example</button>
+    <p id="example-banner" role="status" hidden>Example data - not your spots. Nothing here is saved to your spots.</p>
+  </div>
   <form id="spot-form">
     <label>Name <input id="spot-name" required maxlength="40"></label>
     <label>X <input id="spot-x" type="number" step="any" required></label>
@@ -35,12 +210,23 @@
     <button class="btn btn-gold" type="submit">Add spot</button>
   </form>
   <p id="spot-msg" role="status"></p>
+  <p id="cap-meter" hidden></p>
   <ol id="route"></ol>
-  <p id="distance"></p>
-  <p><button class="btn btn-ghost" type="button" id="export-btn" disabled>Export route</button>
+  <p id="distance" role="status"></p>
+  <p id="share-row"><button class="btn btn-ghost" type="button" id="share-btn" aria-disabled="true" data-track="cta_click" data-cta-id="share-route">Share this route</button></p>
+  <p id="share-msg" role="status"></p>
+  <div id="route-preview" aria-hidden="true"></div>
+  <p><button class="btn btn-ghost" type="button" id="export-btn" aria-disabled="true" aria-describedby="export-upsell">Export route</button>
   <label>List name <input id="list-name" maxlength="40"></label>
-  <button class="btn btn-ghost" type="button" id="save-list" disabled>Save named list</button></p>
+  <button class="btn btn-ghost" type="button" id="save-list" aria-disabled="true" aria-describedby="save-upsell">Save named list</button></p>
+  <p class="upsell" id="export-upsell" hidden>Export is in Planner (9,00 € once, 12 spots, one route) and Studio (29,00 € once, 40 spots, several routes + journal). <a href="./buy#offer-planner" data-upsell="export">Get Planner — 9,00 € once</a>.</p>
+  <p class="upsell" id="save-upsell" hidden>Named lists are in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and a catch journal. <a href="./buy#studio" data-upsell="save_list">Get Studio — 29,00 € once</a>.</p>
   <ul id="lists"></ul>
+  <p class="upsell" id="load-upsell" hidden>Loading a saved list is in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and a catch journal. <a href="./buy#studio" data-upsell="load">Get Studio — 29,00 € once</a>.</p>
+  <h2>This week</h2>
+  <div id="week-summary" class="callout" aria-live="polite"></div>
+  </div>
+  <div class="companion-col companion-col-side">
   <h2>Margin</h2>
   <p>Formula, using only the numbers below: (sell − buy) × count.</p>
   <form id="margin-form">
@@ -50,29 +236,86 @@
     <label>Count <input id="m-count" type="number" step="1"></label>
     <button class="btn btn-ghost" type="submit">Calculate</button>
   </form>
-  <p id="margin-out"></p>
+  <p id="margin-out" role="status"></p>
   <h2>Checklist</h2>
   <ul>
     <li><label><input type="checkbox"> Write the coordinates where you are standing. The page cannot see them.</label></li>
     <li><label><input type="checkbox"> Read the order, then walk it yourself.</label></li>
     <li><label><input type="checkbox"> Type a price you actually saw before trusting the margin.</label></li>
   </ul>
+  <form id="key-form">
+    <label for="access-key">Access key from the payment email</label>
+    <input id="access-key" name="key" autocomplete="off" maxlength="64">
+    <button class="btn btn-ghost" type="submit">Check key</button>
+    <p id="key-msg" role="status"></p>
+  </form>
   <h2>Catch journal</h2>
   <p>Studio only. Saved in this browser, not on a server. Species and counts are whatever you type.</p>
   <form id="journal-form">
     <label>Date <input id="j-date" type="date"></label>
     <label>What you caught <input id="j-what" maxlength="60"></label>
     <label>Count <input id="j-count" type="number" step="1"></label>
-    <button class="btn btn-ghost" type="submit" id="journal-add" disabled>Add note</button>
+    <button class="btn btn-ghost" type="submit" id="journal-add" aria-disabled="true" aria-describedby="journal-upsell">Add note</button>
   </form>
+  <p class="upsell" id="journal-upsell" hidden>The catch journal is in Studio (29,00 € once, 20 euros more than Planner): several saved routes, 40 spots and named lists. <a href="./buy#studio" data-upsell="journal">Get Studio — 29,00 € once</a>.</p>
   <ul id="journal"></ul>
+  </div>
+  </div>
 </div></main>
+<script type="module" src="./assets/analytics.js?v=807d8988"></script>
 <script type="module">
 const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
+let paywallShown = false;
+/* --- PAYWALL ATTEMPTS: one event per locked action and per session --------
+   A free user clicking a locked control (export, save list, journal, Load)
+   is trying to use a paid feature: that attempt is measured once per action
+   and per session, never at each render. No limit, no access and no price is
+   changed here. Tested by tests/companion-persistence.test.mjs. */
+const paywallAttempts = new Set();
+/* S3 (2026-12-20) : clics sur les liens upsell des limites (export,
+   listes, journal) mesures comme celui du cap spots — meme evenement
+   paywall_cta_click, step = action. Aucun prix/limite change. */
+if (typeof document !== "undefined") document.querySelectorAll("a[data-upsell]").forEach((a) => {
+  a.addEventListener("click", () => { if (window.botwowTrack) window.botwowTrack("paywall_cta_click", { step: a.getAttribute("data-upsell") }); });
+});
+function trackPaywallBlocked(action, tier) {
+  if (tier !== "free") return;
+  if (paywallAttempts.has(action)) return;
+  paywallAttempts.add(action);
+  if (window.botwowTrack) window.botwowTrack("paywall_blocked", { step: action });
+}
+/* --- END PAYWALL ATTEMPTS --- */
 const $ = (id) => document.getElementById(id);
 function cap() { return state.tier === "studio" ? STUDIO : state.tier === "planner" ? PLANNER : FREE; }
+function readStored(key, fallback) {
+  let raw = null;
+  try { raw = localStorage.getItem(key); } catch (e) { return fallback; }
+  if (!raw) return fallback;
+  try { return JSON.parse(raw); } catch (e) { return fallback; }
+}
+function writeStored(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function clearStored(key) {
+  try { localStorage.removeItem(key); } catch (e) {}
+}
+function esc(v) { return String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function hypot(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+/* --- CAP METER: capacity text at the moment of value ----------------------
+   Pure text, tested by tests/companion-onboarding.test.mjs. The limits are
+   the existing FREE/PLANNER/STUDIO constants: nothing new is enforced here. */
+function capMeterParts(n, tier) {
+  const limit = tier === "studio" ? STUDIO : tier === "planner" ? PLANNER : FREE;
+  const plan = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : "Free";
+  return {
+    text: `Spots: ${n}/${limit} (${plan})`,
+    next: tier === "free" ? "Planner 12 · Studio 40" : tier === "planner" ? "Studio 40" : "",
+    offer: tier !== "studio",
+    atCap: n >= limit,
+  };
+}
+/* --- END CAP METER --- */
 function order(spots) {
   const left = spots.map((s, i) => ({ ...s, i }));
   if (!left.length) return [];
@@ -85,25 +328,466 @@ function order(spots) {
   }
   return route;
 }
+/* --- RETENTION HELPERS: local session history, pure and DOM-free ---------
+   Tested by tests/companion-retention.test.mjs. Only the day, the number of
+   planned spots, the best margin and the last route distance are kept.
+   Never the access key, never an e-mail, never a spot name. */
+const SESSIONS_KEY = "botwow_sessions";
+const MAX_SESSIONS = 30;
+const WEEK_DAYS = 7;
+function dayOf(value) {
+  const d = value instanceof Date ? value : new Date(value);
+  if (!(d instanceof Date) || isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10);
+}
+function maxNullable(a, b) {
+  if (a == null) return b;
+  if (b == null) return a;
+  return Math.max(a, b);
+}
+function sanitizeSessionEntry(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const date = typeof raw.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : "";
+  if (!date || isNaN(Date.parse(date + "T00:00:00Z"))) return null;
+  const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const spots = num(raw.spots);
+  return {
+    date,
+    spots: spots == null ? 0 : Math.max(0, Math.min(999, Math.floor(spots))),
+    margin: num(raw.margin),
+    distance: num(raw.distance),
+  };
+}
+function sanitizeSessions(raw) {
+  if (!Array.isArray(raw)) return [];
+  const byDay = new Map();
+  raw.forEach((e) => {
+    const entry = sanitizeSessionEntry(e);
+    if (!entry) return;
+    const prev = byDay.get(entry.date);
+    if (!prev) { byDay.set(entry.date, entry); return; }
+    byDay.set(entry.date, {
+      date: entry.date,
+      spots: Math.max(prev.spots, entry.spots),
+      margin: maxNullable(prev.margin, entry.margin),
+      distance: entry.distance != null ? entry.distance : prev.distance,
+    });
+  });
+  return [...byDay.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).slice(-MAX_SESSIONS);
+}
+function mergeSession(raw, next) {
+  const list = sanitizeSessions(raw);
+  const entry = sanitizeSessionEntry(next);
+  if (!entry) return list;
+  const prev = list.find((e) => e.date === entry.date);
+  return sanitizeSessions(list.filter((e) => e.date !== entry.date).concat([{
+    date: entry.date,
+    spots: Math.max(prev ? prev.spots : 0, entry.spots),
+    margin: maxNullable(prev ? prev.margin : null, entry.margin),
+    distance: entry.distance != null ? entry.distance : (prev ? prev.distance : null),
+  }]));
+}
+function weekStats(raw, today) {
+  const list = sanitizeSessions(raw);
+  const end = dayOf(today);
+  const start = end ? new Date(Date.parse(end + "T00:00:00Z") - (WEEK_DAYS - 1) * 86400000).toISOString().slice(0, 10) : "";
+  const week = end ? list.filter((e) => e.date >= start && e.date <= end) : [];
+  return {
+    activeDays: week.length,
+    spots: week.reduce((n, e) => n + e.spots, 0),
+    bestMargin: week.reduce((m, e) => maxNullable(m, e.margin), null),
+    last: list.length ? list[list.length - 1] : null,
+  };
+}
+/* --- END RETENTION HELPERS --- */
+/* --- SHARE ROUTE HELPERS: a route link carries spots only -----------------
+   Format: #r=name:x:y;name:x:y with each name percent-encoded (so a name
+   cannot smuggle a ":" or ";" separator) and every coordinate a finite
+   number. The helpers below read only the spots they are given: never the
+   access key, never localStorage, never anything else stored.
+   Decoding is strict and all-or-nothing: a bad percent escape, a missing
+   field, more than SHARE_MAX_SPOTS entries, a name over SHARE_MAX_NAME
+   characters (or with control characters) or a non-finite coordinate
+   rejects the whole hash, which is then ignored without any write.
+   Tested by tests/companion-share-route.test.mjs. */
+const SHARE_BASE = "https://bot-wow.com/companion#r=";
+const SHARE_MAX_SPOTS = 40;
+const SHARE_MAX_NAME = 40;
+const SHARE_MAX_HASH = 24000;
+function shareableSpots(spots) {
+  const out = [];
+  if (!Array.isArray(spots)) return out;
+  for (const s of spots) {
+    if (out.length >= SHARE_MAX_SPOTS) break;
+    if (!s || typeof s !== "object") continue;
+    const x = Number(s.x), y = Number(s.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const name = String(s.name != null ? s.name : "Spot").trim().slice(0, SHARE_MAX_NAME);
+    if (!name) continue;
+    out.push({ name, x, y });
+  }
+  return out;
+}
+function encodeSharedRoute(spots) {
+  return shareableSpots(spots)
+    .map((s) => `${encodeURIComponent(s.name)}:${s.x}:${s.y}`)
+    .join(";");
+}
+function decodeSharedRoute(hash) {
+  if (typeof hash !== "string" || hash.indexOf("#r=") !== 0) return null;
+  const raw = hash.slice(3);
+  if (!raw || raw.length > SHARE_MAX_HASH) return null;
+  const parts = raw.split(";");
+  if (!parts.length || parts.length > SHARE_MAX_SPOTS) return null;
+  const spots = [];
+  for (const part of parts) {
+    const fields = part.split(":");
+    if (fields.length !== 3) return null;
+    if (!fields[0] || !fields[1] || !fields[2]) return null;
+    let name;
+    try { name = decodeURIComponent(fields[0]); } catch (e) { return null; }
+    name = name.trim();
+    if (!name || name.length > SHARE_MAX_NAME || /[\u0000-\u001f\u007f]/.test(name)) return null;
+    const x = Number(fields[1]), y = Number(fields[2]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    spots.push({ name, x, y });
+  }
+  return spots;
+}
+/* --- END SHARE ROUTE HELPERS --- */
 function render() {
   const route = order(state.spots);
-  $("route").innerHTML = route.map((s, n) => `<li>${n + 1}. ${s.name} (${s.x}, ${s.y})</li>`).join("");
+  const list = $("route");
+  list.textContent = "";
+  route.forEach((s, n) => {
+    const li = document.createElement("li");
+    li.appendChild(document.createTextNode(`${n + 1}. ${s.name} (${s.x}, ${s.y})`));
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "btn btn-ghost spot-remove";
+    rm.textContent = "×";
+    rm.setAttribute("aria-label", `Remove ${s.name}`);
+    rm.addEventListener("click", () => {
+      const removedName = s.name;
+      const removedAt = n;
+      state.spots.splice(s.i, 1);
+      if (!exampleOn) {
+        writeStored("botwow_spots", state.spots);
+        recordSession();
+      }
+      render();
+      /* The button that was focused no longer exists: keep a logical focus
+         for keyboard users on the spot now in the same position, else on the
+         previous one, else on the first field. */
+      const removes = $("route").querySelectorAll(".spot-remove");
+      const next = removes[Math.min(removedAt, removes.length - 1)] || $("spot-name");
+      next.focus();
+      $("spot-msg").textContent = `Removed ${removedName}. ` + (state.spots.length === 1
+        ? "One spot left: add one more to see the route and the distance."
+        : state.spots.length === 0
+          ? "No spot left: add one to start a new route."
+          : "");
+    });
+    li.appendChild(rm);
+    list.appendChild(li);
+  });
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
   $("distance").textContent = route.length > 1 ? `Total Euclidean distance: ${dist.toFixed(2)} in your coordinates.` : "";
+  renderRoutePreview(route);
+  $("spot-empty").hidden = route.length > 0;
+  const meter = $("cap-meter");
+  const meterParts = capMeterParts(state.spots.length, state.tier);
+  meter.textContent = "";
+  meter.hidden = state.spots.length === 0;
+  meter.classList.toggle("at-cap", meterParts.atCap);
+  if (state.spots.length) {
+    const meterMain = document.createElement("strong");
+    meterMain.textContent = meterParts.text;
+    meter.appendChild(meterMain);
+    if (meterParts.next) meter.append(` · ${meterParts.next}`);
+    if (meterParts.offer) {
+      meter.append(" · ");
+      const meterLink = document.createElement("a");
+      meterLink.href = "./buy";
+      meterLink.textContent = "See offers";
+      meterLink.setAttribute("data-track", "cta_click");
+      meterLink.setAttribute("data-cta-id", "cap-meter-offers");
+      meter.appendChild(meterLink);
+    }
+  }
   $("tier-label").textContent = `Current access: ${state.tier}. Spot cap: ${cap()}.`;
-  $("export-btn").disabled = state.tier === "free" || route.length === 0;
-  $("save-list").disabled = state.tier !== "studio" || route.length === 0;
-  $("journal-add").disabled = state.tier !== "studio";
+  $("share-btn").setAttribute("aria-disabled", state.spots.length ? "false" : "true");
+  const canExport = state.tier !== "free" && route.length > 0;
+  $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");
+  $("export-upsell").hidden = state.tier !== "free";
+  const canSave = state.tier === "studio" && route.length > 0;
+  $("save-list").setAttribute("aria-disabled", canSave ? "false" : "true");
+  $("save-upsell").hidden = state.tier === "studio";
+  $("journal-add").setAttribute("aria-disabled", state.tier === "studio" ? "false" : "true");
+  $("journal-upsell").hidden = state.tier === "studio";
+  $("load-upsell").hidden = state.tier === "studio" || !Object.keys(readStored("botwow_lists", {})).length;
+  setExampleButton();
 }
+function renderSaved() {
+  const lists = readStored("botwow_lists", {});
+  const ul = $("lists");
+  ul.textContent = "";
+  Object.keys(lists).forEach((name) => {
+    const li = document.createElement("li");
+    li.appendChild(document.createTextNode(`${name} (${lists[name].length}) `));
+    const load = document.createElement("button");
+    load.type = "button";
+    load.className = "btn btn-ghost";
+    load.textContent = "Load";
+    load.setAttribute("aria-disabled", state.tier !== "studio" ? "true" : "false");
+    load.setAttribute("aria-describedby", "load-upsell");
+    load.addEventListener("click", () => {
+      if (state.tier !== "studio") { trackPaywallBlocked("load", state.tier); $("load-upsell").hidden = false; return; }
+      if (exampleOn) exitExample();
+      const saved = readStored("botwow_lists", {})[name] || [];
+      if (saved.length > cap()) { $("spot-msg").textContent = `This list has ${saved.length} spots, above your cap (${cap()}).`; return; }
+      state.spots = saved.map((s) => ({ name: String(s.name), x: Number(s.x), y: Number(s.y) }));
+      writeStored("botwow_spots", state.spots);
+      recordSession();
+      $("spot-msg").textContent = `Loaded "${name}".`;
+      render();
+    });
+    li.appendChild(load);
+    ul.appendChild(li);
+  });
+  const journal = $("journal");
+  journal.textContent = "";
+  readStored("botwow_journal", []).forEach((r) => {
+    const li = document.createElement("li");
+    li.textContent = `${r.date} - ${r.what} x ${r.count}`;
+    journal.appendChild(li);
+  });
+}
+let lastMargin = null;
+function recordSession() {
+  if (exampleOn) return;
+  const route = order(state.spots);
+  let dist = 0;
+  for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
+  writeStored(SESSIONS_KEY, mergeSession(readStored(SESSIONS_KEY, []), {
+    date: dayOf(new Date()),
+    spots: state.spots.length,
+    margin: lastMargin,
+    distance: route.length > 1 ? Number(dist.toFixed(2)) : null,
+  }));
+  renderWeek();
+}
+function renderWeek() {
+  const stats = weekStats(readStored(SESSIONS_KEY, []), new Date());
+  const el = $("week-summary");
+  el.textContent = "";
+  if (!stats.activeDays) {
+    el.textContent = "No session yet this week. Add a spot or compute a margin: this block then keeps your week on this device only.";
+    return;
+  }
+  const ul = document.createElement("ul");
+  [
+    `Active days: ${stats.activeDays} / ${WEEK_DAYS}`,
+    `Spots planned: ${stats.spots}`,
+    `Best margin: ${stats.bestMargin == null ? "–" : stats.bestMargin}`,
+    `Last session: ${stats.last.date} (${stats.last.spots} spot${stats.last.spots === 1 ? "" : "s"}${stats.last.distance == null ? "" : `, distance ${stats.last.distance.toFixed(2)}`})`,
+  ].forEach((text) => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    ul.appendChild(li);
+  });
+  el.appendChild(ul);
+}
+/* --- EXAMPLE MODE: the aha moment, without touching real data ------------
+   The example is a temporary overlay: it never writes botwow_spots and has
+   its own copy of the spots. Clearing it restores exactly what was there
+   before (the button is only offered when the Companion is empty). */
+const EXAMPLE_SPOTS = [
+  { name: "Example A", x: 40, y: 30 },
+  { name: "Example B", x: 150, y: 80 },
+  { name: "Example C", x: 70, y: 140 },
+  { name: "Example D", x: 210, y: 170 },
+];
+const EXAMPLE_PRICES = { label: "Example item", buy: 10, sell: 25, count: 4 };
+let exampleOn = false;
+let beforeExample = null;
+function setExampleButton() {
+  $("example-btn").hidden = exampleOn || state.spots.length > 0;
+  $("example-clear").hidden = !exampleOn;
+  $("example-banner").hidden = !exampleOn;
+}
+function startExample() {
+  if (exampleOn || state.spots.length > 0) return;
+  beforeExample = {
+    spots: state.spots.slice(),
+    label: $("m-label").value, buy: $("m-buy").value, sell: $("m-sell").value, count: $("m-count").value,
+    out: $("margin-out").textContent, last: lastMargin,
+  };
+  exampleOn = true;
+  state.spots = EXAMPLE_SPOTS.map((s) => ({ ...s }));
+  $("m-label").value = EXAMPLE_PRICES.label;
+  $("m-buy").value = String(EXAMPLE_PRICES.buy);
+  $("m-sell").value = String(EXAMPLE_PRICES.sell);
+  $("m-count").value = String(EXAMPLE_PRICES.count);
+  render();
+  updateMarginPreview();
+  $("spot-msg").textContent = "Example loaded: 4 fictional spots and prices. Nothing was saved to your spots.";
+}
+function exitExample() {
+  if (!exampleOn) return;
+  exampleOn = false;
+  if (beforeExample) {
+    state.spots = beforeExample.spots;
+    $("m-label").value = beforeExample.label;
+    $("m-buy").value = beforeExample.buy;
+    $("m-sell").value = beforeExample.sell;
+    $("m-count").value = beforeExample.count;
+    $("margin-out").textContent = beforeExample.out;
+    lastMargin = beforeExample.last;
+  }
+  beforeExample = null;
+  render();
+  $("spot-msg").textContent = "Example cleared.";
+}
+function renderRoutePreview(route) {
+  const box = $("route-preview");
+  box.textContent = "";
+  if (route.length < 2) return;
+  const W = 320, H = 170, PAD = 24;
+  const xs = route.map((s) => s.x), ys = route.map((s) => s.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const spanX = Math.max(maxX - minX, 1), spanY = Math.max(maxY - minY, 1);
+  const scale = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
+  const offX = (W - spanX * scale) / 2, offY = (H - spanY * scale) / 2;
+  const point = (s) => [offX + (s.x - minX) * scale, offY + (s.y - minY) * scale];
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", String(W));
+  svg.setAttribute("height", String(H));
+  const line = document.createElementNS(NS, "polyline");
+  line.setAttribute("points", route.map((s) => point(s).join(",")).join(" "));
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", "rgba(255,194,75,.65)");
+  line.setAttribute("stroke-width", "2");
+  svg.appendChild(line);
+  route.forEach((s, n) => {
+    const [cx, cy] = point(s);
+    const dot = document.createElementNS(NS, "circle");
+    dot.setAttribute("cx", String(cx));
+    dot.setAttribute("cy", String(cy));
+    dot.setAttribute("r", "11");
+    dot.setAttribute("fill", "#1b1408");
+    dot.setAttribute("stroke", "var(--gold)");
+    dot.setAttribute("stroke-width", "2");
+    const label = document.createElementNS(NS, "text");
+    label.setAttribute("x", String(cx));
+    label.setAttribute("y", String(cy + 4));
+    label.setAttribute("text-anchor", "middle");
+    label.setAttribute("font-size", "12");
+    label.setAttribute("fill", "var(--gold)");
+    label.textContent = String(n + 1);
+    svg.appendChild(dot);
+    svg.appendChild(label);
+  });
+  box.appendChild(svg);
+}
+$("example-btn").addEventListener("click", startExample);
+$("example-clear").addEventListener("click", exitExample);
+/* --- SHARED ROUTE: shown from the hash, written only after a click --------
+   Opening a #r= link NEVER touches the stored spots: the banner is the only
+   effect until "Load into my spots" is clicked. Dismiss drops it. */
+let sharedRoute = null;
+function showSharedRoute(spots) {
+  sharedRoute = spots;
+  const names = spots.map((s) => s.name).join(", ");
+  $("shared-route-info").textContent = `${spots.length} spot${spots.length === 1 ? "" : "s"}: ` +
+    (names.length > 140 ? names.slice(0, 140) + "…" : names);
+  $("shared-route-banner").hidden = false;
+}
+function hideSharedRoute() {
+  sharedRoute = null;
+  $("shared-route-banner").hidden = true;
+}
+$("shared-route-dismiss").addEventListener("click", hideSharedRoute);
+$("shared-route-load").addEventListener("click", () => {
+  if (!sharedRoute) return;
+  if (exampleOn) exitExample();
+  const wanted = sharedRoute.length;
+  state.spots = sharedRoute.slice(0, cap()).map((s) => ({ name: s.name, x: s.x, y: s.y }));
+  writeStored("botwow_spots", state.spots);
+  recordSession();
+  $("spot-msg").textContent = wanted > state.spots.length
+    ? `Loaded ${state.spots.length} of ${wanted} shared spots: your plan caps spots at ${cap()}.`
+    : `Loaded ${state.spots.length} shared spot${state.spots.length === 1 ? "" : "s"}.`;
+  hideSharedRoute();
+  render();
+});
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* clipboard API refused: try the old selection path */ }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    document.body.removeChild(area);
+    return !!copied;
+  } catch (e) { return false; }
+}
+$("share-btn").addEventListener("click", async () => {
+  const spots = shareableSpots(state.spots);
+  if (!spots.length) {
+    $("share-msg").textContent = "Add a spot first: there is no route to share.";
+    return;
+  }
+  const url = SHARE_BASE + encodeSharedRoute(spots);
+  const copied = await copyText(url);
+  $("share-msg").textContent = copied
+    ? "Route link copied. It contains only your spot names and coordinates."
+    : `Copy failed. Here is the link: ${url}`;
+});
+const sharedFromHash = decodeSharedRoute(location.hash || "");
+if (sharedFromHash) showSharedRoute(sharedFromHash);
+/* --- END SHARED ROUTE --- */
 $("spot-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.spots.length >= cap()) { $("spot-msg").textContent = `Cap reached (${cap()}).`; return; }
+  if (exampleOn) exitExample();
+  if (state.spots.length >= cap()) {
+    const msg = $("spot-msg");
+    msg.textContent = `Cap reached (${cap()}).` + (state.tier === "free"
+      ? " Planner: 12 spots and export (9,00 €). Studio: 40 spots, named lists and journal (29,00 €)."
+      : state.tier === "planner" ? " Studio: 40 spots, named lists and journal (29,00 €)." : "");
+    if (state.tier !== "studio") {
+      const a = document.createElement("a");
+      a.href = "./buy";
+      a.textContent = " See the offers";
+      a.addEventListener("click", () => { if (window.botwowTrack) window.botwowTrack("paywall_cta_click", { step: state.tier }); });
+      msg.appendChild(a);
+    }
+    if (!paywallShown && window.botwowTrack) { paywallShown = true; window.botwowTrack("paywall_open", { step: state.tier }); }
+    return;
+  }
   state.spots.push({ name: $("spot-name").value.trim(), x: Number($("spot-x").value), y: Number($("spot-y").value) });
-  $("spot-msg").textContent = "";
+  writeStored("botwow_spots", state.spots);
+  recordSession();
+  $("spot-msg").textContent = state.spots.length === 1
+    ? "Spot 1 added. Add one more spot: the route and the distance appear with at least 2 spots."
+    : `Spot ${state.spots.length} added. The ordered route and the distance are updated below.`;
   render();
 });
 $("export-btn").addEventListener("click", () => {
+  if (state.tier === "free") { trackPaywallBlocked("export", state.tier); $("export-upsell").hidden = false; return; }
+  if (!state.spots.length) return;
   const lines = order(state.spots).map((s, n) => `${n + 1}\t${s.name}\t${s.x}\t${s.y}`);
   const blob = new Blob([lines.join("\n")], { type: "text/plain" });
   const a = document.createElement("a");
@@ -112,47 +796,97 @@ $("export-btn").addEventListener("click", () => {
   a.click();
 });
 $("save-list").addEventListener("click", () => {
+  if (state.tier !== "studio") { trackPaywallBlocked("save_list", state.tier); $("save-upsell").hidden = false; return; }
+  if (exampleOn) { $("spot-msg").textContent = "Example data is not saved. Clear the example first."; return; }
   const name = $("list-name").value.trim();
   if (!name) return;
-  const all = JSON.parse(localStorage.getItem("botwow_lists") || "{}");
+  const all = readStored("botwow_lists", {});
   all[name] = state.spots;
   localStorage.setItem("botwow_lists", JSON.stringify(all));
-  $("lists").innerHTML = Object.keys(all).map((k) => `<li>${k} (${all[k].length})</li>`).join("");
+  renderSaved();
 });
+function marginValues() {
+  const buy = Number($("m-buy").value), sell = Number($("m-sell").value), count = Number($("m-count").value);
+  const filled = $("m-buy").value !== "" && $("m-sell").value !== "" && $("m-count").value !== "";
+  return { buy, sell, count, ok: filled && Number.isFinite(buy) && Number.isFinite(sell) && Number.isFinite(count) };
+}
+function updateMarginPreview() {
+  const v = marginValues();
+  if (!v.ok) { $("margin-out").textContent = ""; return false; }
+  const margin = (v.sell - v.buy) * v.count;
+  $("margin-out").textContent = `${$("m-label").value || "Item"}: (${v.sell} − ${v.buy}) × ${v.count} = ${margin}`;
+  lastMargin = margin;
+  return margin;
+}
+["m-label", "m-buy", "m-sell", "m-count"].forEach((id) => $(id).addEventListener("input", updateMarginPreview));
 $("margin-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  const buy = Number($("m-buy").value), sell = Number($("m-sell").value), count = Number($("m-count").value);
-  if (!Number.isFinite(buy) || !Number.isFinite(sell) || !Number.isFinite(count)) { $("margin-out").textContent = "Enter buy, sell and count."; return; }
-  const margin = (sell - buy) * count;
-  $("margin-out").textContent = `${$("m-label").value || "Item"}: (${sell} − ${buy}) × ${count} = ${margin}`;
+  const margin = updateMarginPreview();
+  if (margin === false) { $("margin-out").textContent = "Enter buy, sell and count."; return; }
+  lastMargin = margin;
+  recordSession();
 });
 $("journal-form").addEventListener("submit", (ev) => {
   ev.preventDefault();
-  if (state.tier !== "studio") return;
+  if (state.tier !== "studio") { trackPaywallBlocked("journal", state.tier); $("journal-upsell").hidden = false; return; }
   const row = { date: $("j-date").value, what: $("j-what").value.trim(), count: $("j-count").value };
-  const rows = JSON.parse(localStorage.getItem("botwow_journal") || "[]");
+  const rows = readStored("botwow_journal", []);
   rows.push(row);
   localStorage.setItem("botwow_journal", JSON.stringify(rows));
-  $("journal").innerHTML = rows.map((r) => `<li>${r.date} — ${r.what} × ${r.count}</li>`).join("");
+  renderSaved();
 });
-$("key-form").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
+/* Le palier n'est jamais cru sur parole : la cle stockee est revalidee par
+   /api/access a chaque chargement. Si le serveur ne repond pas, acces gratuit. */
+let pendingSpots = null;
+async function verifyKey(key) {
   $("key-msg").textContent = "Checking…";
   try {
     const res = await fetch("https://api.bot-wow.com/api/access", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: $("access-key").value.trim() })
+      body: JSON.stringify({ key, journey_id: (() => { try { return sessionStorage.getItem("botwow_journey_id") || null; } catch (e) { return null; } })() })
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok || !body.tier) { state.tier = "free"; $("key-msg").textContent = "Key not accepted. No access was granted."; }
-    else { state.tier = body.tier; $("key-msg").textContent = "Server confirmed " + body.tier + "."; }
+    if (!res.ok || !body.tier) {
+      state.tier = "free";
+      $("key-msg").textContent = "Key not accepted. No access was granted.";
+      clearStored("botwow_access_key");
+    } else {
+      state.tier = body.tier;
+      $("key-msg").textContent = "Server confirmed " + body.tier + ".";
+      writeStored("botwow_access_key", key);
+    }
   } catch (e) {
     $("key-msg").textContent = "The access server did not answer. No access was granted.";
   }
+  if (exampleOn) exitExample();
+  if (pendingSpots) { state.spots = pendingSpots.slice(0, cap()); pendingSpots = null; }
+  else state.spots = state.spots.slice(0, cap());
   render();
+  renderSaved();
+}
+$("key-form").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  verifyKey($("access-key").value.trim());
 });
+/* Rechargement / fermeture / navigation : les spots et la cle sont relus. */
+const storedSpots = readStored("botwow_spots", []);
+pendingSpots = Array.isArray(storedSpots)
+  ? storedSpots.filter((s) => s && Number.isFinite(Number(s.x)) && Number.isFinite(Number(s.y)))
+      .map((s) => ({ name: String(s.name || "Spot").slice(0, 40), x: Number(s.x), y: Number(s.y) }))
+  : [];
+state.spots = pendingSpots.slice(0, FREE);
 render();
+renderSaved();
+renderWeek();
+const storedKey = readStored("botwow_access_key", "");
+if (typeof storedKey === "string" && storedKey) {
+  $("access-key").value = storedKey;
+  verifyKey(storedKey);
+} else {
+  pendingSpots = null;
+}
 </script>
+<script src="./assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

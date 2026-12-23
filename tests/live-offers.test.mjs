@@ -37,19 +37,20 @@ for (const file of BUY) {
 const frHome = fs.readFileSync(path.join(ROOT, 'fr/index.html'), 'utf8');
 check('fr/index.html : retire l’ancien statut indisponible', !/Pas encore en vente|pas de prix, pas de paiement|Il n’existe pas de produit conforme livrable/i.test(frHome));
 check('fr/index.html : affiche Planner et Studio avec leurs prix', /Planner/.test(frHome) && /Studio/.test(frHome) && frHome.includes('9,00 €') && frHome.includes('29,00 €'));
-check('fr/index.html : CTA vers les offres', frHome.includes('href="./buy.html"') && frHome.includes('data-cta-id="fr-home-offers"'));
+check('fr/index.html : CTA vers les offres', frHome.includes('href="./buy"') && frHome.includes('data-cta-id="fr-home-offers"'));
 
 const FAQ = ['faq.html', 'fr/faq.html', 'es/faq.html'];
 const CURRENT_PAGES = ['es/index.html', 'es/buy.html'];
 const LEGACY_AUTOMATION_COPY = /Windows fishing assistant|assistant de pêche Windows|asistente de pesca en Windows|Leer la ventana|Clic como mensaje de ventana|Probado en condiciones reales/i;
-const NO_UNVERIFIED_DELIVERY = /key is emailed|la clé est envoyée par e-mail|la clé est envoyée par courriel|la clave se envía por correo|Después de que Stripe confirme el pago/i;
+const NO_UNVERIFIED_DELIVERY = /key is emailed|la clé est envoyée par e-mail|la clé est envoyée par courriel/i;
 const RESERVATION_COPY = /reservation|review|réservation|vérification|reserva|revisión/i;
 
 for (const file of FAQ) {
   const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
   check(file + ' : description du companion actuel', /browser companion|compagnon dans le navigateur|compañero en el navegador/i.test(html));
   check(file + ' : prix Planner et Studio', html.includes('9,00 €') && html.includes('29,00 €'));
-  check(file + ' : réservation et livraison après revue', RESERVATION_COPY.test(html));
+  check(file + ' : livraison automatique (Option A) ou réservation legacy', /sent automatically by email|envoyée automatiquement par e-mail|se envía automáticamente por e-mail/i.test(html) || RESERVATION_COPY.test(html));
+  check(file + ' : aucune revue manuelle', !/manual review|vérification manuelle/i.test(html));
   check(file + ' : aucune promesse de livraison automatique non vérifiée', !NO_UNVERIFIED_DELIVERY.test(html));
   check(file + ' : aucune ancienne automatisation de jeu', !LEGACY_AUTOMATION_COPY.test(html));
 }

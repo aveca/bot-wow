@@ -8,9 +8,11 @@
  * 2. la barre affiche le prix de réservation bêta et la livraison manuelle ;
  * 3. le CSS la rend visible sur desktop UNIQUEMENT via .is-on (donc invisible
  *    a l'ouverture, visible apres le hero) ;
- * 4. mobile : visible en permanence (media query max-width:760px) ;
- * 5. app.js porte la logique d'apparition (IntersectionObserver + repli
- *    scroll + cas mobile) ;
+ * 4. mobile : MEME regle que desktop — la barre n apparait que via .is-on,
+ *    jamais de forçage permanent sous 760 px (CORRECTION 2026-12-04, la
+ *    barre permanente recouvrait le CTA du hero et le rendait incliquable) ;
+ * 5. app.js porte la logique d'apparition (IntersectionObserver sur le CTA
+ *    du hero + repli scroll, regle unique desktop/mobile) ;
  * 6. le mouvement reduit est respecte (pas de transition) ;
  * 7. aucun texte de fausse urgence (compte a rebours, "plus que X", stock).
  */
@@ -75,8 +77,13 @@ check('CSS : .mbar est masquee par defaut (display:none)',
   /\.mbar\{[^}]*display:none/.test(css.replace(/\s+/g, ' ')) || /\.mbar\{[^}]*display:\s*none/.test(css.replace(/\s+/g, '')));
 check('CSS : .mbar.is-on la rend visible sur desktop',
   /\.mbar\.is-on\{[^}]*display:flex/.test(css.replace(/\s+/g, '')));
-check('CSS : mobile, la barre est visible en permanence',
-  /@media\(max-width:760px\)\{\.mbar\{display:flex\}/.test(css.replace(/\s+/g, '')));
+check('CSS : mobile, la barre reste gouvernee par .is-on (pas de forçage)',
+  /@media\(max-width:760px\)\{\.mbar\.is-on\{display:flex\}/.test(css.replace(/\s+/g, '')));
+check('CSS : mobile, aucune regle ne rend .mbar visible sans .is-on',
+  !/@media\(max-width:760px\)\{\.mbar\{display:flex/.test(css.replace(/\s+/g, '')));
+check('CSS : pixel-skin suit la meme regle (.mbar.is-on)',
+  /@media\s*\(max-width:\s*760px\)\s*\{[^}]*\.mbar\.is-on\{display:flex/.test(
+    readFileSync(join(REPO, 'assets', 'pixel-skin.css'), 'utf8').replace(/\s+/g, '')));
 check('CSS : desktop, la barre est positionnee en bas a droite',
   /@media\(min-width:761px\)/.test(css) && /right:24px/.test(css) && /bottom:24px/.test(css));
 check('CSS : sans .is-on, la barre ne capture pas les clics (pointer-events:none)',
@@ -87,12 +94,24 @@ check('CSS : le mouvement reduit desactive la transition',
 /* 5. JS : la logique d'apparition existe et est branchee au boot */
 check('JS : wireActionBar est definie', /function wireActionBar\(/.test(js));
 check('JS : wireActionBar est appelee dans boot()', /wireActionBar\(\);/.test(js));
-check('JS : elle observe le hero avec IntersectionObserver',
-  /new IntersectionObserver/.test(js) && /\.observe\(hero\)/.test(js));
-check('JS : mobile, la barre est activee immediatement',
-  /matchMedia\('\(max-width: 760px\)'\)\.matches/.test(js) && /bar\.classList\.add\('is-on'\)/.test(js));
-check('JS : un repli scroll existe si l observateur est indisponible',
-  /'IntersectionObserver' in window/.test(js) || /IntersectionObserver/.test(js));
+/* Extraction du corps de wireActionBar : les assertions ci-dessous portent
+   sur la regle CORRIGEE (identique desktop/mobile), et le controle de
+   non-vacuite garantit que l extraction a bien abouti. */
+const fnStart = js.indexOf('function wireActionBar');
+const fnEnd = js.indexOf('/* ---', fnStart + 1);
+const fn = (fnStart >= 0 && fnEnd > fnStart) ? js.slice(fnStart, fnEnd) : '';
+check("JS : wireActionBar est extractible (controle de non-vacuite)", fn.length > 400);
+check("JS : elle observe le CTA du hero avec IntersectionObserver",
+  /new IntersectionObserver/.test(fn) && /querySelector\('\.hero__cta'\)/.test(fn) && /io\.observe\(target\)/.test(fn));
+check("JS : aucune regle mobile distincte dans wireActionBar",
+  !/max-width:\s*760px/.test(fn));
+check("JS : la barre est masquee tant que le CTA du hero est visible",
+  /hide\(\)/.test(fn) && /isIntersecting/.test(fn));
+check("JS : un repli scroll existe si l observateur est indisponible",
+  /'IntersectionObserver' in window/.test(fn) && /addEventListener\('scroll'/.test(fn));
+check("JS : aucune pose immediate de is-on hors cas sans cible",
+  /if \(!target\)\s*\{\s*show\(\);\s*return;/.test(fn.replace(/\s+/g, ' '))
+  && (fn.match(/show\(\)/g) || []).length === 3);
 check('JS : la barre est masquee quand le hero est visible',
   /classList\.remove\('is-on'\)/.test(js));
 check('JS : la barre apparait quand le hero quitte l ecran',

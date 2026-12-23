@@ -34,7 +34,7 @@
   if (!link) return;
   var bar = document.createElement('div');
   bar.setAttribute('role', 'status');
-  bar.style.cssText = 'position:sticky;top:0;z-index:30;background:#122033;color:#e8f1ff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;box-sizing:border-box;font:600 14px/1.4 Sora,sans-serif';
+  bar.style.cssText = 'position:relative;background:#122033;color:#e8f1ff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100%;box-sizing:border-box;font:600 14px/1.4 Sora,sans-serif';
   var text = document.createElement('span');
   text.style.cssText = 'min-width:0';
   text.textContent = prompts[suggested] || prompts.en;
@@ -55,4 +55,17 @@
   bar.appendChild(go);
   bar.appendChild(close);
   document.body.insertBefore(bar, document.body.firstChild);
+})();
+
+/* Menu de langues compact sur mobile : les liens réels restent dans le DOM. */
+(function () {
+  var menu = document.querySelector('.lang-menu');
+  if (!menu || !window.matchMedia) return;
+  var mq = window.matchMedia('(max-width: 600px)');
+  function sync() { if (mq.matches) menu.removeAttribute('open'); }
+  sync();
+  if (mq.addEventListener) mq.addEventListener('change', sync);
+  document.addEventListener('click', function (e) {
+    if (mq.matches && !menu.contains(e.target)) menu.removeAttribute('open');
+  });
 })();

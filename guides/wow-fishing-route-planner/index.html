@@ -7,28 +7,14 @@
   <meta name="description" content="Plan a WoW fishing route from coordinates you enter yourself. Compare spot order and calculate margin from observed prices—no game connection or automation.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://bot-wow.com/guides/wow-fishing-route-planner/">
+  <link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/wow-fishing-route-planner/">
+  <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-route-planner/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BOT-WOW">
   <meta property="og:title" content="WoW Fishing Route Planner | Manual Spots &amp; Routes — BOT-WOW">
   <meta property="og:description" content="Plan a route from coordinates you enter yourself. Compare spot order and calculate margin from observed prices. No game connection or automation.">
   <meta property="og:url" content="https://bot-wow.com/guides/wow-fishing-route-planner/">
-  <!-- Apercu de partage : ce guide est la page du depot concue pour etre
-       partagee (un visiteur l'envoie a sa guilde / a un ami pour preparer
-       une route). Sans og:image, le lien partage s'affichait sans image sur
-       tous les reseaux, alors que le depot possede un asset 1200x630 deja
-       servi (assets/pixel/og-botwow.png). Meme asset, memes dimensions et
-       meme texte alternatif que les 16 pages qui le portent deja
-       (index.html, les accueils localises, les pages buy) : une description
-       d'image differente serait inventee, l'asset etant le meme. -->
-  <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-  <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-  <meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+  <meta name="twitter:card" content="summary">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -44,29 +30,54 @@
     }
   }
   </script>
-  <!-- Identite du site + mesure first-party, ajoutes le 2026-12-07.
-       Cette page est la SEULE page de vitrine possedee par la mission de
-       croissance (les 105 autres sont revendiquees par des PR ouvertes),
-       et c est une page destinee a etre partagee : mesure faite au
-       navigateur reel le 2026-12-07 sur le build local du depot —
-         0 <script src*="analytics.js">, 0 evenement emis, 0 requete de
-           mesure : la page ne comptait AUCUNE visite, alors que ses pages
-         soeurs (thanks.html, success.html, cancel.html, product.html,
-         buy.html) chargent assets/analytics.js ;
-         0 CTA porte data-track="cta_click" : les trois boutons (demo,
-         compagnon, fiche produit) etaient invisibles dans l'entonnoir,
-         donc impossible de savoir si ce guide amene des visiteurs vers
-         la demo et le compagnon — exactement la question de croissance
-         que ce guide est cense servir ;
-         0 <link rel="icon"> : Chrome demandait /favicon.ico, qui repond
-         404 sur ce site (l'icone du depot est assets/favicon.svg) : une
-         erreur console a chaque visite, et un onglet sans icone.
-       Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
-       assets.mjs sur le contenu actuel des assets : aucun asset n'est
-       modifie ici, le stamp ne change pas, donc aucune des 104 pages qui
-       le portent en dur n'est reecrite (piege deja mesure au cycle 35). -->
-  <link rel="icon" href="../../assets/favicon.svg?v=625a9dcd" type="image/svg+xml">
-  <script src="../../assets/analytics.js?v=625a9dcd"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Does BOT-WOW connect to World of Warcraft?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It is a browser information tool and uses coordinates that you enter yourself."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it find fishing spots automatically?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You choose the places and enter their coordinates manually."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it use live Auction House prices?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The margin calculation uses the buy and sell prices you type in."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it move or click for my character?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You follow the proposed route and play manually."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I work out what a fishing session earned?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For each spot, multiply (sell price − buy price) by the quantity, then add the spots. Use prices you observed yourself: BOT-WOW does not measure catches or read live Auction House prices."
+        }
+      }
+    ]
+  }
+  </script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -84,7 +95,7 @@
     .navlinks { display:flex; gap:18px; flex-wrap:wrap; }
     /* 44px de haut (audit mobile du 2026-12-02 : 23px mesures) sans
        changer la mise en page : les liens sont des flex items. */
-    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-height:44px; display:inline-flex; align-items:center; }
+    .navlinks a { color:var(--muted); text-decoration:none; font-size:14px; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
     main { padding:54px 0 72px; }
     .eyebrow { color:var(--accent); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
     h1 { max-width:850px; margin:10px 0 18px; font-size:clamp(2.2rem,6vw,4.2rem); line-height:1.04; letter-spacing:-.04em; }
@@ -92,20 +103,17 @@
     h3 { margin:0 0 8px; font-size:1.1rem; }
     .lead { max-width:760px; color:#d5e0eb; font-size:clamp(1.1rem,2.4vw,1.35rem); }
     .notice { margin:28px 0 38px; padding:18px 20px; border:1px solid #3b665f; border-left:4px solid var(--accent); border-radius:12px; background:#0e2028; }
-    /* Sommaire interne (cycle 2, 2026-12-07). Aucun nouveau jeton : les
-       couleurs sont celles deja definies par la page. Les liens font
-       44 px de haut minimum comme les autres cibles tactiles du depot
-       (lecon du correctif du pied de page du 2026-12-02). La marge de
-       defilement evite qu une ancre arrive collee au bord superieur
-       apres scroll-behavior:smooth (la page n a pas d en-tete sticky,
-       20 px suffisent ; les pages a nav sticky du depot utilisent 112 px
-       pour la meme raison). */
-    .toc { margin:28px 0 6px; padding:16px 20px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-    .toc-title { margin:0 0 8px; color:var(--muted); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
-    .toc ol { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:0 28px; }
-    .toc li a { display:inline-flex; align-items:center; min-height:44px; padding:0 2px; color:var(--ink); text-decoration:none; }
-    .toc li a:hover, .toc li a:focus-visible { color:var(--accent); text-decoration:underline; }
-    section { margin-top:42px; scroll-margin-top:20px; }
+    section { margin-top:42px; }
+    /* Lisibilite (mesure Chromium 1440x900 le 2026-12-10) : les paragraphes
+       pleine largeur atteignaient 128-136 caracteres par ligne (1074 px),
+       loin des 45-75 recommandes. On limite le texte courant a sa propre
+       mesure ; tableaux, cartes d etapes, CTA et pied de page restent
+       pleine largeur. Sans effet sous 680 px : la colonne mobile (362 px)
+       est deja plus etroite que cette limite. */
+    article p,
+    article section ul,
+    article section ol:not(.steps),
+    article details { max-width:62ch; }
     .steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0; list-style:none; counter-reset:step; }
     .steps li { counter-increment:step; padding:18px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
     .steps li::before { content:counter(step,decimal-leading-zero); display:block; margin-bottom:8px; color:var(--gold); font-weight:900; letter-spacing:.08em; }
@@ -115,16 +123,19 @@
     th { color:var(--muted); font-size:.85rem; }
     .formula { display:inline-block; padding:12px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-weight:800; }
     .cta { display:flex; gap:12px; flex-wrap:wrap; margin-top:18px; }
-    /* Bloc de CTA intermediaire (cycle 3, 2026-12-07). Memes jetons que le reste de la page. */
-    .cta-mid { margin-top:42px; padding:18px 20px 20px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-    .cta-mid p { max-width:720px; margin:0; color:#d5e0eb; }
-    .cta-mid .cta { margin-top:14px; }
     .button { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 18px; border-radius:10px; border:1px solid var(--accent); background:var(--accent); color:#06201d; text-decoration:none; font-weight:800; }
     .button.secondary { background:transparent; color:var(--accent); }
     details { margin:10px 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
     summary { cursor:pointer; font-weight:750; min-height:44px; padding:9px 0; }
     details p { margin-bottom:0; color:var(--muted); }
     .muted { color:var(--muted); }
+    /* Lien seul dans son paragraphe : meme regle que le guide voisin
+       (main p > a:only-child) et que components.css. Une marge VERTICALE
+       elargit la zone cliquable sans changer la hauteur de ligne ; sans
+       elle, le lien mesure 19px et tests/e2e/tap-targets.spec.mjs le refuse
+       (24px desktop, 44px mobile). Les noeuds texte ne comptent pas pour
+       :only-child : le lien reste seul ELEMENT enfant de son paragraphe. */
+    main p > a:only-child:not(.button) { padding:14px 6px; }
     footer { padding:24px 0 36px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
     /* Liens inline du pied de page : 17px mesures le 2026-12-02. min-height +
        inline-flex (comme les autres pieds de page) plutot qu'une marge
@@ -132,14 +143,18 @@
        et le runner CI (fallback Linux) mesurait 43px la ou le poste local
        (fallback Windows) mesurait 44px. La hauteur posee ne depend plus
        d'aucune metrique de police. */
-    footer p a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
-    /* Lien inline de contenu (etape 4, ajoute le 2026-12-07) : mesure a 19px
-       de haut, sous le minimum de 44px de tap-targets.spec.mjs. Meme
-       correctif que le pied de page et les liens de navigation : hauteur
-       posee, independante des metriques de police (poste local 44px /
-       runner CI 43px). */
-    .steps a { min-height:44px; display:inline-flex; align-items:center; padding:0 2px; }
-    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } .toc ol { grid-template-columns:1fr; } }
+    footer p a { min-height:44px; min-width:44px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px; }
+    @media (max-width:680px) { nav,main,footer { width:min(100% - 28px,1080px); } nav { align-items:flex-start; flex-direction:column; padding:14px 0; } .steps { grid-template-columns:1fr; } main { padding-top:38px; } }
+    /* 2026-12-09 : aucun prix n etait affiche sur les guides et les pages
+       longues n avaient aucun rappel d action en bas d ecran. Cibles 44px. */
+    .gbar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:none; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:rgba(8,17,29,.97); backdrop-filter:blur(10px); }
+    .gbar-price { color:var(--ink); font-weight:800; font-size:14px; line-height:1.2; }
+    .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
+    .gbar .button { min-height:44px; min-width:44px; padding:0 16px; }
+    @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+    /* Signature CTA achat unique (2026-12-21) : meme marqueur btn-buy que les pages site.css (or = Planner/offres, contour = Studio). */
+    .btn-buy { font-weight:800; box-shadow:0 10px 28px rgba(255,157,47,.28); }
+    .btn-buy--studio { background:transparent; box-shadow:none; color:var(--accent); border:1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -148,101 +163,42 @@
     <nav aria-label="Main navigation">
       <a class="brand" href="/">BOT<span>-WOW</span></a>
       <div class="navlinks">
-        <a href="../../product.html">Product</a>
-        <a href="../../demo.html">Simulated demo</a>
-        <a href="../../companion.html">Browser companion</a>
+        <a href="../../product">Product</a>
+        <a href="../../demo">Simulated demo</a>
+        <a href="../../companion">Browser companion</a>
       </div>
     </nav>
   </header>
 
   <main id="main">
     <article>
-      <p class="eyebrow">Fishing planning guide</p>
-      <h1>Plan a WoW fishing route from spots you choose</h1>
-      <p class="lead">A useful route starts with places you have recorded yourself. BOT-WOW helps you organise those coordinates, compare a suggested stop order and calculate a margin from prices you have actually observed.</p>
+      <p class="eyebrow">Fishing route planning guide</p>
+      <h1>WoW fishing route planner: plan from the spots you choose</h1>
+      <p class="lead">A useful fishing route starts with spots you recorded yourself. Enter their coordinates in BOT-WOW to compare a suggested stop order and estimate margin from prices you actually observed.</p>
 
       <div class="notice">
         <strong>Important:</strong> BOT-WOW is a manual browser planner. It does not connect to World of Warcraft, discover in-game locations, read your character or move it. You enter the coordinates and prices; you follow the route yourself.
       </div>
 
-      <!-- Sommaire interne, ajoute le 2026-12-07 (cycle de croissance).
-           Defaut mesure au navigateur reel le 2026-12-07 sur le build
-           local du depot, a 375x812 comme a 1440x900 : cette page mesure
-           plus de 5000 px de haut sur 10 sections, et proposait 0 sommaire
-           et 0 ancre — aucune des 7 questions traitees (quand un plan
-           manuel sert, les 4 etapes, la marge, ce que l outil ne fait
-           PAS, l essai, la FAQ) n etait atteignable autrement qu en
-           defilant. Un visiteur qui cherche la reponse « est-ce que ca
-           se connecte au jeu ? » devait traverser toute la page, alors
-           que la section existe (et repond non).
-           Les 7 ancres pointent vers des sections reelles : le test
-           tests/link-check.test.mjs du depot refuse une ancre #id
-           absente de la page cible, et la spec e2e verifie en plus
-           l atterrissage reel. Cibles de 44px minimum comme les autres
-           liens tactiles du depot (lecon du correctif du pied de page
-           2026-12-02). -->
-      <nav class="toc" aria-label="Table of contents">
-        <p class="toc-title">On this page</p>
-        <ol>
-          <li><a href="#when-it-helps">When a manual planner helps</a></li>
-          <li><a href="#four-steps">Plan a route in four steps</a></li>
-          <li><a href="#example">Three spots entered by hand</a></li>
-          <li><a href="#margin">Calculate margin from observed prices</a></li>
-          <li><a href="#limits">What BOT-WOW does not do</a></li>
-          <li><a href="#try">Try the planner</a></li>
-          <li><a href="#questions">Common questions</a></li>
-        </ol>
-      </nav>
-
-      <section id="when-it-helps">
+      <section>
         <h2>When a manual fishing route planner helps</h2>
         <p>If you already keep notes about fishing spots, a route planner can make those notes easier to compare. Instead of deciding from memory each time, you can enter the places you want to visit, give each one a name and review a geometric order before you start.</p>
         <p>This approach is useful when you want to organise a short list of familiar locations, compare a few possible stops or keep your own notes alongside the route. It is not a live map of Azeroth and it cannot tell you whether a spot is currently safe, reachable or productive.</p>
+        <p>The four steps below keep that list short and the numbers yours.</p>
       </section>
 
-      <section id="four-steps">
+      <section>
         <h2>How to plan a route in four steps</h2>
         <ol class="steps">
           <li><h3>Record the spots yourself</h3><p>Write down a name and a pair of coordinates for each place. Use one consistent coordinate system for the whole list. BOT-WOW does not read the game map or collect locations for you.</p></li>
           <li><h3>Enter your coordinates</h3><p>Add the coordinates to the browser companion. The planner compares straight-line Euclidean distances between the numbers you entered; it does not calculate an in-game path.</p></li>
           <li><h3>Review the proposed order</h3><p>Use the suggested order as a planning aid. Terrain, water, flight paths, transport, obstacles, server rules and changing conditions are outside the geometric calculation, so use your own judgement.</p></li>
-          <li><h3>Follow the route manually</h3><p>Keep the route visible, then travel and fish yourself. The companion does not capture the game screen, send clicks or control a character. If you want the list on a phone, the <a href="../../docs/mobile/">mobile companion</a> keeps the spots, the route and the margin you typed on that device.</p></li>
+          <li><h3>Follow the route manually</h3><p>Keep the route visible, then travel and fish yourself. The companion does not capture the game screen, send clicks or control a character.</p></li>
         </ol>
+        <p><a href="../../companion">Open the browser companion and enter your first spot</a></p>
       </section>
 
-      <!-- CTA de proximite, ajoute le 2026-12-07 (cycle de conversion).
-           Defaut mesure au navigateur reel le 2026-12-07 sur le build
-           local du depot, a 375x812 comme a 1440x900 : la page compte
-           5516 px de haut, et son SEUL bloc de CTA (les 3 boutons de
-           « Try the planner ») commence a 4464 px, soit 3846 px de
-           defilement avant le premier bouton visible, a 81 % du
-           document. Un visiteur qui arrive par une ancre du sommaire
-           (#when-it-helps, #four-steps, #example, #margin — toutes
-           avant 76 % de la page) n a AUCUN appel a l action sur son
-           chemin : il doit defiler les 3/4 de la page pour rencontrer
-           le premier bouton.
-           Correctif : un second bloc de CTA, place juste apres les
-           quatre etapes (le moment ou le lecteur connait la methode et
-           peut agir), avec 2 boutons (demo simulee + compagnon ; la
-           fiche produit reste dans le bloc du bas et dans la nav). Les
-           deux data-cta-id sont DISTINCTS de ceux du bloc du bas
-           (guide-demo-steps / guide-companion-steps) : reutiliser les
-           memes ids ferait compacter deux moments d entonnoir
-           differents en un seul evenement deduplique (analytics.js
-           deduplique par event|page|cta), et la question de croissance
-           « ou le guide convertit » serait sans reponse.
-           Aucun nouvel asset, aucune image, aucune promesse ajoutee :
-           le texte dit exactement ce que fait la demo (donnees
-           simulees) et le compagnon (vos coordonnees). -->
-      <div class="cta-mid">
-        <p>The four steps above are the whole method: your spots, your numbers, your own judgement. Try them with simulated data first, then enter your own coordinates in the browser companion.</p>
-        <div class="cta">
-          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo-steps">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion-steps">Open the browser companion</a>
-        </div>
-      </div>
-
-      <section id="example">
+      <section>
         <h2>Example: three spots entered by hand</h2>
         <p>The coordinates below are illustrative values only. They are not real in-game locations or a recommended fishing route.</p>
         <div class="table-wrap">
@@ -255,18 +211,56 @@
             </tbody>
           </table>
         </div>
-        <p class="muted">The planner can compare the straight-line distances between these entries. The result is a geometric suggestion, not a guarantee of the shortest journey through the game world.</p>
+        <p>With A = North bank (0, 0), B = Rocky point (4, 1) and C = South cove (2, 5), the straight-line distances are:</p>
+        <ul>
+          <li>A → B = √(4² + 1²) = √17 ≈ 4.12</li>
+          <li>B → C = √(2² + 4²) = √20 ≈ 4.47</li>
+          <li>A → C = √(2² + 5²) = √29 ≈ 5.39</li>
+        </ul>
+        <p>The companion starts at the first spot you enter, then always visits the nearest remaining spot. Enter A first: A → B → C = √17 + √20 ≈ 4.123 + 4.472 = <strong>8.595</strong>. Enter B first: B → A → C = √17 + √29 ≈ 4.123 + 5.385 = <strong>9.508</strong>. Both routes visit the same three spots, but the second is about 0.91 longer in your coordinate units.</p>
+        <p>That is the practical lesson: enter the spot where you actually start first, because the first entry anchors the suggestion. The rule is a nearest-neighbour comparison, not a proof that no shorter route exists, and it says nothing about terrain, water or flight paths.</p>
+        <p class="muted">The result is a geometric suggestion, not a guarantee of the shortest journey through the game world.</p>
+        <p><a href="../../demo">Compare spot orders in the simulated demo</a></p>
       </section>
 
-      <section id="margin">
+      <section>
         <h2>Calculate margin from prices you observed</h2>
         <p>If you want to compare the economics of a fishing session, enter the buy price, sell price and quantity yourself. BOT-WOW uses only those inputs:</p>
         <p class="formula">Margin = (sell price − buy price) × quantity</p>
+        <p>Example: buy price 0.60, sell price 0.90, quantity 40. Margin = (0.90 − 0.60) × 40 = 0.30 × 40 = <strong>12.00</strong>. If you caught the fish yourself, enter 0 as the buy price: 0.90 × 40 = 36.00.</p>
+        <p>The formula does not subtract auction fees, taxes or unsold stock. If you want those in the estimate, subtract them from the sell price before you type it, or keep them in your notes.</p>
         <p>It does not read live Auction House prices, supply, demand, catch rates or sale history. Check the market yourself and update the numbers when they change.</p>
+        <p><a href="../fish-without-a-bot/">How to log a session and compare margins</a></p>
       </section>
 
-      <section id="limits">
+      <section>
+        <h2>What a fishing session earns: worked example</h2>
+        <p>The numbers below are an illustrative example, written by hand to show how the calculation adds up across a route. They are not a measurement of the game, a catch rate or a promise of any result. Replace them with the prices and quantities you observed yourself.</p>
+        <p>For each spot, multiply the sell price minus the buy price by the quantity. The session total is the sum of the three spots:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Spot</th><th>Sell price</th><th>Buy price</th><th>Quantity</th><th>Margin for the spot</th></tr></thead>
+            <tbody>
+              <tr><td>North bank</td><td>0.90</td><td>0.60</td><td>10</td><td>(0.90 − 0.60) × 10 = 3.00</td></tr>
+              <tr><td>Rocky point</td><td>1.20</td><td>0.70</td><td>10</td><td>(1.20 − 0.70) × 10 = 5.00</td></tr>
+              <tr><td>South cove</td><td>0.50</td><td>0.30</td><td>20</td><td>(0.50 − 0.30) × 20 = 4.00</td></tr>
+              <tr><td><strong>Session total</strong></td><td></td><td></td><td><strong>40</strong></td><td><strong>3.00 + 5.00 + 4.00 = 12.00</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>If you caught the fish yourself, enter 0 as the buy price for that spot. Auction fees, taxes and unsold stock are not in the formula: subtract them from the sell price before you type it if you want them counted.</p>
+        <h3>Route distance and the time you have</h3>
+        <p>Distance is a time cost, not an earning. In the three-spot example above, the order A → B → C measures about 8.60 coordinate units and B → A → C about 9.51. Over a fixed window of 30 minutes, the longer order spends more of the window travelling, so less time remains at the spots.</p>
+        <p>At an illustrative pace of one coordinate unit every two minutes, 8.60 units is about 17 minutes of travel and 9.51 is about 19. That leaves roughly 13 or 11 minutes of the 30 for fishing. The pace is an example, not a game measurement: the planner only compares distances between the coordinates you enter, and it cannot promise that a shorter route earns more.</p>
+        <div class="cta">
+          <a class="button" href="../../companion">Calculate your margin in the companion</a>
+          <a class="button secondary" href="../../buy#buy">See Planner and Studio</a>
+        </div>
+      </section>
+
+      <section>
         <h2>What BOT-WOW does not do</h2>
+        <p>Before you rely on a number from the planner, here is what it cannot see.</p>
         <ul>
           <li>It does not connect to a World of Warcraft client or addon.</li>
           <li>It does not capture the game screen or read process memory.</li>
@@ -277,33 +271,59 @@
         <p>World of Warcraft is a trademark of Blizzard Entertainment. BOT-WOW is independent and is not affiliated with or endorsed by Blizzard Entertainment.</p>
       </section>
 
-      <section id="try">
+      <section>
         <h2>Try the planner</h2>
-        <p>Inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
+        <p>If those limits fit the way you plan, inspect the simulated route first, then open the browser companion to enter your own coordinates and prices. The product page explains the current browser tools and their limits.</p>
+        <p>The companion is free for up to 4 spots. Planner holds 12 spots and exports the route; Studio holds 40 spots with named lists and a catch journal.</p>
+        <p><a href="../../buy#buy">Compare Planner and Studio</a></p>
         <div class="cta">
-          <!-- data-track="cta_click" + data-cta-id : la convention du depot
-               (product.html, buy.html, index.html). assets/analytics.js
-               ecoute les clics par delegation sur [data-track] ; rien d'autre
-               a cabler. Les trois ids distinguent les trois destinations dans
-               l'entonnoir (demo / compagnon / fiche produit). -->
-          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="guide-demo">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="guide-companion">Open the browser companion</a>
-          <a class="button secondary" href="../../product.html" data-track="cta_click" data-cta-id="guide-product">Read the product page</a>
+          <a class="button" href="../../demo">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion">Open the browser companion</a>
+          <a class="button secondary" href="../../product">Read the product page</a>
         </div>
       </section>
 
-      <section id="questions">
+      <section id="offers" aria-labelledby="offers-title">
+        <h2 id="offers-title">What it costs</h2>
+        <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no subscription.</p>
+        <div class="cta">
+          <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-route-offers-planner">Planner 9 € once · Studio 29 € once</a>
+          <a class="button secondary" href="../../demo">Try the simulated demo</a>
+        </div>
+      </section>
+
+      <section>
         <h2>Common questions</h2>
         <details><summary>Does BOT-WOW connect to World of Warcraft?</summary><p>No. It is a browser information tool and uses coordinates that you enter yourself.</p></details>
         <details><summary>Does it find fishing spots automatically?</summary><p>No. You choose the places and enter their coordinates manually.</p></details>
         <details><summary>Does it use live Auction House prices?</summary><p>No. The margin calculation uses the buy and sell prices you type in.</p></details>
-        <details><summary>Does it move or click for my character?</summary><p>No. You follow the proposed route and play manually. If you are comparing this with automation that plays for you, <a href="../fish-without-a-bot/">the manual fishing routine without a bot</a> explains why players keep to a routine they run themselves.</p></details>
+        <details><summary>Does it move or click for my character?</summary><p>No. You follow the proposed route and play manually.</p></details>
+        <details><summary>How do I work out what a fishing session earned?</summary><p>For each spot, multiply (sell price − buy price) by the quantity, then add the spots. Use prices you observed yourself: BOT-WOW does not measure catches or read live Auction House prices.</p></details>
       </section>
+
+      <section data-fun-closure="guide-route" aria-labelledby="guide-route-close-title">
+        <h2 id="guide-route-close-title">One route, or several?</h2>
+        <p>One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription, information only. The demo route challenge is free and uses simulated data.</p>
+        <div class="cta">
+          <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-route-close-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="button secondary btn-buy btn-buy--studio" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-route-close-studio">Studio 29 € once (20 euros more)</a>
+          <a class="button secondary" href="../../demo" data-track="cta_click" data-cta-id="guide-route-close-demo">Try the simulated demo</a>
+          <a class="button secondary btn-buy btn-buy--studio" href="../../compare" data-track="cta_click" data-cta-id="guide-route-close-compare">Compare before you pay — 9 € once</a>
+          <a class="button secondary" href="../wow-fishing-profit-calculator/" data-track="cta_click" data-cta-id="guide-route-close-profit">Did your session really pay? Profit calculator</a>
+        </div>
+      </section>
+
+      <p>Both BOT-WOW fishing guides are listed on the <a href="../">guides hub</a>.</p>
     </article>
   </main>
 
   <footer>
-    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../">Guides</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a></p>
+    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product">Product</a> · <a href="../../demo">Demo</a> · <a href="../fish-without-a-bot/">Manual routine guide</a> · <a href="../">Guides</a></p>
   </footer>
+
+  <div class="gbar" role="complementary" aria-label="Offers">
+    <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
+    <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-route-gbar-buy">Planner 9 € once</a>
+  </div>
 </body>
 </html>

@@ -53,16 +53,17 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
 // 4. Parcours hero -> demonstration -> comparaison -> statut d'achat (accueil EN)
 {
   const t = read('index.html');
-  check('accueil : CTA hero vers la demonstration', /href="\.\/demo\.html"[^>]*data-cta-id="hero-demo"/.test(t));
-  check('accueil : CTA hero vers le statut de disponibilité', /href="#buy"[^>]*data-cta-id="hero-status"/.test(t));
-  check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo\.html"/.test(t));
+// URL réellement servies par Pages : sans extension (scripts/extensionless-urls.mjs).
+  check('accueil : CTA hero vers la demonstration', /href="\.\/demo"[^>]*data-cta-id="hero-demo"/.test(t));
+  check('accueil : CTA hero vers le statut de disponibilité', /href="\.\/buy#buy"[^>]*data-cta-id="hero-status"/.test(t));
+  check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo"/.test(t));
   check('accueil : CTA apres la telemetry', /data-cta-id="telemetry-demo"/.test(t));
   check('accueil : CTA apres les etapes', /data-cta-id="steps-demo"/.test(t));
   check('accueil : CTA de statut final en fin de page', /id="final"[\s\S]{0,900}data-cta-id="final-status"/.test(t));
   check("accueil : offres 9 € et 29 €, sans Payment Link",
-    /mailto:support@bot-wow\.com/.test(t) &&
+    /mailto:botwow@outlook\.com/.test(t) &&
     /9,00 €/.test(t) && /29,00 €/.test(t) && !/buy\.stripe\.com/.test(t));
-  check('accueil : canal de secours vers le support', /mailto:support@bot-wow\.com/.test(t));
+  check('accueil : canal de secours vers le support', /mailto:botwow@outlook\.com/.test(t));
 }
 
 // 5. Comparaison publique : statut honnete, sources datees et CTA vers des pages reelles
@@ -74,13 +75,13 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
   check('compare FR : les deux offres sont nommées',
     /9,00 €/.test(fr) && /29,00 €/.test(fr) && !/buy\.stripe\.com/.test(fr));
   check('compare EN : CTA demo vers la demo simulee',
-    /href="\.\/demo\.html"[^>]*data-cta-id="compare-demo"/.test(en));
+    /href="\.\/demo"[^>]*data-cta-id="compare-demo"/.test(en));
   check('compare EN : CTA statut vers la page achat',
-    /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve"/.test(en));
+    /href="\.\/buy"[^>]*data-cta-id="compare-reserve"/.test(en));
   check('compare FR : CTA demo vers la demo simulee',
-    /href="\.\/demo\.html"[^>]*data-cta-id="compare-demo"/.test(fr));
+    /href="\.\/demo"[^>]*data-cta-id="compare-demo"/.test(fr));
   check('compare FR : CTA statut vers la page achat',
-    /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve"/.test(fr));
+    /href="\.\/buy"[^>]*data-cta-id="compare-reserve"/.test(fr));
   check('compare : aucun lien interne mort vers #buy', !/href="#buy"/.test(en + fr));
   check('compare : sources concurrentes et dates de consultation visibles',
     /https:\/\/pixelwowbot\.com\//.test(en) && /2026-11-06/.test(en)
@@ -91,6 +92,8 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
     /1,99 € pour 48 h ; 19,99 € par 30 jours ; rôles individuels à partir de 6,99 €/.test(fr));
   check('compare : compatibilité WoW Forever attribuée au vendeur, pas à BOT-WOW',
     /WoW Forever/.test(en) && /WoW Forever/.test(fr));
+  check('compare FR : remboursement lié à la livraison de la clé de licence (pas une bêta)',
+    /si la clé de licence ne peut pas être livrée/.test(fr) && !/bêta validée/.test(fr));
   check('compare : ancien calculateur de cout retire', !/id="ownership"/.test(en + fr));
 }
 
@@ -222,7 +225,7 @@ for (const file of ['index.html', 'fr/index.html']) {
   const heroGuarantee = (html.match(/hero__guarantee-text">([\s\S]*?)<\/span>/) || ['', ''])[1]
     .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   check(file + ' : le hero renvoie vers la politique publiée',
-    /legal\/(fr\/)?refund\.html/.test(html), '(aucun lien vers la politique)');
+    /legal\/(fr\/)?refund/.test(html), '(aucun lien vers la politique)');
   check(file + ' : le hero précise le périmètre serveurs privés',
     /private servers|serveurs privés/i.test(heroGuarantee + html), '');
 }
@@ -261,7 +264,7 @@ for (const file of ['fr/index.html', 'fr/compare.html', 'fr/buy.html', 'fr/demo.
   const fr = read('fr/index.html');
   for (const [label, html] of [['index.html', en], ['fr/index.html', fr]]) {
     check(`${label} : canal de secours = lien mailto direct`,
-      /href="mailto:support@bot-wow\.com"/.test(html), '(aucun mailto)');
+      /href="mailto:botwow@outlook\.com"/.test(html), '(aucun mailto)');
     check(`${label} : le formulaire silencieux data-waitlist est retire`,
       !/data-waitlist/.test(html));
     check(`${label} : aucune promesse de reponse manuelle du support`,
@@ -310,7 +313,7 @@ for (const file of ['index.html', 'fr/index.html']) {
 
   // Section B2B présente sur l'accueil (guides / agences).
   check('accueil : section B2B presente', /id="b2b"/.test(idx));
-  check('accueil : lien mailto B2B present', /mailto:b2b@bot-wow\.com/.test(idx));
+  check('accueil : lien mailto B2B present', /mailto:botwow@outlook\.com/.test(idx));
 
   // Textes CTA clairs sur l'accueil (hors attributs testes ailleurs).
   check('accueil : CTA hero texte clair', /See Planner &amp; Studio/.test(idx));

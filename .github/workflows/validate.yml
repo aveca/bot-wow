@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Canary quotidien : la vérification continue tourne sur GitHub même PC éteint.
+  schedule:
+    - cron: '0 6 * * *'
 
 permissions:
   contents: read
