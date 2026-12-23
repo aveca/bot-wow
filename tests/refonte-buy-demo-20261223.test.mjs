@@ -45,6 +45,7 @@ for (const f of ['demo.html','fr/demo.html']) {
   check(f+' legende 15px', /body \.legend\{font-size:15px/.test(s));
   check(f+' CTA demo borne 440px', s.includes('max-width:440px'));
   check(f+' bandeau demo une colonne', s.includes('body .demo-cta-band{grid-template-columns:minmax(0,1fr)}'));
+  if(f.includes('demo')) check(f+' demo-close une colonne (texte companion non ecrase)', s.includes('body .demo-close{grid-template-columns:minmax(0,1fr);') && s.includes('body .demo-close-cta{justify-content:flex-start}'));
   // Anti-recurrence : sans resserrement mobile, la carte sortait du
   // premier ecran 390x844 (FR mesuree a 874px).
   check(f+' intro mobile resserree', s.includes('body .sim-banner{padding:10px 12px'));
