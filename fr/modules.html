@@ -6,7 +6,7 @@
 <title>Registre des modules — ce qui est réel, ce qui vient · BOT-WOW</title>
 <meta name="description" content="Registre technique uniquement. Le statut interne de la pêche ne prouve pas qu'un paquet est téléchargeable">
 <meta name="theme-color" content="#05070f">
-<link rel="canonical" href="https://bot-wow.com/fr/modules.html">
+<link rel="canonical" href="https://bot-wow.com/fr/modules">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:type" content="image/png">
@@ -14,20 +14,19 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/modules.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/modules.html">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/modules">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/modules">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="BOT-WOW — registre des modules, statuts honnêtes">
 <meta property="og:description" content="Registre technique uniquement : paquet v1.2.0 et livraison après paiement non vérifiés. Paiement ouvert pour Planner et Studio.">
-<meta property="og:url" content="https://bot-wow.com/fr/modules.html">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<meta property="og:url" content="https://bot-wow.com/fr/modules">
+<link rel="icon" href="../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="../assets/site.css?v=807d8988">
+<link rel="stylesheet" href="../assets/style.css?v=807d8988">
 <style>
 /* Clarté des modules sur mobile : à 390x844 le statut était rendu après
    toute la description (442-758 px sous le titre du module), donc le vrai
@@ -39,6 +38,7 @@
   .modrow .m-status .st{font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 
@@ -53,18 +53,18 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./modules.html" aria-current="page">Modules</a>
-      <a href="./features.html">Fonctionnalités</a>
-      <a href="./demo.html">Démo</a>
-      <a href="./getting-started.html">Premiers pas</a>
-      <a href="./compatibility.html">Compatibilité</a>
-      <a href="./roadmap.html">Feuille de route</a>
-      <a href="./faq.html">FAQ</a>
-      <a href="../docs/index.html">Docs</a>
+      <a href="./modules" aria-current="page">Modules</a>
+      <a href="./features">Fonctionnalités</a>
+      <a href="./demo">Démo</a>
+      <a href="./getting-started">Premiers pas</a>
+      <a href="./compatibility">Compatibilité</a>
+      <a href="./roadmap">Feuille de route</a>
+      <a href="./faq">FAQ</a>
+      <a href="../docs/">Docs</a>
     </div>
     <div class="nav-right">
-      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../">EN</a><a class="on" href="./modules.html">FR</a></div></details>
-      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./buy.html">Statut de l'achat</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../">EN</a><a class="on" href="./modules">FR</a></div></details>
+      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./buy">Statut de l'achat</a>
     </div>
   </div>
 </nav>
@@ -258,7 +258,7 @@
         <h3>Autres clients (TBC / WotLK / Retail)</h3>
         <p class="m-desc">Aucune version n'est actuellement confirmée ; voir la matrice de compatibilité datée. Un addon runtime TBC
           Anniversary existe dans le dépôt, mais la couverture suit la validation du noyau, profil
-          par profil. La <a href="./compatibility.html" style="color:var(--cyan)">page compatibilité</a>
+          par profil. La <a href="./compatibility" style="color:var(--cyan)">page compatibilité</a>
           reste la référence de ce qui tourne aujourd'hui.</p>
       </div>
       <div class="m-status"><span class="st st-plan"><i></i>Planifié</span></div>
@@ -277,8 +277,9 @@
       version du dépôt. Si vous pouvez fournir une provenance source vérifiée, contactez :
       <a class="foot-mail" href="mailto:botwow@outlook.com" style="color:var(--gold)">botwow@outlook.com</a>.</p>
     <div class="hero-cta">
-      <a class="btn btn-gold btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="modules-demo">Essayer la démo (données simulées)</a>
-      <a class="btn btn-ghost btn-lg" href="./buy.html">Consulter le statut de l'achat</a>
+      <a class="btn btn-gold btn-lg btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="modules-close-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a>
+      <a class="btn btn-ghost btn-lg btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="modules-close-studio">Studio 29 € une fois (20 euros de plus)</a>
+      <a class="btn btn-ghost btn-lg" href="./demo" data-track="cta_click" data-cta-id="modules-demo">Essayer la démo (données simulées)</a>
     </div>
   </div>
 </section>
@@ -296,34 +297,36 @@
       <div>
         <h3>Produit</h3>
         <ul>
-          <li><a href="./modules.html" aria-current="page">Registre des modules</a></li>
-          <li><a href="./features.html">Fonctionnalités</a></li>
-          <li><a href="./demo.html">Démo (données simulées)</a></li>
-          <li><a href="./compatibility.html">Compatibilité</a></li>
-          <li><a href="./roadmap.html">Feuille de route</a></li>
-          <li><a href="./buy.html">Statut de l'achat</a></li>
+          <li><a href="./modules" aria-current="page">Registre des modules</a></li>
+          <li><a href="./features">Fonctionnalités</a></li>
+          <li><a href="./demo">Démo (données simulées)</a></li>
+          <li><a href="./compatibility">Compatibilité</a></li>
+          <li><a href="./roadmap">Feuille de route</a></li>
+          <li><a href="./buy">Statut de l'achat</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs & support</h3>
         <ul>
-          <li><a href="../docs/install.html">Installation</a></li>
-          <li><a href="../docs/changelog.html">Notes de version</a></li>
-          <li><a href="../docs/known-issues.html">Problèmes connus</a></li>
-          <li><a href="../docs/license.html">Licence & activation</a></li>
-          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="../docs/install">Installation</a></li>
+          <li><a href="../docs/changelog">Notes de version</a></li>
+          <li><a href="../docs/known-issues">Problèmes connus</a></li>
+          <li><a href="../docs/license">Licence & activation</a></li>
+          <li><a href="./faq">FAQ</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
         </ul>
       </div>
     </div>
     <div class="foot-bottom">
       <div class="disclaimer">BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment. World of Warcraft est une marque de Blizzard Entertainment.</div>
-      <span class="mono">v1.2.0 · contenus : <a href="../legal/terms.html">conditions</a> ·
-        <a href="../legal/privacy.html">confidentialité</a> · <a href="../legal/refund.html">remboursements</a></span>
+      <span class="mono">v1.2.0 · contenus : <a href="../legal/terms">conditions</a> ·
+        <a href="../legal/privacy">confidentialité</a> · <a href="../legal/refund">remboursements</a></span>
     </div>
   </div>
 </footer>
 
-<script type="module" src="../assets/app.js?v=894e9827"></script>
+<script type="module" src="../assets/app.js?v=807d8988"></script>
+<script src="../assets/lang-suggest.js?v=807d8988"></script>
+<script src="../assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

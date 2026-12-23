@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>BOT-WOW vs PixelBuddy : le planificateur de pêche comparé</title>
-<meta name="description" content="Planificateur de pêche navigateur : Planner 9,00 € ou Studio 29,00 € une fois. Clé par e-mail après vérification, remboursement si livraison impossible.">
+<meta name="description" content="Planificateur de pêche : Planner 9,00 € ou Studio 29,00 € une fois. Clé envoyée automatiquement par e-mail après Stripe.">
 <meta name="theme-color" content="#0a0c12">
-<link rel="canonical" href="https://bot-wow.com/fr/compare.html">
+<link rel="canonical" href="https://bot-wow.com/fr/compare">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image:type" content="image/png">
@@ -14,20 +24,19 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/compare.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compare.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/compare.html">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/compare">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compare">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/compare">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="BOT-WOW vs PixelBuddy : le planificateur de pêche comparé">
 <meta property="og:description" content="Planner 9,00 € et Studio 29,00 € sont en vente. Comparaison des informations publiques avec les limites et preuves disponibles.">
-<meta property="og:url" content="https://bot-wow.com/fr/compare.html">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<meta property="og:url" content="https://bot-wow.com/fr/compare">
+<link rel="icon" href="../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="../assets/site.css?v=807d8988">
+<link rel="stylesheet" href="../assets/style.css?v=807d8988">
 <style>
 /* Mobile uniquement : le tableau responsive garde une colonne fixe de 96 px
    pour l'étiquette, ce qui ne laisse que ~173 px au texte à 390 px de large.
@@ -38,10 +47,11 @@
   table.vs td::before{padding-top:0}
 }
 </style>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 
-<div class="topbar"><div class="w"><span><b>Planner 9,00 € ou Studio 29,00 €</b> · paiement unique</span><span>Clé envoyée par e-mail après vérification manuelle</span><span>Remboursement intégral si impossible</span><span>Aucun téléchargement immédiat</span></div></div>
+<div class="topbar"><div class="w"><span><b>Planner 9,00 € ou Studio 29,00 €</b> · paiement unique</span><span>Clé envoyée automatiquement par e-mail dès que Stripe confirme le paiement</span><span>Remboursement intégral si impossible</span><span>Aucun téléchargement immédiat</span></div></div>
 
 <nav>
   <div class="w">
@@ -50,19 +60,19 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./modules.html">Modules</a>
-      <a href="./compare.html" aria-current="page">Versus</a>
-      <a href="./features.html">Fonctionnalités</a>
-      <a href="./demo.html">Démo</a>
-      <a href="./getting-started.html">Premiers pas</a>
-      <a href="./compatibility.html">Compatibilité</a>
-      <a href="./roadmap.html">Feuille de route</a>
-      <a href="./faq.html">FAQ</a>
-      <a href="../docs/index.html">Docs</a>
+      <a href="./modules">Modules</a>
+      <a href="./compare" aria-current="page">Versus</a>
+      <a href="./features">Fonctionnalités</a>
+      <a href="./demo">Démo</a>
+      <a href="./getting-started">Premiers pas</a>
+      <a href="./compatibility">Compatibilité</a>
+      <a href="./roadmap">Feuille de route</a>
+      <a href="./faq">FAQ</a>
+      <a href="../docs/">Docs</a>
     </div>
     <div class="nav-right">
-      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../compare.html">EN</a><a class="on" href="./compare.html">FR</a></div></details>
-      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./demo.html" data-track="cta_click" data-cta-id="nav-demo">Essayer la démo navigateur</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../compare">EN</a><a class="on" href="./compare">FR</a></div></details>
+      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./demo" data-track="cta_click" data-cta-id="nav-demo">Essayer la démo navigateur</a>
       <a class="foot-mail" href="mailto:botwow@outlook.com" style="color:inherit;text-decoration:underline;font-size:12.5px">Contacter le support</a>
     </div>
   </div>
@@ -73,8 +83,8 @@
   <div class="w" style="max-width:980px"><div class="hero-copy" style="grid-column:1/-1;max-width:none;text-align:center;margin:0 auto">
     <span class="badge" style="margin-left:auto;margin-right:auto">Comparaison publique · vérifiée le 06/11/2026</span>
     <h1 style="font-size:clamp(32px,5vw,48px);line-height:1.08">Planifiez votre route de pêche.<br>Comparez ce que chaque offre inclut.</h1>
-    <p class="lead" style="max-width:760px;margin-left:auto;margin-right:auto">BOT-WOW est un compagnon navigateur pour les pêcheurs de World of Warcraft : il planifie votre route de pêche, et ce n’est pas un bot - rien ne capture le jeu et rien ne clique pour vous. Planner 9,00 € ou Studio 29,00 €, en paiement unique ; clé par e-mail après vérification manuelle, aucun téléchargement immédiat, remboursement intégral si livraison impossible.</p>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px"><a class="btn btn-gold" href="./buy.html" data-track="cta_click" data-cta-id="compare-hero-offers">Voir Planner 9 € et Studio 29 €</a></div>
+    <p class="lead" style="max-width:760px;margin-left:auto;margin-right:auto">BOT-WOW est un compagnon navigateur pour les pêcheurs de World of Warcraft : il planifie votre route de pêche, et ce n’est pas un bot - rien ne capture le jeu et rien ne clique pour vous. Planner 9,00 € ou Studio 29,00 €, en paiement unique ; clé envoyée automatiquement par e-mail dès que Stripe confirme le paiement, aucun téléchargement immédiat, remboursement intégral si livraison impossible.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px"><a class="btn btn-gold btn-buy" href="./buy" data-track="cta_click" data-cta-id="compare-hero-offers">Planner 9 € une fois · Studio 29 € une fois</a></div>
   </div></div>
 </section>
 <section class="pad" style="padding-top:0"><div class="w">
@@ -82,7 +92,7 @@
   <div class="cmptable"><table class="vs">
     <thead><tr><th>Critère</th><th>BOT-WOW</th><th>PixelBuddy · annonce publique</th></tr></thead>
     <tbody>
-      <tr><td>Disponibilité</td><td data-label="BOT-WOW"><b>Planner 9,00 € ou Studio 29,00 € en vente.</b> Aucun téléchargement immédiat ; la clé est envoyée par e-mail après vérification manuelle, ou remboursement intégral si impossible.</td><td data-label="PixelBuddy">Produit et essai affichés publiquement.</td></tr>
+      <tr><td>Disponibilité</td><td data-label="BOT-WOW"><b>Planner 9,00 € ou Studio 29,00 € en vente.</b> Aucun téléchargement immédiat ; la clé est envoyée automatiquement par e-mail dès que Stripe confirme le paiement, ou remboursement intégral si impossible.</td><td data-label="PixelBuddy">Produit et essai affichés publiquement.</td></tr>
       <tr><td>Modules</td><td data-label="BOT-WOW">L’achat ne donne pas d’accès immédiat à un module intégré au jeu. La démo publique du planificateur utilise des données simulées.</td><td data-label="PixelBuddy">Huit rôles annoncés : grind, collecte, rotation, scripting, quêtes bêta, pêche, follower et vente de portails. Annonces du vendeur, non testées indépendamment.</td></tr>
       <tr><td>Prix public</td><td data-label="BOT-WOW">Planner 9,00 € ou Studio 29,00 € en paiement unique ; pas une licence logicielle ni un téléchargement immédiats.</td><td data-label="PixelBuddy">1,99 € pour 48 h ; 19,99 € par 30 jours ; rôles individuels à partir de 6,99 €.</td></tr>
       <tr><td>Remboursements</td><td data-label="BOT-WOW">Remboursement intégral sur le moyen de paiement d’origine si la clé de licence ne peut pas être livrée ; annulation possible avant livraison.</td><td data-label="PixelBuddy">Sa FAQ publique indique qu'aucun remboursement n'est proposé et renvoie vers l'essai payant.</td></tr>
@@ -92,10 +102,10 @@
     </tbody>
   </table></div>
   <p class="note">Sources : <a href="https://pixelwowbot.com/" target="_blank" rel="noopener noreferrer">page produit et tarifs PixelBuddy</a> · <a href="https://pixelwowbot.com/questions-before-buying/" target="_blank" rel="noopener noreferrer">FAQ avant achat PixelBuddy</a> · <a href="https://pixelwowbot.com/shop/" target="_blank" rel="noopener noreferrer">boutique PixelBuddy</a>. Les annonces publiques peuvent changer et ne constituent pas des résultats de tests indépendants.</p>
-  <div class="honest-note" id="release-availability-notice" role="status" aria-labelledby="compare-availability-title"><h2 class="h2" id="compare-availability-title">Avant d'acheter</h2><p><b>BOT-WOW est un compagnon dans le navigateur. Il n’automatise pas le contrôle du jeu et n’est pas vendu comme logiciel d’automatisation.</b> Aucun téléchargement ni aucune activation immédiats ne sont disponibles. Planner 9,00 € ou Studio 29,00 € sont en vente, avec la clé envoyée par e-mail après vérification manuelle et un remboursement intégral si la livraison est impossible. Aucune autorisation de Blizzard n’est revendiquée ni documentée. N’utilisez pas BOT-WOW avec les services exploités par Blizzard.</p></div>
+  <div class="honest-note" id="release-availability-notice" role="status" aria-labelledby="compare-availability-title"><h2 class="h2" id="compare-availability-title">Avant d'acheter</h2><p><b>BOT-WOW est un compagnon dans le navigateur. Il n’automatise pas le contrôle du jeu et n’est pas vendu comme logiciel d’automatisation.</b> Aucun téléchargement ni aucune activation immédiats ne sont disponibles. Planner 9,00 € ou Studio 29,00 € sont en vente, avec la clé envoyée automatiquement par e-mail dès que Stripe confirme le paiement et un remboursement intégral si la livraison est impossible. Aucune autorisation de Blizzard n’est revendiquée ni documentée. N’utilisez pas BOT-WOW avec les services exploités par Blizzard.</p></div>
   <header class="section-head"><h2 class="h2">Ce qu'il nous reste à prouver</h2><p class="lead">L'opportunité n'est pas d'imiter une offre tout-en-un plus large. C'est de livrer un produit plus ciblé et vérifiable, avec des tests serveur datés, un paquet reproductible, une livraison fiable, des conditions de support claires et une politique de mise à jour publiée. Ce sont des conditions de sortie, pas des promesses actuelles.</p></header>
   <p class="note pay-note">Planner coûte 9,00 € une fois et Studio 29,00 € une fois. La clé est envoyée par e-mail après confirmation du paiement. L’automatisation n’est pas incluse.</p>
-  <div class="center"><a class="btn btn-ghost" href="./demo.html" data-track="cta_click" data-cta-id="compare-demo">Essayer la démo simulée</a> <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="compare-reserve">Voir les offres</a></div>
+  <div class="honest-note" data-fun-closure="compare"><h2 class="h2">Une ronde, ou plusieurs ?</h2><p>Une ronde avec 12 bancs et l’export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés, 40 bancs et un journal de prises : <b>Studio 29 € une fois (20 euros de plus que Planner)</b> — toujours un seul paiement, sans abonnement, information seulement, rien ne touche au jeu.</p><p style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-gold btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="compare-close-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a> <a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy" data-track="cta_click" data-cta-id="compare-reserve">Planner 9 € une fois · Studio 29 € une fois</a> <a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="compare-close-studio">Studio 29 € une fois (20 euros de plus)</a> <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="compare-demo">Essayer la démo simulée</a></p></div>
 </div></section>
 
 <footer>
@@ -103,26 +113,28 @@
     <div class="grid">
       <div>
         <a class="logo" href="./" style="margin-bottom:14px"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
-        <p class="small">Planner 9,00 € ou Studio 29,00 € en vente. Aucun téléchargement immédiat ; la clé est envoyée par e-mail après vérification manuelle.</p>
+        <p class="small">Planner 9,00 € ou Studio 29,00 € en vente. Aucun téléchargement immédiat ; la clé est envoyée automatiquement par e-mail dès que Stripe confirme le paiement.</p>
       </div>
       <div>
         <h3>Produit</h3>
-        <ul><li><a href="./modules.html">Registre des modules</a></li><li><a href="./features.html">Fonctionnalités</a></li><li><a href="./demo.html">Démo (données simulées)</a></li><li><a href="./compare.html" aria-current="page">Comparaison</a></li><li><a href="./compatibility.html">Compatibilité</a></li><li><a href="./roadmap.html">Feuille de route</a></li><li><a href="./buy.html">Tarif</a></li></ul>
+        <ul><li><a href="./modules">Registre des modules</a></li><li><a href="./features">Fonctionnalités</a></li><li><a href="./demo">Démo (données simulées)</a></li><li><a href="./compare" aria-current="page">Comparaison</a></li><li><a href="./compatibility">Compatibilité</a></li><li><a href="./roadmap">Feuille de route</a></li><li><a href="./buy">Tarif</a></li></ul>
       </div>
       <div>
         <h3>Docs & support</h3>
-        <ul><li><a href="../docs/install.html">Installation</a></li><li><a href="../docs/changelog.html">Notes de version</a></li><li><a href="../docs/known-issues.html">Problèmes connus</a></li><li><a href="../docs/license.html">Licence & activation</a></li><li><a href="./faq.html">FAQ</a></li><li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li></ul>
+        <ul><li><a href="../docs/install">Installation</a></li><li><a href="../docs/changelog">Notes de version</a></li><li><a href="../docs/known-issues">Problèmes connus</a></li><li><a href="../docs/license">Licence & activation</a></li><li><a href="./faq">FAQ</a></li><li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li></ul>
       </div>
     </div>
     <div class="foot-bottom">
       <div class="disclaimer small">© 2026 Casinababe — BOT-WOW. BOT-WOW n'est ni affilié, ni approuvé par Blizzard Entertainment. World of Warcraft est une marque de Blizzard Entertainment. Aucune autorisation de Blizzard n'est revendiquée ni documentée. L'accord anti-triche de Blizzard interdit les logiciels tiers non autorisés qui permettent le botting ou facilitent le gameplay. N'utilisez pas BOT-WOW avec les services exploités par Blizzard ; la compatibilité technique avec un serveur tiers ne vaut pas autorisation.</div>
-      <span class="mono small">v1.2.0 · <a href="../legal/terms.html">conditions</a> · <a href="../legal/privacy.html">confidentialité</a> · <a href="../legal/fr/refund.html">remboursements</a></span>
+      <span class="mono small">v1.2.0 · <a href="../legal/terms">conditions</a> · <a href="../legal/privacy">confidentialité</a> · <a href="../legal/fr/refund">remboursements</a></span>
     </div>
   </div>
 </footer>
 
-<div class="mbar" role="region" aria-label="Statut de disponibilité"><div class="mp">Planner 9,00 € ou Studio 29,00 €</div><a class="btn btn-gold" style="padding:10px 22px" href="./buy.html" data-track="cta_click" data-cta-id="mbar-reserve">Voir les offres</a></div>
+<div class="mbar" role="region" aria-label="Statut de disponibilité"><div class="mp">Planner 9,00 € ou Studio 29,00 €</div><a class="btn btn-gold btn-buy" style="padding:10px 22px" href="./buy" data-track="cta_click" data-cta-id="mbar-reserve">Planner 9 € une fois</a></div>
 
-<script type="module" src="../assets/app.js?v=894e9827"></script>
+<script type="module" src="../assets/app.js?v=807d8988"></script>
+<script src="../assets/lang-suggest.js?v=807d8988"></script>
+<script src="../assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

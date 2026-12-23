@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WoW Fishing Guides | Route Planner & Manual Routine — BOT-WOW</title>
-  <meta name="description" content="Two practical guides for planning fishing in World of Warcraft by hand: build a route from spots you choose, and keep a manual routine without automation.">
+  <title>WoW Fishing Guides | Spots, Route, Profit — BOT-WOW</title>
+  <meta name="description" content="Four practical guides for fishing in World of Warcraft by hand: test your spots, plan a route, check what a session earned, and fish without automation.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://bot-wow.com/guides/">
+  <link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/">
+  <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BOT-WOW">
-  <meta property="og:title" content="WoW Fishing Guides | Route Planner & Manual Routine — BOT-WOW">
-  <meta property="og:description" content="Two practical guides for planning fishing by hand: build a route from spots you choose, and keep a manual routine without automation.">
+  <meta property="og:title" content="WoW Fishing Guides | Spots, Route, Profit — BOT-WOW">
+  <meta property="og:description" content="Four practical guides for fishing by hand: test your spots, plan a route, check what a session earned, and fish without automation.">
   <meta property="og:url" content="https://bot-wow.com/guides/">
   <!-- Aperçu de partage : même asset 1200x630 et même texte alternatif que
        les pages qui le portent déjà (une description différente pour le même
@@ -28,9 +30,9 @@
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "WoW Fishing Guides: Route Planner and Manual Routine",
+    "name": "WoW Fishing Guides: Spots, Route Planner and Manual Routine",
     "url": "https://bot-wow.com/guides/",
-    "description": "Index of the BOT-WOW fishing guides: planning a route from user-entered coordinates, and fishing manually without automation.",
+    "description": "Index of the BOT-WOW fishing guides: testing your own spots, planning a route from user-entered coordinates, checking session profit, and fishing manually without automation.",
     "inLanguage": "en",
     "isPartOf": {
       "@type": "WebSite",
@@ -44,7 +46,7 @@
        GET /guides/ renvoyait 404 aux quatre viewports (360x780, 390x844, 430x932,
        1440x900) — aucune page d'index pour la section, et la page 404 servie sur
        ce chemin était NON STYLÉE (fond transparent : le 404.html référence ses
-       feuilles par chemin relatif, donc /guides/assets/site.css?v=894e9827 renvoie 404).
+       feuilles par chemin relatif, donc /guides/assets/site.css?v=807d8988 renvoie 404).
        Les deux guides publiés (/guides/wow-fishing-route-planner/ et
        /guides/fish-without-a-bot/) n'avaient aucun hub, et aucune page du site ne
        pointait vers eux hors du guide lui-même.
@@ -55,8 +57,8 @@
        sitemap-guides.xml, verrou des PR #65/#53 — d'où sitemap-guides-index.xml).
        Aucun guide n'est annoncé qui n'existe pas : la section liste les deux pages
        réellement publiées, avec leur description réelle. -->
-  <link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-  <script src="../assets/analytics.js?v=894e9827"></script>
+  <link rel="icon" href="../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+  <script src="../assets/analytics.js?v=807d8988"></script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -113,6 +115,9 @@
     .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
     .gbar .cta { min-height:44px; min-width:44px; padding:0 16px; }
     @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+    /* Signature CTA achat unique (2026-12-21) : meme marqueur btn-buy que les pages site.css (or = Planner/offres, contour = Studio). */
+    .btn-buy { font-weight:800; box-shadow:0 10px 28px rgba(255,157,47,.28); }
+    .btn-buy--studio { background:transparent; box-shadow:none; color:var(--accent); border:1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -121,10 +126,10 @@
     <nav aria-label="Main navigation">
       <a class="brand" href="/">BOT<span>-WOW</span></a>
       <div class="navlinks">
-        <a href="../product.html">Product</a>
-        <a href="../demo.html">Simulated demo</a>
-        <a href="../companion.html">Browser companion</a>
-        <a href="../faq.html">FAQ</a>
+        <a href="../product">Product</a>
+        <a href="../demo">Simulated demo</a>
+        <a href="../companion">Browser companion</a>
+        <a href="../faq">FAQ</a>
       </div>
     </nav>
   </header>
@@ -133,11 +138,16 @@
     <article>
       <p class="eyebrow">Guides</p>
       <h1>WoW fishing guides, for players who plan by hand</h1>
-      <p class="lead">Plan a fishing route by hand, or fish without a bot.</p>
+      <p class="lead">Test your own spots, plan a fishing route by hand, check what a session really earned, or fish without a bot.</p>
 
       <section id="available-guides">
-        <h2>The two guides available today</h2>
+        <h2>The four guides available today</h2>
         <div class="cards">
+          <article class="card">
+            <h3>Best WoW fishing spots? Test yours in 20 minutes</h3>
+            <p>No universal best spot: time your own candidates for 20 minutes, score catches, travel and prices you saw, and keep only the banks that pay for your time.</p>
+            <a class="cta" data-track="cta_click" data-cta-id="hub-guide-spots" href="./choose-wow-fishing-spots/">Test my fishing spots</a>
+          </article>
           <article class="card">
             <h3>Plan a WoW fishing route from spots you choose</h3>
             <p>Plan a route from coordinates you enter yourself. Compare spot order, estimate margin from observed prices, and follow a worked three-spot example.</p>
@@ -147,6 +157,11 @@
             <h3>Fishing in WoW without a bot</h3>
             <p>A manual four-move routine: pick your spots, time a session, follow your own order, log the margins you observed. No automation needed.</p>
             <a class="cta" data-track="cta_click" data-cta-id="hub-guide-nobot" href="./fish-without-a-bot/">Read the manual fishing routine</a>
+          </article>
+          <article class="card">
+            <h3>Did your session really pay? Profit calculator</h3>
+            <p>Gross 12.00, net 10.80 after fees, 8.80 if some stock never sells — see why the third number decides, then run your own prices in 30 seconds.</p>
+            <a class="cta" data-track="cta_click" data-cta-id="hub-guide-profit" href="./wow-fishing-profit-calculator/">Calculate my session margin</a>
           </article>
         </div>
       </section>
@@ -158,9 +173,10 @@
       <section id="next">
         <h2>Where to go next</h2>
         <div class="cta-row">
-          <a class="cta" data-track="cta_click" data-cta-id="hub-demo" href="../demo.html">Open the simulated demo</a>
-          <a class="cta" data-track="cta_click" data-cta-id="hub-product" href="../product.html">See the planner plans</a>
-          <a class="cta" data-track="cta_click" data-cta-id="hub-faq" href="../faq.html">Read the FAQ</a>
+          <a class="cta" data-track="cta_click" data-cta-id="hub-demo" href="../demo">Open the simulated demo</a>
+          <a class="cta" data-track="cta_click" data-cta-id="hub-product" href="../product">See the planner plans</a>
+          <a class="cta" data-track="cta_click" data-cta-id="hub-faq" href="../faq">Read the FAQ</a>
+          <a class="cta btn-buy btn-buy--studio" data-track="cta_click" data-cta-id="hub-compare" href="../compare">Compare before you pay — Planner 9 € once · Studio 29 € once</a>
         </div>
       </section>
 
@@ -168,8 +184,8 @@
         <h2 id="offers-title">What it costs</h2>
         <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no subscription.</p>
         <div class="cta-row">
-          <a class="cta" href="../product.html">See the plans</a>
-          <a class="cta" href="../demo.html">Try the simulated demo</a>
+          <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-offers-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="cta" href="../demo">Try the simulated demo</a>
         </div>
       </section>
 
@@ -182,16 +198,26 @@
           <li>No automation of any kind — no clicks, no movement, no background play.</li>
         </ul>
       </section>
+
+      <section data-fun-closure="guides" aria-labelledby="guides-close-title">
+        <h2 id="guides-close-title">One route, or several?</h2>
+        <p>One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription. Or start with the free simulated demo and its route challenge.</p>
+        <div class="cta-row">
+          <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="cta btn-buy btn-buy--studio" href="../buy#buy" data-track="cta_click" data-cta-id="guides-close-studio">Studio 29 € once (20 euros more)</a>
+          <a class="cta" href="../demo" data-track="cta_click" data-cta-id="guides-close-demo">Try the simulated demo</a>
+        </div>
+      </section>
     </article>
   </main>
 
   <footer>
-    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../product.html">Product</a> · <a href="../demo.html">Demo</a> · <a href="../faq.html">FAQ</a></p>
+    <p>BOT-WOW · Manual route planning from user-entered coordinates. <a href="/">Home</a> · <a href="../product">Product</a> · <a href="../demo">Demo</a> · <a href="../compare">Compare</a> · <a href="../faq">FAQ</a></p>
   </footer>
 
   <div class="gbar" role="complementary" aria-label="Offers">
     <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
-    <a class="cta" href="../product.html">See the plans</a>
+    <a class="cta btn-buy" href="../buy#buy" data-track="cta_click" data-cta-id="guides-gbar-buy">Planner 9 € once</a>
   </div>
 </body>
 </html>

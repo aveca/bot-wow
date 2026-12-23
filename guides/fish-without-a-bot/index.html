@@ -7,6 +7,8 @@
   <meta name="description" content="Fishing in World of Warcraft does not need automation. A manual four-move routine: pick spots, time a session, follow your order and log your margins.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://bot-wow.com/guides/fish-without-a-bot/">
+  <link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/fish-without-a-bot/">
+  <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/fish-without-a-bot/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BOT-WOW">
   <meta property="og:title" content="Fishing in WoW Without a Bot | Manual Routine — BOT-WOW">
@@ -100,8 +102,8 @@
        Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
        assets.mjs sur les assets actuels : aucun asset n'est modifie ici,
        donc aucune des 104 pages qui codent le stamp en dur n'est reecrite. -->
-  <link rel="icon" href="../../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-  <script src="../../assets/analytics.js?v=894e9827"></script>
+  <link rel="icon" href="../../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+  <script src="../../assets/analytics.js?v=807d8988"></script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -184,6 +186,9 @@
     .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
     .gbar .button { min-height:44px; min-width:44px; padding:0 16px; }
     @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+    /* Signature CTA achat unique (2026-12-21) : meme marqueur btn-buy que les pages site.css (or = Planner/offres, contour = Studio). */
+    .btn-buy { font-weight:800; box-shadow:0 10px 28px rgba(255,157,47,.28); }
+    .btn-buy--studio { background:transparent; box-shadow:none; color:var(--accent); border:1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -192,9 +197,9 @@
     <nav aria-label="Main navigation">
       <a class="brand" href="/">BOT<span>-WOW</span></a>
       <div class="navlinks">
-        <a href="../../product.html">Product</a>
-        <a href="../../demo.html">Simulated demo</a>
-        <a href="../../companion.html">Browser companion</a>
+        <a href="../../product">Product</a>
+        <a href="../../demo">Simulated demo</a>
+        <a href="../../companion">Browser companion</a>
       </div>
     </nav>
   </header>
@@ -267,14 +272,14 @@
           <li>Add one sentence: what worked, what to change next time.</li>
           <li>Compare the margin with the previous session using the same formula.</li>
         </ul>
-        <p><a href="../../companion.html">Enter the checklist numbers in the browser companion</a></p>
+        <p><a href="../../companion">Enter the checklist numbers in the browser companion</a></p>
       </section>
 
       <div class="cta-mid">
         <p>The routine above is the whole method: your spots, your timing, your judgement. Try it against simulated data first, then enter your own coordinates and prices in the browser companion.</p>
         <div class="cta">
-          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="nobot-demo-steps">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="nobot-companion-steps">Open the browser companion</a>
+          <a class="button" href="../../demo" data-track="cta_click" data-cta-id="nobot-demo-steps">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion" data-track="cta_click" data-cta-id="nobot-companion-steps">Open the browser companion</a>
         </div>
       </div>
 
@@ -289,7 +294,7 @@
           <li><strong>One sentence of judgement</strong> — what worked, what did not, what to change next time.</li>
         </ul>
         <p>Kept in your own notes or on paper, the log is yours. It is not shared, sold or sent anywhere, and no account connection is needed to keep it.</p>
-        <p>In the browser companion, the catch journal is part of Studio: the free tier holds 4 spots with no export or journal. <a href="../../buy.html#buy">Compare Planner and Studio</a> if you want the saved version.</p>
+        <p>In the browser companion, the catch journal is part of Studio: the free tier holds 4 spots with no export or journal. <a href="../../buy#buy">Compare Planner and Studio</a> if you want the saved version.</p>
       </section>
 
       <section id="example-log">
@@ -339,9 +344,9 @@
              tests/e2e/tap-targets.spec.mjs le refusait aux deux viewports. -->
         <p><a href="../wow-fishing-route-planner/">WoW fishing route planner guide</a></p>
         <div class="cta">
-          <a class="button" href="../../demo.html" data-track="cta_click" data-cta-id="nobot-demo">Try the simulated demo</a>
-          <a class="button secondary" href="../../companion.html" data-track="cta_click" data-cta-id="nobot-companion">Open the browser companion</a>
-          <a class="button secondary" href="../../product.html" data-track="cta_click" data-cta-id="nobot-product">Read the product page</a>
+          <a class="button" href="../../demo" data-track="cta_click" data-cta-id="nobot-demo">Try the simulated demo</a>
+          <a class="button secondary" href="../../companion" data-track="cta_click" data-cta-id="nobot-companion">Open the browser companion</a>
+          <a class="button secondary" href="../../product" data-track="cta_click" data-cta-id="nobot-product">Read the product page</a>
         </div>
       </section>
 
@@ -349,8 +354,8 @@
         <h2 id="offers-title">What it costs</h2>
         <p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no subscription.</p>
         <div class="cta">
-          <a class="button" href="../../buy.html#buy">See Planner and Studio</a>
-          <a class="button secondary" href="../../demo.html">Try the simulated demo</a>
+          <a class="button" href="../../buy#buy">See Planner and Studio</a>
+          <a class="button secondary" href="../../demo">Try the simulated demo</a>
         </div>
       </section>
 
@@ -363,17 +368,27 @@
         <details><summary>Do I need an account or a subscription to use the guide?</summary><p>No. This guide and the demo are public. The companion stores what you type on your own device.</p></details>
       </section>
 
+      <section data-fun-closure="guide-manual" aria-labelledby="guide-manual-close-title">
+        <h2 id="guide-manual-close-title">One route, or several?</h2>
+        <p>One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription, information only. The demo route challenge is free and uses simulated data.</p>
+        <div class="cta">
+          <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-close-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="button secondary btn-buy btn-buy--studio" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-close-studio">Studio 29 € once (20 euros more)</a>
+          <a class="button secondary" href="../../demo" data-track="cta_click" data-cta-id="guide-manual-close-demo">Try the simulated demo</a>
+        </div>
+      </section>
+
       <p>Both BOT-WOW fishing guides are listed on the <a href="../">guides hub</a>.</p>
     </article>
   </main>
 
   <footer>
-    <p>BOT-WOW · Manual planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product.html">Product</a> · <a href="../../demo.html">Demo</a> · <a href="../wow-fishing-route-planner/">Route planner guide</a> · <a href="../">Guides</a></p>
+    <p>BOT-WOW · Manual planning from user-entered coordinates. <a href="/">Home</a> · <a href="../../product">Product</a> · <a href="../../demo">Demo</a> · <a href="../wow-fishing-route-planner/">Route planner guide</a> · <a href="../">Guides</a></p>
   </footer>
 
   <div class="gbar" role="complementary" aria-label="Offers">
     <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
-    <a class="button" href="../../product.html">See the plans</a>
+    <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-gbar-buy">Planner 9 € once</a>
   </div>
 </body>
 </html>

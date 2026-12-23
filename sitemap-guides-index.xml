@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://bot-wow.com/guides/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/"/>
   </url>
 </urlset>

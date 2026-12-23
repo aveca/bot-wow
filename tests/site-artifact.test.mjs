@@ -121,8 +121,12 @@ const guideLocs = guideSitemap.split('<loc>').slice(1).map((part) => part.split(
 const guideCanonical = 'https://bot-wow.com/guides/wow-fishing-route-planner/';
 check('robots référence le sitemap guides',
   guideRobots.includes('Sitemap: https://bot-wow.com/sitemap-guides.xml'));
-check('sitemap guides contient uniquement le canonical du guide',
-  guideLocs.length === 1 && guideLocs[0] === guideCanonical);
+check('sitemap guides contient spots EN/FR + route + rentabilite EN/FR',
+  guideLocs.length === 5 && guideLocs.includes(guideCanonical) &&
+  guideLocs.includes('https://bot-wow.com/guides/choose-wow-fishing-spots/') &&
+  guideLocs.includes('https://bot-wow.com/fr/guides/choose-wow-fishing-spots/') &&
+  guideLocs.includes('https://bot-wow.com/guides/wow-fishing-profit-calculator/') &&
+  guideLocs.includes('https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/'));
 check('guide indexable et canonical',
   guidePage.includes('<meta name="robots" content="index,follow">') &&
   guidePage.includes('<link rel="canonical" href="' + guideCanonical + '">'));
@@ -133,9 +137,9 @@ check('guide exclut la connexion au jeu et l’automatisation',
   /does not send clicks/i.test(guidePage) &&
   /simulated data/i.test(guidePage));
 check('guide relie la démo, le compagnon et la fiche produit',
-  guidePage.includes('href="../../demo.html"') &&
-  guidePage.includes('href="../../companion.html"') &&
-  guidePage.includes('href="../../product.html"'));
+  guidePage.includes('href="../../demo"') &&
+  guidePage.includes('href="../../companion"') &&
+  guidePage.includes('href="../../product"'));
 
 // 3a-3. Cibles tactiles du guide. Mesure navigateur du 2026-12-09
 //   (viewport mobile 430x932) : la hauteur etait deja a 44px, mais les
@@ -198,8 +202,8 @@ check('EN FAQ : les deux offres sont nommées', /9,00 €/.test(enFaq) && /29,00
 check('FR FAQ : les deux offres sont nommées', /9,00 €/.test(frFaq) && /29,00 €/.test(frFaq) && !/buy\.stripe\.com/.test(frFaq));
 check('EN FAQ : aucun message de fermeture du checkout', !/No current sale is offered|checkout is closed|do not send payment/i.test(enFaq));
 check('FR FAQ : aucun message de fermeture du checkout', !/Aucune vente actuelle n'est proposée|checkout est fermé|N'envoyez aucun paiement/i.test(frFaq));
-check('EN comparaison : les deux offres, sans Payment Link', /9,00 €/.test(enCompare) && /See the offers/.test(enCompare) && !/buy\.stripe\.com/.test(enCompare));
-check('FR comparaison : les deux offres, sans Payment Link', /9,00 €/.test(frCompare) && /Voir les offres/.test(frCompare) && !/buy\.stripe\.com/.test(frCompare));
+check('EN comparaison : les deux offres, sans Payment Link', /9,00 €/.test(enCompare) && /Planner 9 € once/.test(enCompare) && !/buy\.stripe\.com/.test(enCompare));
+check('FR comparaison : les deux offres, sans Payment Link', /9,00 €/.test(frCompare) && /Planner 9 € une fois/.test(frCompare) && !/buy\.stripe\.com/.test(frCompare));
 check('EN comparaison : aucun checkout fermé ou ancien prix cible', !/Checkout closed|No payment form is available|historical target only|No current sale/i.test(enCompare));
 check('FR comparaison : aucun paiement fermé ou ancien prix cible', !/Paiement fermé|Aucun formulaire de paiement n'est disponible|ancien prix cible|Aucune vente actuelle/i.test(frCompare));
 

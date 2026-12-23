@@ -53,9 +53,10 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
 // 4. Parcours hero -> demonstration -> comparaison -> statut d'achat (accueil EN)
 {
   const t = read('index.html');
-  check('accueil : CTA hero vers la demonstration', /href="\.\/demo\.html"[^>]*data-cta-id="hero-demo"/.test(t));
-  check('accueil : CTA hero vers le statut de disponibilité', /href="(?:\.\/|\.\.\/)?buy\.html#buy"[^>]*data-cta-id="hero-status"/.test(t));
-  check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo\.html"/.test(t));
+// URL réellement servies par Pages : sans extension (scripts/extensionless-urls.mjs).
+  check('accueil : CTA hero vers la demonstration', /href="\.\/demo"[^>]*data-cta-id="hero-demo"/.test(t));
+  check('accueil : CTA hero vers le statut de disponibilité', /href="\.\/buy#buy"[^>]*data-cta-id="hero-status"/.test(t));
+  check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo"/.test(t));
   check('accueil : CTA apres la telemetry', /data-cta-id="telemetry-demo"/.test(t));
   check('accueil : CTA apres les etapes', /data-cta-id="steps-demo"/.test(t));
   check('accueil : CTA de statut final en fin de page', /id="final"[\s\S]{0,900}data-cta-id="final-status"/.test(t));
@@ -74,13 +75,13 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
   check('compare FR : les deux offres sont nommées',
     /9,00 €/.test(fr) && /29,00 €/.test(fr) && !/buy\.stripe\.com/.test(fr));
   check('compare EN : CTA demo vers la demo simulee',
-    /href="\.\/demo\.html"[^>]*data-cta-id="compare-demo"/.test(en));
+    /href="\.\/demo"[^>]*data-cta-id="compare-demo"/.test(en));
   check('compare EN : CTA statut vers la page achat',
-    /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve"/.test(en));
+    /href="\.\/buy"[^>]*data-cta-id="compare-reserve"/.test(en));
   check('compare FR : CTA demo vers la demo simulee',
-    /href="\.\/demo\.html"[^>]*data-cta-id="compare-demo"/.test(fr));
+    /href="\.\/demo"[^>]*data-cta-id="compare-demo"/.test(fr));
   check('compare FR : CTA statut vers la page achat',
-    /href="\.\/buy\.html"[^>]*data-cta-id="compare-reserve"/.test(fr));
+    /href="\.\/buy"[^>]*data-cta-id="compare-reserve"/.test(fr));
   check('compare : aucun lien interne mort vers #buy', !/href="#buy"/.test(en + fr));
   check('compare : sources concurrentes et dates de consultation visibles',
     /https:\/\/pixelwowbot\.com\//.test(en) && /2026-11-06/.test(en)
@@ -224,7 +225,7 @@ for (const file of ['index.html', 'fr/index.html']) {
   const heroGuarantee = (html.match(/hero__guarantee-text">([\s\S]*?)<\/span>/) || ['', ''])[1]
     .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   check(file + ' : le hero renvoie vers la politique publiée',
-    /legal\/(fr\/)?refund\.html/.test(html), '(aucun lien vers la politique)');
+    /legal\/(fr\/)?refund/.test(html), '(aucun lien vers la politique)');
   check(file + ' : le hero précise le périmètre serveurs privés',
     /private servers|serveurs privés/i.test(heroGuarantee + html), '');
 }

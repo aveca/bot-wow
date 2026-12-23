@@ -4,17 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Problèmes connus — BOT-WOW</title>
-<meta name="description" content="Problèmes connus du bot de pêche BOT-WOW, cas particuliers du client et procédures de récupération.">
+<meta name="description" content="Limites connues, en toute honnêteté : BOT-WOW est un carnet navigateur, information seulement. Planner 9 € une fois, Studio 29 € une fois.">
 <meta name="theme-color" content="#04060b">
-<link rel="canonical" href="https://bot-wow.com/docs/fr/known-issues.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/known-issues.html">
-<link rel="icon" href="../../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/style.css?v=894e9827">
+<link rel="canonical" href="https://bot-wow.com/docs/fr/known-issues">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/known-issues">
+<link rel="icon" href="../../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="../../assets/style.css?v=807d8988">
 </head>
 <body>
 <header class="site-head">
@@ -30,37 +29,35 @@
       <span class="dot" aria-hidden="true"></span>
     </a>
     <nav class="site-nav" aria-label="Navigation principale">
-      <a href="../../#demo">Démo</a>
-      <a href="../../fr/compatibility.html">Compatibilité</a>
-      <a href="./index.html">Documentation</a>
-      <a href="../../fr/buy.html" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
+      <a href="../../fr/demo">Démo</a>
+      <a href="../../fr/compatibility">Compatibilité</a>
+      <a href="./">Documentation</a>
+      <a href="../../fr/buy" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
     </nav>
   </div>
 </header>
 <main class="page">
   <div class="wrap">
     <div class="panel">
-      <h1>Problèmes connus</h1>
-      <p class="lead">État honnête des limites du logiciel, avec la marche à suivre.</p>
-      <h2>Le bot ne clique pas</h2>
-      <ul>
-        <li>Vérifiez <code>reports/fishing-bot-log.jsonl</code> : un <code>MANUAL_SUSPEND</code> signifie que vous avez bougé la souris (le bot suspend ses entrées, il ne force jamais un clic).</li>
-        <li>Un <code>BOT_CRASH</code> est normalement suivi de <code>BOT_RECOVERED</code> : le bot relance sa boucle tout seul.</li>
-        <li>Si la détection ne trouve rien : vérifiez que vous êtes bien en jeu et que l'addon est chargé.</li>
-      </ul>
-      <h2>Le bot ne détecte pas l'eau</h2>
-      <p>La détection est calibrée sur le client WoW Classic 1.13 (anniversary) à 2336×1323, et sur des zones contenant de l'eau claire. Un décor atypique (eau sombre, nuit profonde) peut être détecté comme « pas d'eau ». Le garde-fou arrête alors de lancer plutôt que de lancer à l'aveugle.</p>
-      <h2>Le déplacement automatique n'est pas encore au niveau</h2>
-      <p>La lecture de position (odomètre de minicarte) et le mécanisme de déplacement (auto-run) sont implémentés et testés ; le trajet complet d'un banc à l'autre reste en cours de validation. La fonction est <b>désactivée par défaut</b> dans la configuration.</p>
-      <h2>Mise à jour ratée</h2>
-      <ol>
-        <li>Arrêtez le bot (F9).</li>
-        <li>Écrasez <code>addon/Casinobabe</code> et <code>scripts/</code> avec le contenu du nouveau paquet.</li>
-        <li>Conservez <code>state/</code> : la mémoire et la carte sont versionnées et migrées automatiquement.</li>
-        <li>Relancez et vérifiez la version chargée dans le journal.</li>
-      </ol>
+      <h1>Problèmes connus — notes archivées, limites actuelles</h1>
+      <p class="lead">Cette page décrivait un ancien client téléchargeable qui n'est pas proposé. Ce qui tourne aujourd'hui est un carnet navigateur, information seulement : rien ne se connecte au jeu, rien ne clique à votre place, et vous pêchez vous-même.</p>
+      <section data-known-issues-aha aria-labelledby="known-issues-aha-title">
+        <h2 id="known-issues-aha-title">Les limites honnêtes — et ce qui marche</h2>
+        <p class="lead">Vous saisissez les spots et les prix que vous avez relevés ; le planificateur ordonne l'itinéraire et calcule la marge (vente − achat) × quantité. Compagnon gratuit : 4 spots. Planner 9 € une fois, Studio 29 € une fois, sans abonnement ; la clé est envoyée automatiquement par e-mail après confirmation du paiement par Stripe.</p>
+        <ul>
+          <li><b>Aucune donnée de marché n'est fournie.</b> Les prix viennent de vos relevés — s'ils datent, la marge date aussi.</li>
+          <li><b>La démo est simulée.</b> Ses spots sont des exemples pour essayer l'itinéraire et la marge, pas de vrais spots de pêche.</li>
+          <li><b>Rien n'est automatisé.</b> Aucune détection, aucun déplacement, aucun lancer : le carnet informe, vous jouez.</li>
+        </ul>
+        <div class="hero-cta">
+          <a class="btn btn-ghost" href="../../fr/demo" data-track="cta_click" data-cta-id="known-issues-demo">Démo simulée gratuite</a>
+          <a class="btn btn-gold" href="../../fr/buy" data-track="cta_click" data-cta-id="known-issues-planner">Planner 9 € une fois</a>
+          <a class="btn btn-ghost" href="../../fr/buy" data-track="cta_click" data-cta-id="known-issues-studio">Studio 29 € une fois</a>
+        </div>
+      </section>
+      <div class="callout" role="note"><span><strong>N'installez pas et n'utilisez pas l'ancien logiciel d'automatisation du gameplay avec les services exploités par Blizzard.</strong> Aucune autorisation applicable n'est documentée, et aucun téléchargement n'est proposé. <a href="../../fr/buy">Statut d'achat</a>.</span></div>
       <p class="note" style="margin-top:18px">This page in English:
-        <a href="../known-issues.html">docs/known-issues.html</a></p>
+        <a href="../known-issues">docs/known-issues.html</a></p>
     </div>
   </div>
 </main>

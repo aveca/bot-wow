@@ -5,16 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statut du paiement — BOT-WOW</title>
 <meta name="description" content="Cette page de retour ne confirme aucun paiement et n’émet aucune licence à elle seule. Le checkout est ouvert sur la page d’achat.">
-<link rel="canonical" href="https://bot-wow.com/fr/success.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/success.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/success.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/success.html">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<link rel="canonical" href="https://bot-wow.com/fr/success">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/success">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/success">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/success">
+<link rel="icon" href="../assets/favicon.svg?v=807d8988" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=807d8988">
+<link rel="stylesheet" href="../assets/site.css?v=807d8988">
+<link rel="stylesheet" href="../assets/style.css?v=807d8988">
 
 <style>
   /* Bloc support local à cette page : aucune modification de assets/*.css. */
@@ -30,6 +29,7 @@
 </style>
 
 <meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=807d8988">
 </head>
 <body>
 
@@ -37,10 +37,10 @@
   <div class="w">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a><a href="./features.html">Fonctions</a><a href="./demo.html">Démo</a><a href="../docs/fr/">Docs</a></div>
+        <a href="./modules">Modules</a><a href="./features">Fonctions</a><a href="./demo">Démo</a><a href="../docs/fr/">Docs</a></div>
     <div class="nav-right">
       <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div></details>
-      <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
+      <a class="btn btn-ghost" href="./buy" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
     </div>
   </div>
 </nav>
@@ -58,7 +58,7 @@
         <li><b>Votre clé par e-mail.</b> Nous envoyons votre clé BOT-WOW par e-mail après confirmation du paiement.</li>
         <li><b>Ouvrir le Companion.</b> Collez la clé dans le Companion pour débloquer votre formule.</li>
       </ol>
-      <p><a class="btn btn-gold" href="../companion.html">Ouvrir le Companion</a></p>
+      <p><a class="btn btn-gold" href="../companion">Ouvrir le Companion</a></p>
       <p>Une question ? Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. N’envoyez jamais de données de carte ni de mot de passe.</p>
 
       <section class="support-ref" data-support-ref aria-labelledby="support-title">
@@ -117,7 +117,9 @@
   if (hint) hint.hidden = false;
 })();
 </script>
-<script src="../assets/analytics.js?v=894e9827"></script>
+<script src="../assets/analytics.js?v=807d8988"></script>
 
+<script src="../assets/lang-suggest.js?v=807d8988"></script>
+<script src="../assets/nav-menu.js?v=807d8988" defer></script>
 </body>
 </html>

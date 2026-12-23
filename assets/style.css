@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=894e9827");
-@import url("hero.css?v=894e9827");
-@import url("compare.css?v=894e9827");
-@import url("components.css?v=894e9827");
-@import url("motion.css?v=894e9827");
-@import url("premium.css?v=894e9827");
-@import url("pixel-skin.css?v=894e9827");
+@import url("theme.css?v=807d8988");
+@import url("hero.css?v=807d8988");
+@import url("compare.css?v=807d8988");
+@import url("components.css?v=807d8988");
+@import url("motion.css?v=807d8988");
+@import url("premium.css?v=807d8988");
+@import url("pixel-skin.css?v=807d8988");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -26,3 +26,120 @@
   .cmptable th,.cmptable td{padding:8px 6px}
   .cmptable{max-width:100%}
 }
+
+/* ==========================================================================
+   LISIBILITÉ ABSOLUE (2026-12-23, retour fondateur « c'est toujours
+   illisible » ; principes type page de conversion éditoriale : texte grand
+   et aéré, hiérarchie évidente, contraste fort, une idée par bloc, CTA
+   unique au point de décision — aucun contenu/marque repris).
+   Mesure avant (navigateur, home/buy/demo/features, desktop + 390 px) :
+   47 à 76 % des caractères sous 15 px, buy mobile 27 % sous 13 px,
+   démo 44 % sous 13 px. Le corps valait 16 px mais les composants
+   redescendaient à 13–15 px. Cette couche, chargée en dernier via
+   style.css (101 pages), fixe un plancher de lecture sans toucher au
+   contenu, aux prix ni au checkout. Garde : tests/lisibilite-20261223.
+   ========================================================================== */
+:root{
+  /* Contraste renforcé : --mut2 valait #5a6388 (3,42:1 sur le fond, sous AA)
+     dans site.css ; cible ≥ 9:1 pour le texte secondaire, ≥ 12:1 le courant. */
+  --txt:#f5f7ff;
+  --mut:#d3dbf4;
+  --mut2:#aeb8d6;
+  --muted:#d3dbf4;
+}
+body{font-size:18px;line-height:1.65}
+/* Plancher de lecture : aucun paragraphe de contenu sous 17 px. */
+main p,section p,.panel p,.card p,.price-card p,.feat p,.qa .ans,.faq-a,
+.honest-note,.note,.sub,.lead,.section-head p{
+  font-size:max(17px,1em);line-height:1.65;
+}
+.lead,.section-head p{font-size:clamp(18px,2.2vw,21px);line-height:1.6}
+main li,section li,.price-includes li{font-size:max(16.5px,1em);line-height:1.6}
+p{margin-bottom:1em}
+/* Mesure de ligne : l'œil ne perd plus le début de ligne. */
+main p,section p{max-width:68ch}
+.center p,.section-head p{margin-inline:auto}
+/* Hiérarchie évidente : titres plus grands, plus d'air entre les idées. */
+h1{font-size:clamp(40px,6.4vw,68px);line-height:1.04;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.2vw,44px);line-height:1.12}
+h3{font-size:clamp(19px,2.4vw,23px);line-height:1.3}
+.pad,section.pad{padding-block:clamp(72px,9vw,116px)}
+.section-head{margin-bottom:52px}
+/* Texte secondaire encore lisible, jamais microscopique. */
+.small,small,.dc-sub,.demo-kicker,.pay-trust,.once{font-size:max(14.5px,1em);line-height:1.55}
+.eyebrow,.topbar{font-size:max(13px,1em)}
+/* CTA : grand, unique au point de décision, cible tactile ≥ 56 px. */
+.btn{font-size:17px;min-height:56px;padding:16px 30px;line-height:1.25}
+.btn-lg{font-size:19px;min-height:62px;padding:18px 36px}
+/* Cartes prix : le libelle long des locales (RU mesuré) en nowrap de site.css
+   débordait de la carte et recouvrait le CTA voisin (9px, e2e CI desktop
+   /ru/product.html) — le bouton se replie et reste dans sa carte. */
+.price-card .btn{white-space:normal;max-width:100%;text-align:center;padding-left:20px;padding-right:20px}
+.nav-links{font-size:16px}
+input,select,textarea{font-size:17px} /* ≥16 px : pas de zoom forcé iOS, friction en moins */
+td,th{font-size:max(15.5px,1em);line-height:1.55}
+@media (max-width:640px){
+  body{font-size:17.5px}
+  h1{font-size:clamp(36px,10.5vw,44px)}
+  h2{font-size:clamp(28px,8vw,34px)}
+  .btn{width:auto;max-width:100%;white-space:normal;text-align:center}
+  .pad,section.pad{padding-block:64px}
+}
+/* Spécificité renforcée (body …) : demo.css / variant-c.css sont chargées
+   APRÈS style.css sur démo et home ; sans cela leurs 12–14,5 px gagnaient. */
+body .hero__lead{font-size:clamp(18px,2.4vw,21px);line-height:1.6}
+body .dc-sub,body p.sub,body .demo-kicker{font-size:16px;line-height:1.6}
+body figcaption,body .disclaimer{font-size:15px;line-height:1.6}
+body .hero-carnet__margin,body .hero-carnet__spot{font-size:15.5px}
+body .price-tag,body .eyebrow,body p.eyebrow{font-size:13.5px}
+body footer a,body .foot-mail{font-size:15px}
+body .btn-buy{font-size:17px}
+/* Démo (simulée, dite simulée) : le panneau descendait à 10–13,5 px. */
+body .demo-lead{font-size:clamp(17px,2vw,20px);line-height:1.6}
+body .demo-kicker{font-size:13px}
+body .sim-banner p{font-size:15.5px;line-height:1.55}
+body .sim-banner strong{font-size:13px}
+body .panel .sub,body .demo-close .dc-sub,body .dim{font-size:16px;line-height:1.6}
+body .panel h2{font-size:20px}
+body .legend,body .ctl,body .steps li{font-size:14.5px;line-height:1.55}
+body .metrics,body .metrics td{font-size:14.5px}
+body .note{font-size:14.5px;line-height:1.6}
+body .capture-field{font-size:13.5px}
+body .capture-consent,body .capture-state{font-size:14.5px;line-height:1.6}
+body .capture-form input[type=email]{font-size:17px}
+body .backlink{font-size:15px}
+body .demo-close-cta .btn,body .quest-cta .btn,body .demo-mobile-offer .btn{font-size:16px;min-height:54px}
+body .quest-txt b{font-size:15px}
+body .quest-txt small{font-size:13.5px}
+body .demo-mobile-offer__price span{font-size:13px}
+/* Correctifs e2e 2026-12-23 : nav desktop FR débordait (CTA agrandis),
+   skip-link companion hors viewport au focus. */
+nav .btn{font-size:16px;min-height:50px;padding:12px 20px}
+.nav-links{gap:18px}
+.nav-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+body .skip-link{position:fixed;font-size:16px}
+body .skip-link:focus{top:0;transform:none}
+/* Démo mobile : le panneau carte doit rester dans le premier écran (garantie
+   e2e EN/FR) malgré le texte agrandi — on resserre l'intro, pas la lecture. */
+@media (max-width:640px){
+  body .demo-wrap{padding-top:4px}
+  body .demo-title{font-size:clamp(32px,9vw,40px);margin-bottom:10px}
+  body .demo-lead{font-size:16.5px;line-height:1.5}
+  body .sim-banner{padding:10px 12px;margin-bottom:10px}
+  body .sim-banner p{font-size:14.5px;line-height:1.45}
+}
+
+/* CI rerun 2026-12-23 : e2e local complet 787 passed / 217 skipped / 0 failed (workers=2). */
+/* Performance/lisibilité : le flou d'arrière-plan (backdrop-filter) coûte
+   cher en rendu logiciel et voile le texte ; fonds pleins, contraste net.
+   Mesure : tests accessibilité e2e (captures pleine page) timeoutaient à
+   30 s sous charge parallèle ; sans flou, 22,4 s desktop / 13,3 s mobile.
+   Fond plein derrière le texte : --glass valait rgba(26,38,54,.55)
+   (theme.css) — translucide sur halos/dégradés, contraste non mesurable
+   et variable au scroll ; remplacé par son équivalent opaque composé sur
+   le fond #0a0c12. Ratios mesurés sur #131a25 : --txt 16,33:1,
+   --mut 12,65:1, --mut2 8,84:1 (AA ≥ 4,5:1 partout). Nav sticky idem :
+   rgba(6,7,13,.78) -> plein, le texte ne flotte plus sur le contenu. */
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root{--glass:#131a25}
+nav{background:#06070d}
