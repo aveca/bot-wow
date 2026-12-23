@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=93cb3158");
-@import url("hero.css?v=93cb3158");
-@import url("compare.css?v=93cb3158");
-@import url("components.css?v=93cb3158");
-@import url("motion.css?v=93cb3158");
-@import url("premium.css?v=93cb3158");
-@import url("pixel-skin.css?v=93cb3158");
+@import url("theme.css?v=1439393a");
+@import url("hero.css?v=1439393a");
+@import url("compare.css?v=1439393a");
+@import url("components.css?v=1439393a");
+@import url("motion.css?v=1439393a");
+@import url("premium.css?v=1439393a");
+@import url("pixel-skin.css?v=1439393a");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -108,3 +108,10 @@ body .demo-close-cta .btn,body .quest-cta .btn,body .demo-mobile-offer .btn{font
 body .quest-txt b{font-size:15px}
 body .quest-txt small{font-size:13.5px}
 body .demo-mobile-offer__price span{font-size:13px}
+/* Correctifs e2e 2026-12-23 : nav desktop FR débordait (CTA agrandis),
+   skip-link companion hors viewport au focus. */
+nav .btn{font-size:16px;min-height:50px;padding:12px 20px}
+.nav-links{gap:18px}
+.nav-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
+body .skip-link{position:fixed;font-size:16px}
+body .skip-link:focus{top:0;transform:none}
