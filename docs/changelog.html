@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Release notes — BOT-WOW</title>
-<meta name="description" content="Version history of the BOT-WOW fishing bot, with the measurements that justify each fix.">
+<meta name="description" content="BOT-WOW release history, plus what runs today: a browser notebook ordering your spots, margin shown. Planner 9 € once, Studio 29 € once.">
 <meta name="theme-color" content="#04060b">
 <link rel="canonical" href="https://bot-wow.com/docs/changelog">
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog">
@@ -29,7 +29,7 @@
       <span class="dot" aria-hidden="true"></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="../#demo">Demo</a>
+      <a href="../demo">Demo</a>
       <a href="../compatibility">Compatibility</a>
       <a href="./">Documentation</a>
       <a href="../buy" data-track="cta_click" data-cta-id="purchase-status">See the offers</a>
@@ -40,12 +40,22 @@
   <div class="wrap">
     <div class="panel">
       <h1>Release notes</h1>
-      <p class="lead">Every significant fix comes with its measurement. The figures below come from real game sessions (Lushwater Oasis, client 2336×1323).</p>
+      <p class="lead">Archived history: every significant fix came with its measurement. The figures below come from real game sessions (Lushwater Oasis, client 2336×1323) of a retired client that is not offered today.</p>
+      <section data-changelog-aha aria-labelledby="changelog-aha-title">
+        <h2 id="changelog-aha-title">What runs today is a notebook, not that client.</h2>
+        <p class="lead">You write down the spots and prices you observed; the browser planner orders the route and shows the margin (sell − buy) × count. Information only, never a bot: nothing connects to the game, nothing clicks for you, and you fish yourself. Free companion: 4 spots. Planner 9,00 € once or Studio 29,00 € once, no subscription; the key is sent automatically by email after Stripe confirms the payment.</p>
+        <div class="hero-cta">
+          <a class="btn btn-ghost" href="../demo" data-track="cta_click" data-cta-id="changelog-demo">Try the simulated demo</a>
+          <a class="btn btn-gold" href="../buy" data-track="cta_click" data-cta-id="changelog-planner">Planner 9 € once</a>
+          <a class="btn btn-ghost" href="../buy" data-track="cta_click" data-cta-id="changelog-studio">Studio 29 € once</a>
+        </div>
+        <p class="note">Automation that controls the game is prohibited by Blizzard's EULA and is not offered here. The history below stays as a record, not as a product description.</p>
+      </section>
       <h2>1.2.0 — latest documented release</h2>
       <ul>
         <li>Spot memory, map, and versioned export / import.</li>
         <li>Round planner: nearest neighbour + 2-opt, three modes (cautious / balanced / exploration).</li>
-        <li>Web demo of the map, with parity verified between the site computation and the local bot.</li>
+        <li>Web demo of the map, with parity verified between the site computation and the retired local client.</li>
         <li>Versioned distribution package with a SHA-256 manifest.</li>
       </ul>
       <h2>1.1.0 — reliability fixes</h2>
