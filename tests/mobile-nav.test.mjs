@@ -129,8 +129,13 @@ for (const rel of INSTRUMENTED) {
   const jsSrcs = [...html.matchAll(/\bsrc="([^"]*nav-menu\.js[^"]*)"/g)].map((m) => m[1]);
   if (cssHrefs.length !== 1) dup.push(`${rel} (css=${cssHrefs.length})`);
   if (jsSrcs.length !== 1) dup.push(`${rel} (js=${jsSrcs.length})`);
-  for (const ref of cssHrefs) if (ref.split('?')[0] !== `${up}assets/nav-menu.css`) wrongPath.push(`${rel} -> ${ref}`);
-  for (const ref of jsSrcs) if (ref.split('?')[0] !== `${up}assets/nav-menu.js`) wrongPath.push(`${rel} -> ${ref}`);
+  /* Les pages 404 sont servies a la racine (Cloudflare) : main impose des
+     chemins ABSOLUS /assets/ (tests/qa-mobile-overflow-20261221), decision
+     posterieure a cette PR qui prevaut. */
+  const is404 = rel === '404.html' || rel === 'fr/404.html';
+  const base = is404 ? '/assets/' : `${up}assets/`;
+  for (const ref of cssHrefs) if (ref.split('?')[0] !== `${base}nav-menu.css`) wrongPath.push(`${rel} -> ${ref}`);
+  for (const ref of jsSrcs) if (ref.split('?')[0] !== `${base}nav-menu.js`) wrongPath.push(`${rel} -> ${ref}`);
   for (const ref of [...cssHrefs, ...jsSrcs]) if (!ref.includes(`?v=${expected}`)) stale.push(`${rel} -> ${ref}`);
   if (/class="[^"]*nav-links/.test(html)) {
     const head = html.slice(0, html.indexOf('</head>'));
