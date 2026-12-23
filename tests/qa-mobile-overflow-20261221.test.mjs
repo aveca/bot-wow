@@ -68,5 +68,28 @@ for (const [p, u] of Object.entries(units)) {
 check('versionne-assets gère les chemins absolus /assets (404)',
   read('scripts/versionne-assets.mjs').includes('(?:\\\\.\\\\./|\\\\./|/)?assets/'));
 
+
+// Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+// 30-35x32 px / 12 px sur desktop (buy/demo/features/compare/faq EN+FR),
+// sous le plancher 44 px. Bloc inline par page : 44x44 / 14 px + focus
+// visible, sans asset touche (aucun re-stamp). Navigateur : apres 44x44,
+// debordement 0 (desktop + 390 px), clics FAQ/demo/buy verifies.
+for (const p of ['buy.html','demo.html','features.html','compare.html','faq.html',
+  'fr/buy.html','fr/demo.html','fr/features.html','fr/compare.html','fr/faq.html']) {
+  const html = read(p);
+  check(`${p} : langues >= 44x44 / 14 px`,
+    html.includes('body .langs a{min-width:44px;min-height:44px')
+    && html.includes('justify-content:center;font-size:14px}'));
+  check(`${p} : focus langue visible`,
+    html.includes('body .langs a:focus-visible{outline:3px'));
+}
+for (const p of ['demo.html','fr/demo.html']) {
+  const html = read(p);
+  check(`${p} : controles demo >= 44 px, checkbox 24 px`,
+    html.includes('body .ctl select{min-height:44px')
+    && html.includes('body .ctl input[type="range"]{min-height:44px}')
+    && html.includes('body .capture-consent input[type="checkbox"]{width:24px;height:24px'));
+}
+
 if (failures) { console.log(`\n${failures} échec(s)`); process.exit(1); }
 console.log('\nQA mobile 2026-12-21 : tous les contrôles passent.');

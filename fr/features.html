@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>Fonctionnalités BOT-WOW — itinéraires et marge</title>
 <meta name="description" content="Planifiez vos spots, ordonnez un itinéraire et calculez une marge avec vos propres prix. Démo sur données simulées, sans connexion ni automatisation du jeu.">
 <link rel="canonical" href="https://bot-wow.com/fr/features">
@@ -27,11 +37,11 @@
 <link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features">
 <link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features">
-<link rel="icon" href="../assets/favicon.svg?v=2a9cd1b3" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/fonts.css?v=2a9cd1b3">
-<link rel="stylesheet" href="../assets/site.css?v=2a9cd1b3">
-<link rel="stylesheet" href="../assets/style.css?v=2a9cd1b3">
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
 </head>
 <body>
 
@@ -112,6 +122,6 @@
   </div>
 </footer>
 
-<script src="../assets/lang-suggest.js?v=2a9cd1b3"></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>
