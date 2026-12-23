@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+body .ctl select{min-height:44px;font-size:16px}
+body .ctl input[type="range"]{min-height:44px}
+body .capture-consent input[type="checkbox"]{width:24px;height:24px;flex:none}
+</style>
 <meta name="description" content="Explore BOT-WOW’s route planner on a simulated fishing map. Positions are synthetic; automatic in-game movement is not demonstrated.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
