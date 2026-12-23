@@ -165,3 +165,11 @@ La CI GitHub de cette branche est enregistrée dans la PR, pas inventée ici. `n
 | CI PR #245 sur le SHA poussé `42efbef5bcfe479158cf8a30191cb5c3c982b772` | GitHub Actions, 2026-12-04 | Validate Bot-Wow run `47246324271` SUCCESS (checks `validate` + `package-candidate`) ; UI quality and visual evidence run `47246324510` SUCCESS ; GitGuardian Security Checks SUCCESS ; PR #245 `mergeable=true` / `mergeable_state=clean`, 4 ahead / 0 behind |
 
 | CI post-fusion sur `7343a8242e8a70c8228dd7703a6088b85379a382` (merge de PR #245) | GitHub Actions, 2026-12-04 | `Validate Bot-Wow` run `47257424767` SUCCESS (checks `validate` + `package-candidate`) ; `Deploy Bot-Wow to GitHub Pages` run `47257425221` SUCCESS (GitHub Pages deployment `8275562280`) ; check `Cloudflare Pages` `22af6516-5fb6-4cfd-8b80-f908c60aea2e` SUCCESS (« Deployed successfully », latest commit `7343a82`) ; sondes LIVE lecture seule : apex et GitHub Pages HTTP 200, stamp assets `625a9dcd` inchangé |
+
+| `npm test` | worktree QA `feat/qa-regression-20261210`, base `0f1e18fe`, 2026-12-10 | exit 0 : la chaîne `&&` atteint le dernier test, `PARCOURS DEMO -> OFFRE : OK` |
+| `npm run validate` | idem | exit 0, `BOT-WOW validation PASS` |
+| `node scripts/build-site.mjs _site` | idem | exit 0, stamp `ce9c6816`, aucun fichier interdit |
+| `npx playwright test` (8 suites e2e principales) | idem, port 8123 (8099 occupé par une autre session) | 719 passed / 0 failed / 209 skipped |
+| `npx playwright test` (visual-inspection, commercial-reset-launcher) | idem | 30 passed / 0 failed |
+| 8 langues HTTP, 48 pages clés | serveur local `_site`, 2026-12-10 | 48/48 HTTP 200, 1 H1 chacune |
+| 8 langues x 5 pages a 390x844 | Chromium Playwright, spec temporaire non commitée | 40/40 sans débordement horizontal, 1 H1 chacune |

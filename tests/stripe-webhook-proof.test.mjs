@@ -158,7 +158,7 @@ function createDb({ label = 'mock-d1', failOn = null, events = [] } = {}) {
       });
       return;
     }
-    if (/^INSERT INTO events \(/.test(s)) { tables.events.push({ sql: s }); return; }
+    if (/^INSERT INTO events \(/.test(s)) { tables.events.push({ sql: s, params }); return; }
     boom('ecriture', sql);
   }
 
@@ -178,6 +178,9 @@ function createDb({ label = 'mock-d1', failOn = null, events = [] } = {}) {
     if (/^SELECT token FROM downloads WHERE license_id = \? LIMIT 1$/.test(s)) {
       const row = tables.downloads.find((d) => String(d.license_id) === String(params[0]));
       return row ? { token: row.token } : null;
+    }
+    if (/^SELECT status FROM licenses WHERE key = \? LIMIT 1$/.test(s)) {
+      return tables.licenses.find((l) => l.key === params[0]) || null;
     }
     boom('lecture', sql);
   }
@@ -206,6 +209,7 @@ function createEnv({
   resend = 'ok',
   stripeSession = null,
   failOn = null,
+  adminEmail = null,
 } = {}) {
   const emails = [];
   const outbound = [];
@@ -214,7 +218,7 @@ function createEnv({
     TELEMETRY_DB: createDb({ label: 'botwow-analytics' }),
     RATE_LIMIT: { get: async () => null, put: async () => {} },
     MAIL_FROM: 'BOT-WOW <licences@bot-wow.com>',
-    CONTACT_EMAIL: 'support@bot-wow.com',
+    CONTACT_EMAIL: 'botwow@outlook.com',
     ASSETS: { fetch: async () => new Response('', { status: 404 }) },
     /* Secret Resend simule : sans lui, sendEmail2 est volontairement
        fail-closed ({ sent: false }) et consigne la livraison en attente. */
@@ -222,6 +226,7 @@ function createEnv({
   };
   if (webhookSecret) env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
   if (stripeKey) env.STRIPE_SECRET_KEY = STRIPE_KEY;
+  if (adminEmail) env.ADMIN_EMAIL = adminEmail;
 
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts = {}) => {
@@ -284,6 +289,18 @@ console.log('\n[1] Paiement confirme 9,00 EUR (Planner) — succes complet du ch
     check('e-mail adresse a l\'acheteur', emails[0]?.to?.[0] === 'buyer@example.invalid');
     check('e-mail contient la cle de licence', (emails[0]?.text || '').includes(s.licenses[0]?.key));
     check('e-mail francais (lang=fr)', /acc[eè]s/i.test(emails[0]?.subject || ''), `(sujet=${emails[0]?.subject})`);
+    const mail = emails[0] || {};
+    const mailText = String(mail.text || '');
+    const deliveredKey = s.licenses[0]?.key;
+    check('objet : offre Planner nommee, pas Studio', /planner/i.test(mail.subject || '') && !/studio/i.test(mail.subject || ''), `(sujet=${mail.subject})`);
+    check('corps : lien d\'activation du Companion', mailText.includes('https://bot-wow.com/companion.html'), '(lien absent)');
+    check('corps : contact support exact', mailText.includes('botwow@outlook.com'), '(contact absent)');
+    check('corps : reçu Stripe demande en cas de probleme', /re[cç]u\s+stripe/i.test(mailText), '(reçu Stripe absent)');
+    check('corps : remboursement mentionne si livraison impossible', /remboursement/i.test(mailText) && /impossible/i.test(mailText), '(mention absente)');
+    check('corps : aucun delai promis', !/(dans|sous|within|in)\s+\d+\s*(minute|heure|hour|jour|day|semaine|week|mois|month)/i.test(mailText), '(delai promis)');
+    check('marqueur de deduplication intact dans le corps envoye', !!deliveredKey && mailText.startsWith('companion:' + deliveredKey), `(debut=${mailText.slice(0, 30)})`);
+    check('marqueur de deduplication intact dans le recu de livraison', !!deliveredKey && String(s.deliveries[0]?.body || '').startsWith('companion:' + deliveredKey));
+    check('html : cle mise en evidence et lien cliquable', !!deliveredKey && String(mail.html || '').includes('<strong>' + deliveredKey + '</strong>') && String(mail.html || '').includes('href="https://bot-wow.com/companion.html"'));
     check('evenement webhook journalise (idempotence)', s.events.length === 1 && s.events[0].id === 'payment:' + session.id);
     check('telemetrie : paiement confirme enregistre', env.TELEMETRY_DB.rows('events').length >= 1);
   } finally { restore(); }
@@ -330,6 +347,25 @@ console.log('\n[3b] Signature perimee (tolerance 300 s) — rejet 400');
     const old = Math.floor(Date.now() / 1000) - 3600;
     const res = await worker.fetch(webhookRequest(completedEvent(session), { timestamp: old }), env, {});
     check('reponse HTTP 400 (hors tolerance)', res.status === 400, `status=${res.status}`);
+    check('aucune commande', state(env.DB).orders.length === 0);
+  } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[3c] Signature avec timestamp non numerique — rejet 400 (pas de NaN)');
+{
+  const { env, restore } = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_proof_nants' });
+    const payload = JSON.stringify(completedEvent(session));
+    const badTs = 'abc';
+    const sig = createHmac('sha256', WEBHOOK_SECRET).update(`${badTs}.${payload}`).digest('hex');
+    const res = await worker.fetch(new Request('https://api.bot-wow.com/api/stripe-webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Stripe-Signature': `t=${badTs},v1=${sig}` },
+      body: payload,
+    }), env, {});
+    check('reponse HTTP 400 (timestamp invalide)', res.status === 400, `status=${res.status}`);
     check('aucune commande', state(env.DB).orders.length === 0);
   } finally { restore(); }
 }
@@ -398,11 +434,15 @@ console.log('\n[7] Montant incohérent (900 au lieu de 2000 legacy) — 400');
 }
 
 // ==========================================================================
-console.log('\n[8] Devise incohérente (USD) — 400');
+console.log('\n[8] Devise incohérente (USD) sur un lien d\'offre inconnu — 400');
 {
+  /* L'offre est bien resolue (metadata.price_key=planner) mais la session ne
+     provient pas d'un Payment Link d'offre connu : une devise etrangere ne
+     doit jamais y etre acceptee. L'acceptation USD sur le vrai lien Planner
+     est couverte en [24]. */
   const { env, emails, restore } = createEnv();
   try {
-    const session = buildSession({ id: 'cs_proof_bad_ccy', currency: 'usd' });
+    const session = buildSession({ id: 'cs_proof_bad_ccy', currency: 'usd', payment_link: 'plink_inconnu' });
     const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
     check('reponse HTTP 400', res.status === 400, `status=${res.status}`);
     check('aucune licence', state(env.DB).licenses.length === 0);
@@ -430,6 +470,16 @@ console.log('\n[9] Paiement confirme 29,00 EUR (Studio, anglais) — livraison')
     check('licence de niveau studio', s.licenses[0]?.status === 'studio', `(status=${s.licenses[0]?.status})`);
     check('exactement 1 e-mail', emails.length === 1);
     check('objet en anglais (lang=en)', /studio/i.test(emails[0]?.subject || ''));
+    const mail = emails[0] || {};
+    const mailText = String(mail.text || '');
+    check('objet : offre Studio nommee, pas Planner', /studio/i.test(mail.subject || '') && !/planner/i.test(mail.subject || ''), `(sujet=${mail.subject})`);
+    check('corps : lien d\'activation du Companion', mailText.includes('https://bot-wow.com/companion.html'), '(lien absent)');
+    check('corps : contact support exact', mailText.includes('botwow@outlook.com'), '(contact absent)');
+    check('corps : recu Stripe demande en cas de probleme', /stripe receipt/i.test(mailText), '(recu Stripe absent)');
+    check('corps : remboursement mentionne si livraison impossible', /refund/i.test(mailText) && /impossible/i.test(mailText), '(mention absente)');
+    check('corps : aucun delai promis', !/(dans|sous|within|in)\s+\d+\s*(minute|heure|hour|jour|day|semaine|week|mois|month)/i.test(mailText), '(delai promis)');
+    check('corps : anglais, pas de francais', !/[éèàçù]/i.test(mailText), '(caractere francais)');
+    check('marqueur de deduplication intact', mailText.startsWith('companion:' + (s.licenses[0]?.key || 'SENTINEL')), `(debut=${mailText.slice(0, 30)})`);
   } finally { restore(); }
 }
 
@@ -496,13 +546,13 @@ console.log('\n[12] Reprise apres erreur D1 — le verrou ne bloque pas le rejeu
 }
 
 // ==========================================================================
-console.log('\n[13] Erreur Resend — livraison consignee en attente, 200');
+console.log('\n[13] Erreur Resend (cle configuree) — droits durables, 500 pour rejeu Stripe');
 {
   const { env, emails, restore } = createEnv({ resend: 'fail' });
   try {
     const session = buildSession({ id: 'cs_proof_resendfail' });
     const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
-    check('reponse HTTP 200 (commande et licence durables)', res.status === 200, `status=${res.status}`);
+    check('reponse HTTP 500 (Stripe doit rejouer)', res.status === 500, `status=${res.status}`);
     const s = state(env.DB);
     check('commande creee (droit conserve)', s.orders.length === 1);
     check('licence creee (droit conserve)', s.licenses.length === 1);
@@ -519,7 +569,7 @@ console.log('\n[14] Retry apres erreur Resend — un seul e-mail au total');
     const session = buildSession({ id: 'cs_proof_resendretry' });
     const evt = completedEvent(session, 'evt_proof_resendretry');
     const r1 = await worker.fetch(webhookRequest(evt), env, {});
-    check('premier envoi 200 (e-mail en attente)', r1.status === 200);
+    check('premier envoi 500 (e-mail en attente, rejeu Stripe)', r1.status === 500, `status=${r1.status}`);
     check('aucun e-mail tant que Resend echoue', emails.length === 0, `(n=${emails.length})`);
 
     /* Resend redevient sain : on rejoue le meme evenement signe. */
@@ -671,6 +721,145 @@ console.log('\n[21] Session Payment Link SANS metadonnees — comportement actue
     check('aucune commande creee', state(env.DB).orders.length === 0);
     check('aucun e-mail', emails.length === 0);
   } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[22] Chaine complete : paiement -> licence -> acces premium (/api/access)');
+{
+  const { env, emails, restore } = createEnv();
+  try {
+    /* 1. Paiement confirme par un webhook Stripe signe (Stripe simule).
+       Le parcours n'est pas dans les metadonnees : il vient du
+       client_reference_id ajoute au Payment Link par analytics.js. */
+    const session = buildSession({ id: 'cs_live_proof_access' });
+    delete session.metadata.journey_id;
+    session.client_reference_id = 'j_bridge_proof';
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
+    check('webhook 200', res.status === 200, `status=${res.status}`);
+    const licenses = state(env.DB).licenses;
+    check('licence creee', licenses.length === 1);
+    check('e-mail de livraison prepare', emails.length === 1);
+    check('journey_id du navigateur relie le webhook (client_reference_id)',
+      env.TELEMETRY_DB.rows('events').some((e) => Array.isArray(e.params) && e.params.includes('j_bridge_proof')));
+    /* 2. Le client colle la cle : /api/access doit ouvrir le bon palier. */
+    const key = licenses[0] && licenses[0].key;
+    const access = (k) => worker.fetch(new Request('https://api.bot-wow.com/api/access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: k, journey_id: 'j_bridge_proof' }),
+    }), env, {});
+    const okRes = await access(key);
+    const okBody = await okRes.json();
+    check('acces 200 pour la cle livree', okRes.status === 200, `status=${okRes.status}`);
+    check('palier planner accorde', okBody.ok === true && okBody.tier === 'planner', JSON.stringify(okBody));
+    check('activation de licence mesuree (license_activated)',
+      env.TELEMETRY_DB.rows('events').some((e) => Array.isArray(e.params) && e.params.includes('license_activated')));
+    const badRes = await access('AAAA-BBBB-CCCC');
+    const badBody = await badRes.json();
+    check('cle inconnue refusee 404', badRes.status === 404 && badBody.error === 'invalid_key', `status=${badRes.status} body=${JSON.stringify(badBody)}`);
+  } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[23] Vente reelle : notification administrative sans cle complete');
+{
+  const { env, emails, restore } = createEnv({ adminEmail: 'owner@example.invalid' });
+  try {
+    const session = buildSession({ id: 'cs_live_proof_admin' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), env, {});
+    check('webhook 200', res.status === 200, `status=${res.status}`);
+    const admin = emails.find((e) => String(e.to || '').includes('owner@example.invalid'));
+    check('notification admin envoyee', !!admin, '(destinataires=' + emails.map((e) => e.to).join(',') + ')');
+    const body = admin ? String(admin.text || admin.html || '') : '';
+    check('notification : offre et montant', /planner/i.test(body) && /9[.,]00/.test(body), body.slice(0, 140));
+    const fullKey = (state(env.DB).licenses[0] || {}).key || 'SENTINEL';
+    check('notification : aucune cle complete', !!admin && !body.includes(fullKey));
+    check('notification : aucun e-mail client', !!admin && !body.includes('buyer@example.invalid'));
+    check('livraison client toujours envoyee', emails.some((e) => String(e.to || '').includes('buyer@example.invalid')));
+  } finally { restore(); }
+}
+
+// ==========================================================================
+console.log('\n[24] Devises : EUR strict, devise etrangere seulement si Payment Link connu');
+{
+  /* EUR : controle EXACT inchange. */
+  const eur = createEnv();
+  try {
+    const okSession = buildSession({ id: 'cs_ccy_eur_900' });
+    const okRes = await worker.fetch(webhookRequest(completedEvent(okSession)), eur.env, {});
+    check('EUR 900 : 200', okRes.status === 200, `status=${okRes.status}`);
+    check('EUR 900 : une licence', state(eur.env.DB).licenses.length === 1);
+    const eurConv = eur.env.TELEMETRY_DB.rows('events').find((e) => /value_eur/.test(e.sql));
+    check('EUR 900 : value_eur = 9', !!eurConv && eurConv.params[4] === 9, eurConv ? `(value=${eurConv.params[4]})` : '(aucune conversion)');
+  } finally { eur.restore(); }
+
+  const eurBad = createEnv();
+  try {
+    const badSession = buildSession({ id: 'cs_ccy_eur_901', amount_total: 901 });
+    const badRes = await worker.fetch(webhookRequest(completedEvent(badSession)), eurBad.env, {});
+    check('EUR 901 : 400', badRes.status === 400, `status=${badRes.status}`);
+    check('EUR 901 : aucune licence', state(eurBad.env.DB).licenses.length === 0);
+  } finally { eurBad.restore(); }
+
+  /* USD paye sur le vrai Payment Link Planner : accepte et stocke. */
+  const usd = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_planner', currency: 'usd', amount_total: 1006 });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), usd.env, {});
+    check('USD 1006 sur lien Planner : 200', res.status === 200, `status=${res.status}`);
+    const s = state(usd.env.DB);
+    check('USD : une commande', s.orders.length === 1, `(n=${s.orders.length})`);
+    check('USD : devise reelle stockee (colonne)', s.orders[0]?.currency === 'USD', `(currency=${s.orders[0]?.currency})`);
+    check('USD : montant reel stocke', s.orders[0]?.amount === 1006, `(amount=${s.orders[0]?.amount})`);
+    let meta = {};
+    try { meta = JSON.parse(s.orders[0]?.metadata || '{}'); } catch {}
+    check('USD : devise + montant dans metadata', meta.currency === 'USD' && meta.amount === 1006, JSON.stringify(meta));
+    check('USD : une licence', s.licenses.length === 1);
+    const usdConv = usd.env.TELEMETRY_DB.rows('events').find((e) => /value_eur/.test(e.sql));
+    check('USD : value_eur non alimente (pas de faux euro)', !!usdConv && usdConv.params[4] === null, usdConv ? `(value=${usdConv.params[4]})` : '(aucune conversion)');
+  } finally { usd.restore(); }
+
+  /* USD sur un lien inconnu : refuse, meme si metadata.price_key resout l'offre. */
+  const usdUnknown = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_unknown', currency: 'usd', amount_total: 1006, payment_link: 'plink_inconnu' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), usdUnknown.env, {});
+    check('USD sur lien inconnu : 400', res.status === 400, `status=${res.status}`);
+    check('USD sur lien inconnu : aucune commande', state(usdUnknown.env.DB).orders.length === 0);
+  } finally { usdUnknown.restore(); }
+
+  /* Devise exotique ISO 4217 sur un bon lien : acceptee. */
+  const exotic = createEnv();
+  try {
+    const session = buildSession({
+      id: 'cs_ccy_jpy_studio', currency: 'jpy', amount_total: 4500,
+      metadata: { price_key: 'studio', email: 'buyer@example.invalid', lang: 'fr' },
+      payment_link: 'plink_1UbIoKRnrMmUAHDtQnO7HFRk',
+    });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), exotic.env, {});
+    check('JPY sur lien Studio : 200', res.status === 200, `status=${res.status}`);
+    const s = state(exotic.env.DB);
+    check('JPY : devise reelle stockee', s.orders[0]?.currency === 'JPY', `(currency=${s.orders[0]?.currency})`);
+    check('JPY : une licence Studio', s.licenses[0]?.status === 'studio', `(status=${s.licenses[0]?.status})`);
+  } finally { exotic.restore(); }
+
+  /* Session non payee : jamais de licence, meme en devise etrangere sur bon lien. */
+  const unpaid = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_usd_unpaid', currency: 'usd', amount_total: 1006, payment_status: 'unpaid' });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), unpaid.env, {});
+    check('USD non paye : pas 200 de livraison', res.status === 400, `status=${res.status}`);
+    check('USD non paye : aucune licence', state(unpaid.env.DB).licenses.length === 0);
+    check('USD non paye : aucune commande', state(unpaid.env.DB).orders.length === 0);
+  } finally { unpaid.restore(); }
+
+  /* Devise mal formee : refusee. */
+  const malformed = createEnv();
+  try {
+    const session = buildSession({ id: 'cs_ccy_bad_code', currency: 'us', amount_total: 1006 });
+    const res = await worker.fetch(webhookRequest(completedEvent(session)), malformed.env, {});
+    check('code devise mal forme : 400', res.status === 400, `status=${res.status}`);
+  } finally { malformed.restore(); }
 }
 
 // ==========================================================================

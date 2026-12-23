@@ -3,34 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>BOT-WOW — Planner 9 € et Studio 29 €</title>
-<meta name="description" content="Planner à 9,00 € une fois. Studio à 29,00 € une fois. La clé est envoyée par e-mail après confirmation du paiement. Le client d’automatisation n’est pas en vente.">
-<link rel="canonical" href="https://bot-wow.com/fr/buy.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/buy.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy.html">
-<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy.html">
-<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/buy.html">
-<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/buy.html">
-<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/buy.html">
-<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy.html">
-<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy.html">
-<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy.html">
+<meta name="description" content="Planner 9,00 € une fois, Studio 29,00 € une fois. Clé par e-mail après paiement confirmé. Le client d’automatisation n’est pas en vente.">
+<link rel="canonical" href="https://bot-wow.com/fr/buy">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/buy">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy">
+<link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy">
+<link rel="alternate" hreflang="es" href="https://bot-wow.com/es/buy">
+<link rel="alternate" hreflang="pt-BR" href="https://bot-wow.com/pt-br/buy">
+<link rel="alternate" hreflang="ru" href="https://bot-wow.com/ru/buy">
+<link rel="alternate" hreflang="it" href="https://bot-wow.com/it/buy">
+<link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/buy">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/buy">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="BOT-WOW — Planner 9 € et Studio 29 €">
 <meta property="og:description" content="Deux paiements uniques. La clé est envoyée par e-mail après confirmation du paiement. Le logiciel qui automatise le jeu n’est pas proposé.">
-<meta property="og:url" content="https://bot-wow.com/fr/buy.html">
+<meta property="og:url" content="https://bot-wow.com/fr/buy">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="icon" href="../assets/favicon.svg?v=68759a32" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=68759a32">
-<link rel="stylesheet" href="../assets/style.css?v=68759a32">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BOT-WOW — Planner 9 € et Studio 29 €">
+<meta name="twitter:description" content="Deux paiements uniques. La clé est envoyée par e-mail après confirmation du paiement. Le logiciel qui automatise le jeu n’est pas proposé.">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
+<style>
+/* Accessibilite (WCAG 2.4.7) : le skip link partage est place hors ecran
+   (top:-48px) ; au focus clavier il doit redevenir visible. */
+.skip-link:focus{top:0}
+/* Capture du Companion (page d'achat) : 320 px sur mobile, 480 px sur
+   desktop. Mesure Chromium 1440x900 : affichee a 316 px, le texte source
+   13-14 px du Companion tombait a 10,5-11,3 px, sous le seuil de 12 px. */
+#buy figure.pixel-shot{max-width:320px}
+@media(min-width:761px){#buy figure.pixel-shot{max-width:480px}}
+/* Mise en scene du prix (tache 74) : le montant deja affiche devient le
+   point focal de la page d'achat. Aucun texte, prix ni lien nouveau :
+   seuls les elements existants sont eclaires, avec les tokens du site.
+   Le halo ne se joue qu'une fois, a l'apparition de la carte, et jamais
+   si l'utilisateur refuse le mouvement. */
+#buy{position:relative;overflow:hidden;
+  background:
+    radial-gradient(58% 42% at 50% 4%, rgba(201,162,39,.07), transparent 72%),
+    radial-gradient(42% 34% at 86% 58%, rgba(95,180,216,.05), transparent 72%);
+}
+#buy>.w{position:relative;z-index:1}
+#buy .price-card .amt{position:relative;isolation:isolate}
+#buy .price-card .amt b{
+  background-image:linear-gradient(180deg,#fffdf5 0%,#ffe9a8 48%,var(--gold) 100%);
+  filter:drop-shadow(0 4px 18px rgba(201,162,39,.32));
+}
+#buy .price-card .amt small{
+  display:inline-block;vertical-align:middle;
+  padding:1px 10px 2px;border:1px solid var(--gold-line);border-radius:999px;
+  background:var(--gold-dim);color:var(--gold);
+  font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+}
+#buy .price-card .amt::before{
+  content:"";position:absolute;left:50%;top:50%;width:min(270px,72vw);aspect-ratio:1;
+  border-radius:50%;pointer-events:none;z-index:-1;opacity:0;
+  transform:translate(-50%,-50%) scale(.55);
+  background:radial-gradient(circle,rgba(201,162,39,.20) 0%,rgba(201,162,39,.07) 45%,transparent 70%);
+}
+@media(prefers-reduced-motion:no-preference){
+  #buy .price-card.is-in .amt::before{animation:buy-sonar 1100ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both}
+  @keyframes buy-sonar{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}
+  }
+}
+.buy-trust{max-width:780px;margin:20px auto 4px;padding:16px 18px;border:1px solid var(--gold-line);border-radius:16px;background:var(--gold-dim);text-align:center}
+.buy-trust p{margin:0;font-size:15px;line-height:1.65}
+.buy-trust a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.buy-trust a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+</style>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner et Studio","description":"Planner à 9,00 EUR une fois et Studio à 29,00 EUR une fois. La clé est envoyée par e-mail après confirmation du paiement.","url":"https://bot-wow.com/fr/buy.html"}
+{"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner et Studio","description":"Planner à 9,00 EUR une fois et Studio à 29,00 EUR une fois. La clé est envoyée par e-mail après confirmation du paiement.","url":"https://bot-wow.com/fr/buy"}
 </script>
-<link rel="stylesheet" href="../assets/nav-menu.css?v=68759a32">
+<style data-refonte-buy-demo>
+/* Refonte buy+demo (2026-12-23, approbation fondateur 03:14 -04).
+   Un seul systeme pour les 4 pages buy/demo EN+FR, couche inline en fin de
+   <head> : aucun asset touche (donc aucun re-stamp, front disjoint de #500
+   lisibilite globale et de #495 contraste), insertion loin du bloc #501
+   (apres le meta viewport) dont les cibles 44px sont ici incluses pour
+   buy/demo. Principes page de conversion : hierarchie evidente, une page =
+   un objectif = un CTA prix dominant, benefice avant fonction, objections
+   lisibles au point de decision. Aucun contenu, prix, lien Stripe ou
+   checkout modifie : Planner 9 EUR / Studio 29 EUR une fois, information
+   seulement, jamais un bot, demo simulee dite simulee.
+   Defauts mesures avant (CSS servi, main 24f0b1a) : demo metriques 12px,
+   legende 11px, controles 12px/labels 10px, bandeau simule 13.5px,
+   sous-titres panneaux 13px, CTA de cloture 12.5px, quetes 12.5/11px ;
+   buy inclusions prix 14.5px, mention "une fois" 14px ; --mut2 #7a8496
+   = 4,24:1 sur carte #1b2133 (sous AA). Apres : plancher 15px hors
+   kickers mono 13px, texte courant >=17px, CTA prix 60px.
+   Contrastes recalcules (WCAG) : encre #f7f9ff 15,21:1, secondaire
+   #d7def2 11,91:1, tertiaire #aeb8d6 8,10:1, or #ffc24b 9,96:1 sur carte
+   #1b2133 ; texte bouton #1a1205 sur or #ffc24b 11,54:1. AA partout. */
+body{--bd-ink:#f7f9ff;--bd-mut:#d7def2;--bd-mut2:#aeb8d6;--bd-gold:#ffc24b;
+  --bd-card:#1b2133;--bd-line:rgba(255,255,255,.18);--bd-r:20px;
+  --txt:var(--bd-ink);--mut:var(--bd-mut);--mut2:var(--bd-mut2);
+  font-size:18px;line-height:1.65}
+body p{font-size:max(17px,1em);line-height:1.65}
+body .small,body small{font-size:max(15px,1em);line-height:1.55}
+body a:focus-visible,body button:focus-visible,body input:focus-visible,
+body select:focus-visible{outline:3px solid var(--bd-gold);outline-offset:3px}
+/* Navigation : cibles tactiles 44px incluses (#501, buy/demo seulement). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .nav-links a{min-height:44px;display:inline-flex;align-items:center;font-size:16px}
+/* CTA : un seul dominant (or, prix), secondaires en retrait mais tactiles. */
+body .btn{min-height:56px;padding:15px 28px;font-size:17px;line-height:1.3;max-width:100%;white-space:normal}
+body .btn-gold{font-weight:800}
+body .btn-ghost{border:1px solid var(--bd-line);color:var(--bd-ink)}
+/* BUY — hero court, decision tot, cartes prix = point focal unique. */
+body .hero__title{font-size:clamp(38px,5.6vw,62px);line-height:1.05}
+body .hero__lead,body .lead{font-size:clamp(19px,2.2vw,21px);line-height:1.6;color:var(--bd-mut)}
+body #buy{padding-top:clamp(40px,6vw,72px)}
+body #buy .section-head{margin-bottom:36px}
+body #buy .price-wrap{gap:24px;align-items:stretch}
+body #buy .price-card{background:linear-gradient(180deg,#20273c,var(--bd-card));
+  border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  padding:clamp(26px,3.4vw,38px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+body #buy .price-card--offer{border:2px solid var(--bd-gold);
+  box-shadow:0 24px 64px rgba(255,194,75,.16)}
+body #buy .price-card h3{font-size:23px}
+body #buy .price-card .amt b{font-size:clamp(54px,7vw,68px)}
+body #buy .price-card .once{font-size:16px;color:var(--bd-mut)}
+body #buy .price-card li,body .price-includes li{font-size:17px;line-height:1.55}
+body #buy .pay-link{width:100%;min-height:60px;font-size:18px;justify-content:center;text-align:center}
+body #buy .pay-trust{font-size:15.5px;color:var(--bd-mut)}
+body .buy-trust{border:1px solid rgba(255,194,75,.45);border-radius:var(--bd-r);padding:22px}
+body .buy-trust p{font-size:17px}
+/* DEMO — simule dit simule, lisible ; controles et metriques au plancher. */
+body .demo-title{font-size:clamp(38px,5.2vw,62px);line-height:1.04}
+body .demo-lead{font-size:clamp(18px,2vw,20px);line-height:1.65;color:var(--bd-mut)}
+body .demo-kicker,body .sim-banner strong{font-size:13px;color:var(--bd-gold)}
+body .sim-banner{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r);padding:20px 22px}
+body .sim-banner p{font-size:16.5px;color:var(--bd-mut)}
+body .panel{border:1px solid var(--bd-line);border-radius:var(--bd-r);
+  background:linear-gradient(160deg,#1d2438,var(--bd-card));padding:clamp(20px,2.4vw,28px)}
+body .panel h2{font-size:20px}
+body .panel .sub,body .dim,body .note{font-size:15.5px;color:var(--bd-mut)}
+body .legend{font-size:15px;color:var(--bd-mut)}
+body .ctl{font-size:16px;padding:10px 12px;border-radius:14px}
+body .ctl label{font-size:13px;color:var(--bd-mut)}
+body .ctl select{min-height:48px;font-size:16px;padding:8px 10px}
+body .ctl input[type="range"]{min-height:48px}
+body .ctl output{font-size:16px;color:var(--bd-gold)}
+body .capture-consent{font-size:15.5px;color:var(--bd-mut)}
+body .capture-consent input[type="checkbox"]{width:24px;height:24px;flex:none}
+body .metrics{font-size:16px}
+body .metrics th{color:var(--bd-mut);font-size:16px;line-height:1.5}
+body .metrics td{font-size:16px;color:var(--bd-ink)}
+body .steps li{font-size:15.5px;color:var(--bd-mut)}
+body .quest-txt b{font-size:16px}
+body .quest-txt small{font-size:14.5px;color:var(--bd-mut)}
+body .quest-cta .btn{min-height:52px;font-size:16px}
+body .demo-close{border:1px solid rgba(255,194,75,.5);border-radius:var(--bd-r)}
+body .demo-close h2{font-size:clamp(24px,3vw,32px)}
+body .demo-close .dc-sub{font-size:16.5px;color:var(--bd-mut)}
+body .demo-close-cta .btn{min-height:60px;font-size:17px;max-width:440px}
+/* Bandeau demo dans la colonne laterale (~497px) : deux colonnes dont la
+   colonne bouton a 17px ecrasait le texte a 0px (bandeau FR mesure a
+   1764px, CTA hors viewport) — une colonne, texte pleine largeur. */
+body .demo-cta-band{grid-template-columns:minmax(0,1fr)}
+body .demo-mobile-offer .btn{min-height:52px;font-size:15.5px}
+body .demo-mobile-offer__price{font-size:17px}
+body .demo-mobile-offer__price span{font-size:13.5px;color:var(--bd-mut)}
+@media(max-width:640px){
+  body{font-size:17.5px}
+  body .btn{white-space:normal;text-align:center;justify-content:center}
+  body #buy .price-card{padding:24px 20px}
+  body .demo-close-cta .btn{width:100%}
+  /* Demo mobile : l'intro (titre+lead+bandeau simule) poussait la carte hors
+     du premier ecran (FR mesuree a 874px sur viewport 844) — on resserre
+     l'intro mobile, jamais la lecture desktop. */
+  body .demo-wrap{padding-top:4px}
+  body .demo-intro{margin-bottom:12px}
+  body .demo-title{font-size:clamp(30px,8vw,36px);margin-bottom:10px}
+  body .demo-lead{font-size:16.5px;line-height:1.5}
+  body .sim-banner{padding:10px 12px;margin-bottom:10px}
+  body .sim-banner p{font-size:14.5px;line-height:1.45}
+}
+@media(prefers-reduced-motion:reduce){
+  body .btn,body .price-card{transition:none;animation:none}
+}
+</style>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=00000000">
 </head>
 <body>
 <a class="skip-link" href="#hero">Aller au contenu principal</a>
@@ -42,13 +215,13 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./product.html">Fiche produit</a>
+      <a href="./product">Fiche produit</a>
       <a href="./">Accueil</a>
-      <a href="./demo.html">Démo</a>
-      <a href="./faq.html">FAQ</a>
+      <a href="./demo">Démo</a>
+      <a href="./faq">FAQ</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a href="../buy.html" lang="en" hreflang="en">EN</a><a class="on" href="./buy.html" lang="fr" hreflang="fr">FR</a><a href="../de/buy.html" lang="de" hreflang="de">DE</a><a href="../es/buy.html" lang="es" hreflang="es">ES</a><a href="../pt-br/buy.html" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/buy.html" lang="ru" hreflang="ru">RU</a><a href="../it/buy.html" lang="it" hreflang="it">IT</a><a href="../pl/buy.html" lang="pl" hreflang="pl">PL</a></div>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../buy" lang="en" hreflang="en">EN</a><a class="on" href="./buy" lang="fr" hreflang="fr">FR</a><a href="../de/buy" lang="de" hreflang="de">DE</a><a href="../es/buy" lang="es" hreflang="es">ES</a><a href="../pt-br/buy" lang="pt-BR" hreflang="pt-BR">PT</a><a href="../ru/buy" lang="ru" hreflang="ru">RU</a><a href="../it/buy" lang="it" hreflang="it">IT</a><a href="../pl/buy" lang="pl" hreflang="pl">PL</a></div></details>
       <a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="nav-status">Voir les offres</a>
     </div>
   </div>
@@ -58,49 +231,49 @@
     <div>
       <p class="eyebrow">BOT-WOW · paiement unique</p>
       <h1 class="hero__title">Planner et Studio</h1>
-      <p class="hero__lead">Planner coûte 9,00 € une fois. Studio coûte 29,00 € une fois. Vous saisissez les spots et les prix. L’outil ordonne un itinéraire et une marge avec ces chiffres. Il ne capture pas le jeu et ne clique pas. Après confirmation du paiement, la clé est envoyée par e-mail.</p>
-      <p class="scope-callout"><b>L’EULA de Blizzard interdit les bots qui automatisent le contrôle du jeu. Ce site ne propose pas ce logiciel.</b></p>
+      <p class="hero__lead">Planifiez votre itinéraire et votre marge en 2 minutes, à partir des spots et des prix que vous saisissez.</p>
+      
       <div class="hero__cta">
-        <a class="btn btn-gold btn-lg" href="#planner" data-track="cta_click" data-cta-id="buy-status-primary">Voir les offres</a>
-        <a class="btn btn-ghost btn-lg" href="./product.html" data-track="cta_click" data-cta-id="buy-product-sheet">Lire la fiche produit</a>
-        <a class="btn btn-ghost btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="buy-hero-demo">Voir la démo</a>
+        <a class="btn btn-ghost btn-lg" href="./product" data-track="cta_click" data-cta-id="buy-product-sheet">Lire la fiche produit</a>
+        <a class="btn btn-ghost btn-lg" href="./demo" data-track="cta_click" data-cta-id="buy-hero-demo">Voir la démo</a>
       </div>
     </div>
   </div></section>
-  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Payer avec Stripe</h2><p class="lead" id="pay-note">Chaque bouton ouvre son Payment Link Stripe. La clé est envoyée par e-mail après traitement manuel du paiement confirmé. Cette page ne confirme pas le paiement. L'ancien lien d'automatisation est refusé.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b> <small>EUR · une fois</small></div><ul class="price-includes"><li><span>Itinéraire à partir des coordonnées que vous saisissez, export, et une marge avec vos prix.</span></li><li><span>La clé est envoyée par e-mail après traitement manuel du paiement confirmé.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Payer 9,00 € avec Stripe</a></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b> <small>EUR · une fois</small></div><ul class="price-includes"><li><span>Planner, plus 40 spots, des listes nommées et un journal de prises que vous écrivez.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Payer 29,00 € avec Stripe</a></article></div><p class="center small">Pas de capture d’écran. Pas de clic envoyé au jeu. <a href="../companion.html">Ouvrir l’outil</a> · <a href="../legal/fr/terms.html">Conditions</a> · <a href="../legal/fr/refund.html">Remboursements</a> · <a href="../legal/fr/privacy.html">Confidentialité</a></p></div></section>
+  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Payer avec Stripe</h2><p class="lead" id="pay-note">Chaque bouton ouvre son Payment Link Stripe. Stripe confirme le paiement ; le serveur vérifie le montant et l’offre, puis la clé est envoyée automatiquement par e-mail.</p></header><div class="honest-note" data-buy-choice aria-labelledby="buy-choice-title"><h2 class="h2" id="buy-choice-title">Lequel correspond à votre pêche ?</h2><p><b>Vous essayez d’abord ?</b> Compagnon gratuit : 4 spots, sans export, sans journal. <a href="../companion" data-track="cta_click" data-cta-id="buy-choice-free">Ouvrir le compagnon gratuit</a>.</p><p><b>Une tournée à la fois ?</b> Planner 9,00 € une fois : 12 spots et export. <a href="#offer-planner" data-track="cta_click" data-cta-id="buy-choice-planner">Choisir Planner</a>.</p><p><b>Plusieurs itinéraires enregistrés + un journal de prises ?</b> Studio 29,00 € une fois (20 euros de plus que Planner) : 40 spots, listes nommées et journal. <a href="#studio" data-track="cta_click" data-cta-id="buy-choice-studio">Choisir Studio</a>.</p><p class="small">Un seul paiement dans les deux cas, sans abonnement. Information seulement : rien ne se connecte au jeu ni ne clique à votre place.</p></div><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b> <small>EUR · une fois</small></div><p class="once center">Pour une tournée à la fois · 12 spots et export</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Payer 9,00 € avec Stripe</a><p class="pay-trust center small">Paiement unique de 9,00 € via Stripe. Pas d’abonnement.</p><ul class="price-includes"><li><span>Itinéraire à partir des coordonnées que vous saisissez, export, et une marge avec vos prix.</span></li><li><span>La clé est envoyée automatiquement par e-mail dès que Stripe confirme le paiement.</span></li></ul></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b> <small>EUR · une fois</small></div><p class="once center">Pour plusieurs itinéraires enregistrés et un journal · 40 spots et listes nommées</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Payer 29,00 € avec Stripe</a><p class="pay-trust center small">Paiement unique de 29,00 € via Stripe. Pas d’abonnement.</p><ul class="price-includes"><li><span>Planner, plus 40 spots, des listes nommées et un journal de prises que vous écrivez.</span></li></ul></article></div><div class="buy-trust" data-buy-trust aria-label="Avant de payer"><p><b>Avant de payer :</b> Planner <b>9,00 € une fois</b> · Studio <b>29,00 € une fois</b> — un seul paiement, <b>sans abonnement</b>. Votre clé est <b>envoyée automatiquement par e-mail</b> après confirmation Stripe ; collez-la dans le Companion (Planner : 12 spots + export · Studio : 40 spots, listes nommées + journal). Si nous ne pouvons pas livrer votre clé, <b>remboursement intégral</b> sur le moyen de paiement d’origine — <a href="../legal/fr/refund" data-track="cta_click" data-cta-id="buy-trust-refund">politique de remboursement</a>. Aucun téléchargement, aucun bot : information seulement, vous pêchez vous-même.</p></div><p class="center small">Cette page ne confirme pas le paiement. Pas de capture d’écran. Pas de clic envoyé au jeu. <a href="../companion">Ouvrir l’outil</a> · <a href="../legal/fr/terms">Conditions</a> · <a href="../legal/fr/refund">Remboursements</a> · <a href="../legal/fr/privacy">Confidentialité</a></p><p class="center small"><b><b>L’EULA de Blizzard interdit les bots qui automatisent le contrôle du jeu. Ce site ne propose pas ce logiciel.</b></b></p><div class="honest-note" id="after-pay"><h2 class="h2">Ce qui se passe après le paiement</h2><ol><li><b>Vous payez sur Stripe.</b> Chaque bouton ouvre son Payment Link Stripe pour Planner ou Studio.</li><li><b>Stripe confirme le paiement.</b> Le serveur vérifie la confirmation, le montant, la devise et l’offre, puis crée votre commande et votre licence.</li><li><b>Vous recevez votre clé par e-mail.</b> Ouvrez le Companion, collez la clé et vérifiez-la. Aucun délai de livraison n’est garanti. Si l’e-mail n’arrive pas, écrivez à botwow@outlook.com avec votre reçu Stripe.</li></ol><p class="small" id="tier-scale"><b>Gratuit</b> = 4 spots · <b>Planner 9,00 €</b> = 12 spots + export · <b>Studio 29,00 €</b> = 40 spots + listes nommées + journal</p></div><figure class="pixel-shot" style="margin:26px auto 0"><img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Page du compagnon à 390 px de large : un spot saisi, avec le message qui invite à en ajouter un second avant l’affichage de la tournée et de la distance." loading="lazy" decoding="async"><figcaption>Capture réelle du Companion à 390 px de large (haut de la page, sans retouche).</figcaption></figure></div></section>
   <section class="pad" id="demo"><div class="w">
     <header class="section-head"><h2 class="h2">Regarder le planificateur</h2>
       <p class="lead">La démo utilise des données simulées. Elle ne se connecte pas à un jeu et ne clique pas à votre place.</p></header>
-    <p class="center"><a class="btn btn-ghost" href="./demo.html">Voir la démo</a></p>
+    <p class="center"><a class="btn btn-ghost" href="./demo">Voir la démo</a></p>
   </div></section>
   <section class="pad" id="before-buying"><div class="w"><div class="honest-note"><h2 class="h2">Ce que vous achetez</h2><p><b>Planner et Studio sont des outils d’information.</b> L’ancien client capturait la fenêtre de jeu et envoyait des clics. C’est un contrôle automatisé du jeu, interdit par l’EULA de Blizzard, y compris sur les serveurs privés. Il n’est pas inclus. La clé de l’outil payé est envoyée par e-mail après confirmation du paiement.</p></div></div></section>
   <section class="pad" id="faq"><div class="w">
-    <header class="section-head"><h2 class="h2">Disponibilité</h2></header>
+    <header class="section-head"><h2 class="h2">Questions d’achat</h2></header>
     <div class="faq">
-      <details class="qa"><summary>Un téléchargement est-il disponible ?</summary><div class="ans">Non. Aucun paquet n’est proposé.</div></details>
-      <details class="qa"><summary>Y a-t-il un prix ?</summary><div class="ans">Planner coûte 9,00 € une fois. Studio coûte 29,00 € une fois. La clé est envoyée par e-mail après confirmation du paiement.</div></details>
-      <details class="qa"><summary>Remboursement d’un paiement déjà fait ?</summary><div class="ans">Contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> et lisez la <a href="../legal/fr/refund.html">politique de remboursement</a>. Cette page ne prend pas de nouveau paiement.</div></details>
+      <details class="qa"><summary>BOT-WOW est-il un bot ?</summary><div class="ans">Non. Planner et Studio sont des outils d’information dans le navigateur. L’EULA de Blizzard interdit les bots qui automatisent le contrôle du jeu ; BOT-WOW ne propose pas de logiciel qui capture la fenêtre de jeu ou clique à votre place. La mention « serveurs privés » ne change rien.</div></details>
+      <details class="qa"><summary>Comment je reçois ma clé ?</summary><div class="ans">Après confirmation Stripe, le serveur vérifie le montant et l’offre, puis la clé est envoyée automatiquement par e-mail. Ouvrez le Companion, collez la clé et vérifiez-la. Aucun délai de livraison n’est garanti. Si l’e-mail n’arrive pas, écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec votre reçu Stripe.</div></details>
+      <details class="qa"><summary>Remboursement ou paiement déjà effectué ?</summary><div class="ans">Si BOT-WOW ne peut pas livrer votre clé de licence, l’achat est intégralement remboursé sur le moyen de paiement d’origine. Vous pouvez également contacter le support pour demander l’annulation avant livraison. Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec votre reçu Stripe ; les cas ouvrant droit et la procédure sont dans la <a href="../legal/fr/refund">politique de remboursement</a>.</div></details>
+      <details class="qa"><summary>Un téléchargement est-il disponible ?</summary><div class="ans">Non. Aucun paquet n’est proposé. Planner coûte 9,00 € une fois et Studio 29,00 € une fois ; la clé est envoyée par e-mail après confirmation Stripe.</div></details>
     </div>
   </div></section>
 </main>
 <footer><div class="w"><div class="grid">
   <div><a class="logo" href="./">BOT-WOW</a><p class="small">Planner 9,00 € et Studio 29,00 €, chacun payé une fois. La clé est envoyée par e-mail après confirmation. BOT-WOW n’est ni affilié à Blizzard Entertainment ni approuvé par Blizzard Entertainment. World of Warcraft est une marque de Blizzard Entertainment.</p></div>
   <div><h3>Produit</h3><ul>
-    <li><a href="./product.html">Fiche produit</a></li>
-    <li><a href="./demo.html">Démo</a></li>
-    <li><a href="./faq.html">FAQ</a></li>
+    <li><a href="./product">Fiche produit</a></li>
+    <li><a href="./demo">Démo</a></li>
+    <li><a href="./faq">FAQ</a></li>
   </ul></div>
   <div><h3>Mentions</h3><ul>
-    <li><a href="../legal/fr/terms.html">Conditions</a></li>
-    <li><a href="../legal/fr/refund.html">Remboursements</a></li>
+    <li><a href="../legal/fr/terms">Conditions</a></li>
+    <li><a href="../legal/fr/refund">Remboursements</a></li>
     <li><a href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
   </ul></div>
 </div></div></footer>
 <div class="mbar" role="region" aria-label="Statut de disponibilité"><div class="mp">9,00 € <small>Planner</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Voir les offres</a></div>
-<script type="module" src="../assets/app.js?v=68759a32"></script>
+<script type="module" src="../assets/app.js?v=095061f6"></script>
 <script type="module" src="../assets/payment-links.js?v=91f5f0fa"></script>
-<script src="../assets/lang-suggest.js?v=68759a32"></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
 
-<script src="../assets/nav-menu.js?v=68759a32" defer></script>
+<script src="../assets/nav-menu.js?v=00000000" defer></script>
 </body>
 </html>

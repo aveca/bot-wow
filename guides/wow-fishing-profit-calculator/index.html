@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Fishing Profit Calculator | BOT-WOW</title>
+<meta name="description" content="Gross and estimated net margin from your own prices, quantity and fees. An honest number in 30 seconds — no live prices, no game connection.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="BOT-WOW">
+<meta property="og:title" content="WoW Fishing Profit Calculator | BOT-WOW">
+<meta property="og:description" content="Gross and estimated net margin from your own prices, quantity and fees. An honest number in 30 seconds — no live prices, no game connection.">
+<meta property="og:url" content="https://bot-wow.com/guides/wow-fishing-profit-calculator/">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+<link rel="icon" href="../../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<script src="../../assets/analytics.js?v=095061f6"></script>
+<style>
+:root{color-scheme:dark;--bg:#08111d;--panel:#101d2d;--panel2:#0d2a2e;--line:#26394d;--ink:#edf5fb;--muted:#a9bacb;--accent:#55e0c7;--gold:#f2bd66;--bad:#ff9d8a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 420px at 85% -80px,rgba(85,224,199,.16),transparent 60%),radial-gradient(700px 380px at 0 240px,rgba(242,189,102,.10),transparent 55%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent)}a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:10;padding:10px 14px;background:var(--gold);color:#17202a;border-radius:8px}.skip:focus{left:12px}
+header{border-bottom:1px solid var(--line);background:rgba(11,23,37,.92)}
+nav,main,footer{width:min(1080px,calc(100% - 40px));margin-inline:auto}
+nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{color:var(--ink);text-decoration:none;font-weight:900;letter-spacing:.06em;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;flex:none}.brand span{color:var(--accent)}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap}.navlinks a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;text-decoration:none;color:var(--muted)}
+@media(max-width:560px){nav{gap:8px}.navlinks{gap:2px;justify-content:flex-end}.navlinks a{font-size:13px;padding:0 2px}}
+.eyebrow{color:var(--accent);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin:34px 0 8px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 14px;max-width:22ch}
+h2{font-size:clamp(21px,3vw,28px);margin:40px 0 12px}h3{margin:22px 0 8px}
+.lead{color:var(--muted);font-size:18px;max-width:68ch;margin:0 0 20px}
+.answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0 8px}
+.answer .num{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:16px}
+.answer .num b{display:block;font-size:30px;line-height:1.1;color:var(--gold)}
+.answer .num span{color:var(--muted);font-size:14px}
+.answer .num.net b{color:var(--accent)}
+.story{border-left:4px solid var(--gold);background:var(--panel);border-radius:0 12px 12px 0;padding:14px 18px;margin:20px 0;color:var(--muted)}
+.story strong{color:var(--ink)}
+.notice{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 16px;margin:22px 0}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:10px;background:var(--accent);color:#06231d;font-weight:800;text-decoration:none;border:0;cursor:pointer;font-size:16px}
+.cta:hover{filter:brightness(1.08)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 4px}.cta-row .cta{flex:1 1 220px;text-align:center}
+.btn-buy{font-weight:800;box-shadow:0 10px 28px rgba(255,157,47,.28)}
+.btn-buy--studio{background:transparent;box-shadow:none;color:var(--accent);border:1px solid var(--accent)}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.calc-field label{display:block;font-weight:700;margin-bottom:6px}
+.calc-field input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#08111d;color:var(--ink);padding:10px 12px;font-size:17px}
+.muted{color:var(--muted)}.field-error{color:var(--bad);min-height:1.2em;margin:4px 0 0;font-size:14px}
+.calc-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0 6px}
+.calc-out p{background:#08111d;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;color:var(--muted)}
+.calc-out strong{display:block;font-size:32px;color:var(--gold);line-height:1.15}
+.calc-out p:last-child strong{color:var(--accent)}
+.calc-out strong.neg{color:var(--bad)}
+.formula{font-family:ui-monospace,monospace;color:var(--muted)}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}th{color:var(--accent)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:24px 0 36px;color:var(--muted);font-size:13px}
+footer p a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.gbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(8,17,29,.97)}
+.gbar-price{font-weight:800;font-size:14px;line-height:1.2}.gbar-price small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.gbar .cta{min-height:44px;min-width:44px;padding:0 16px}
+@media(max-width:640px){.gbar{display:flex}body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main">
+<a class="brand" href="../../">BOT<span>-WOW</span></a>
+<div class="navlinks"><a href="../../product">Product</a><a href="../../demo">Simulated demo</a><a href="../../compare">Compare</a><a href="../../guides/">Guides</a></div>
+</nav></header>
+<main id="main"><article>
+<p class="eyebrow">Profit guide — an answer in 30 seconds</p>
+<h1>Did your WoW fishing session really pay?</h1>
+<p class="lead">Enter the prices you saw, the quantity and the fees: in 30 seconds you will know whether the session is worth repeating — gross margin and estimated net margin kept separate, no invented prices.</p>
+<div class="answer" aria-label="Example result">
+<div class="num"><b>12.00</b><span>gross margin in the example below</span></div>
+<div class="num net"><b>10.80</b><span>after 1.20 in fees (estimated net)</span></div>
+<div class="num"><b>8.80</b><span>if 10 of 40 items never sell</span></div>
+</div>
+<div class="story"><strong>The story, with the numbers attached (illustrative example, not market prices):</strong> three spots, 40 items, an average gap of 0.30 per item. On paper: 12.00. Then fees take their cut: 10.80. Then unsold stock speaks: 8.80. That third number — not the first — says whether the evening was worth your time. The calculator below retraces that path with your numbers.</div>
+<div class="cta-row">
+<a class="cta btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="profit-hero-planner">Planner 9 € once · Studio 29 € once</a>
+<a class="cta btn-buy--studio" href="../../demo" data-track="cta_click" data-cta-id="profit-hero-demo">Try the simulated demo</a>
+</div>
+<section id="calculator">
+<h2>The calculator — your numbers, your decision</h2>
+<p class="muted">Prices are per item; fees are a session total. Comma or dot both work. Empty field = 0 (empty quantity = 1). A negative quantity is refused. Nothing is sent anywhere: it all stays in the page.</p>
+<form id="profit-form" class="calc" novalidate>
+<div class="calc-grid">
+<div class="calc-field"><label for="buy">Buy price per item</label><input id="buy" type="text" inputmode="decimal" autocomplete="off" value="0.60" aria-invalid="false"></div>
+<div class="calc-field"><label for="sell">Sell price per item</label><input id="sell" type="text" inputmode="decimal" autocomplete="off" value="0.90" aria-invalid="false"></div>
+<div class="calc-field"><label for="qty">Quantity</label><input id="qty" type="text" inputmode="decimal" autocomplete="off" value="40" aria-invalid="false"></div>
+<div class="calc-field"><label for="fees">Fees, total (optional)</label><input id="fees" type="text" inputmode="decimal" autocomplete="off" value="1.20" aria-invalid="false"></div>
+</div>
+<div class="calc-out" aria-live="polite" aria-atomic="true">
+<p>Gross margin<strong id="out-gross">12.00</strong></p>
+<p>Estimated net margin<strong id="out-net">10.80</strong></p>
+</div>
+<p id="calc-verdict" aria-live="polite"></p>
+<p class="field-error" id="calc-errors" aria-live="polite"></p>
+<p><strong>Gross margin is NOT profit.</strong> It ignores fees, unsold stock and your time. The net estimate is closer to reality, but only as good as the prices you typed.</p>
+<p class="formula">Gross margin = (sell − buy) × quantity · Estimated net margin = gross − fees</p>
+<div class="cta-row">
+<button type="submit" class="cta">Recalculate</button>
+<button type="button" class="cta btn-buy--studio" id="calc-example">Load the example values</button>
+</div>
+</form>
+<p>You have your number. The logical next step: plan the route that reproduces it, spot by spot, from your own coordinates.</p>
+<div class="cta-row">
+<a class="cta btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="profit-after-calc-planner">Plan my route — Planner 9 € once</a>
+<a class="cta btn-buy--studio" href="../../demo" data-track="cta_click" data-cta-id="profit-after-calc-demo">Try the simulated demo</a>
+</div>
+</section>
+<section id="worked-example">
+<h2>Worked example: three spots, by hand</h2>
+<p class="muted">Illustrative values written by hand — not game measurements, not real catches, not a promise. Replace them with prices you observed yourself.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Spot</th><th>Buy</th><th>Sell</th><th>Qty</th><th>Gross</th></tr></thead>
+<tbody><tr><td>North bank</td><td>0.60</td><td>0.90</td><td>10</td><td>(0.90 − 0.60) × 10 = 3.00</td></tr><tr><td>Rocky point</td><td>0.70</td><td>1.20</td><td>10</td><td>(1.20 − 0.70) × 10 = 5.00</td></tr><tr><td>South cove</td><td>0.30</td><td>0.50</td><td>20</td><td>(0.50 − 0.30) × 20 = 4.00</td></tr>
+<tr><td><strong>Session</strong></td><td></td><td></td><td><strong>40</strong></td><td><strong>3.00 + 5.00 + 4.00 = 12.00</strong></td></tr></tbody>
+</table></div>
+<p>Session fees (example): 1.20 → estimated net 12.00 − 1.20 = <strong>10.80</strong>. If 10 of the 20 South cove items never sell: 10.80 − 2.00 = <strong>8.80</strong>.</p>
+</section>
+<section><h2>Mistakes that skew the verdict</h2><ul><li><strong>Calling gross margin “profit”</strong>: fees and unsold stock are missing.</li><li><strong>Forgetting quantity</strong>: one item at +0.30 is not a session at +0.30.</li><li><strong>The price you hope for</strong> instead of the price you saw.</li><li><strong>Per-item fees</strong> in a field that expects a total.</li><li><strong>Comparing sessions of different lengths</strong> as if equal — your time counts.</li></ul></section>
+<div class="notice"><strong>Important:</strong> BOT-WOW is a manual browser planner — not a bot. No connection to World of Warcraft, no reading of your character or the Auction House, no automation. You enter the numbers; you play yourself. The demo is simulated, and labelled simulated.</div>
+<section><h2>What BOT-WOW does — and does not do</h2><ul><li>Calculates gross and estimated net margin from your numbers; nothing is sent anywhere.</li><li>Does not connect to the game or read your character or the Auction House.</li><li>Provides no live prices, catch rates or sale history.</li><li>Guarantees no profit and automates nothing: no clicks, no movement.</li></ul>
+<p class="muted">World of Warcraft is a trademark of Blizzard Entertainment. BOT-WOW is independent, not affiliated with or endorsed by Blizzard Entertainment.</p></section>
+<section id="offers"><h2>What it costs, no surprises</h2><p>Planner 9,00 € once (1 route, 12 spots, export). Studio 29,00 € once (named routes, 40 spots, catch journal). Key sent automatically by email after Stripe confirms payment. No subscription. Information only: nothing touches the game.</p>
+<div class="cta-row">
+<a class="cta btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="profit-close-planner">Use this planner on my own spots — 9 € once</a>
+<a class="cta btn-buy btn-buy--studio" href="../../buy#buy" data-track="cta_click" data-cta-id="profit-close-studio">Studio 29 € once (20 euros more)</a>
+<a class="cta btn-buy--studio" href="../../demo" data-track="cta_click" data-cta-id="profit-close-demo">Try the simulated demo</a>
+<a class="cta btn-buy--studio" href="../../compare" data-track="cta_click" data-cta-id="profit-close-compare">Compare — Planner 9 € once · Studio 29 € once</a>
+</div></section>
+<section id="faq"><h2>Common questions</h2><details><summary>Does this calculator use live Auction House prices?</summary><p>No. Only the prices, quantity and fees you type in.</p></details><details><summary>Is gross margin the same as profit?</summary><p>No: gross = (sell − buy) × quantity, before fees. Estimated net subtracts your fees but still ignores unsold stock and price changes.</p></details><details><summary>Comma or dot?</summary><p>Both work, e.g. 0,60 or 0.60 — not both in the same field.</p></details><details><summary>Does BOT-WOW connect to WoW?</summary><p>No. A browser information tool, not a bot: you enter the numbers, you play.</p></details></section>
+</article></main>
+<footer><p>BOT-WOW · Manual planning from user-entered coordinates. <a href="../../">Home</a> · <a href="../../product">Product</a> · <a href="../../demo">Demo</a> · <a href="../../guides/wow-fishing-route-planner/">Route guide</a> · <a href="../../guides/fish-without-a-bot/">Manual guide</a> · <a href="../../guides/">Guides</a></p></footer>
+<div class="gbar" role="complementary" aria-label="Offers">
+<span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
+<a class="cta btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="profit-gbar-buy">Planner 9 € once</a>
+</div>
+<script>window.__PROFIT_LABELS={error:'Check the highlighted fields: invalid number or negative quantity.',positive:'Net positive at these prices: the session covers its fees. Your time and unsold stock still count.',negative:'Net negative at these prices: the session loses value. That is useful information, not an error.',zero:'Net at zero: at these prices the session only covers its fees.'};</script>
+
+<script id="profit-calculator-script">
+(function(){
+'use strict';
+var MAX=1e9;
+function parseAmount(raw){var t=raw==null?'':String(raw).trim().replace(/\s+/g,'');if(t==='')return{value:0,valid:true,empty:true};if(t.indexOf(',')!==-1&&t.indexOf('.')!==-1)return{value:0,valid:false};var n=Number(t.replace(',','.'));if(!/^[-+]?(\d+(\.\d*)?|\.\d+)$/.test(t.replace(',','.'))||!Number.isFinite(n)||Math.abs(n)>MAX)return{value:0,valid:false};return{value:n,valid:true,empty:false};}
+function computeMargin(buy,sell,qty,fees){var gross=Math.round((sell-buy)*qty*100)/100;var net=Math.round((gross-fees)*100)/100;return{gross:gross,net:net};}
+var L=window.__PROFIT_LABELS||{};
+var ids=['buy','sell','qty','fees'],els={};
+ids.forEach(function(id){els[id]=document.getElementById(id);});
+var outGross=document.getElementById('out-gross'),outNet=document.getElementById('out-net'),errBox=document.getElementById('calc-errors'),verdict=document.getElementById('calc-verdict');
+function fmt(n){return n.toFixed(2);}
+function recalc(){
+ var p={};var bad=[];
+ ids.forEach(function(id){p[id]=parseAmount(els[id].value);if(!p[id].valid)bad.push(id);els[id].setAttribute('aria-invalid',p[id].valid?'false':'true');});
+ if(p.qty.empty)p.qty.value=1;
+ if(p.qty.valid&&p.qty.value<0)bad.push('qty');
+ if(bad.length){errBox.textContent=L.error||'Check the highlighted fields.';outGross.textContent='—';outNet.textContent='—';verdict.textContent='';return;}
+ errBox.textContent='';
+ var r=computeMargin(p.buy.value,p.sell.value,p.qty.value,p.fees.value);
+ outGross.textContent=fmt(r.gross);outNet.textContent=fmt(r.net);
+ outGross.className=r.gross<0?'neg':'';outNet.className=r.net<0?'neg':'';
+ verdict.textContent=r.net>0?(L.positive||''):r.net<0?(L.negative||''):(L.zero||'');
+}
+ids.forEach(function(id){els[id].addEventListener('input',recalc);});
+document.getElementById('profit-form').addEventListener('submit',function(e){e.preventDefault();recalc();});
+document.getElementById('calc-example').addEventListener('click',function(){els.buy.value='0.60';els.sell.value='0.90';els.qty.value='40';els.fees.value='1.20';recalc();});
+recalc();
+})();
+</script>
+
+</body>
+</html>

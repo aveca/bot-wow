@@ -1,0 +1,37 @@
+{
+  "label": "after",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "initial": {
+    "routeItems": 0,
+    "distance": "",
+    "spotMsg": "",
+    "onboarding": [
+      "Start here — your first route in 3 steps: First, name the spot (for example “Dock”). Type its X and Y coordinates, as you see them in game. Tap Add spot. Add at least 2 spots: the page then orders the route and shows the total distance."
+    ],
+    "mentionsTwoSpots": true
+  },
+  "tapsToFirstRouteItem": 4,
+  "tapsToFirstDistance": 8,
+  "afterFirstSpot": {
+    "routeItems": 1,
+    "distance": "",
+    "spotMsg": "Spot 1 added. Add one more spot: the route and the distance appear with at least 2 spots."
+  },
+  "afterSecondSpot": {
+    "routeItems": 2,
+    "distance": "Total Euclidean distance: 50.00 in your coordinates.",
+    "spotMsg": "Spot 2 added. The ordered route and the distance are updated below.",
+    "onboarding": []
+  },
+  "overflowX": {
+    "initial": 0,
+    "afterFirst": 0,
+    "afterSecond": 0
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "pass": true
+}

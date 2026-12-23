@@ -409,6 +409,9 @@ __name(jsonResponse, "jsonResponse");
 import { createHmac } from "crypto";
 var STRIPE_API = "https://api.stripe.com/v1";
 var PRODUCT_METADATA_KEY = "bot-wow-lifetime";
+// Contact public unique (decision 2026-12-07) : ne depend plus de la variable
+// d environnement CONTACT_EMAIL, qui peut encore porter l ancienne adresse.
+var PUBLIC_CONTACT_EMAIL = "botwow@outlook.com";
 // Payment Link public (bouton « Reserve beta — €20 »). Ces identifiants
 // sont ceux du lien live ; un autre lien ou un autre prix ne déclenche pas
 // de licence.
@@ -416,6 +419,9 @@ var STRIPE_PAYMENT_LINK_ID = "plink_1UaG0TRnrMmUAHDtXMyagAIa";
 var STRIPE_PAYMENT_LINK_PRICE_ID = "price_1UaG0TRnrMmUAHDtO3r6xVq4";
 var STRIPE_PLANNER_LINK_ID = "plink_1UbIoJRnrMmUAHDtGYXfbz3m";
 var STRIPE_STUDIO_LINK_ID = "plink_1UbIoKRnrMmUAHDtQnO7HFRk";
+// Payment Links d'offre connus : seuls ceux-la prouvent l'offre quand la
+// devise payee n'est pas l'EUR (voir handleStripeWebhook).
+var STRIPE_OFFER_LINK_IDS = [STRIPE_PLANNER_LINK_ID, STRIPE_STUDIO_LINK_ID];
 var PAYMENT_LINK_PRODUCT_LABEL = "BOT-WOW";
 // Rate limit du checkout : 5 tentatives par IP toutes les 5 minutes.
 // Valeur restauree (2026-10-21, audit V9) : la version locale avait ete
@@ -443,8 +449,18 @@ var CANONICAL_REDIRECT_URL = "https://bot-wow.com/success.html";
 var CANONICAL_CANCEL_URL = "https://bot-wow.com/cancel.html";
 var CANONICAL_WEBHOOK_URL = "https://api.bot-wow.com/api/stripe-webhook";
 async function handleCheckout(request, env2) {
-  // 2026-11-12 : l'achat public est ouvert. Le prix reste fixé ici.
-  // La vitrine utilise aussi un lien Stripe direct ; cette route crée une Checkout Session.
+  // 2026-12-20 : route LEGACY retiree du parcours public. Elle vendait
+  // l'ancien produit bot-wow-lifetime a 20 EUR (PRICE_TABLE), sans page qui
+  // l'appelle : les 8 pages vendent par Payment Links Stripe (Planner 9 EUR /
+  // Studio 29 EUR). Sans ce verrou, ajouter STRIPE_SECRET_KEY exposerait une
+  // vente fantome. Reouverture volontaire uniquement via flag explicite.
+  if (String(env2 && env2.LEGACY_CHECKOUT_ENABLED || "") !== "true") {
+    return jsonResponse2({
+      ok: false,
+      error: "checkout_disabled",
+      message: "Legacy checkout is retired. Use the published Stripe Payment Links."
+    }, 410);
+  }
   const ip = getClientIp2(request);
   const rl = await checkRateLimit2(env2.RATE_LIMIT, "checkout", ip, CHECKOUT_RATE_LIMIT);
   if (!rl.allowed) {
@@ -534,7 +550,11 @@ async function handleStripeWebhook(request, env2) {
     await emitFunnelEvent(env2, "payment_failed", null, "/api/stripe-webhook", "en", { step: "payment_failed", test: 0 });
     return new Response("OK", { status: 200 });
   }
-  if (event.type !== "checkout.session.completed") {
+  // 2026-12-20 : async_payment_succeeded est le pendant differe de
+  // checkout.session.completed pour les moyens de paiement asynchrones
+  // (paiement encaisse apres retour du client). Il delivre exactement comme
+  // completed ; l'idempotence (webhook_events) evite tout doublon.
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return new Response("OK", { status: 200 });
   }
   const sessionId = event.data && event.data.object && event.data.object.id;
@@ -561,10 +581,25 @@ async function handleStripeWebhook(request, env2) {
     console.log(`Webhook: session ${sessionId} ignoree - autre produit`);
     return new Response("OK", { status: 200 });
   }
+  // 2026-12-20 : un paiement Stripe en mode TEST (livemode=false) ne doit
+  // JAMAIS creer de licence reelle ni envoyer d'e-mail de livraison. On
+  // acquitte l'evenement (200) pour arreter les rejeux Stripe, sans effet.
+  if (isTestPayment) {
+    console.log(`Webhook: session ${sessionId} en mode test ignoree (aucune licence)`);
+    return new Response("OK", { status: 200 });
+  }
   const plan = pricedOffer(session);
   const paidAmount = Math.round(parseFloat(payment.amount?.value || "0") * 100);
   const paidCurrency = String(payment.amount?.currency || "").toUpperCase();
-  if (paidAmount !== plan.amount || paidCurrency !== plan.currency) {
+  // Controle de l'offre. En EUR, montant et devise doivent correspondre
+  // EXACTEMENT a la grille serveur (900 / 2900, ou 2000 legacy).
+  // Une devise etrangere ISO 4217 n'est acceptee que si l'offre est prouvee
+  // par un Payment Link connu (planner/studio), que la session est payee et
+  // que le montant recu est > 0 : sans taux de change, le montant etranger
+  // ne peut pas etre compare a la grille EUR, mais le lien identifie l'offre.
+  // Tout le reste est refuse fail-closed.
+  const foreignCurrencyAccepted = paidCurrency !== plan.currency && isIso4217Currency(paidCurrency) && isKnownOfferPaymentLink(session) && payment.status === "paid" && paidAmount > 0;
+  if (!foreignCurrencyAccepted && (paidAmount !== plan.amount || paidCurrency !== plan.currency)) {
     console.error(`Webhook: montant inattendu pour ${sessionId}: ${paidAmount} ${paidCurrency}`);
     return new Response("Amount mismatch", { status: 400 });
   }
@@ -592,7 +627,7 @@ async function handleStripeWebhook(request, env2) {
       return new Response("Server Error", { status: 500 });
     }
   }
-  const rawJourneyId = payment.metadata?.journey_id;
+  const rawJourneyId = payment.metadata?.journey_id || session.client_reference_id;
   const journeyId = typeof rawJourneyId === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(rawJourneyId) ? rawJourneyId : null;
   let paymentRef = null;
   try {
@@ -642,17 +677,21 @@ __name(hashPaymentReference, "hashPaymentReference");
 async function recordConversion(env2, payment, email, lang, isTest) {
   const db = env2.TELEMETRY_DB;
   if (!db) return;
+  const currency = String(payment.amount.currency || "").toUpperCase();
   const amount = Math.round(parseFloat(payment.amount.value) * 100) / 100;
   const paymentId = String(payment.id || "");
   const ref = await hashPaymentReference(paymentId);
   // value_eur reste NULL pour un paiement de test : une somme naive ne
   // peut donc jamais compter un test comme du revenu, meme si l'on oublie
-  // de filtrer sur `test = 0`.
+  // de filtrer sur `test = 0`. Il reste aussi NULL hors EUR : aucun taux de
+  // change n'est applique ici, et un montant USD/JPY ne doit jamais etre
+  // compte comme des euros. Le montant et la devise reels sont dans orders.
+  const valueEur = isTest || currency !== "EUR" ? null : amount;
   await db.prepare(
     "INSERT INTO events (ts, event, page, lang, cta, mode, years, step, ref, test, ip_hash, ua, value_eur, source) " +
     "VALUES (?, 'conversion', '/', ?, NULL, NULL, NULL, 'paid', ?, ?, NULL, NULL, ?, ?)"
-  ).bind(Date.now(), lang === "fr" ? "fr" : "en", ref, isTest ? 1 : 0, isTest ? null : amount, "stripe").run();
-  console.log("Conversion enregistree", ref, amount);
+  ).bind(Date.now(), lang === "fr" ? "fr" : "en", ref, isTest ? 1 : 0, valueEur, "stripe").run();
+  console.log("Conversion enregistree", ref, currency === "EUR" ? amount : `${amount} ${currency}`);
 }
 
 /**
@@ -727,7 +766,9 @@ async function fulfillOrder(env2, payment, email, lang, eventId, journeyId, paym
         lang,
         product: companionTierOf(payment) || (payment.metadata && payment.metadata.product) || PRODUCT_METADATA_KEY,
         price_key: companionTierOf(payment) || null,
-        payment_intent: payment.payment_intent || null
+        payment_intent: payment.payment_intent || null,
+        currency: payment.amount.currency,
+        amount
       }),
       now,
       now
@@ -753,7 +794,24 @@ async function fulfillOrder(env2, payment, email, lang, eventId, journeyId, paym
     }
   }
   if (!legacyZip) {
-    await sendCompanionEmail2(env2, email, license.key, tier || "withheld", lang, journeyId, isTestPayment);
+    const delivery = await sendCompanionEmail2(env2, email, license.key, tier || "withheld", lang, journeyId, isTestPayment);
+    await notifyAdminOfSale(env2, {
+      tier: tier || "withheld",
+      amount: payment.amount,
+      orderRef: payment.id,
+      licenseKey: license.key,
+      delivered: !!(delivery && delivery.sent),
+      isTestPayment,
+    });
+    // 2026-12-20 : si Resend est configure et que l'envoi echoue, on renvoie
+    // une erreur 500 pour que Stripe rejoue le webhook (la commande et la
+    // licence sont deja durables ; le rejeu passe par resumeFulfillment et
+    // renvoie l'e-mail sans recreer de licence). Sans cle Resend, le
+    // comportement historique "pending + /api/resend" est conserve.
+    if ((!delivery || !delivery.sent) && env2.RESEND_API_KEY) {
+      console.error(`Order delivery email failed: ${payment.id}`);
+      throw new Error("delivery_email_failed");
+    }
     console.log(`Order recorded: ${payment.id}`);
     return;
   }
@@ -920,6 +978,14 @@ function paymentLinkId(session) {
   return String(link.id || "");
 }
 __name(paymentLinkId, "paymentLinkId");
+function isKnownOfferPaymentLink(session) {
+  return STRIPE_OFFER_LINK_IDS.includes(paymentLinkId(session));
+}
+__name(isKnownOfferPaymentLink, "isKnownOfferPaymentLink");
+function isIso4217Currency(code) {
+  return /^[A-Z]{3}$/.test(String(code || ""));
+}
+__name(isIso4217Currency, "isIso4217Currency");
 function sessionLinePriceIds(session) {
   const items = session && session.line_items && session.line_items.data;
   if (!Array.isArray(items)) return [];
@@ -1002,8 +1068,13 @@ function verifyStripeSignature(payload, signatureHeader, secret) {
       if (key === "v1") signatures.push(value);
     }
     if (!timestamp || signatures.length === 0) return false;
+    // 2026-12-20 : un timestamp non numerique donnait parseInt(...) = NaN,
+    // Math.abs(now - NaN) > 300 etant false, la signature passait. Refus
+    // explicite si le timestamp n'est pas un entier positif fini.
+    if (!/^\d+$/.test(timestamp)) return false;
+    const ts = Number(timestamp);
     const now = Math.floor(Date.now() / 1e3);
-    if (Math.abs(now - parseInt(timestamp, 10)) > 300) return false;
+    if (!Number.isFinite(ts) || Math.abs(now - ts) > 300) return false;
     const expected = createHmac("sha256", secret).update(timestamp + "." + payload).digest("hex");
     return signatures.some((signature) => timingSafeEqual(signature, expected));
   } catch {
@@ -1112,29 +1183,43 @@ async function sendDeliveryEmail2(env2, email, key, downloadUrl, lang, journeyId
   const text = lang === "en" ? [
     "Thank you for your purchase.",
     "",
-    "Licence key: " + key,
-    "Download: " + downloadUrl,
+    "Your licence key:",
+    key,
     "",
+    "Download BOT-WOW: " + downloadUrl,
     "Installation guide: https://bot-wow.com/docs/install.html",
-    "Support: support@bot-wow.com",
     "",
-    "The download link is limited in time and in number of downloads."
+    "The download link is limited in time and in number of downloads: download it without waiting.",
+    "",
+    "Trouble installing? Email botwow@outlook.com with your Stripe receipt.",
+    "If delivery turns out to be impossible, you can request a refund."
   ].join("\n") : [
     "Merci pour votre achat.",
     "",
-    "Cle de licence : " + key,
-    "Telechargement : " + downloadUrl,
+    "Votre clé de licence :",
+    key,
     "",
+    "Téléchargez BOT-WOW : " + downloadUrl,
     "Guide d'installation : https://bot-wow.com/docs/install.html",
-    "Support : support@bot-wow.com",
     "",
-    "Le lien de telechargement est limite dans le temps et en nombre de downloads."
+    "Le lien de téléchargement est limité dans le temps et en nombre de téléchargements : téléchargez-le sans attendre.",
+    "",
+    "Un problème d'installation ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.",
+    "Si la livraison s'avère impossible, vous pouvez demander un remboursement."
   ].join("\n");
-  const html = "<p>Merci pour votre achat.</p>"
-    + "<p><b>Cle de licence :</b> <code>" + key + "</code></p>"
-    + "<p><b>Lien de telechargement :</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
-    + "<p>Guide d'installation : <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
-    + "<p>Support : support@bot-wow.com</p>";
+  const html = lang === "en"
+    ? "<p>Thank you for your purchase.</p>"
+      + "<p><b>Your licence key:</b><br><code>" + key + "</code></p>"
+      + "<p><b>Download BOT-WOW:</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
+      + "<p>Installation guide: <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
+      + "<p>The download link is limited in time and in number of downloads: download it without waiting.</p>"
+      + "<p>Trouble installing? Email botwow@outlook.com with your Stripe receipt.<br>If delivery turns out to be impossible, you can request a refund.</p>"
+    : "<p>Merci pour votre achat.</p>"
+      + "<p><b>Votre clé de licence :</b><br><code>" + key + "</code></p>"
+      + "<p><b>Téléchargez BOT-WOW :</b> <a href=\"" + downloadUrl + "\">" + downloadUrl + "</a></p>"
+      + "<p>Guide d'installation : <a href=\"https://bot-wow.com/docs/install.html\">bot-wow.com/docs/install.html</a></p>"
+      + "<p>Le lien de téléchargement est limité dans le temps et en nombre de téléchargements : téléchargez-le sans attendre.</p>"
+      + "<p>Un problème d'installation ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.<br>Si la livraison s'avère impossible, vous pouvez demander un remboursement.</p>";
   const status = await sendEmail2(env2, email, subject, text, html);
   if (!status.sent) {
     console.error("[EMAIL] Envoi impossible (" + status.reason + ") - livraison consignee en base pour rejeu");
@@ -1279,7 +1364,7 @@ async function handleBitcoinCheckout(request, env2) {
       orderId,
       lang
     }));
-    const mailtoLink = `mailto:${env2.CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
+    const mailtoLink = `mailto:${PUBLIC_CONTACT_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`;
     // Evenement serveur : commande Bitcoin creee.
     await emitFunnelEvent(env2, 'checkout_created', body.journey_id || null, '/api/bitcoin/checkout', lang, { step: 'checkout_created', ref: orderReference });
     return jsonResponse3({
@@ -1475,16 +1560,47 @@ __name(handleAdminRejectOrder, "handleAdminRejectOrder");
 async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTestPayment) {
   const fr = lang === "fr";
   const tool = "https://bot-wow.com/companion.html";
+  const offer = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : tier;
   const subject = tier === "withheld"
     ? (fr ? "BOT-WOW — paiement reçu, automatisation non livrée" : "BOT-WOW — payment received, automation not delivered")
-    : (fr ? "BOT-WOW — votre accès " + tier : "BOT-WOW — your " + tier + " access");
+    : (fr ? "BOT-WOW " + offer + " : votre clé d'accès est prête" : "BOT-WOW " + offer + ": your access key is ready");
   const text = tier === "withheld"
     ? (fr
-      ? "Un paiement pour l'ancien logiciel d'automatisation a été enregistré. Ce logiciel n'est pas livré. Écrivez à support@bot-wow.com pour le remboursement. Ce message ne contient aucun téléchargement."
-      : "A payment for the former automation software was recorded. That software is not delivered. Email support@bot-wow.com for a refund. This message contains no download.")
+      ? "Un paiement pour l'ancien logiciel d'automatisation a été enregistré. Ce logiciel n'est pas livré. Écrivez à botwow@outlook.com pour le remboursement. Ce message ne contient aucun téléchargement."
+      : "A payment for the former automation software was recorded. That software is not delivered. Email botwow@outlook.com for a refund. This message contains no download.")
     : (fr
-      ? ["Votre accès est confirmé par notre serveur.", "", "Offre : " + tier, "Clé : " + key, "Outil : " + tool, "", "L'outil ne capture pas le jeu et n'envoie pas de clics. Collez la clé dans la page.", "Support : support@bot-wow.com"].join("\n")
-      : ["Your access was confirmed by our server.", "", "Offer: " + tier, "Key: " + key, "Tool: " + tool, "", "The tool does not capture the game and does not send clicks. Paste the key on the page.", "Support: support@bot-wow.com"].join("\n"));
+      ? [
+        "Merci pour votre achat.",
+        "",
+        "Ce que vous avez acheté : BOT-WOW " + offer + (tier === "studio" ? " (40 spots, listes nommées et journal de prises)." : " (12 spots et export de parcours)."),
+        "",
+        "Votre clé d'accès :",
+        key,
+        "",
+        "Activez-la ici : " + tool,
+        "Collez la clé dans la page, puis validez.",
+        "",
+        "L'outil ne capture pas le jeu et n'envoie aucun clic : vous saisissez vous-même vos spots et vos prix.",
+        "",
+        "Un problème pour activer ? Écrivez à botwow@outlook.com en joignant votre reçu Stripe.",
+        "Si la livraison s'avère impossible, vous pouvez demander un remboursement."
+      ].join("\n")
+      : [
+        "Thanks for your purchase.",
+        "",
+        "What you bought: BOT-WOW " + offer + (tier === "studio" ? " (40 spots, named lists and a catch journal)." : " (12 spots and route export)."),
+        "",
+        "Your access key:",
+        key,
+        "",
+        "Activate it here: " + tool,
+        "Paste the key into the page, then confirm.",
+        "",
+        "The tool does not capture the game and does not send clicks: you enter your spots and prices yourself.",
+        "",
+        "Trouble activating? Email botwow@outlook.com with your Stripe receipt.",
+        "If delivery turns out to be impossible, you can request a refund."
+      ].join("\n"));
   const marker = tier === "withheld" ? "automation-withheld:" + key : "companion:" + key;
   try {
     const already = await env2.DB.prepare("SELECT id FROM deliveries WHERE kind = 'delivery' AND status = 'sent' AND body LIKE ? LIMIT 1").bind("%" + marker + "%").first();
@@ -1493,7 +1609,11 @@ async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTe
     console.error("[EMAIL] verification impossible", e && e.message);
   }
   const body = marker + "\n" + text;
-  const status = await sendEmail2(env2, email, subject, body, "<p>" + text.replace(/\n/g, "<br>") + "</p>");
+  const html = "<p>" + text
+    .replace(key, "<strong>" + key + "</strong>")
+    .replace(tool, "<a href=\"" + tool + "\">" + tool + "</a>")
+    .replace(/\n/g, "<br>") + "</p>";
+  const status = await sendEmail2(env2, email, subject, body, html);
   try {
     await env2.DB.prepare("INSERT INTO deliveries (email, subject, body, kind, status, created_at, sent_at) VALUES (?, ?, ?, 'delivery', ?, ?, ?)").bind(email, subject, body, status.sent ? "sent" : "pending", Date.now(), status.sent ? Date.now() : null).run();
   } catch (e) {
@@ -1503,6 +1623,36 @@ async function sendCompanionEmail2(env2, email, key, tier, lang, journeyId, isTe
   return status;
 }
 __name(sendCompanionEmail2, "sendCompanionEmail2");
+/* Notification administrative discrete d'une vente reelle : jamais bloquante
+   (une panne d'e-mail admin ne doit pas affecter la livraison client), aucune
+   cle complete, aucune donnee bancaire, aucun e-mail client. */
+async function notifyAdminOfSale(env2, info) {
+  if (!env2.ADMIN_EMAIL || info.isTestPayment) return;
+  try {
+    const mask = (v) => {
+      const s = String(v || "");
+      return s.length > 10 ? s.slice(0, 6) + "..." + s.slice(-4) : "***";
+    };
+    const amount = info.amount && info.amount.value
+      ? info.amount.value + " " + String(info.amount.currency || "").toUpperCase()
+      : "?";
+    const lines = [
+      "Real sale recorded by the Stripe webhook.",
+      "Offer: " + info.tier,
+      "Amount: " + amount,
+      "Date: " + new Date().toISOString(),
+      "Order reference: " + mask(info.orderRef),
+      "License created: yes (key " + mask(info.licenseKey) + ")",
+      "Delivery email: " + (info.delivered ? "sent" : "FAILED - retry with /api/resend"),
+      "Premium access: pending customer activation (license_activated event)",
+    ].join("\n");
+    const status = await sendEmail2(env2, env2.ADMIN_EMAIL, "BOT-WOW sale: " + info.tier + " " + amount, lines, "<p>" + lines.replace(/\n/g, "<br>") + "</p>");
+    if (!status.sent) console.error("[ADMIN] notification de vente non envoyee");
+  } catch (e) {
+    console.error("[ADMIN] notification de vente impossible", e && e.message);
+  }
+}
+__name(notifyAdminOfSale, "notifyAdminOfSale");
 async function handleStripeRevocation(event, env2) {
   if (!event.id) return new Response("Bad Request", { status: 400 });
   const now = Date.now();
@@ -1515,7 +1665,11 @@ async function handleStripeRevocation(event, env2) {
     return new Response("Server Error", { status: 500 });
   }
   const obj = event.data && event.data.object || {};
-  const pi = typeof obj.payment_intent === "string" ? obj.payment_intent : "";
+  // 2026-12-20 : selon l'evenement et la version d'API, payment_intent peut
+  // etre une chaine ("pi_...") ou un objet etendu ({ id: "pi_..." }).
+  const pi = typeof obj.payment_intent === "string"
+    ? obj.payment_intent
+    : String(obj.payment_intent && obj.payment_intent.id || "");
   if (!/^pi_[A-Za-z0-9]+$/.test(pi)) {
     console.log("Revocation sans payment_intent exploitable");
     return new Response("OK", { status: 200 });
@@ -1544,11 +1698,24 @@ async function handleCompanionAccess(request, env2) {
   }
   const key = String(body.key || "").trim().toUpperCase();
   if (!key || key.length > 64) return jsonResponse2({ ok: false, error: "missing_key" }, 400);
+  const rawJourney = body.journey_id;
+  const journeyId = typeof rawJourney === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(rawJourney) ? rawJourney : null;
   const row = await env2.DB.prepare("SELECT status FROM licenses WHERE key = ? LIMIT 1").bind(key).first();
-  if (!row || (row.status !== "planner" && row.status !== "studio")) {
+  if (!row) return jsonResponse2({ ok: false, error: "invalid_key" }, 404);
+  // Compatibilite retroactive : `active` est le statut historique (migration
+  // 0002 : active | revoked | expired) des licences 20 EUR vendues avant la
+  // separation Planner/Studio. L'offre historique ne portait aucun niveau
+  // Planner/Studio : on restaure l'acces payant minimal (Planner), JAMAIS
+  // Studio par defaut. `revoked`, `expired` et tout statut inconnu restent
+  // refuses (fail-closed).
+  const LEGACY_ACTIVE_TIER = "planner";
+  const isLegacyActive = row.status === "active";
+  const tier = isLegacyActive ? LEGACY_ACTIVE_TIER : row.status;
+  if (tier !== "planner" && tier !== "studio") {
     return jsonResponse2({ ok: false, error: "invalid_key" }, 404);
   }
-  return jsonResponse2({ ok: true, tier: row.status });
+  await emitFunnelEvent(env2, "license_activated", journeyId, "/api/access", "en", { step: tier, legacy: isLegacyActive ? 1 : 0, test: 0 });
+  return jsonResponse2({ ok: true, tier, legacy: isLegacyActive });
 }
 __name(handleCompanionAccess, "handleCompanionAccess");
 function safePaymentLink(value) {
@@ -1569,7 +1736,7 @@ async function handleConfigWithBitcoin(env2) {
   // Volontairement limite a cette route informative : PRICE_TABLE, le
   // checkout et le flux Bitcoin ne sont pas touches (gate humain paie-ment).
   return jsonResponse3({
-    contactEmail: env2.CONTACT_EMAIL,
+    contactEmail: PUBLIC_CONTACT_EMAIL,
     product: LIVE_PRODUCT_KEY,
     priceEur: PRICE_TABLE.planner.amount / 100,
     currency: "eur",
@@ -1617,7 +1784,7 @@ Un administrateur v\xE9rifiera manuellement le paiement et activera votre licenc
 
 Cordialement,
 L'\xE9quipe Bot-Wow
-support@bot-wow.com`
+botwow@outlook.com`
     },
     en: {
       subject: `Bot-Wow \u2014 Bitcoin Payment \u2014 ${orderReference}`,
@@ -1647,7 +1814,7 @@ An admin will manually verify the payment and activate your license.
 
 Best regards,
 Bot-Wow Team
-support@bot-wow.com`
+botwow@outlook.com`
     }
   };
   const template = templates[lang] || templates.en;
@@ -1676,11 +1843,11 @@ Pour installer :
 
 Le lien de t\xE9l\xE9chargement est valable 30 jours et limit\xE9 \xE0 10 t\xE9l\xE9chargements.
 
-En cas de probl\xE8me, contactez-nous \xE0 support@bot-wow.com en mentionnant votre cl\xE9 de licence : ${licenseKey}
+En cas de probl\xE8me, contactez-nous \xE0 botwow@outlook.com en mentionnant votre cl\xE9 de licence : ${licenseKey}
 
 Cordialement,
 L'\xE9quipe Bot-Wow
-support@bot-wow.com`
+botwow@outlook.com`
     },
     en: {
       subject: `Bot-Wow \u2014 Your License ${licenseKey}`,
@@ -1701,11 +1868,11 @@ To install:
 
 The download link is valid for 30 days and limited to 10 downloads.
 
-If you encounter any issues, contact us at support@bot-wow.com mentioning your license key: ${licenseKey}
+If you encounter any issues, contact us at botwow@outlook.com mentioning your license key: ${licenseKey}
 
 Best regards,
 Bot-Wow Team
-support@bot-wow.com`
+botwow@outlook.com`
     }
   };
   const template = templates[lang] || templates.en;
@@ -4008,6 +4175,9 @@ var index_default = {
       }
       if (event.cron === "0 * * * *") {
         await cleanupRateLimits(env2);
+        // Surveillance commerciale : continue quand le PC du proprietaire est
+        // eteint (lecture seule D1, e-mail admin masque, jamais bloquante).
+        await runSalesWatch(env2);
       }
       if (event.cron === "0 4 * * *") {
         await cleanupExpiredDownloads(env2);
@@ -4083,6 +4253,141 @@ async function cleanupExpiredDownloads(env2) {
   }
 }
 __name(cleanupExpiredDownloads, "cleanupExpiredDownloads");
+
+// ---------------------------------------------------------------------------
+// Surveillance commerciale (cron horaire Cloudflare, lecture seule D1).
+//
+// Objectif : la surveillance des ventes continue quand le PC du proprietaire
+// est eteint. A chaque passage :
+//   - compte les commandes Stripe payees sans licence ;
+//   - compte les licences recentes (30 j) sans livraison envoyee ;
+//   - compte les livraisons pending/echec ;
+//   - lit les compteurs du funnel 30 j (payment_confirmed, license_created,
+//     delivery_sent, delivery_failed, license_activated attribuees).
+// Si au moins une anomalie OU un nouveau payment_confirmed depuis le dernier
+// passage : e-mail admin MASQUE (aucune cle complete, aucun e-mail client,
+// aucune donnee bancaire). Le dernier compte est memorise dans la KV existante
+// RATE_LIMIT sous `cron:sales:last`.
+//
+// Jamais bloquant : try/catch global, journal explicite sans secret.
+// ---------------------------------------------------------------------------
+var SALES_WATCH_KV_KEY = "cron:sales:last";
+var SALES_WATCH_WINDOW_MS = 30 * 864e5;
+function maskSalesRef(v) {
+  const s = String(v || "");
+  if (!s) return "***";
+  if (s.includes("@")) {
+    const parts = s.split("@");
+    return (parts[0].slice(0, 2) || "") + "***@" + (parts[1] || "");
+  }
+  return s.length > 10 ? s.slice(0, 6) + "..." + s.slice(-4) : "***";
+}
+__name(maskSalesRef, "maskSalesRef");
+async function collectSalesWatch(env2) {
+  const cutoff = Date.now() - SALES_WATCH_WINDOW_MS;
+  const ordersWithoutLicense = await env2.DB.prepare(
+    "SELECT o.id AS order_id, o.provider_id AS provider_id FROM orders o LEFT JOIN licenses l ON l.order_id = o.id WHERE o.status = 'paid' AND l.id IS NULL ORDER BY o.created_at DESC LIMIT 10"
+  ).all();
+  const licensesWithoutDelivery = await env2.DB.prepare(
+    "SELECT l.key AS license_key FROM licenses l WHERE l.created_at >= ? AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.kind = 'delivery' AND d.status = 'sent' AND d.body LIKE '%' || l.key || '%') ORDER BY l.created_at DESC LIMIT 10"
+  ).bind(cutoff).all();
+  const deliveriesNotSent = await env2.DB.prepare(
+    "SELECT status, COUNT(*) AS n FROM deliveries WHERE status != 'sent' GROUP BY status"
+  ).all();
+  let funnel = null;
+  let activatedAttributed = null;
+  if (env2.TELEMETRY_DB) {
+    const rows = await env2.TELEMETRY_DB.prepare(
+      "SELECT event, COUNT(*) AS n FROM events WHERE test = 0 AND ts > ? AND event IN ('payment_confirmed','license_created','delivery_sent','delivery_failed','license_activated') GROUP BY event"
+    ).bind(cutoff).all();
+    funnel = {};
+    for (const row of rows.results || []) funnel[row.event] = Number(row.n || 0);
+    const act = await env2.TELEMETRY_DB.prepare(
+      "SELECT COUNT(*) AS n FROM events WHERE event = 'license_activated' AND journey_id IS NOT NULL AND test = 0 AND ts > ?"
+    ).bind(cutoff).first();
+    activatedAttributed = Number((act && act.n) || 0);
+  }
+  return {
+    ordersWithoutLicense: ordersWithoutLicense.results || [],
+    licensesWithoutDelivery: licensesWithoutDelivery.results || [],
+    deliveriesNotSent: deliveriesNotSent.results || [],
+    funnel,
+    activatedAttributed
+  };
+}
+__name(collectSalesWatch, "collectSalesWatch");
+async function runSalesWatch(env2) {
+  try {
+    const data = await collectSalesWatch(env2);
+    const paymentConfirmed = data.funnel ? Number(data.funnel.payment_confirmed || 0) : 0;
+    let lastRaw = null;
+    try {
+      if (env2.RATE_LIMIT) lastRaw = await env2.RATE_LIMIT.get(SALES_WATCH_KV_KEY);
+    } catch (e) {
+      console.error("[CRON] memoire du dernier passage illisible:", e && e.message);
+    }
+    const lastCount = lastRaw === null || lastRaw === void 0 || lastRaw === "" ? null : Number(lastRaw);
+    const newPayments = lastCount === null ? paymentConfirmed > 0 : paymentConfirmed > lastCount;
+    const deliveryNotSent = data.deliveriesNotSent.reduce((n, r) => n + Number(r.n || 0), 0);
+    const anomalyCount = data.ordersWithoutLicense.length + data.licensesWithoutDelivery.length + deliveryNotSent;
+    if (anomalyCount === 0 && !newPayments) {
+      console.log("[CRON] surveillance ventes: aucune anomalie, aucun nouveau paiement");
+      if (data.funnel && env2.RATE_LIMIT) {
+        try {
+          await env2.RATE_LIMIT.put(SALES_WATCH_KV_KEY, String(paymentConfirmed));
+        } catch (e) {
+          console.error("[CRON] memorisation du dernier passage impossible:", e && e.message);
+        }
+      }
+      return { notified: false, anomalies: 0 };
+    }
+    if (!env2.ADMIN_EMAIL) {
+      console.error("[CRON] surveillance ventes: ADMIN_EMAIL absent, e-mail non envoye");
+      return { notified: false, anomalies: anomalyCount };
+    }
+    const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const lines = [
+      "Surveillance commerciale BOT-WOW (cron horaire Cloudflare, lecture seule).",
+      "Date: " + nowIso,
+      "",
+      "Anomalies: " + anomalyCount,
+      "- commandes payees sans licence: " + data.ordersWithoutLicense.length,
+      ...data.ordersWithoutLicense.map((o) => "    ref " + maskSalesRef(o.provider_id || o.order_id)),
+      "- licences recentes (30 j) sans livraison envoyee: " + data.licensesWithoutDelivery.length,
+      ...data.licensesWithoutDelivery.map((l) => "    ref " + maskSalesRef(l.license_key)),
+      "- livraisons pending/echec: " + deliveryNotSent,
+      ...data.deliveriesNotSent.map((d) => "    " + String(d.status) + "=" + Number(d.n || 0)),
+      "",
+      data.funnel
+        ? "Funnel 30 j: payment_confirmed=" + Number(data.funnel.payment_confirmed || 0) + " license_created=" + Number(data.funnel.license_created || 0) + " delivery_sent=" + Number(data.funnel.delivery_sent || 0) + " delivery_failed=" + Number(data.funnel.delivery_failed || 0) + " license_activated=" + Number(data.funnel.license_activated || 0) + " (attribuees=" + Number(data.activatedAttributed || 0) + ")"
+        : "Funnel 30 j: indisponible (TELEMETRY_DB absent)",
+      "Nouveau payment_confirmed depuis le dernier passage: " + (newPayments ? "oui" : "non") + " (dernier=" + (lastCount === null ? "aucun" : lastCount) + ", actuel=" + (data.funnel ? paymentConfirmed : "inconnu") + ")",
+      "",
+      "Aucune cle complete, aucun e-mail client, aucune donnee bancaire dans ce message."
+    ];
+    const text = lines.join("\n");
+    const html = "<p>" + text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>") + "</p>";
+    const subject = "[BOT-WOW] Surveillance ventes: " + (anomalyCount ? anomalyCount + " anomalie(s)" : "") + (anomalyCount && newPayments ? " / " : "") + (newPayments ? "nouveau paiement confirme" : "");
+    const status = await sendEmail2(env2, env2.ADMIN_EMAIL, subject, text, html);
+    if (!status.sent) {
+      console.error("[CRON] e-mail de surveillance non envoye (" + status.reason + "), sera retente au prochain passage");
+      return { notified: false, anomalies: anomalyCount };
+    }
+    console.log("[CRON] surveillance ventes: e-mail admin envoye (anomalies=" + anomalyCount + ", nouveau paiement=" + (newPayments ? "oui" : "non") + ")");
+    if (data.funnel && env2.RATE_LIMIT) {
+      try {
+        await env2.RATE_LIMIT.put(SALES_WATCH_KV_KEY, String(paymentConfirmed));
+      } catch (e) {
+        console.error("[CRON] memorisation du dernier passage impossible:", e && e.message);
+      }
+    }
+    return { notified: true, anomalies: anomalyCount };
+  } catch (error) {
+    console.error("[CRON] surveillance ventes impossible:", error && error.message ? error.message : error);
+    return { notified: false, error: true };
+  }
+}
+__name(runSalesWatch, "runSalesWatch");
 function jsonError2(code, message, status) {
   return new Response(JSON.stringify({ ok: false, error: code, message }), {
     status,

@@ -5,18 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statut du paiement — BOT-WOW</title>
 <meta name="description" content="Cette page de retour ne confirme aucun paiement et n’émet aucune licence à elle seule. Le checkout est ouvert sur la page d’achat.">
-<link rel="canonical" href="https://bot-wow.com/fr/success.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/success.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/success.html">
-<link rel="icon" href="../assets/favicon.svg?v=68759a32" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=68759a32">
-<link rel="stylesheet" href="../assets/style.css?v=68759a32">
+<link rel="canonical" href="https://bot-wow.com/fr/success">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/success">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/success">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/success">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
+
+<style>
+  /* Bloc support local à cette page : aucune modification de assets/*.css. */
+  .support-ref{margin-top:28px;padding:18px 20px;border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.03)}
+  .support-ref h2{margin:0 0 10px;font-size:1.1rem}
+  .support-ref p{margin:8px 0}
+  .support-ref__line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+  .support-ref__label{font-weight:600}
+  .support-ref__code{font-family:"JetBrains Mono",monospace;font-size:.95rem;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:var(--gold,#ffc24b)}
+  .support-ref__code:empty{display:none}
+  .support-ref__state{color:var(--mut,#8b93b8)}
+  .support-ref__hint{font-size:.9rem;color:var(--mut,#8b93b8)}
+</style>
 
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../assets/nav-menu.css?v=68759a32">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=00000000">
 </head>
 <body>
 
@@ -24,10 +37,10 @@
   <div class="w">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a><a href="./features.html">Fonctions</a><a href="./demo.html">Démo</a><a href="../docs/fr/">Docs</a></div>
+        <a href="./modules">Modules</a><a href="./features">Fonctions</a><a href="./demo">Démo</a><a href="../docs/fr/">Docs</a></div>
     <div class="nav-right">
-      <div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div>
-      <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div></details>
+      <a class="btn btn-ghost" href="./buy" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
     </div>
   </div>
 </nav>
@@ -35,10 +48,26 @@
 <main class="page">
   <div class="w">
     <a class="backlink2" href="./">← Accueil</a>
-    <h1>Statut du paiement <span class="grad">— non confirmé ici</span></h1>
-    <div class="callout" role="status"><span><b>Le statut du paiement n’est pas confirmé ici.</b> La visite de cette URL ne vérifie aucun paiement, ne crée aucune commande et n’émet aucune licence. Le checkout est ouvert sur la page d’achat.</span></div>
+    <h1>Merci ! Statut du paiement</h1>
+    <div class="callout" role="status"><span><b>Cette page ne confirme pas le paiement à elle seule.</b> Votre reçu Stripe est la preuve du paiement. La clé BOT-WOW arrive par e-mail.</span></div>
 
-    <div class="prose"><h2>Aucun achat n’est conclu ici</h2><p>La visite de cette page ne délivre aucune licence ni aucun téléchargement. Après un paiement confirmé, la clé est envoyée par e-mail après vérification manuelle. Si vous possédez déjà un reçu d’un prestataire pour une transaction antérieure, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> pour une question de statut ; cette page ne constitue pas une preuve de paiement ou de livraison.</p><p><a href="./buy.html">Statut d’achat</a></p></div>
+    <div class="prose">
+      <h2>Ce qui se passe ensuite</h2>
+      <ol class="next-steps">
+        <li><b>Reçu Stripe par e-mail.</b> Stripe envoie le reçu dès que le paiement est accepté.</li>
+        <li><b>Votre clé par e-mail.</b> Nous envoyons votre clé BOT-WOW par e-mail après confirmation du paiement.</li>
+        <li><b>Ouvrir le Companion.</b> Collez la clé dans le Companion pour débloquer votre formule.</li>
+      </ol>
+      <p><a class="btn btn-gold" href="../companion">Ouvrir le Companion</a></p>
+      <p>Une question ? Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. N’envoyez jamais de données de carte ni de mot de passe.</p>
+
+      <section class="support-ref" data-support-ref aria-labelledby="support-title">
+        <h2 id="support-title">Clé non reçue ?</h2>
+        <p>Vérifiez d’abord vos courriers indésirables et l’adresse e-mail utilisée au checkout. Si rien n’arrive, écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec votre reçu Stripe et l’adresse e-mail utilisée pour l’achat.</p>
+        <p class="support-ref__line"><span class="support-ref__label">Référence support :</span> <code class="support-ref__code" data-support-ref-code></code> <span class="support-ref__state" data-support-ref-state data-state="none"></span></p>
+        <p class="support-ref__hint" data-support-ref-hint hidden>Gardez cette référence pour le support. Elle est construite à partir de la fin de la référence de checkout de cette adresse : elle ne contient donc ni votre lien de paiement complet ni vos données de carte. Elle ne prouve pas le paiement.</p>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -53,8 +82,44 @@
 
 <!-- Parcours de retour : page_view est collecte ici pour mesurer les
      retours depuis le checkout Stripe (page de retour, pas une conversion). -->
-<script src="../assets/analytics.js?v=68759a32"></script>
+<script>
+/* Référence support lisible depuis l'URL, masquée et non réversible :
+   jamais le session_id complet, jamais affiché au-delà du masque.
+   Aucune confirmation de paiement n'est déduite de cette adresse. */
+(function () {
+  var code = document.querySelector('[data-support-ref-code]');
+  var state = document.querySelector('[data-support-ref-state]');
+  var hint = document.querySelector('[data-support-ref-hint]');
+  if (!code || !state) return;
+  var raw = null;
+  try { raw = new URLSearchParams(location.search).get('session_id'); } catch (e) { raw = null; }
+  function show(name, message) {
+    code.textContent = '';
+    state.setAttribute('data-state', name);
+    state.textContent = message;
+    if (hint) hint.hidden = true;
+  }
+  if (!raw) { show('none', 'Aucune référence de checkout dans cette adresse.'); return; }
+  raw = String(raw);
+  /* Un identifiant Stripe est alphanumérique (avec _ et -). Tout le reste est refusé. */
+  if (!/^[A-Za-z0-9_-]{8,200}$/.test(raw)) {
+    show('invalid', 'La référence de checkout de cette adresse est illisible.');
+    return;
+  }
+  var mask = raw.replace(/[^A-Za-z0-9]/g, '').slice(-6);
+  if (mask.length !== 6) {
+    show('invalid', 'La référence de checkout de cette adresse est illisible.');
+    return;
+  }
+  state.setAttribute('data-state', 'available');
+  state.textContent = '';
+  code.textContent = 'BW-' + mask;
+  if (hint) hint.hidden = false;
+})();
+</script>
+<script src="../assets/analytics.js?v=095061f6"></script>
 
-<script src="../assets/nav-menu.js?v=68759a32" defer></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
+<script src="../assets/nav-menu.js?v=00000000" defer></script>
 </body>
 </html>

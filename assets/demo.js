@@ -6,11 +6,11 @@
  * Le calcul de ronde utilise assets/route-planner.js, dont la parite avec le
  * planificateur Python est verifiee par tests/route-planner-parity.test.mjs.
  */
-import { planRound, confirmedSpots } from './route-planner.js?v=68759a32';
+import { planRound, confirmedSpots } from './route-planner.js?v=095061f6';
 /* Meme module de collecte que les autres pages (aucune duplication) :
    la demo est une etape du parcours, elle doit donc etre mesuree au
    meme titre que l'accueil et le comparateur. */
-import './analytics.js?v=68759a32';
+import './analytics.js?v=095061f6';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('oasis');
@@ -37,6 +37,7 @@ const T = IS_FR ? {
   stepCatches: '%K — %C prise(s) sur %V visite(s)',
   stepFallback: 'banc',
   mapUnavailable: 'Carte indisponible : %E',
+  questUnlocked: 'Quête débloquée : %Q',
 } : {
   spotEmpty: 'Click a spot on the map to see its characteristics (simulated data).',
   kindAppat: 'Bait', kindCible: 'Target', kindBanc: 'School',
@@ -55,7 +56,121 @@ const T = IS_FR ? {
   stepCatches: '%K — %C catch(es) over %V visit(s)',
   stepFallback: 'school',
   mapUnavailable: 'Map unavailable: %E',
+  questUnlocked: 'Quest unlocked: %Q',
 };
+
+/* --- COMPANION LINK HELPERS: la ronde de la demo continue dans le Companion ---
+   Le lien reutilise le format de partage du Companion (#r=nom:x:y;...), lu
+   strictement par companion.html. Seuls des noms generes et des coordonnees
+   sont transmis : jamais une cle, jamais un stockage local, aucune donnee
+   personnelle. Le plafond du palier reste applique a l'import par le Companion.
+   Teste par tests/demo-to-companion-path.test.mjs. */
+const COMPANION_MAX_SPOTS = 40;
+const COMPANION_MAX_NAME = 40;
+function companionRouteHash(spots, isFr) {
+  const parts = [];
+  if (!Array.isArray(spots)) return '';
+  for (const s of spots) {
+    if (parts.length >= COMPANION_MAX_SPOTS) break;
+    if (!s || typeof s !== 'object') continue;
+    const x = Number(s.x), y = Number(s.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const name = ((isFr ? 'Banc ' : 'Spot ') + (parts.length + 1)).slice(0, COMPANION_MAX_NAME);
+    parts.push(encodeURIComponent(name) + ':' + x + ':' + y);
+  }
+  return parts.length ? '#r=' + parts.join(';') : '';
+}
+/* --- END COMPANION LINK HELPERS --- */
+
+/* ------------------------------------------------------- quetes de demo
+   Gamification honnete : les quetes ne s'allument que sur de vraies
+   interactions avec la demo simulee. Aucune recompense, aucun point ;
+   la progression (identifiants de quetes) reste dans ce navigateur. */
+const QUEST_KEY = 'botwow_demo_quests_v1';
+const QUEST_TOTAL = 5;
+const questState = loadQuestState();
+
+function loadQuestState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(QUEST_KEY) || '{}');
+    return {
+      unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+      modes: Array.isArray(parsed.modes) ? parsed.modes : [],
+    };
+  } catch {
+    return { unlocked: [], modes: [] };
+  }
+}
+
+function saveQuestState() {
+  try {
+    localStorage.setItem(QUEST_KEY, JSON.stringify(questState));
+  } catch {
+    /* stockage indisponible : la demo continue sans persistance */
+  }
+}
+
+let questToastTimer = null;
+
+function questLabel(id) {
+  const item = document.querySelector(`#questList [data-quest="${id}"] .quest-txt b`);
+  return item ? item.textContent : id;
+}
+
+function unlockQuest(id) {
+  if (!id || questState.unlocked.includes(id)) return;
+  questState.unlocked.push(id);
+  saveQuestState();
+  renderQuests();
+  showQuestToast(questLabel(id));
+  // Mesure : interaction reelle avec la demo (jamais une vente). Le nom
+  // d'evenement est valide cote serveur ; l'echec de collecte est silencieux.
+  try {
+    if (typeof window.botwowTrack === 'function') window.botwowTrack('demo_quest', { step: id });
+  } catch { /* la mesure ne casse jamais la demo */ }
+}
+
+function showQuestToast(label) {
+  const toast = document.getElementById('questToast');
+  if (!toast) return;
+  toast.textContent = T.questUnlocked.replace('%Q', label);
+  toast.hidden = false;
+  const mascot = document.querySelector('.quests-mascot');
+  if (mascot) {
+    mascot.classList.remove('is-cheer');
+    void mascot.offsetWidth; // relance l'animation
+    mascot.classList.add('is-cheer');
+  }
+  if (questToastTimer) clearTimeout(questToastTimer);
+  questToastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+}
+
+function renderQuests() {
+  const count = Math.min(questState.unlocked.length, QUEST_TOTAL);
+  const countEl = document.getElementById('questsCount');
+  if (countEl) countEl.textContent = String(count);
+  const meter = document.getElementById('questMeter');
+  if (meter) {
+    meter.setAttribute('aria-valuenow', String(count));
+    const bar = meter.querySelector('span');
+    if (bar) bar.style.width = `${(count / QUEST_TOTAL) * 100}%`;
+  }
+  for (const li of document.querySelectorAll('#questList [data-quest]')) {
+    li.classList.toggle('is-done', questState.unlocked.includes(li.dataset.quest));
+  }
+  /* Continuite demo -> offre : le CTA n'apparait qu'apres une vraie
+     progression (3 quetes), jamais en publicite agressive. */
+  const cta = document.getElementById('questCta');
+  if (cta) cta.hidden = count < 3;
+}
+
+function trackMode(mode) {
+  if (!questState.modes.includes(mode)) {
+    questState.modes.push(mode);
+    saveQuestState();
+  }
+  if (questState.modes.length >= 3) unlockQuest('collector');
+}
 
 function el(tag, attrs = {}, text = null) {
   const n = document.createElementNS(SVG_NS, tag);
@@ -145,7 +260,7 @@ function draw() {
     }
     // zone cliquable : selection du spot
     const hit = el('circle', { cx: s.x, cy: s.y, r: 8, fill: 'transparent', style: 'cursor:pointer' });
-    hit.addEventListener('click', () => { state.selected = state.selected === s.id ? null : s.id; render(); });
+    hit.addEventListener('click', () => { state.selected = state.selected === s.id ? null : s.id; unlockQuest('spotter'); render(); });
     g.appendChild(hit);
     svg.appendChild(g);
   }
@@ -196,6 +311,19 @@ function renderExplanation() {
   box.innerHTML = '<ul>' + lines.map((l) => `<li>${l}</li>`).join('') + '</ul>';
 }
 
+/* Enrichit les liens vers le Companion avec la ronde courante. Le href de base
+   reste celui ecrit dans la page (aucun hash) : sans ronde, rien ne change. */
+function updateCompanionLinks() {
+  const order = (state.round && state.round.order) || [];
+  const spots = order.map((id) => (state.map.spots || []).find((s) => s.id === id));
+  const hash = companionRouteHash(spots, IS_FR);
+  for (const a of document.querySelectorAll('a[data-companion-share]')) {
+    const base = a.getAttribute('data-base-href') || (a.getAttribute('href') || '').split('#')[0];
+    a.setAttribute('data-base-href', base);
+    a.setAttribute('href', base + hash);
+  }
+}
+
 function render() {
   const map = state.map;
   const mode = document.getElementById('mode').value;
@@ -239,6 +367,7 @@ function render() {
   renderSpotPanel();
   renderExplanation();
   draw();
+  updateCompanionLinks();
 }
 
 async function boot() {
@@ -247,12 +376,22 @@ async function boot() {
   // une page sertie sous /fr/.
   const res = await fetch(new URL('demo-map.json', import.meta.url), { cache: 'no-cache' });
   state.map = await res.json();
-  document.getElementById('mode').addEventListener('change', render);
+  const modeEl = document.getElementById('mode');
+  modeEl.addEventListener('change', () => {
+    unlockQuest('cast');
+    if (modeEl.value === 'exploration') unlockQuest('explorer');
+    trackMode(modeEl.value);
+    render();
+  });
   const ms = document.getElementById('maxspots');
   ms.addEventListener('input', () => {
     document.getElementById('maxspotsv').textContent = ms.value;
+    unlockQuest('cast');
+    if (Number(ms.value) === 6) unlockQuest('full');
     render();
   });
+  trackMode(modeEl.value);
+  renderQuests();
   render();
 }
 

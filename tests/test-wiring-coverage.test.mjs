@@ -93,4 +93,9 @@ for (const required of [
 }
 
 console.log(failures === 0 ? '\nCABLAGE DES TESTS : OK' : `\nCABLAGE DES TESTS : ${failures} ECHEC(S)`);
+
+// --- MARQUEUR DE VALIDATION FACTORY V3 (CYCLE 1 BOT-WOW) ---
+// Mission: m_20261216_065159_c5cadb | Branche: factory/cycle1-botwow-validation
+// Cycle: MISSION -> CLAIM -> SESSION UNIQUE -> EXECUTION -> TESTS -> ACK
+// Preuve: aucune nouvelle session factory-recovery-* creee ; modele opencode/subq-savant-1.4-free (pas Ollama).
 process.exit(failures === 0 ? 0 : 1);

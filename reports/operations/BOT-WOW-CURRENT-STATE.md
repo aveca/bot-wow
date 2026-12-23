@@ -1,9 +1,11 @@
-**Mise à jour 2026-12-08 — mission `BOTWOW-GROWTH-CONTINUOUS-20261208` : navigation mobile isolée de #249 (issue #291), PR #316 ouverte, `NOT LIVE`.**
+**Mise à jour 2026-12-11T17:56Z — mission `BOTWOW-DEMO-DESIGN-POLISH` (tâche 15) : premier écran de /demo resserré, PR #358.**
 
-- `main` = `a99e852e` ; production Cloudflare Pages mesurée le 2026-12-08 : déploiement `157b9af1-d0bd-464b-8085-76c2e78e2ef6` sur `a99e852` (stamp servi `74633577`) → le site LIVE correspond à `main` au moment de la mesure.
-- Défaut prouvé : `site.css` masque `.nav-links` sous 900 px et le CTA sous 520 px, sans déclencheur mobile. Correctif : lot navigation de PR #249 isolé **sans** les Payment Links (human gate), 66 pages instrumentées, stamp `68759a32`, `tests/mobile-nav.test.mjs` câblé + `tests/e2e/mobile-nav.spec.mjs`.
-- Preuve de périmètre : après normalisation des stamps et retrait des 2 balises nav-menu, toutes les pages HTML sont identiques à `origin/main` ; 8 `buy.html` avec leurs 2 liens Stripe et l'avertissement honnête.
-- Tests locaux réels : `npm test` 0, `npm run validate` 0, `audit:css` 0, `build-site` 0, Playwright 16/16 × 3. **CI VALIDÉE sur `1e8b64f0`** (validate, ui-quality, package-candidate, GitGuardian). **MERGE : non (agent). DEPLOY : non. LIVE : NOT LIVE.**
+- **Mesuré avant** (build local, Chromium, polices chargées, 1440×900 et 390×844) : sur `demo.html`/`fr/demo.html`, l'intro faisait 518–596 px (lead 40–46 mots + mascotte provisoire 220 px) et la carte interactive commençait à **917–979 px** → entièrement sous le premier écran.
+- **Corrigé** (branche `feat/demo-design-polish`, commit `3908f43c`, PR #358, non fusionnée) : mascotte provisoire retirée de l'intro, lead resserré (28/34 mots, bénéfice + « démo simulée, sans connexion au jeu », divulgation complète toujours dans `.sim-banner`). `demo.css` inchangé, tokens existants.
+- **Mesuré après** : carte à **648–690 px** aux 4 combinaisons EN/FR × desktop/mobile ; intro 243–308 px. Captures avant/après et métriques : `artifacts/ui/demo-design-20261210/`.
+- **Garde-fou** : assertion e2e `.panel--map` dans le viewport (`demo-quality.spec.mjs`), preuve négative sur l'ancien HTML = 3/4 instances échouent (desktop EN passe seulement en police de secours : 869 px < 900 ; 917 px avec Sora).
+- **Vérifié localement** : `npm test` exit 0 ; `npm run validate` PASS ; `build-site` exit 0 ; `npx playwright test tests/e2e/demo-quality.spec.mjs` = 66 passed / 0 failed.
+- **Non modifié** : CTA principal `demo-mid-offers` (verrouillé avant 100 `demo_cta_view`), aucun prix/paiement/secret, aucun `buy*.html`. **NON VÉRIFIÉ** : production (aucun déploiement).
 
 **Mise à jour 2026-12-06T01:00Z — mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205` : BLOQUÉ EN ATTENTE DU MERGE. Aucune validation live. `NOT LIVE`.**
 

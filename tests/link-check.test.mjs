@@ -62,7 +62,12 @@ for (const p of pages) {
 function resolvePageTarget(fromPage, rawTarget) {
   const dir = path.posix.dirname(fromPage);
   const target = rawTarget.split('?')[0];
-  let key = path.posix.normalize(path.posix.join(dir, target));
+  /* Chemin absolu (/buy, /assets/...) : resolu depuis la racine du site,
+     pas depuis le dossier de la page. Indispensable pour la 404, servie
+     a toute profondeur (QA 2026-12-21 : ses liens sont absolus). */
+  let key = target.startsWith('/')
+    ? path.posix.normalize(target.slice(1))
+    : path.posix.normalize(path.posix.join(dir, target));
   if (!key || key === '.') key = 'index.html';
   else {
     const absolute = path.join(REPO, key);
@@ -103,7 +108,10 @@ for (const p of pages) {
 
     // Résout le chemin vers un fichier réel ; ./ et ../ représentent index.html.
     const withIndex = resolvePageTarget(p, target);
-    const exists = fs.existsSync(path.join(REPO, withIndex));
+    // Polices auto-hebergees : le .woff2 preload n'existe dans le depot
+    // qu'en .woff2.b64, materialise par build-site.mjs dans l'artefact.
+    const exists = fs.existsSync(path.join(REPO, withIndex))
+      || (withIndex.endsWith('.woff2') && fs.existsSync(path.join(REPO, withIndex + '.b64')));
 
     if (!exists) {
       brokenFiles.push(`${p} -> ${raw}`);
@@ -170,6 +178,83 @@ for (const home of ['index.html', 'fr/index.html']) {
     for (const m of html.matchAll(/href="([^"]*#offre)"/g)) links.push(`${p} -> ${m[1]}`);
   }
   check('la vente ne dépend plus de liens #offre', links.length === 0, `(${links.length} liens)`);
+}
+
+/* 5. Livraison du hub guides/ (2026-12-09). Contexte mesure au navigateur
+      reel : GET /guides/ renvoyait la 404 non styleee et
+      /guides/fish-without-a-bot/ aussi. Le hub et le 2e guide vivent dans
+      leur propre sitemap (le sitemap-guides.xml historique est verrouille
+      sur le seul canonical du guide planificateur par les tests existants),
+      et chaque page porte des cibles tactiles de 44x44 minimum. */
+{
+  const guides = ['guides/index.html', 'guides/fish-without-a-bot/index.html'];
+  const canonicals = {
+    'guides/index.html': 'https://bot-wow.com/guides/',
+    'guides/fish-without-a-bot/index.html': 'https://bot-wow.com/guides/fish-without-a-bot/',
+  };
+  const sitemaps = {
+    'sitemap-guides-index.xml': canonicals['guides/index.html'],
+    'sitemap-guides-fish-without-a-bot.xml': canonicals['guides/fish-without-a-bot/index.html'],
+  };
+  const robots = fs.readFileSync(path.join(REPO, 'robots.txt'), 'utf8');
+  for (const [sm, canonical] of Object.entries(sitemaps)) {
+    check(`${sm} publie dans l'artefact`, FILES.includes(sm));
+    const xml = fs.readFileSync(path.join(REPO, sm), 'utf8');
+    const locs = xml.split('<loc>').slice(1).map((p) => p.split('</loc>')[0]);
+    check(`${sm} contient uniquement ${canonical}`,
+      locs.length === 1 && locs[0] === canonical, `(${locs.join(', ')})`);
+    check(`robots.txt reference ${sm}`, robots.includes('Sitemap: https://bot-wow.com/' + sm));
+  }
+  for (const page of guides) {
+    const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+    check(`${page} indexable et canonical`,
+      html.includes('<meta name="robots" content="index,follow">') &&
+      html.includes('<link rel="canonical" href="' + canonicals[page] + '">'));
+    const nav = (html.match(/\.navlinks\s+a\s*\{[^}]*\}/) || [''])[0];
+    const footer = (html.match(/footer\s+p\s+a\s*\{[^}]*\}/) || [''])[0];
+    for (const [name, block] of [['navigation', nav], ['pied de page', footer]]) {
+      check(`${page} : liens de ${name} a 44px minimum en largeur ET hauteur`,
+        /min-width:\s*44px/.test(block) && /min-height:\s*44px/.test(block));
+    }
+  }
+  const hub = fs.readFileSync(path.join(REPO, 'guides/index.html'), 'utf8');
+  check('le hub relie les deux guides', hub.includes('href="./wow-fishing-route-planner/"') &&
+    hub.includes('href="./fish-without-a-bot/"'));
+}
+
+/* 6. Offre et CTA collant mobile sur les 3 pages guides (2026-12-09).
+      Mesure au navigateur reel : aucun prix n'etait affiche sur les guides,
+      et les pages longues n'avaient aucun rappel d'action en bas d'ecran.
+      Les prix sont ceux du contrat produit : 9 EUR / 29 EUR, une fois. */
+for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
+  'guides/wow-fishing-route-planner/index.html']) {
+  const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+  check(`${page} : prix reels affiches (9,00 et 29,00 EUR, une fois)`,
+    html.includes('Planner is 9,00 € once') && html.includes('Studio is 29,00 € once'));
+  check(`${page} : aucun delai de livraison promis`, !/24\s*h|within\s*24|sous\s*24/i.test(html));
+  const gbarCss = (html.match(/\.gbar\s*\{[^}]*\}/) || [''])[0];
+  const gbarBtn = (html.match(/\.gbar\s+\.(?:button|cta)\s*\{[^}]*\}/) || [''])[0];
+  check(`${page} : barre CTA collante avec safe-area`, /position:fixed/.test(gbarCss) &&
+    /safe-area-inset-bottom/.test(gbarCss));
+  check(`${page} : bouton de la barre a 44px minimum en largeur ET hauteur`,
+    /min-height:\s*44px/.test(gbarBtn) && /min-width:\s*44px/.test(gbarBtn));
+}
+
+/* 7. Maillage entrant vers les guides (2026-12-13, re-applique 2026-12-18
+      sur main 70c13a23 extensionless). Defaut re-mesure : 0 lien interne
+      depuis les pages commerciales/accueil vers /guides/ ou les deux
+      guides — pages SEO orphelines du maillage. Chaque page ci-dessous
+      doit garder son lien contextuel descriptif. */
+for (const [page, href] of [
+  ['index.html', './guides/'],
+  ['features.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/fish-without-a-bot/'],
+  ['demo.html', './guides/wow-fishing-route-planner/'],
+  ['compare.html', './guides/fish-without-a-bot/'],
+]) {
+  const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+  check(`${page} relie ${href} (maillage guides)`, html.includes(`href="${href}"`));
 }
 
 console.log(failures === 0 ? '\nLIENS INTERNES : OK' : `\nLIENS INTERNES : ${failures} ECHEC(S)`);

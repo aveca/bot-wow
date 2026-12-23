@@ -1,7 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bot-wow.com/guides/choose-wow-fishing-spots/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/choose-wow-fishing-spots/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/choose-wow-fishing-spots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/choose-wow-fishing-spots/"/>
+  </url>
+  <url>
+    <loc>https://bot-wow.com/fr/guides/choose-wow-fishing-spots/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/choose-wow-fishing-spots/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/choose-wow-fishing-spots/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/choose-wow-fishing-spots/"/>
+  </url>
   <url>
     <loc>https://bot-wow.com/guides/wow-fishing-route-planner/</loc>
     <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://bot-wow.com/guides/wow-fishing-profit-calculator/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"/>
+  </url>
+  <url>
+    <loc>https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/wow-fishing-profit-calculator/"/>
   </url>
 </urlset>

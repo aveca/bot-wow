@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statut du paiement — BOT-WOW</title>
 <meta name="description" content="Cette page de retour ne vérifie aucun paiement. Le checkout est ouvert sur la page d’achat.">
-<link rel="canonical" href="https://bot-wow.com/fr/cancel.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/cancel.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/cancel.html">
-<link rel="icon" href="../assets/favicon.svg?v=68759a32" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=68759a32">
-<link rel="stylesheet" href="../assets/style.css?v=68759a32">
+<link rel="canonical" href="https://bot-wow.com/fr/cancel">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/cancel">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/cancel">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/cancel">
+<link rel="icon" href="../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../assets/site.css?v=095061f6">
+<link rel="stylesheet" href="../assets/style.css?v=095061f6">
 
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="../assets/nav-menu.css?v=68759a32">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=00000000">
 </head>
 <body>
 
@@ -24,10 +24,10 @@
   <div class="w">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a><a href="./features.html">Fonctions</a><a href="./demo.html">Démo</a><a href="../docs/fr/">Docs</a></div>
+        <a href="./modules">Modules</a><a href="./features">Fonctions</a><a href="./demo">Démo</a><a href="../docs/fr/">Docs</a></div>
     <div class="nav-right">
-      <div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div>
-      <a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div></details>
+      <a href="./buy" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
     </div>
   </div>
 </nav>
@@ -35,10 +35,12 @@
 <main class="page">
   <div class="w">
     <a class="backlink2" href="./">← Accueil</a>
-    <h1>Résultat du paiement <span class="grad">— non confirmé ici</span></h1>
-    <div class="callout" role="status" style="padding:22px 24px"><span><b>Le statut du paiement n’est pas confirmé ici.</b> La visite de cette URL ne vérifie pas si un débit a eu lieu et ne crée aucune licence. Le checkout est ouvert sur la page d’achat.</span></div>
+    <h1>Paiement annulé, rien n’a été débité</h1>
+    <div class="callout" role="status" style="padding:22px 24px"><span><b>Vous avez quitté Stripe avant de payer.</b> Aucune commande et aucune licence ne sont créées par cette page. Si votre banque affiche malgré tout un débit, contactez-nous avec le reçu.</span></div>
 
-    <div class="prose"><h2>Aucun achat n’est conclu ici</h2><p>La démonstration navigateur utilise uniquement des données simulées. Elle ne constitue ni une release téléchargeable ni une intégration au jeu. Pour acheter Planner ou Studio, utilisez la page d’achat ; la clé est envoyée par e-mail après vérification manuelle du paiement confirmé.</p><p>Si vous possédez déjà un reçu du prestataire pour une transaction antérieure, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> pour une question de statut. Cette page ne prouve ni une annulation, ni un paiement, ni une livraison.</p><p><a href="./buy.html">Statut d’achat</a></p></div>
+    <div class="prose">
+      <p><a class="btn btn-gold btn-buy" href="./buy" data-track="cta_click" data-cta-id="cancel-close-planner">Planner — 9 € une fois</a> <a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy" data-track="cta_click" data-cta-id="cancel-close-studio">Studio — 29 € une fois</a></p>
+      <p>Planner à 9,00 € une fois et Studio à 29,00 € une fois. Une question ? Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</p>
     </div>
   </div>
 </main>
@@ -54,8 +56,9 @@
 
 <!-- Parcours de retour : page_view est collecte ici pour mesurer les
      abandons au checkout (page de retour, pas une conversion). -->
-<script src="../assets/analytics.js?v=68759a32"></script>
+<script src="../assets/analytics.js?v=095061f6"></script>
 
-<script src="../assets/nav-menu.js?v=68759a32" defer></script>
+<script src="../assets/lang-suggest.js?v=095061f6"></script>
+<script src="../assets/nav-menu.js?v=00000000" defer></script>
 </body>
 </html>

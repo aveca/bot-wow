@@ -95,8 +95,10 @@ console.log('=== /api/config annonce l offre reelle (sandbox, aucun paiement) ==
   check("l'adresse Bitcoin n'est jamais exposee",
     body.bitcoin && body.bitcoin.address === null,
     '(bitcoin=' + JSON.stringify(body.bitcoin) + ')');
-  check('le contact sert est celui configure',
-    body.contactEmail === 'support@bot-wow.com', '(contactEmail=' + body.contactEmail + ')');
+  check('le contact servi est botwow@outlook.com',
+    body.contactEmail === 'botwow@outlook.com', '(contactEmail=' + body.contactEmail + ')');
+  check("l'ancienne adresse d'environnement ne fuit plus dans /api/config",
+    !JSON.stringify(body).includes('support@bot-wow.com'), '(body=' + JSON.stringify(body) + ')');
 }
 
 /* ----- 2. Controle negatif : le correctif annule doit faire echouer le verrou ----- */

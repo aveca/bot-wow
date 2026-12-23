@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes de version — BOT-WOW</title>
-<meta name="description" content="Historique des versions du bot de pêche BOT-WOW, avec les mesures qui justifient chaque correctif.">
+<meta name="description" content="Historique BOT-WOW et ce qui tourne aujourd'hui : carnet navigateur, itinéraire ordonné, marge. Planner 9 € une fois, Studio 29 € une fois.">
 <meta name="theme-color" content="#04060b">
-<link rel="canonical" href="https://bot-wow.com/docs/fr/changelog.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog.html">
-<link rel="icon" href="../../assets/favicon.svg?v=68759a32" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/style.css?v=68759a32">
+<link rel="canonical" href="https://bot-wow.com/docs/fr/changelog">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/changelog">
+<link rel="icon" href="../../assets/favicon.svg?v=095061f6" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="../../assets/style.css?v=095061f6">
 </head>
 <body>
 <header class="site-head">
@@ -29,11 +29,10 @@
       <span class="dot" aria-hidden="true"></span>
     </a>
     <nav class="site-nav" aria-label="Navigation principale">
-      <a href="../../#demo">Démo</a>
-      <a href="../../fr/compatibility.html">Compatibilité</a>
-      <a href="../../fr/buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
-      <a href="./index.html">Documentation</a>
-      <a href="../../fr/buy.html" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
+      <a href="../../fr/demo">Démo</a>
+      <a href="../../fr/compatibility">Compatibilité</a>
+      <a href="./">Documentation</a>
+      <a href="../../fr/buy" data-track="cta_click" data-cta-id="purchase-status">Voir les offres</a>
     </nav>
   </div>
 </header>
@@ -41,12 +40,22 @@
   <div class="wrap">
     <div class="panel">
       <h1>Notes de version</h1>
-      <p class="lead">Chaque correctif important est associé à sa mesure. Les chiffres ci-dessous proviennent de sessions de jeu réelles (Lushwater Oasis, client 2336×1323).</p>
-      <h2>1.2.0 — version actuelle</h2>
+      <p class="lead">Historique archivé : chaque correctif important était associé à sa mesure. Les chiffres ci-dessous proviennent de sessions de jeu réelles (Lushwater Oasis, client 2336×1323) d'un ancien client qui n'est plus proposé aujourd'hui.</p>
+      <section data-changelog-aha aria-labelledby="changelog-aha-title">
+        <h2 id="changelog-aha-title">Ce qui tourne aujourd'hui, c'est un carnet, pas cet ancien client.</h2>
+        <p class="lead">Vous notez les spots et les prix que vous avez relevés ; le planificateur navigateur ordonne l'itinéraire et affiche la marge (vente − achat) × quantité. Information seulement, jamais un bot : rien ne se connecte au jeu, rien ne clique à votre place, et vous pêchez vous-même. Compagnon gratuit : 4 spots. Planner 9,00 € une fois ou Studio 29,00 € une fois, sans abonnement ; la clé est envoyée automatiquement par e-mail après confirmation du paiement par Stripe.</p>
+        <div class="hero-cta">
+          <a class="btn btn-ghost" href="../../fr/demo" data-track="cta_click" data-cta-id="changelog-demo">Démo simulée gratuite</a>
+          <a class="btn btn-gold" href="../../fr/buy" data-track="cta_click" data-cta-id="changelog-planner">Planner 9 € une fois</a>
+          <a class="btn btn-ghost" href="../../fr/buy" data-track="cta_click" data-cta-id="changelog-studio">Studio 29 € une fois</a>
+        </div>
+        <p class="note">L'automatisation qui contrôle le jeu est interdite par l'EULA de Blizzard et n'est pas proposée ici. L'historique ci-dessous reste un registre, pas une description de produit.</p>
+      </section>
+      <h2>1.2.0 — dernière version documentée</h2>
       <ul>
         <li>Mémoire des spots, carte et export/import versionnés.</li>
         <li>Planificateur de rondes : plus proche voisin + 2-opt, trois modes (prudent / équilibré / exploration).</li>
-        <li>Démonstration web de la carte, avec parité vérifiée entre le calcul du site et celui du bot local.</li>
+        <li>Démonstration web de la carte, avec parité vérifiée entre le calcul du site et celui de l'ancien client local.</li>
         <li>Paquet de distribution versionné avec manifeste SHA-256.</li>
       </ul>
       <h2>1.1.0 — correctifs de fiabilité</h2>
@@ -62,6 +71,8 @@
         <li>Cycle complet : lancer → détection de la morsure → clic → vérification.</li>
         
       </ul>
+      <p class="note" style="margin-top:18px">This page in English:
+        <a href="../changelog">docs/changelog.html</a></p>
     </div>
   </div>
 </main>

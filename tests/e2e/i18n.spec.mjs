@@ -35,10 +35,10 @@ test('i18n: EN buy page uses English text', async ({ page }, testInfo) => {
   await expect(page.locator('input[type="email"]')).toHaveCount(0);
   await expect(page.locator('#before-buying')).toContainText(/EULA/i);
 
-  // Les liens legaux pointent vers /legal/ (pas /legal/fr/)
-  await expect(page.locator('a[href="./legal/terms.html"]').first()).toBeAttached();
-  await expect(page.locator('a[href="./legal/refund.html"]').first()).toBeAttached();
-  await expect(page.locator('a[href="./legal/privacy.html"]').first()).toBeAttached();
+  // Les liens legaux pointent vers /legal/ (pas /legal/fr/) — URLs sans extension
+  await expect(page.locator('a[href="./legal/terms"]').first()).toBeAttached();
+  await expect(page.locator('a[href="./legal/refund"]').first()).toBeAttached();
+  await expect(page.locator('a[href="./legal/privacy"]').first()).toBeAttached();
 
   await captureScreenshot(page, testInfo, 'i18n-en-buy');
   expect(errors).toEqual([]);
@@ -57,9 +57,9 @@ test('i18n: FR buy page uses French text', async ({ page }, testInfo) => {
   await expect(page.locator('#before-buying')).toContainText(/serveurs privés/i);
 
   // Les liens legaux FR pointent vers /legal/fr/ (pas /legal/)
-  await expect(page.locator('a[href="../legal/fr/terms.html"]').first()).toBeAttached();
-  await expect(page.locator('a[href="../legal/fr/refund.html"]').first()).toBeAttached();
-  await expect(page.locator('a[href="../legal/fr/privacy.html"]').first()).toBeAttached();
+  await expect(page.locator('a[href="../legal/fr/terms"]').first()).toBeAttached();
+  await expect(page.locator('a[href="../legal/fr/refund"]').first()).toBeAttached();
+  await expect(page.locator('a[href="../legal/fr/privacy"]').first()).toBeAttached();
 
   await captureScreenshot(page, testInfo, 'i18n-fr-buy');
   expect(errors).toEqual([]);
@@ -72,14 +72,14 @@ test('i18n: FR buy page uses French text', async ({ page }, testInfo) => {
 test('i18n: language switcher links are correct on buy pages', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page);
 
-  // Sur buy.html (EN), le lien FR pointe vers fr/buy.html
+  // URLs sans extension : sur la page d'achat EN, le lien FR pointe vers fr/buy
   await page.goto('/buy.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.langs a[href="./fr/buy.html"]')).toBeAttached();
+  await expect(page.locator('.langs a[href="./fr/buy"]')).toBeAttached();
   await expect(page.locator('.langs a.on')).toHaveText('EN');
 
-  // Sur fr/buy.html (FR), le lien EN pointe vers ../buy.html
+  // Sur la page d'achat FR, le lien EN pointe vers ../buy
   await page.goto('/fr/buy.html', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.langs a[href="../buy.html"]')).toBeAttached();
+  await expect(page.locator('.langs a[href="../buy"]')).toBeAttached();
   await expect(page.locator('.langs a.on')).toHaveText('FR');
 
   await captureScreenshot(page, testInfo, 'i18n-lang-switcher');

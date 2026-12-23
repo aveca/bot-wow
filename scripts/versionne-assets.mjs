@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Fichiers servis au navigateur, versionnes.
-const ASSETS = ['style.css', 'site.css', 'app.js', 'demo.js', 'route-planner.js', 'analytics.js', 'favicon.svg', 'variant-a.css', 'variant-b.css', 'variant-c.css', 'demo.css', 'pixel-skin.css', 'film.js', 'lang-suggest.js', 'nav-menu.css', 'nav-menu.js'];
+const ASSETS = ['fonts.css', 'style.css', 'site.css', 'app.js', 'demo.js', 'route-planner.js', 'analytics.js', 'favicon.svg', 'variant-a.css', 'variant-b.css', 'variant-c.css', 'demo.css', 'pixel-skin.css', 'film.js', 'lang-suggest.js', 'wow-design.css'];
 const STAMP_RE = /\?v=[0-9a-zA-Z._-]+/g;
 
 function walk(dir, out = []) {
@@ -55,7 +55,10 @@ export function assetFingerprint(root = ROOT) {
   (function walk(dir, rel = '') {
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
-    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    /* Tri par codepoints, pas localeCompare : l'ordre ICU depend de la
+       locale du runner (ponctuation ignoree au premier niveau), donc
+       l'empreinte variait selon la machine. */
+    for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       const p = path.join(dir, e.name);
       if (e.isDirectory()) walk(p, r);
@@ -70,7 +73,12 @@ export function assetFingerprint(root = ROOT) {
        Sans cette normalisation, le stamp calcule par le build differedait
        de celui du HTML versionne dans les sources, et le controle
        "stamp a jour" echouait a tort. */
-    h.update(fs.readFileSync(p, 'utf8').replace(STAMP_RE, '').replace(/\r\n/g, '\n'));
+    /* Octets bruts (latin1 = 1 octet par caractere) : lire en utf8
+       remplacait les octets invalides des assets binaires (mp4, woff2,
+       png) par U+FFFD selon une regle propre a Node, irreproductible
+       hors Node et perte d'information. Le hachage porte donc sur les
+       octets reels, stamp retire et CRLF normalise comme avant. */
+    h.update(fs.readFileSync(p).toString('latin1').replace(STAMP_RE, '').replace(/\r\n/g, '\n'), 'latin1');
   }
   return h.digest('hex').slice(0, 8);
 }
@@ -102,8 +110,8 @@ export function applyStamp(dir, stamp) {
     const before = t;
     for (const a of ASSETS) {
       const esc = a.replace(/\./g, '\\.');
-      t = t.replace(new RegExp(`((?:\\.\\./|\\./)?assets/${esc})\\?v=[0-9a-zA-Z._-]+`, 'g'), `$1?v=${stamp}`);
-      t = t.replace(new RegExp(`((?:\\.\\./|\\./)?assets/${esc})(["'\\s>])`, 'g'), `$1?v=${stamp}$2`);
+      t = t.replace(new RegExp(`((?:\\.\\./|\\./|/)?assets/${esc})\\?v=[0-9a-zA-Z._-]+`, 'g'), `$1?v=${stamp}`);
+      t = t.replace(new RegExp(`((?:\\.\\./|\\./|/)?assets/${esc})(["'\\s>])`, 'g'), `$1?v=${stamp}$2`);
     }
     if (t !== before) {
       fs.writeFileSync(file, t, 'utf8');

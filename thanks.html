@@ -3,28 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payment status — BOT-WOW</title>
-<meta name="description" content="This return page does not confirm payment or create access. Payment status must be verified server-side.">
-<link rel="canonical" href="https://bot-wow.com/thanks.html">
+<title>Merci — BOT-WOW</title>
+<meta name="description" content="Page de retour après paiement : elle ne confirme pas le paiement à elle seule. Le reçu Stripe fait foi ; la clé BOT-WOW arrive par e-mail.">
+<link rel="canonical" href="https://bot-wow.com/thanks">
 <meta name="robots" content="noindex, follow">
-<link rel="icon" href="./assets/favicon.svg?v=68759a32" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=68759a32">
-<link rel="stylesheet" href="./assets/style.css?v=68759a32">
-<link rel="stylesheet" href="./assets/nav-menu.css?v=68759a32">
+<link rel="icon" href="./assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/site.css?v=095061f6">
+<link rel="stylesheet" href="./assets/style.css?v=095061f6">
+
+<style>
+  /* Bloc support local à cette page : aucune modification de assets/*.css. */
+  .support-ref{margin-top:28px;padding:18px 20px;border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.03)}
+  .support-ref h2,.support-ref h3{margin:0 0 10px;font-size:1.1rem}
+  .support-ref p{margin:8px 0}
+  .support-ref__line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+  .support-ref__label{font-weight:600}
+  .support-ref__code{font-family:"JetBrains Mono",monospace;font-size:.95rem;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:var(--gold,#ffc24b);overflow-wrap:anywhere}
+  .support-ref__code:empty{display:none}
+  .support-ref__state{color:var(--mut,#8b93b8)}
+  .support-ref__hint{font-size:.9rem;color:var(--mut,#8b93b8)}
+</style>
+<link rel="stylesheet" href="./assets/nav-menu.css?v=00000000">
 </head>
 <body>
 <nav><div class="w"><a class="logo" href="./">BOT-WOW</a>
-  <div class="nav-links"><a href="./buy.html">Offers / Offres</a><a href="./companion.html">Tool / Outil</a></div>
+  <div class="nav-links"><a href="./buy">Offers / Offres</a><a href="./companion">Tool / Outil</a></div>
 </div></nav>
 <main class="page"><div class="w">
-  <h1>Payment status — verification pending</h1>
-  <p lang="en" role="status">This return page, even with a <span class="mono">session_id</span>, does not confirm payment or create access. Payment and access status must be checked server-side; this URL alone is not proof.</p>
-  <p lang="en">If your payment provider shows a completed payment but access is unavailable, contact <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> with the provider receipt reference. Do not send card details or passwords.</p>
-  <h2 lang="fr">Paiement en cours de vérification</h2>
-  <p lang="fr">Cette page de retour, même avec un <span class="mono">session_id</span>, ne confirme pas le paiement et ne crée pas d’accès. L’état du paiement et de l’accès doit être vérifié côté serveur ; cette URL ne constitue pas une preuve.</p>
-  <p lang="fr">Si votre fournisseur affiche un paiement effectué mais que l’accès n’est pas disponible, contactez <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec la référence du reçu. N’envoyez pas de données de carte ni de mot de passe.</p>
-  <p><a href="./companion.html">Open the tool / Ouvrir l’outil</a></p>
+  <h1 lang="en">Thank you! Payment status</h1>
+  <div class="callout" lang="en" role="status"><span><b>This page does not confirm the payment by itself.</b> Your Stripe receipt is the proof of payment. The BOT-WOW key arrives by email.</span></div>
+
+  <div class="prose" lang="en">
+    <h2>What happens next</h2>
+    <ol class="next-steps">
+      <li><b>Stripe receipt by email.</b> Stripe sends the receipt as soon as the payment is accepted.</li>
+      <li><b>Your key by email.</b> We send your BOT-WOW key by email after the payment is confirmed. No delivery time is promised.</li>
+      <li><b>Open the Companion.</b> Paste the key in the Companion to unlock your plan.</li>
+    </ol>
+    <p><a class="btn btn-gold" href="./companion">Open the Companion</a></p>
+    <p>A question? Write to <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. Never send card details or passwords.</p>
+
+    <section class="support-ref" data-support-ref data-ref-lang="en" aria-labelledby="support-title-en">
+      <h2 id="support-title-en">Key not received?</h2>
+      <p>First check your spam folder and the email address used at checkout. If nothing arrives, email <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> with your Stripe receipt and the email address used for the purchase.</p>
+      <p class="support-ref__line"><span class="support-ref__label">Support reference:</span> <code class="support-ref__code" data-support-ref-code></code> <span class="support-ref__state" data-support-ref-state data-state="none"></span></p>
+      <p class="support-ref__hint" data-support-ref-hint hidden>Keep this reference for support. It is built from the end of the checkout reference in this address, so it never contains your full payment link or card details. It is not proof of payment.</p>
+    </section>
+  </div>
+
+  <h2 lang="fr">Merci ! Statut du paiement</h2>
+  <div class="callout" lang="fr" role="status"><span><b>Cette page ne confirme pas le paiement à elle seule.</b> Votre reçu Stripe est la preuve du paiement ; la clé BOT-WOW arrive par e-mail.</span></div>
+
+  <div class="prose" lang="fr">
+    <h3>Ce qui se passe ensuite</h3>
+    <ol class="next-steps">
+      <li><b>Reçu Stripe par e-mail.</b> Stripe envoie le reçu dès que le paiement est accepté.</li>
+      <li><b>Votre clé par e-mail.</b> Nous envoyons votre clé BOT-WOW par e-mail après confirmation du paiement. Aucun délai de livraison n’est promis.</li>
+      <li><b>Ouvrir le Companion.</b> Collez la clé dans le Companion pour débloquer votre formule.</li>
+    </ol>
+    <p><a class="btn btn-gold" href="./companion">Ouvrir le Companion</a></p>
+    <p>Une question ? Écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>. N’envoyez jamais de données de carte ni de mot de passe.</p>
+
+    <section class="support-ref" data-support-ref data-ref-lang="fr" aria-labelledby="support-title-fr">
+      <h3 id="support-title-fr">Clé non reçue ?</h3>
+      <p>Vérifiez d’abord vos courriers indésirables et l’adresse e-mail utilisée au checkout. Si rien n’arrive, écrivez à <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> avec votre reçu Stripe et l’adresse e-mail utilisée pour l’achat.</p>
+      <p class="support-ref__line"><span class="support-ref__label">Référence support :</span> <code class="support-ref__code" data-support-ref-code></code> <span class="support-ref__state" data-support-ref-state data-state="none"></span></p>
+      <p class="support-ref__hint" data-support-ref-hint hidden>Gardez cette référence pour le support. Elle est construite à partir de la fin de la référence de checkout de cette adresse : elle ne contient donc ni votre lien de paiement complet ni vos données de carte. Elle ne prouve pas le paiement.</p>
+    </section>
+  </div>
 </div></main>
-<script src="./assets/nav-menu.js?v=68759a32" defer></script>
+
+<script>
+/* Référence support lisible depuis l'URL, masquée et non réversible :
+   jamais le session_id complet, jamais affiché au-delà du masque.
+   Aucune confirmation de paiement n'est déduite de cette adresse. */
+(function () {
+  var sections = document.querySelectorAll('[data-support-ref]');
+  if (!sections.length) return;
+  var MESSAGES = {
+    en: { none: 'No checkout reference in this address.', invalid: 'The checkout reference in this address could not be read.' },
+    fr: { none: 'Aucune référence de checkout dans cette adresse.', invalid: 'La référence de checkout de cette adresse est illisible.' }
+  };
+  var raw = null;
+  try { raw = new URLSearchParams(location.search).get('session_id'); } catch (e) { raw = null; }
+  var mask = '';
+  if (raw) {
+    raw = String(raw);
+    /* Un identifiant Stripe est alphanumérique (avec _ et -). Tout le reste est refusé. */
+    if (/^[A-Za-z0-9_-]{8,200}$/.test(raw)) {
+      var clean = raw.replace(/[^A-Za-z0-9]/g, '').slice(-6);
+      if (clean.length === 6) mask = 'BW-' + clean;
+    }
+  }
+  sections.forEach(function (section) {
+    var lang = section.getAttribute('data-ref-lang') === 'fr' ? 'fr' : 'en';
+    var code = section.querySelector('[data-support-ref-code]');
+    var state = section.querySelector('[data-support-ref-state]');
+    var hint = section.querySelector('[data-support-ref-hint]');
+    if (!code || !state) return;
+    if (!raw) {
+      state.setAttribute('data-state', 'none');
+      state.textContent = MESSAGES[lang].none;
+      return;
+    }
+    if (!mask) {
+      state.setAttribute('data-state', 'invalid');
+      state.textContent = MESSAGES[lang].invalid;
+      return;
+    }
+    state.setAttribute('data-state', 'available');
+    state.textContent = '';
+    code.textContent = mask;
+    if (hint) hint.hidden = false;
+  });
+})();
+</script>
+<script src="./assets/analytics.js?v=095061f6"></script>
+<script src="./assets/nav-menu.js?v=00000000" defer></script>
 </body>
 </html>
