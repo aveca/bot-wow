@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Known issues — BOT-WOW</title>
-<meta name="description" content="Known issues of the BOT-WOW fishing bot, client edge cases and recovery procedures.">
+<meta name="description" content="Known limits, honestly: BOT-WOW is a browser notebook, information only. Planner 9 € once, Studio 29 € once, key emailed automatically.">
 <meta name="theme-color" content="#04060b">
 <link rel="canonical" href="https://bot-wow.com/docs/known-issues">
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues">
@@ -29,7 +29,7 @@
       <span class="dot" aria-hidden="true"></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="../#demo">Demo</a>
+      <a href="../demo">Demo</a>
       <a href="../compatibility">Compatibility</a>
       <a href="./">Documentation</a>
       <a href="../buy" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
@@ -39,25 +39,23 @@
 <main class="page">
   <div class="wrap">
     <div class="panel">
-      <h1>Known issues</h1>
-      <p class="lead">An honest state of the software's limits, with what to do about each.</p>
-      <h2>The bot does not click</h2>
-      <ul>
-        <li>Check <code>reports/fishing-bot-log.jsonl</code>: a <code>MANUAL_SUSPEND</code> means you moved the mouse (the bot suspends its inputs; it never forces a click).</li>
-        <li>A <code>BOT_CRASH</code> is normally followed by <code>BOT_RECOVERED</code>: the bot restarts its loop on its own.</li>
-        <li>If detection finds nothing: make sure you are actually in game and the addon is loaded.</li>
-      </ul>
-      <h2>The bot does not detect water</h2>
-      <p>Detection is calibrated on the WoW Classic 1.13 (anniversary) client at 2336×1323, and on areas with clear water. An unusual scene (dark water, deep night) can be read as "no water". The guard then stops casting rather than casting blind.</p>
-      <h2>Automatic movement is not there yet</h2>
-      <p>Position reading (minimap odometer) and the movement mechanism (auto-run) are implemented and tested; full spot-to-spot travel is still being validated. The feature is <b>disabled by default</b> in the configuration.</p>
-      <h2>A failed update</h2>
-      <ol>
-        <li>Stop the bot (F9).</li>
-        <li>Overwrite <code>addon/Casinobabe</code> and <code>scripts/</code> with the new package contents.</li>
-        <li>Keep <code>state/</code>: memory and map are versioned and migrated automatically.</li>
-        <li>Run again and check the loaded version in the log.</li>
-      </ol>
+      <h1>Known issues — archived notes, current limits</h1>
+      <p class="lead">This page used to describe an old downloadable client that is not offered. What runs today is a browser notebook, information only: nothing connects to the game, nothing clicks for you, and you fish yourself.</p>
+      <section data-known-issues-aha aria-labelledby="known-issues-aha-title">
+        <h2 id="known-issues-aha-title">The honest limits — and what still works</h2>
+        <p class="lead">You enter the spots and the prices you observed; the planner orders the route and calculates margin as (sell − buy) × count. Free companion: 4 spots. Planner 9 € once, Studio 29 € once, no subscription; the key is emailed automatically after Stripe confirms the payment.</p>
+        <ul>
+          <li><b>No market data is provided.</b> Prices come from your own notes — if they are stale, the margin is stale too.</li>
+          <li><b>The demo is simulated.</b> Its spots are examples to try the route and margin, not real fishing spots.</li>
+          <li><b>Nothing is automated.</b> No detection, no movement, no casting: the notebook informs, you play.</li>
+        </ul>
+        <div class="hero-cta">
+          <a class="btn btn-ghost" href="../demo" data-track="cta_click" data-cta-id="known-issues-demo">Try the simulated demo</a>
+          <a class="btn btn-gold" href="../buy" data-track="cta_click" data-cta-id="known-issues-planner">Planner 9 € once</a>
+          <a class="btn btn-ghost" href="../buy" data-track="cta_click" data-cta-id="known-issues-studio">Studio 29 € once</a>
+        </div>
+      </section>
+      <div class="callout" role="note"><span><strong>Do not install or use the old gameplay-automation software with Blizzard-operated services.</strong> No applicable authorization is documented, and no download is offered. <a href="../buy">Purchase status</a>.</span></div>
       <p class="note" style="margin-top:18px">Cette page en français :
         <a href="./fr/known-issues">docs/fr/known-issues.html</a></p>
     </div>
