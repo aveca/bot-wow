@@ -120,6 +120,39 @@
 .hero-carnet__margin{flex:1 1 100%;font-size:13.5px;line-height:1.5;color:#c3d4e6}
 .hero-carnet__margin b{color:#ffd98a}
 @media (max-width:1023px){.pixel-hero-copy .hero-carnet{order:6;margin:0}.pixel-hero-copy .hero__price{order:7}}
+/* Carnet vivant (2026-12-23, retour fondateur « pas anime, pas amusant ») :
+   storytelling CSS-only, zero JS, zero donnee inventee. Boucle 9 s :
+   spot 1 se pose, la fleche avance, spot 2, fleche, spot 3, puis la
+   marge se revele en or ; pause lisible, puis rejeu. Transform/opacity
+   uniquement (compositeur), couleurs inchangees (AA conserve). */
+.hero__title .word{animation:carnet-word .7s cubic-bezier(.23,1,.32,1) both}
+.hero__title .word:nth-child(2){animation-delay:.14s}
+.hero__title .word:nth-child(3){animation-delay:.28s}
+@keyframes carnet-word{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero-carnet{transition:border-color .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}
+.hero-carnet:hover,.hero-carnet:focus-visible{transform:translateY(-2px)}
+.hero-carnet__spot{animation:carnet-spot 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__spot:nth-child(3){animation-delay:1.1s}
+.hero-carnet__route .hero-carnet__spot:nth-child(5){animation-delay:2.2s}
+@keyframes carnet-spot{0%{opacity:.55;transform:translateY(6px) scale(.94)}6%{opacity:1;transform:translateY(-3px) scale(1.06)}11%,88%{opacity:1;transform:none}96%,100%{opacity:.55;transform:translateY(6px) scale(.94)}}
+.hero-carnet__n{animation:carnet-pin 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__spot:nth-child(3) .hero-carnet__n{animation-delay:1.1s}
+.hero-carnet__route .hero-carnet__spot:nth-child(5) .hero-carnet__n{animation-delay:2.2s}
+@keyframes carnet-pin{0%,3%{transform:scale(1)}7%{transform:scale(1.35) rotate(-8deg)}12%,100%{transform:scale(1)}}
+.hero-carnet__arrow{animation:carnet-arrow 9s cubic-bezier(.23,1,.32,1) infinite}
+.hero-carnet__route .hero-carnet__arrow:nth-child(4){animation-delay:1.1s}
+@keyframes carnet-arrow{0%,4%{opacity:.25;transform:translateX(-4px)}10%,88%{opacity:1;transform:translateX(2px)}96%,100%{opacity:.25;transform:translateX(-4px)}}
+.hero-carnet__margin{animation:carnet-margin 9s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes carnet-margin{0%,34%{opacity:.72;transform:translateY(4px)}44%,88%{opacity:1;transform:none}96%,100%{opacity:.72;transform:translateY(4px)}}
+.hero-carnet__margin b{animation:carnet-gold 9s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes carnet-gold{0%,38%{opacity:.8}48%{opacity:1}56%,88%{opacity:1}96%,100%{opacity:.8}}
+.mascot-art{animation:carnet-bob 3.6s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes carnet-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){
+.hero__title .word,.hero-carnet__spot,.hero-carnet__n,.hero-carnet__arrow,.hero-carnet__margin,.hero-carnet__margin b,.mascot-art{animation:none}
+.hero-carnet{transition:none}
+.hero-carnet:hover,.hero-carnet:focus-visible{transform:none}
+}
 </style>
 </head>
 <body>
