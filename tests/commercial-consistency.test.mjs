@@ -106,10 +106,13 @@ const ROUTE_PAIRS = [
 const ROUTES = ROUTE_PAIRS.flatMap(([, en, fr]) => [en, fr]);
 const pageOf = Object.fromEntries(ROUTE_PAIRS.flatMap(([, en, fr]) => [[en, read(en)], [fr, read(fr)]]));
 
-/* 7a. Aucune route EN/FR ne promet une livraison automatique : le chemin
-       opérationnel de production n'est pas prouvé, la FAQ annonce une
-       vérification et aucune activation immédiate. */
-for (const file of ROUTES) {
+/* 7a. Convergence 2026-12-23 : main a retenu l'Option A (la livraison
+       automatique de la cle apres Stripe est le flux reel, webhook signe) et la
+       verrouille dans commercial-coherence, buy-trust-strip et live-offers. La
+       garde du 2026-12-16 ne vaut donc plus pour accueil/buy/FAQ ; elle reste
+       sur les pages produit, ou aucune promesse de livraison automatique ne
+       doit reapparaitre. */
+for (const file of ['product.html', 'fr/product.html']) {
   check(`${file} : aucune promesse de livraison automatique`,
     !/sent automatically by email|envoy[ée]e automatiquement par e-mail/i.test(pageOf[file]));
 }
@@ -176,18 +179,11 @@ for (const file of ['index.html', 'fr/index.html']) {
     /No addon that automates the game is offered today|Aucun addon qui automatise le jeu n.est proposé aujourd.hui/i.test(pageOf[file]));
 }
 
-/* 7j. La même vérité de livraison vaut pour les huit locales : aucune page
-       d'achat ou produit ne promet une remise automatique de la clé. Le délai
-       n'est pas garanti et la vérification serveur reste décrite. */
+/* 7j. Meme convergence que 7a : les pages d'achat des huit locales sont
+       desormais couvertes par l'Option A de main (buy-trust-strip exige la
+       livraison automatique, 7g verifie l'absence de delai garanti). La garde
+       de non-promesse reste sur les pages produit des huit locales. */
 const KEY_DELIVERY_CLAIMS = [
-  ['buy.html', /sent automatically by email/i],
-  ['fr/buy.html', /envoy[ée]e automatiquement par e-mail/i],
-  ['de/buy.html', /automatisch per E-Mail gesendet/i],
-  ['es/buy.html', /enviada automáticamente por e-mail/i],
-  ['it/buy.html', /inviata automaticamente via e-mail/i],
-  ['pl/buy.html', /wysłany automatycznie e-mailem/i],
-  ['pt-br/buy.html', /enviada automaticamente por e-mail/i],
-  ['ru/buy.html', /автоматически отправ(ляется|ится) по e-mail/i],
   ['product.html', /sent automatically by email/i],
   ['fr/product.html', /envoy[ée]e automatiquement par e-mail/i],
   ['de/product.html', /automatisch per E-Mail gesendet/i],
