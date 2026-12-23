@@ -78,6 +78,7 @@ const required = [
   'buy.html',
   'companion.html',
   'compare.html',
+  'guides/choose-wow-fishing-spots/index.html',
   'guides/wow-fishing-route-planner/index.html',
   'guides/fish-without-a-bot/index.html',
   'guides/wow-fishing-profit-calculator/index.html',
@@ -124,13 +125,14 @@ check('feed.xml : racine RSS 2.0', /<rss version="2\.0">/.test(feed) && feed.tri
 check('feed.xml : un seul canal', (feed.match(/<channel>/g) || []).length === 1 && (feed.match(/<\/channel>/g) || []).length === 1);
 
 const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-check('feed.xml : exactement 3 items', items.length === 3, `(${items.length})`);
+check('feed.xml : exactement 4 items', items.length === 4, `(${items.length})`);
 const PUBDATES = {
+  'https://bot-wow.com/guides/choose-wow-fishing-spots/': 'Wed, 23 Dec 2026 05:20:00 GMT', // guide spots 2026-12-23
   'https://bot-wow.com/guides/wow-fishing-route-planner/': 'Mon, 14 Dec 2026 22:37:15 GMT', // 54cad0c1
   'https://bot-wow.com/guides/fish-without-a-bot/': 'Mon, 14 Dec 2026 22:37:15 GMT', // 54cad0c1
   'https://bot-wow.com/guides/wow-fishing-profit-calculator/': 'Tue, 22 Dec 2026 04:15:21 GMT', // e588fb1c (#476)
 };
-const PUBDATE = 'Tue, 22 Dec 2026 04:15:21 GMT'; // plus recente modification reelle (e588fb1c)
+const PUBDATE = 'Wed, 23 Dec 2026 05:20:00 GMT'; // plus recente modification reelle (guide spots 2026-12-23)
 const RFC822 = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/;
 const feedLinks = [];
 for (const [i, item] of items.entries()) {
@@ -149,8 +151,9 @@ for (const [i, item] of items.entries()) {
   check(`feed.xml : item ${i + 1} description non vide`,
     ((item.match(/<description>([^<]+)<\/description>/) || [])[1] || '').trim().length > 40);
 }
-check('feed.xml : les 3 guides couverts',
-  feedLinks.length === 3 &&
+check('feed.xml : les 4 guides couverts',
+  feedLinks.length === 4 &&
+  feedLinks.includes('https://bot-wow.com/guides/choose-wow-fishing-spots/') &&
   feedLinks.includes('https://bot-wow.com/guides/wow-fishing-route-planner/') &&
   feedLinks.includes('https://bot-wow.com/guides/fish-without-a-bot/') &&
   feedLinks.includes('https://bot-wow.com/guides/wow-fishing-profit-calculator/'));

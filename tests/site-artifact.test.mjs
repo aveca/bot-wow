@@ -121,8 +121,10 @@ const guideLocs = guideSitemap.split('<loc>').slice(1).map((part) => part.split(
 const guideCanonical = 'https://bot-wow.com/guides/wow-fishing-route-planner/';
 check('robots référence le sitemap guides',
   guideRobots.includes('Sitemap: https://bot-wow.com/sitemap-guides.xml'));
-check('sitemap guides contient route + rentabilite EN/FR',
-  guideLocs.length === 3 && guideLocs[0] === guideCanonical &&
+check('sitemap guides contient spots EN/FR + route + rentabilite EN/FR',
+  guideLocs.length === 5 && guideLocs.includes(guideCanonical) &&
+  guideLocs.includes('https://bot-wow.com/guides/choose-wow-fishing-spots/') &&
+  guideLocs.includes('https://bot-wow.com/fr/guides/choose-wow-fishing-spots/') &&
   guideLocs.includes('https://bot-wow.com/guides/wow-fishing-profit-calculator/') &&
   guideLocs.includes('https://bot-wow.com/fr/guides/wow-fishing-profit-calculator/'));
 check('guide indexable et canonical',
