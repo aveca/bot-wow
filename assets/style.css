@@ -6,13 +6,13 @@
    assets/site.css (widgets : modale de paiement, HUD démo…) reste chargé
    par les pages AVANT ce shim — theme.css prime ensuite sur le décor.
    ========================================================================== */
-@import url("theme.css?v=1439393a");
-@import url("hero.css?v=1439393a");
-@import url("compare.css?v=1439393a");
-@import url("components.css?v=1439393a");
-@import url("motion.css?v=1439393a");
-@import url("premium.css?v=1439393a");
-@import url("pixel-skin.css?v=1439393a");
+@import url("theme.css?v=3acd46c7");
+@import url("hero.css?v=3acd46c7");
+@import url("compare.css?v=3acd46c7");
+@import url("components.css?v=3acd46c7");
+@import url("motion.css?v=3acd46c7");
+@import url("premium.css?v=3acd46c7");
+@import url("pixel-skin.css?v=3acd46c7");
 
 @media (max-width:900px){
   .topbar .w{flex-wrap:wrap}
@@ -115,3 +115,12 @@ nav .btn{font-size:16px;min-height:50px;padding:12px 20px}
 .nav-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}
 body .skip-link{position:fixed;font-size:16px}
 body .skip-link:focus{top:0;transform:none}
+/* Démo mobile : le panneau carte doit rester dans le premier écran (garantie
+   e2e EN/FR) malgré le texte agrandi — on resserre l'intro, pas la lecture. */
+@media (max-width:640px){
+  body .demo-wrap{padding-top:4px}
+  body .demo-title{font-size:clamp(32px,9vw,40px);margin-bottom:10px}
+  body .demo-lead{font-size:16.5px;line-height:1.5}
+  body .sim-banner{padding:10px 12px;margin-bottom:10px}
+  body .sim-banner p{font-size:14.5px;line-height:1.45}
+}
