@@ -37,7 +37,7 @@ globalThis.fetch = async (url, opts) => {
 };
 
 const env = {
-  CONTACT_EMAIL: 'support@bot-wow.com',
+  CONTACT_EMAIL: 'botwow@outlook.com',
   RELEASE_STATUS: 'pending',
   STRIPE_SECRET_KEY: 'sk_test_unit',
   STRIPE_WEBHOOK_SECRET: 'whsec_test',
@@ -127,8 +127,8 @@ console.log('=== CARTE DES ROUTES API (sandbox, aucun paiement) ===');
 {
   const res = await call('/api/checkout', 'POST', '{}');
   const body = await res.json();
-  check('POST /api/checkout sans e-mail : 400, aucun appel Mollie',
-    res.status === 400 && body.error === 'invalid_email' && mollieCalls === 0,
+  check('POST /api/checkout (legacy) : 410 checkout_disabled, aucun appel Stripe',
+    res.status === 410 && body.error === 'checkout_disabled' && mollieCalls === 0,
     `(status=${res.status} mollie=${mollieCalls} ${JSON.stringify(body)})`);
 }
 {

@@ -55,10 +55,11 @@ for (const [locale, htmlLang, legacyCopy] of LOCALES) {
     home.includes(`href="${a}"`)));
   check(`${locale}/index.html : sections Planner/Studio`, home.includes('id="offer-planner"') && home.includes('id="offer-studio"'));
 
-  check(`${locale}/index.html : CTA Planner vers ./buy.html#planner`, home.includes('href="./buy.html#planner"'));
-  check(`${locale}/index.html : CTA Studio vers ./buy.html#studio`, home.includes('href="./buy.html#studio"'));
+  // URL réellement servie par Pages : sans extension.
+  check(`${locale}/index.html : CTA Planner vers ./buy#planner`, home.includes('href="./buy#planner"'));
+  check(`${locale}/index.html : CTA Studio vers ./buy#studio`, home.includes('href="./buy#studio"'));
   check(`${locale}/index.html : data-price-key planner/studio`, home.includes('data-price-key="planner"') && home.includes('data-price-key="studio"'));
-  check(`${locale}/index.html : CTA nav/footer vers ./buy.html`, home.includes('href="./buy.html"'));
+  check(`${locale}/index.html : CTA nav/footer vers ./buy`, home.includes('href="./buy"'));
 
   check(`${locale}/index.html : support mailto conservé`, home.includes('mailto:botwow@outlook.com'));
   check(`${locale}/index.html : gif local correct`, home.includes('data-gif="../assets/pixel/buddy.gif"'));

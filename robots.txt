@@ -9,3 +9,5 @@ Disallow: /tests/
 Sitemap: https://bot-wow.com/sitemap.xml
 Sitemap: https://bot-wow.com/sitemap-commercial.xml
 Sitemap: https://bot-wow.com/sitemap-guides.xml
+Sitemap: https://bot-wow.com/sitemap-guides-fish-without-a-bot.xml
+Sitemap: https://bot-wow.com/sitemap-guides-index.xml

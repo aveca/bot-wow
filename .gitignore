@@ -37,3 +37,6 @@ captures/
 .ai/*
 !.ai/muse/
 .ai/autopilot/
+
+# Artefacts du navigateur de test Playwright MCP
+.playwright-mcp/

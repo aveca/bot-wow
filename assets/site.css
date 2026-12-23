@@ -136,7 +136,7 @@ nav .w{display:flex;align-items:center;justify-content:space-between;padding:13p
 section.pad{padding:78px 0}
 .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;
   color:var(--cyan);margin-bottom:14px;display:block;text-align:center}
-.h2{font-size:clamp(28px,4.5vw,44px);text-align:center;margin-bottom:14px}
+.h2{font-size:clamp(28px,4.5vw,44px);text-align:center;margin-bottom:14px;overflow-wrap:break-word}
 .sub{text-align:center;color:var(--mut);max-width:620px;margin:0 auto 50px;font-size:16.5px}
 
 /* ── reveal on scroll (masqué seulement si JS actif → robuste sans JS) ── */
@@ -157,6 +157,10 @@ section.pad{padding:78px 0}
 
 /* ── table comparative concurrents ── */
 .cmptable{max-width:920px;margin:auto;overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+/* A 320 px, la table comparative dépasse la largeur disponible : le conteneur
+   défile horizontalement au lieu de faire déborder le document (contenu coupé
+   par body{overflow-x:hidden}). Au-delà, aucun défilement n'apparaît. */
+.cmptable-wrap{max-width:100%;overflow-x:auto}
 table.vs{width:100%;border-collapse:collapse;min-width:640px;font-size:14px}
 table.vs th,table.vs td{padding:15px 16px;text-align:center;border-bottom:1px solid var(--line)}
 table.vs th{font-size:13px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
@@ -210,6 +214,8 @@ table.vs td.us .yes{filter:drop-shadow(0 0 6px rgba(47,224,138,.5))}
 .price-card ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:26px}
 .price-card li{display:flex;gap:11px;font-size:14.5px;align-items:flex-start}
 .price-card li .v{margin-top:1px}
+.price-card .pay-link{margin:14px 0 18px}
+@media(max-width:760px){.price-wrap{flex-direction:column;align-items:stretch}.price-card{width:100%}}
 .pay-note{text-align:center;font-size:12.5px;color:var(--mut2);margin-top:14px}
 .pay-badges{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:16px;font-size:12px;color:var(--mut2);flex-wrap:wrap}
 .pay-badges span{display:flex;align-items:center;gap:6px}
@@ -431,10 +437,32 @@ footer ul a{color:var(--mut);font-size:14px}footer ul a:hover{color:var(--txt)}
 .wl .wl-state.err{color:var(--red)}
 
 /* langues nav */
-.langs{display:flex;gap:2px}
-.langs a{color:var(--mut2);font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;border:1px solid transparent}
+.langs{display:flex;gap:2px}.langs a{color:var(--mut2);font-size:12px;font-weight:700;padding:5px 8px;border-radius:7px;border:1px solid transparent}
 .langs a.on{color:var(--gold);border-color:rgba(255,194,75,.3)}
 .langs a:hover{color:var(--gold)}
+.lang-menu{display:block;position:relative}
+.lang-menu summary{display:none;list-style:none;cursor:pointer}
+.lang-menu summary::-webkit-details-marker{display:none}
+@media(max-width:600px){
+  .topbar{display:none}
+  nav .w{flex-wrap:nowrap;row-gap:0;padding:10px 0}
+  .nav-right{flex-wrap:nowrap}
+  .lang-menu summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;
+    border:1px solid var(--line2);border-radius:10px;font-weight:800;font-size:13px;color:var(--txt)}
+  .lang-menu[open] summary{color:var(--gold);border-color:rgba(255,194,75,.4)}
+  .lang-menu .langs{position:absolute;right:0;top:calc(100% + 6px);z-index:130;flex-direction:column;gap:4px;
+    flex-wrap:nowrap;justify-content:flex-start;
+    background:#0b0e1c;border:1px solid var(--line);border-radius:14px;padding:8px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);max-width:calc(100vw - 32px);max-height:70vh;overflow:auto}
+  .lang-menu .langs a{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
+}
+/* Cibles tactiles mobiles (WCAG 2.5.5) : controles et liens de listes. */
+@media(max-width:600px){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{min-height:44px;font-size:16px}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px}
+  footer li a{min-height:44px;display:inline-flex;align-items:center}
+  .qa summary{min-height:44px;display:flex;align-items:center}
+}
 
 /* mention honnête sous les CTA */
 .honest-note{font-size:12.5px;color:var(--mut2);text-align:center;max-width:640px;margin:18px auto 0;line-height:1.6}
@@ -448,7 +476,7 @@ footer ul a{color:var(--mut);font-size:14px}footer ul a:hover{color:var(--txt)}
   text-decoration:none;
 }
 .skip-link:focus{
-  transform:none;outline:3px solid var(--gold);outline-offset:2px;
+  top:0;transform:none;outline:3px solid var(--gold);outline-offset:2px;
 }
 
 /* ── focus-visible renforcé : navigation clavier visible sur tous les interactifs ── */
@@ -461,3 +489,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
 .btn:focus:not(:focus-visible),a:focus:not(:focus-visible){
   outline:none;box-shadow:none;
 }
+
+/* Controles payants indisponibles : lisibles, focusables, expliques.
+   aria-disabled remplace disabled pour que l'utilisateur puisse declencher
+   l'explication (le handler refuse toujours l'action). */
+[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.upsell{margin:12px 0 16px;font-size:13px;line-height:1.6;color:var(--mut)}
+.upsell a{color:var(--gold);font-weight:700}
+.upsell[hidden]{display:none}

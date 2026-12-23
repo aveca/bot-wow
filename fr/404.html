@@ -4,36 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page introuvable — BOT-WOW</title>
-<link rel="icon" href="../assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=74633577">
-<link rel="stylesheet" href="../assets/style.css?v=74633577">
+<meta name="description" content="Page introuvable. L'adresse est peut-être obsolète ; revenez à l'accueil BOT-WOW ou parcourez les guides pour trouver ce que vous cherchez.">
+<meta property="og:title" content="Page introuvable — BOT-WOW">
+<link rel="icon" href="/assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="/assets/site.css?v=095061f6">
+<link rel="stylesheet" href="/assets/style.css?v=095061f6">
 
 <meta name="robots" content="noindex, follow">
 </head>
 <body>
 
+<a class="skip-link" href="#main">Aller au contenu principal</a>
+
 <nav>
   <div class="w">
-    <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
+    <a class="logo" href="/fr/"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a><a href="./features.html">Fonctions</a><a href="./demo.html">Démo</a><a href="../docs/fr/">Docs</a></div>
+        <a href="/fr/modules">Modules</a><a href="/fr/features">Fonctions</a><a href="/fr/demo">Démo</a><a href="/docs/fr/">Docs</a></div>
     <div class="nav-right">
-      <div class="langs"><a href="../">EN</a><a class="on" href="./">FR</a></div>
-      <a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>FR</span> ▾</summary><div class="langs"><a href="/">EN</a><a class="on" href="/fr/">FR</a></div></details>
+      <a href="/fr/buy" data-track="cta_click" data-cta-id="purchase-status">Statut d'achat</a>
     </div>
   </div>
 </nav>
 
-<main class="page center">
+<main class="page center" id="main">
   <div class="w">
     <h1 style="font-size:clamp(60px,10vw,120px)" class="grad">404</h1>
     <p class="kp" style="margin-bottom:26px">Cette ligne a pêché de l'eau vide. La page demandée n'existe pas (ou a été déplacée).</p>
     <div class="hero-cta" style="justify-content:center">
-      <a class="btn btn-gold" href="./">Retour à l'accueil</a>
-      <a class="btn btn-ghost" href="./demo.html">Essayer la démo</a>
+      <a class="btn btn-gold btn-buy" href="/fr/buy" data-track="cta_click" data-cta-id="notfound-offers">Planner 9 € une fois · Studio 29 € une fois</a>
+      <a class="btn btn-ghost" href="/fr/">Retour à l'accueil</a>
+      <a class="btn btn-ghost" href="/fr/demo">Essayer la démo</a>
     </div>
   </div>
 </main>
@@ -47,5 +51,6 @@
   </div>
 </footer>
 
+<script src="/assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>

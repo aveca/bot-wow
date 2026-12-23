@@ -80,3 +80,12 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # IndexNow : signale les URLs des sitemaps aux moteurs qui l'implementent
+      # (Bing, Yandex, Seznam, Naver). Aucun secret : la cle est publique par
+      # conception et servie a la racine du site (<cle>.txt). Un echec de cette
+      # etape ne remet pas en cause le deploiement deja effectue.
+      - name: Notify IndexNow
+        if: success()
+        continue-on-error: true
+        run: node scripts/seo/indexnow.mjs --submit

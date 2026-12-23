@@ -4,16 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Getting started — BOT-WOW</title>
-<meta name="description" content="Historical workflow reference only. No verified downloadable release or installation procedure is currently available.">
-<link rel="canonical" href="https://bot-wow.com/getting-started.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/getting-started.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/getting-started.html">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<meta name="description" content="Plan your first fishing round in 3 steps you control: your spots, your prices, your margin. Information only, simulated demo, no download.">
+<link rel="canonical" href="https://bot-wow.com/getting-started">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BOT-WOW">
+<meta property="og:title" content="Getting started — BOT-WOW">
+<meta property="og:description" content="Plan your first fishing round in 3 steps you control: your spots, your prices, your margin. Information only, simulated demo, no download.">
+<meta property="og:url" content="https://bot-wow.com/getting-started">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/getting-started">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/getting-started">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/getting-started">
+<link rel="icon" href="./assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="./assets/site.css?v=095061f6">
+<link rel="stylesheet" href="./assets/style.css?v=095061f6">
 </head>
 <body>
 
@@ -21,13 +33,13 @@
   <div class="w">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a>
-      <a href="./">Home</a><a href="./features.html">Features</a><a href="./compatibility.html">Compatibility</a>
-      <a href="./faq.html">FAQ</a><a href="./docs/index.html">Docs</a>
+        <a href="./modules">Modules</a>
+      <a href="./">Home</a><a href="./features">Features</a><a href="./compatibility">Compatibility</a>
+      <a href="./faq">FAQ</a><a href="./docs/">Docs</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div>
-      <a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div></details>
+      <a class="btn btn-ghost" href="./buy" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
     </div>
   </div>
 </nav>
@@ -38,9 +50,20 @@
     <h1>Getting started <span class="grad">— unavailable</span></h1>
     <p class="kp">This page is an archived description of an intended workflow, not an installable release. No verified package is available; the checkout is open for Planner and Studio on the purchase page. No applicable authorization for use with Blizzard-operated services is documented.</p>
 
-    <div class="callout mt" role="note"><span><strong>Installation is unavailable.</strong> No verified package is available. Licence keys are issued after manual review of a confirmed payment on the purchase page; no instant download is offered. Do not attempt to install or use this gameplay-automation software with Blizzard-operated services. <a href="./buy.html">Purchase status</a>.</span></div>
+    <section data-getting-started-aha style="margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:14px">
+      <h2 style="margin:0 0 12px;font-size:20px">Your first round, in 3 steps you control</h2>
+      <ol style="margin:0 0 14px;padding-left:22px;line-height:1.7;font-size:14px">
+        <li><b>Enter your spots</b> and the buy / sell prices you observed yourself.</li>
+        <li><b>Order them into a round</b> — 1 → 2 → 3 — that you follow yourself, in game.</li>
+        <li><b>Read the margin per spot</b> = (sell − buy) × count, before you spend an hour fishing it. <span style="opacity:.85">Illustrative example only: spots and prices are yours to validate.</span></li>
+      </ol>
+      <p style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px"><a class="btn btn-gold btn-buy" href="./demo" data-track="cta_click" data-cta-id="getting-started-demo">Try the simulated demo</a><a class="btn btn-ghost btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="getting-started-planner">Planner 9 € once · 12 spots + export</a><a class="btn btn-ghost btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="getting-started-studio">Studio 29 € once · 40 spots + journal</a></p>
+      <p style="margin:0;font-size:13px;line-height:1.6;opacity:.9">Information only — BOT-WOW does not connect to the game, read a process, move a character or automate play. The demo is simulated; nothing here is a live price or a catch-rate promise.</p>
+    </section>
 
-    <div class="callout mt"><svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M8.2 8.4a1.9 1.9 0 0 1 3.6.8c0 1.3-1.8 1.6-1.8 3"/><path d="M10 15.2h.01"/></svg> <span>Something jamming? Check <a href="./docs/known-issues.html">known issues</a>
+    <div class="callout mt" role="note"><span><strong>Installation is unavailable.</strong> No verified package is available. Licence keys are sent automatically by email once Stripe confirms the payment on the purchase page; no instant download is offered. BOT-WOW is information only: no game connection and no automation of play. <a href="./buy">Purchase status</a>.</span></div>
+
+    <div class="callout mt"><svg class="mk" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.2"/><path d="M8.2 8.4a1.9 1.9 0 0 1 3.6.8c0 1.3-1.8 1.6-1.8 3"/><path d="M10 15.2h.01"/></svg> <span>Something jamming? Check <a href="./docs/known-issues">known issues</a>
       — and if it is not there, write to
       <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>.</span></div>
   </div>
@@ -51,32 +74,32 @@
     <div class="grid">
       <div>
         <a class="logo" href="./" style="margin-bottom:14px"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
-        <p>Fishing assistant for WoW Classic. Published by Casinobabe.
+        <p>Fishing route planner for WoW Classic. Published by Casinobabe.
            Not affiliated with or endorsed by Blizzard Entertainment.</p>
       </div>
       <div>
         <h3>Product</h3>
         <ul>
-          <li><a href="./features.html">Features</a></li>
-          <li><a href="./demo.html">Demo (simulated data)</a></li>
-          <li><a href="./compatibility.html">Compatibility</a></li>
-          <li><a class="btn btn-ghost" href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a></li>
+          <li><a href="./features">Features</a></li>
+          <li><a href="./demo">Demo (simulated data)</a></li>
+          <li><a href="./compatibility">Compatibility</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs &amp; legal</h3>
         <ul>
-          <li><a href="./docs/install.html">Installation</a></li>
-          <li><a href="./docs/license.html">Licence &amp; activation</a></li>
+          <li><a href="./docs/install">Installation</a></li>
+          <li><a href="./docs/license">Licence &amp; activation</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
-          <li><a href="./legal/terms.html">Terms · Privacy · Refunds</a></li>
+          <li><a href="./legal/terms">Terms · Privacy · Refunds</a></li>
         </ul>
       </div>
     </div>
-    <div class="foot-bottom"><div class="disclaimer">© 2026 Casinobabe — BOT-WOW. Not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment. Use automation software responsibly and within the rules of the server you play on.</div>
+    <div class="foot-bottom"><div class="disclaimer">© 2026 Casinobabe — BOT-WOW. Not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment. Software that automates game control is not offered.</div>
       <span class="mono">v1.2.0</span></div>
   </div>
 </footer>
 
+<script src="./assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>

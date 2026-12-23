@@ -3,23 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Module ledger — what is real, what is coming, what is not · BOT-WOW</title>
-<meta name="description" content="Technical module registry only. The Fishing registry status is not proof of a downloadable release; source provenance, package availability and post-payment delivery are unverified. The checkout is open for Planner and Studio; key delivery is by email after manual review.">
+<title>Module ledger — what is real, what is coming · BOT-WOW</title>
+<meta name="description" content="Technical module registry only. The Fishing registry status is not proof of a downloadable release">
 <meta name="theme-color" content="#05070f">
-<link rel="canonical" href="https://bot-wow.com/modules.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/modules.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules.html">
+<link rel="canonical" href="https://bot-wow.com/modules">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/modules">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/modules">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/modules">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BOT-WOW">
 <meta property="og:title" content="BOT-WOW module ledger — honest product statuses">
 <meta property="og:description" content="Technical registry only: the v1.2.0 package and post-payment delivery are unverified. The checkout is open for Planner and Studio.">
-<meta property="og:url" content="https://bot-wow.com/modules.html">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<meta property="og:url" content="https://bot-wow.com/modules">
+<link rel="icon" href="./assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="./assets/site.css?v=095061f6">
+<link rel="stylesheet" href="./assets/style.css?v=095061f6">
+<style>
+/* Mobile module clarity: at 390x844 the status chip was rendered after the
+   whole description (442-758 px below the module title), so a module's real
+   status was only readable after its promises. On narrow screens the status
+   comes first; the desktop two-column layout is unchanged. */
+@media (max-width:760px){
+  .modrow .m-status{order:-1;margin:0 0 6px}
+  .modrow .m-status .st{font-size:12px}
+}
+</style>
 </head>
 <body>
 
@@ -34,18 +51,18 @@
       BOT-WOW
     </a>
     <div class="nav-links">
-      <a href="./modules.html" aria-current="page">Modules</a>
-      <a href="./features.html">Features</a>
-      <a href="./demo.html">Demo</a>
-      <a href="./getting-started.html">Getting started</a>
-      <a href="./compatibility.html">Compatibility</a>
-      <a href="./roadmap.html">Roadmap</a>
-      <a href="./faq.html">FAQ</a>
-      <a href="./docs/index.html">Docs</a>
+      <a href="./modules" aria-current="page">Modules</a>
+      <a href="./features">Features</a>
+      <a href="./demo">Demo</a>
+      <a href="./getting-started">Getting started</a>
+      <a href="./compatibility">Compatibility</a>
+      <a href="./roadmap">Roadmap</a>
+      <a href="./faq">FAQ</a>
+      <a href="./docs/">Docs</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./modules.html">EN</a><a href="./fr/modules.html">FR</a></div>
-      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./buy.html">Purchase status</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./modules">EN</a><a href="./fr/modules">FR</a></div></details>
+      <a class="btn btn-ghost" style="padding:10px 18px;font-size:13.5px" href="./buy">Purchase status</a>
     </div>
   </div>
 </nav>
@@ -236,7 +253,7 @@
         <h3>More game clients (TBC / WotLK / Retail)</h3>
         <p class="m-desc">No version is currently confirmed; see the dated compatibility matrix. A runtime addon for TBC Anniversary
           exists in the repository, but client support follows core validation, per profile. The
-          <a href="./compatibility.html" style="color:var(--cyan)">compatibility page</a> stays the
+          <a href="./compatibility" style="color:var(--cyan)">compatibility page</a> stays the
           reference for what runs today.</p>
       </div>
       <div class="m-status"><span class="st st-plan"><i></i>Planned</span></div>
@@ -255,8 +272,9 @@
       snapshot. If you can provide verified source provenance, contact
       <a class="foot-mail" href="mailto:botwow@outlook.com" style="color:var(--gold)">botwow@outlook.com</a>.</p>
     <div class="hero-cta">
-      <a class="btn btn-gold btn-lg" href="./demo.html" data-track="cta_click" data-cta-id="modules-demo">Try the demo (simulated data)</a>
-      <a class="btn btn-ghost btn-lg" href="./buy.html">Check purchase status</a>
+      <a class="btn btn-gold btn-lg btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="modules-close-planner">Use this planner on my own spots — 9 € once</a>
+      <a class="btn btn-ghost btn-lg btn-buy btn-buy--studio" href="./buy#buy" data-track="cta_click" data-cta-id="modules-close-studio">Studio 29 € once (20 euros more)</a>
+      <a class="btn btn-ghost btn-lg" href="./demo" data-track="cta_click" data-cta-id="modules-demo">Try the demo (simulated data)</a>
     </div>
   </div>
 </section>
@@ -273,34 +291,34 @@
       <div>
         <h3>Product</h3>
         <ul>
-          <li><a href="./modules.html" aria-current="page">Module ledger</a></li>
-          <li><a href="./features.html">Features</a></li>
-          <li><a href="./demo.html">Demo (simulated data)</a></li>
-          <li><a href="./compatibility.html">Compatibility</a></li>
-          <li><a href="./roadmap.html">Roadmap</a></li>
-          <li><a href="./buy.html">Purchase status</a></li>
+          <li><a href="./modules" aria-current="page">Module ledger</a></li>
+          <li><a href="./features">Features</a></li>
+          <li><a href="./demo">Demo (simulated data)</a></li>
+          <li><a href="./compatibility">Compatibility</a></li>
+          <li><a href="./roadmap">Roadmap</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs & support</h3>
         <ul>
-          <li><a href="./docs/install.html">Installation</a></li>
-          <li><a href="./docs/changelog.html">Release notes</a></li>
-          <li><a href="./docs/known-issues.html">Known issues</a></li>
-          <li><a href="./docs/license.html">Licence & activation</a></li>
-          <li><a href="./faq.html">FAQ</a></li>
+          <li><a href="./docs/install">Installation</a></li>
+          <li><a href="./docs/changelog">Release notes</a></li>
+          <li><a href="./docs/known-issues">Known issues</a></li>
+          <li><a href="./docs/license">Licence & activation</a></li>
+          <li><a href="./faq">FAQ</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
         </ul>
       </div>
     </div>
     <div class="foot-bottom">
       <div class="disclaimer">BOT-WOW is neither affiliated with nor endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment.</div>
-      <span class="mono">v1.2.0 · contents: <a href="./legal/terms.html">terms</a> ·
-        <a href="./legal/privacy.html">privacy</a> · <a href="./legal/refund.html">refunds</a></span>
+      <span class="mono">v1.2.0 · contents: <a href="./legal/terms">terms</a> ·
+        <a href="./legal/privacy">privacy</a> · <a href="./legal/refund">refunds</a></span>
     </div>
   </div>
 </footer>
 
-<script type="module" src="./assets/app.js?v=74633577"></script>
+<script type="module" src="./assets/app.js?v=095061f6"></script>
+<script src="./assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>

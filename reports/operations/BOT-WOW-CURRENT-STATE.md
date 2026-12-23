@@ -1,3 +1,12 @@
+**Mise à jour 2026-12-11T17:56Z — mission `BOTWOW-DEMO-DESIGN-POLISH` (tâche 15) : premier écran de /demo resserré, PR #358.**
+
+- **Mesuré avant** (build local, Chromium, polices chargées, 1440×900 et 390×844) : sur `demo.html`/`fr/demo.html`, l'intro faisait 518–596 px (lead 40–46 mots + mascotte provisoire 220 px) et la carte interactive commençait à **917–979 px** → entièrement sous le premier écran.
+- **Corrigé** (branche `feat/demo-design-polish`, commit `3908f43c`, PR #358, non fusionnée) : mascotte provisoire retirée de l'intro, lead resserré (28/34 mots, bénéfice + « démo simulée, sans connexion au jeu », divulgation complète toujours dans `.sim-banner`). `demo.css` inchangé, tokens existants.
+- **Mesuré après** : carte à **648–690 px** aux 4 combinaisons EN/FR × desktop/mobile ; intro 243–308 px. Captures avant/après et métriques : `artifacts/ui/demo-design-20261210/`.
+- **Garde-fou** : assertion e2e `.panel--map` dans le viewport (`demo-quality.spec.mjs`), preuve négative sur l'ancien HTML = 3/4 instances échouent (desktop EN passe seulement en police de secours : 869 px < 900 ; 917 px avec Sora).
+- **Vérifié localement** : `npm test` exit 0 ; `npm run validate` PASS ; `build-site` exit 0 ; `npx playwright test tests/e2e/demo-quality.spec.mjs` = 66 passed / 0 failed.
+- **Non modifié** : CTA principal `demo-mid-offers` (verrouillé avant 100 `demo_cta_view`), aucun prix/paiement/secret, aucun `buy*.html`. **NON VÉRIFIÉ** : production (aucun déploiement).
+
 **Mise à jour 2026-12-06T01:00Z — mission `BOTWOW-P0-POSTMERGE-VERIFICATION-20261205` : BLOQUÉ EN ATTENTE DU MERGE. Aucune validation live. `NOT LIVE`.**
 
 - **PR #299 (code) et PR #300 (docs) toujours OPEN** : `mergedAt: null`, `mergeCommit: null`. `origin/main` = `c8aaa6d` (3 commits CI-only sur le gate des verrous, **aucun fichier du site**).

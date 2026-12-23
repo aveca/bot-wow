@@ -79,7 +79,7 @@ function makeSqliteEnv(state, { now = Date.now() } = {}) {
       ADMIN_EMAIL: 'admin@example.com',
       LICENSE_SECRET: 'test_license_secret',
       RESEND_API_KEY: 'test_resend_key',
-      CONTACT_EMAIL: 'support@bot-wow.com',
+      CONTACT_EMAIL: 'botwow@outlook.com',
     },
     iso,
   };
@@ -106,6 +106,9 @@ globalThis.fetch = async (url, opts = {}) => {
     return new Response(JSON.stringify({
       id: ps.id, payment_status: 'paid', amount_total: 2000, currency: 'eur', livemode: true, metadata: ps.metadata,
     }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
+  if (u.startsWith('https://api.resend.com/')) {
+    return new Response(JSON.stringify({ id: 'email_regr_mock' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
   return realFetch(url, opts);
 };

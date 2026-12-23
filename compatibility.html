@@ -4,16 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compatibility — BOT-WOW</title>
-<meta name="description" content="BOT-WOW compatibility matrix. A version is marked tested only when a server and test date are recorded.">
-<link rel="canonical" href="https://bot-wow.com/compatibility.html">
-<link rel="alternate" hreflang="en" href="https://bot-wow.com/compatibility.html">
-<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compatibility.html">
-<link rel="icon" href="./assets/favicon.svg?v=74633577" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=74633577">
-<link rel="stylesheet" href="./assets/style.css?v=74633577">
+<meta name="description" content="BOT-WOW compatibility: a browser companion, information only, no game connection. A version is tested only with a recorded server and test date.">
+<link rel="canonical" href="https://bot-wow.com/compatibility">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BOT-WOW">
+<meta property="og:title" content="Compatibility — BOT-WOW">
+<meta property="og:description" content="BOT-WOW compatibility: a browser companion, information only, no game connection. A version is tested only with a recorded server and test date.">
+<meta property="og:url" content="https://bot-wow.com/compatibility">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="alternate" hreflang="en" href="https://bot-wow.com/compatibility">
+<link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/compatibility">
+<link rel="alternate" hreflang="x-default" href="https://bot-wow.com/compatibility">
+<link rel="icon" href="./assets/favicon.svg?v=095061f6" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css?v=095061f6">
+<link rel="stylesheet" href="./assets/site.css?v=095061f6">
+<link rel="stylesheet" href="./assets/style.css?v=095061f6">
 </head>
 <body>
 
@@ -21,13 +33,13 @@
   <div class="w">
     <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
     <div class="nav-links">
-        <a href="./modules.html">Modules</a>
-      <a href="./">Home</a><a href="./features.html">Features</a><a href="./demo.html">Demo</a>
-      <a href="./getting-started.html">Getting started</a><a href="./docs/index.html">Docs</a>
+        <a href="./modules">Modules</a>
+      <a href="./">Home</a><a href="./features">Features</a><a href="./demo">Demo</a>
+      <a href="./getting-started">Getting started</a><a href="./docs/">Docs</a>
     </div>
     <div class="nav-right">
-      <div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div>
-      <a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
+      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./">EN</a><a href="./fr/">FR</a></div></details>
+      <a href="./buy" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a>
     </div>
   </div>
 </nav>
@@ -37,11 +49,28 @@
     <a class="backlink2" href="./">← Home</a>
     <h1>Compatibility <span class="grad">matrix</span></h1>
     <p class="kp">Untested = unsupported. We prefer a short, honest list over a long,
-      false one.</p>
+      false one. And the browser companion needs no game version at all: you enter
+      the spots and prices yourself.</p>
 
     <div class="compatwrap"><table><thead><tr><th>Version</th><th>Server tested</th><th>Test date</th><th>Status</th><th>Evidence / coverage</th></tr></thead><tbody id="compatibility-rows" aria-live="polite"><tr><td colspan="5">Loading test records…</td></tr></tbody></table></div>
 
     <div class="callout mt" role="note"><b>Intended for private servers, not official Blizzard servers. The rules of each server apply.</b> A version is shown as compatible only when a server and a test date are recorded.</div>
+
+    <section data-compatibility-aha aria-labelledby="compatibility-aha-title">
+      <h2 id="compatibility-aha-title">No game version to match in your browser</h2>
+      <p class="kp">The companion you use today runs in your browser: you type your spots
+        and observed prices yourself, it orders the route and calculates margin as
+        (sell − buy) × count. Information only — nothing connects to the game, nothing
+        clicks for you. The matrix above stays the honest record for tested versions,
+        and server rules still apply.</p>
+      <div class="hero-cta">
+        <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="compatibility-demo">Try the simulated demo</a>
+        <a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="compatibility-planner">Planner 9 € once</a>
+        <a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="compatibility-studio">Studio 29 € once</a>
+      </div>
+      <p class="kp">Free companion: 4 spots. Planner: 12 spots + route export.
+        Studio: 40 spots, named lists + catch journal. One payment, no subscription.</p>
+    </section>
   </div>
 </main>
 
@@ -50,24 +79,23 @@
     <div class="grid">
       <div>
         <a class="logo" href="./" style="margin-bottom:14px"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
-        <p>Fishing assistant for WoW Classic. Published by Casinobabe.
+        <p>Fishing route planner for WoW Classic. Published by Casinobabe.
            Not affiliated with or endorsed by Blizzard Entertainment.</p>
       </div>
       <div>
         <h3>Product</h3>
         <ul>
-          <li><a href="./features.html">Features</a></li>
-          <li><a href="./demo.html">Demo (simulated data)</a></li>
-          <li><a href="./roadmap.html">Roadmap</a></li>
-          <li><a href="./buy.html" data-track="cta_click" data-cta-id="purchase-status">Purchase status</a></li>
+          <li><a href="./features">Features</a></li>
+          <li><a href="./demo">Demo (simulated data)</a></li>
+          <li><a href="./roadmap">Roadmap</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs &amp; legal</h3>
         <ul>
-          <li><a href="./docs/known-issues.html">Known issues</a></li>
+          <li><a href="./docs/known-issues">Known issues</a></li>
           <li><a class="foot-mail" href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
-          <li><a href="./legal/terms.html">Terms · Privacy · Refunds</a></li>
+          <li><a href="./legal/terms">Terms · Privacy · Refunds</a></li>
         </ul>
       </div>
     </div>
@@ -77,5 +105,6 @@
 </footer>
 
 <script type="module" src="./assets/compatibility.js"></script>
+<script src="./assets/lang-suggest.js?v=095061f6"></script>
 </body>
 </html>
