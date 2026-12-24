@@ -59,7 +59,7 @@ for (const [name, html] of [...HOMES, ['faq.html', FAQ_EN], ['fr/faq.html', FAQ_
 /* 3. Les accueils gardent le parcours en deux étapes : CTA vers ./buy
    (URL réellement servie par Pages, sans extension). */
 for (const [name, html] of HOMES) {
-  check(`${name} : CTA Planner vers ./buy#planner`, html.includes('href="./buy#planner"'));
+  check(`${name} : CTA Planner vers ./buy#offer-planner`, html.includes('href="./buy#offer-planner"'));
   check(`${name} : CTA Studio vers ./buy#studio`, html.includes('href="./buy#studio"'));
   check(`${name} : CTA nav/footer vers ./buy`, html.includes('href="./buy"'));
   check(`${name} : aucun lien Stripe en dur sur l'accueil`, !html.includes('buy.stripe.com/'));
