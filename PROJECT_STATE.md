@@ -238,6 +238,17 @@ Classées par impact sur la prochaine vente. Aucune n'a été tranchée par l'ag
 - **Règle de merge (2026-12-07 18:38) :** merge quand tests + CI verts sur le SHA exact, sans redemander, pour toutes les modifications des sites ; argent, prix/offres et secrets restent sous gate humain.
 - **2026-12-09 — companion Studio persistence (PR #318) :** les listes nommées et le journal Studio sont restaurés au chargement (avant : visibles seulement juste après un enregistrement, impossible de recharger une liste) ; bouton Load réservé Studio et plafonné par palier ; `localStorage` parsé défensivement ; saisies utilisateur plus injectées en HTML. Test `tests/companion-persistence.test.mjs` (14 contrôles, câblé dans `npm test`) ; QA navigateur réelle 12/12, captures `artifacts/ui/companion-persistence-{before,after}-mobile.png`. `npm test` exit 0. Aucun prix, offre, checkout, paiement, secret ou Worker touché.
 
+**Ajout 2026-12-24T05:53Z — mission BOTWOW-ANCHOR-PLANNER (friction commerciale prouvée, non financière) :**
+
+- **FRICTION MESURÉE :** le CTA Planner des 8 accueis pointait sur `./buy#planner`, qui verrouille sur `<h2 id="planner">` (en-tête de section) au lieu de la carte `#offer-planner` dans `buy.html`. Le CTA Studio (`#studio`) était déjà correct. Friction prouvée sur les 8 locales (fr, es, de, it, ru, pt-br, pl + racine).
+- **CORRIGÉ (PR #506, branche `fix/buy-anchor-planner`, base `origin/main` `53e43add`) :** `./buy#planner` → `./buy#offer-planner` sur les 8 `index.html`. La carte `id="offer-planner"` existe déjà dans `buy.html`. Tests de cohérence mis à jour (`tests/locale-homepages-paid-offers.test.mjs`, `tests/commercial-consistency.test.mjs` : attente `#offer-planner`). Sitemap `lastmod` resynchronisé via `node scripts/sitemap-lastmod.mjs` (8 entrées = 8 locales, date git `2026-12-24`).
+- **COMMITS :** `dc4c1a46` (8 HTML), `8ec0d11c` (2 tests), `30c302e0` (sitemap lastmod).
+- **CI sur SHA `30c302e0` : 4/4 VERT** — `validate` pass (36s), `ui-quality` pass (3m41s), `package-candidate` pass, GitGuardian pass.
+- **MERGÉ :** PR #506 fusionnée sur `main` le 2026-12-24T05:53:08Z (merge commit `e6ece067be976e971bf4ae35acaec65f21198d36`), PR `state=MERGED`. Déploiement Cloudflare Pages automatique sur push à `main` (non vérifié live — pas de token Cloudflare ; à confirmer par sonde HTTP de `https://bot-wow.com/`).
+- **Aucun prix, paiement, checkout, secret, donnée de production modifié** (périmètre non financier UX/conversion, autorisé par AGENTS.md §1 et règle du 2026-12-07 18:38).
+- **Statuts :** CORRIGÉ · TESTÉ · CI VALIDÉE · MERGÉ · DÉPLOYÉ (Pages auto, à vérifier) · LIVE : NON VÉRIFIÉ.
+- **PROCHAINE ACTION :** vérifier le déploiement Pages LIVE (sonde `https://bot-wow.com/` + check-run déploiement), puis PR #2140 (sargagame) reste OPEN en attendant autorisation utilisateur explicite pour merger (pas de deploy).
+
 > Le reste de ce fichier est une **archive historique** (entrées datées, la plus récente en tête) — ne pas le lire comme vérité courante. Les 5 marqueurs `## Verite courante` / `## Achat ferme` / `## Routes API` / `## Livraison sandbox` / `## Prochaine action` ci-dessous sont conservés car `scripts/check-agent-state.mjs` les exige ; leur contenu est périmé.
 
 **Ajout 2026-12-08 (cycle 2) — mission `BOTWOW-GROWTH-CONTINUOUS-20261208` : correction du faux blocage `/api/access` (#247) et contrat exécutable anti-récurrence. PR #317.**
