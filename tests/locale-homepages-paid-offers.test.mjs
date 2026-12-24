@@ -56,7 +56,7 @@ for (const [locale, htmlLang, legacyCopy] of LOCALES) {
   check(`${locale}/index.html : sections Planner/Studio`, home.includes('id="offer-planner"') && home.includes('id="offer-studio"'));
 
   // URL réellement servie par Pages : sans extension.
-  check(`${locale}/index.html : CTA Planner vers ./buy#planner`, home.includes('href="./buy#planner"'));
+  check(`${locale}/index.html : CTA Planner vers ./buy#offer-planner`, home.includes('href="./buy#offer-planner"'));
   check(`${locale}/index.html : CTA Studio vers ./buy#studio`, home.includes('href="./buy#studio"'));
   check(`${locale}/index.html : data-price-key planner/studio`, home.includes('data-price-key="planner"') && home.includes('data-price-key="studio"'));
   check(`${locale}/index.html : CTA nav/footer vers ./buy`, home.includes('href="./buy"'));
