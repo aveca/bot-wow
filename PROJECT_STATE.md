@@ -1,5 +1,13 @@
 # BOT-WOW — état partagé
 
+**Ajout 2026-12-25T20:33Z — Factory V3 revive : aperçu de partage des pages docs (PR #509, live vérifié) :**
+
+- **PR #509 fusionnée** (`41050e56`, CI verte sur `895ba31e` : validate, ui-quality, package-candidate, GitGuardian) : Open Graph complet (title/description/type/url + og:image 1200×630 et carte Twitter) sur les 10 pages `docs/` EN/FR qui n'avaient aucun `og:title` (index, install, changelog, known-issues, commercial-reset/qualification, commercial-reset-launcher) ; `sitemap.xml` lastmod resynchronisé via `scripts/sitemap-lastmod.mjs`.
+- **Corrections en cours de mission** : le garde-fou `guide-share-preview` exige `og:image` dès que l'aperçu est complet (og:type/title/description/url) — bundle image ajouté sur le pattern de la home ; `sitemap-coverage` exige lastmod = date git du fichier source.
+- **Preuve live** : `https://bot-wow.com/docs/install` sert `og:image:alt` après déploiement Pages. Aucun prix, paiement, checkout, secret ni Worker touché. Rollback : `git revert 41050e56`.
+- **Prochaine action** : la boucle autonome Factory (`C:\factory\core`, objectifs dans `autonomy/objectives.json`) tourne en continu ; déclarer le prochain objectif commercial BOT-WOW dans ce fichier d'objectifs.
+
+
 **Ajout 2026-12-15T23:59Z — mission P0-BIS : boucle autonome Factory × OpenCode × ChatGPT (fiabilité) :**
 
 - **OBJECTIF** : fermer réellement la boucle rapport OpenCode → décision → reprise, sans double exécution, et prouver chaque maillon. Aucun prix, paiement, checkout, secret, donnée de production ni déploiement modifié.
