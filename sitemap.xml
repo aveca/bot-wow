@@ -214,25 +214,25 @@
 
   <!-- Documentation (bilingue, EN sous docs/, FR sous docs/fr/) -->
   <url><loc>https://bot-wow.com/docs/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/"/>
   </url>
   <url><loc>https://bot-wow.com/docs/install</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/install"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/install"/>
   </url>
   <url><loc>https://bot-wow.com/docs/changelog</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/changelog"/>
   </url>
   <url><loc>https://bot-wow.com/docs/known-issues</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/known-issues"/>
@@ -244,25 +244,25 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/license"/>
   </url>
   <url><loc>https://bot-wow.com/docs/fr/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/"/>
   </url>
   <url><loc>https://bot-wow.com/docs/fr/install</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/install"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/install"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/install"/>
   </url>
   <url><loc>https://bot-wow.com/docs/fr/changelog</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/changelog"/>
   </url>
   <url><loc>https://bot-wow.com/docs/fr/known-issues</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/known-issues"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/known-issues"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/known-issues"/>
@@ -277,7 +277,7 @@
     <lastmod>2026-12-24</lastmod>
   </url>
   <url><loc>https://bot-wow.com/docs/commercial-reset-launcher/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
 
   <!-- Pages légales (bilingues) -->
