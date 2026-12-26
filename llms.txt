@@ -22,9 +22,9 @@
 - [Buy](https://bot-wow.com/buy.html): Planner and Studio purchase options.
 - [FAQ](https://bot-wow.com/faq.html): Common questions about what BOT-WOW is and is not.
 - [Privacy](https://bot-wow.com/legal/privacy.html): Privacy policy.
-- [Features](https://bot-wow.com/features.html): Route planner on simulated data, margin calculator from your own prices, catch journal you keep.
+- [Features](https://bot-wow.com/features.html): Route planner on simulated data, margin calculator from your own prices, catch journal you keep. Planner 9,00 € once, Studio 29,00 € once.
 - [Modules](https://bot-wow.com/modules.html): Technical module registry only. Fishing registry status is not proof of a downloadable release.
 - [Compatibility](https://bot-wow.com/compatibility.html): Browser companion, information only, no game connection.
-- [Roadmap](https://bot-wow.com/roadmap.html): Archived BOT-WOW history plus what is available today: simulated demo, Planner and Studio. Information only, never a bot.
+- [Roadmap](https://bot-wow.com/roadmap.html): Archived BOT-WOW history plus what is available today: simulated demo, Planner 9 € once, Studio 29 € once. Information only, never a bot.
 - [Getting started](https://bot-wow.com/getting-started.html): Plan your first fishing round in 3 steps you control: your spots, your prices, your margin. Simulated demo, no download.
-- [Fishing in depth](https://bot-wow.com/fishing.html): Note your spots, get an ordered route and margin. No automated fishing here.
+- [Fishing in depth](https://bot-wow.com/fishing.html): No automated fishing here: note your spots, get an ordered route and margin. Planner 9 € once, Studio 29 € once.
