@@ -59,8 +59,12 @@ function makeEnv(state) {
       try { return JSON.parse(v); } catch { return v; }
     },
     put: async (k, v) => {
-      state.kvPuts = (state.kvPuts || 0) + 1;
-      if (state.kvPutFails) throw new Error('simulated KV write failure');
+      if (String(k).startsWith('ratelimit:')) {
+        state.kvPuts = (state.kvPuts || 0) + 1;
+        if (state.kvPutFails) throw new Error('simulated KV write failure');
+      } else {
+        state.otherKvPuts = (state.otherKvPuts || 0) + 1;
+      }
       store.set(k, v);
     },
     delete: async (k) => { store.delete(k); },
