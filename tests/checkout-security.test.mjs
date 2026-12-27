@@ -212,13 +212,13 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
       fr: 'fr', en: 'en', de: 'de', es: 'es', pt: 'pt-BR', 'pt-br': 'pt-BR',
       ru: 'ru', it: 'it', pl: 'pl', xx: 'en',
     };
-    for (const [lang, expected] of expectations) {
+    for (const [index, [lang, expected]] of expectations.entries()) {
       const state = freshState();
       const env = makeEnv(state);
       mollieCalls = [];
       await callWorker('/api/checkout', {
         method: 'POST', body: { email: 'loc@test.fr', lang }, env,
-        headers: { 'cf-connecting-ip': '192.0.2.5' },
+        headers: { 'cf-connecting-ip': `192.0.2.${100 + index}` },
       });
       const payment = mollieCalls.find((c) => c.url.endsWith('/checkout/sessions') && c.method === 'POST');
       check('le montant reste 2000 centimes', payment && payment.body['line_items[0][price_data][unit_amount]'] === '2000');
