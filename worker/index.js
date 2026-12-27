@@ -88,6 +88,7 @@ async function signActivation(key, machineId, secret) {
 __name(signActivation, "signActivation");
 var RATE_LIMIT_LOCAL_CACHE = /* @__PURE__ */ new Map();
 var RATE_LIMIT_LOCAL_CACHE_MAX = 2000;
+var RATE_LIMIT_LOCAL_INIT = /* @__PURE__ */ new Map();
 async function checkRateLimit(kv, bucket, identifier, config2) {
   const now = Date.now();
   const kvKey = `ratelimit:${bucket}:${identifier}`;
@@ -95,13 +96,24 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
   let entry = RATE_LIMIT_LOCAL_CACHE.get(kvKey);
   try {
     if (!entry || entry.resetAt <= now) {
-      const stored = await kv.get(kvKey, { type: "json" });
-      if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
-        throw new Error("invalid stored rate-limit counter");
+      let pending = RATE_LIMIT_LOCAL_INIT.get(kvKey);
+      if (!pending) {
+        pending = (async () => {
+          const stored = await kv.get(kvKey, { type: "json" });
+          if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+            throw new Error("invalid stored rate-limit counter");
+          }
+          const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+          const count = stored && stored.resetAt > now ? stored.count : 0;
+          return { count, resetAt, persistedAtLimit: count >= max };
+        })();
+        RATE_LIMIT_LOCAL_INIT.set(kvKey, pending);
       }
-      const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
-      const count = stored && stored.resetAt > now ? stored.count : 0;
-      entry = { count, resetAt, persistedAtLimit: count >= max };
+      try {
+        entry = await pending;
+      } finally {
+        if (RATE_LIMIT_LOCAL_INIT.get(kvKey) === pending) RATE_LIMIT_LOCAL_INIT.delete(kvKey);
+      }
       RATE_LIMIT_LOCAL_CACHE.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
         let evicted = false;
@@ -1115,6 +1127,7 @@ function timingSafeEqual(a, b) {
 __name(timingSafeEqual, "timingSafeEqual");
 var RATE_LIMIT_LOCAL_CACHE2 = /* @__PURE__ */ new Map();
 var RATE_LIMIT_LOCAL_CACHE2_MAX = 2000;
+var RATE_LIMIT_LOCAL_INIT2 = /* @__PURE__ */ new Map();
 async function checkRateLimit2(kv, bucket, identifier, config2) {
   const now = Date.now();
   const kvKey = `ratelimit:${bucket}:${identifier}`;
@@ -1122,13 +1135,24 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
   let entry = RATE_LIMIT_LOCAL_CACHE2.get(kvKey);
   try {
     if (!entry || entry.resetAt <= now) {
-      const stored = await kv.get(kvKey, { type: "json" });
-      if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
-        throw new Error("invalid stored rate-limit counter");
+      let pending = RATE_LIMIT_LOCAL_INIT2.get(kvKey);
+      if (!pending) {
+        pending = (async () => {
+          const stored = await kv.get(kvKey, { type: "json" });
+          if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+            throw new Error("invalid stored rate-limit counter");
+          }
+          const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+          const count = stored && stored.resetAt > now ? stored.count : 0;
+          return { count, resetAt, persistedAtLimit: count >= max };
+        })();
+        RATE_LIMIT_LOCAL_INIT2.set(kvKey, pending);
       }
-      const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
-      const count = stored && stored.resetAt > now ? stored.count : 0;
-      entry = { count, resetAt, persistedAtLimit: count >= max };
+      try {
+        entry = await pending;
+      } finally {
+        if (RATE_LIMIT_LOCAL_INIT2.get(kvKey) === pending) RATE_LIMIT_LOCAL_INIT2.delete(kvKey);
+      }
       RATE_LIMIT_LOCAL_CACHE2.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
         let evicted = false;
