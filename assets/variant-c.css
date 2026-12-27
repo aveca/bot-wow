@@ -159,6 +159,17 @@
   border-radius: 100px;
 }
 
+/* Mobile : le CTA hero passe en pleine largeur et sans min-width forcée
+   pour éviter le dépassement horizontal à 320 px sur les accueils
+   localisés (de/it/pl/pt-br/ru mesurés jusqu'à right=397). pixel-skin.css
+   contenait déjà cette règle mais n'est chargée par aucune page. */
+@media (max-width: 760px) {
+  .variant-c .hero__cta .btn {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
 .variant-c .hero__price {
   display: flex;
   flex-direction: column;
