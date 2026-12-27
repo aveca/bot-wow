@@ -105,7 +105,7 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
           }
           const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
           const count = stored && stored.resetAt > now ? stored.count : 0;
-          return { count, resetAt, persistedAtLimit: count >= max };
+          return { count, resetAt, lastPersistedCount: count, max };
         })();
         RATE_LIMIT_LOCAL_INIT.set(kvKey, pending);
       }
@@ -118,7 +118,7 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
       if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
         let evicted = false;
         for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE.entries()) {
-          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || cacheEntry.persistedAtLimit)) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || (cacheEntry.count >= cacheEntry.max && cacheEntry.lastPersistedCount >= cacheEntry.count))) {
             RATE_LIMIT_LOCAL_CACHE.delete(cacheKey);
             evicted = true;
             break;
@@ -134,11 +134,12 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
       return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
     }
     entry.count++;
-    if (entry.count >= max && !entry.persistedAtLimit) {
+    const flushEvery = Math.max(1, Math.ceil(max / 4));
+    if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
       await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
         expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
       });
-      entry.persistedAtLimit = true;
+      entry.lastPersistedCount = entry.count;
     }
     return { allowed: true };
   } catch (error) {
@@ -1144,7 +1145,7 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
           }
           const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
           const count = stored && stored.resetAt > now ? stored.count : 0;
-          return { count, resetAt, persistedAtLimit: count >= max };
+          return { count, resetAt, lastPersistedCount: count, max };
         })();
         RATE_LIMIT_LOCAL_INIT2.set(kvKey, pending);
       }
@@ -1157,7 +1158,7 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
       if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
         let evicted = false;
         for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE2.entries()) {
-          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || cacheEntry.persistedAtLimit)) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || (cacheEntry.count >= cacheEntry.max && cacheEntry.lastPersistedCount >= cacheEntry.count))) {
             RATE_LIMIT_LOCAL_CACHE2.delete(cacheKey);
             evicted = true;
             break;
@@ -1173,11 +1174,12 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
       return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
     }
     entry.count++;
-    if (entry.count >= max && !entry.persistedAtLimit) {
+    const flushEvery = Math.max(1, Math.ceil(max / 4));
+    if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
       await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
         expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
       });
-      entry.persistedAtLimit = true;
+      entry.lastPersistedCount = entry.count;
     }
     return { allowed: true };
   } catch (error) {
