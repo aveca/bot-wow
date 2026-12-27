@@ -136,10 +136,14 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
     entry.count++;
     const flushEvery = Math.max(1, Math.ceil(max / 4));
     if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
-      await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
-      });
-      entry.lastPersistedCount = entry.count;
+      if (entry.flushPromise) await entry.flushPromise;
+      if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+        const snapshotCount = entry.count;
+        entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
+          expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
+        }).then(() => { entry.lastPersistedCount = snapshotCount; }).finally(() => { entry.flushPromise = null; });
+        await entry.flushPromise;
+      }
     }
     return { allowed: true };
   } catch (error) {
@@ -1176,10 +1180,14 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
     entry.count++;
     const flushEvery = Math.max(1, Math.ceil(max / 4));
     if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
-      await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
-      });
-      entry.lastPersistedCount = entry.count;
+      if (entry.flushPromise) await entry.flushPromise;
+      if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+        const snapshotCount = entry.count;
+        entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
+          expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
+        }).then(() => { entry.lastPersistedCount = snapshotCount; }).finally(() => { entry.flushPromise = null; });
+        await entry.flushPromise;
+      }
     }
     return { allowed: true };
   } catch (error) {
