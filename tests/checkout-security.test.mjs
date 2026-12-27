@@ -177,6 +177,25 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
   check('aucun paiement créé quand le rate limiter est indisponible', mollieCalls.length === 0);
 }
 
+{
+  const state = freshState();
+  state.kvPutFails = true;
+  mollieCalls = [];
+  const env = makeEnv(state);
+  const statuses = [];
+  for (let i = 0; i < 5; i++) {
+    const response = await callWorker('/api/checkout', {
+      method: 'POST',
+      body: { email: `write-failure-${i}@test.fr`, lang: 'fr' },
+      env,
+      headers: { 'cf-connecting-ip': '192.0.2.223' },
+    });
+    statuses.push(response.status);
+  }
+  check('un échec KV à la persistance refuse la requête seuil', statuses[4] === 429, `(statuts ${statuses.join(',')})`);
+  check('aucun paiement créé après échec de persistance KV', mollieCalls.length === 4, `(appels ${mollieCalls.length})`);
+}
+
 /* 4. locale Mollie valide pour chaque langue supportee */
 {
   const MOLLIELOCALES = new Set([
