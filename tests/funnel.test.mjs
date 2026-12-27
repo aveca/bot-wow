@@ -182,6 +182,10 @@ function makeEnv(state) {
 }
 
 /* --------------------------------------------------------------- appel */
+// Each simulated request gets a distinct client IP. The rate-limit tests live
+// in checkout-security.test.mjs; this funnel fixture intentionally tests
+// checkout/business behavior without sharing one synthetic "unknown" IP.
+let testIpCounter = 0;
 async function callWorker(path, { method = 'GET', body = null, env } = {}) {
   if (String(path).includes('webhook')) {
     const id = body && body.id;
@@ -196,7 +200,10 @@ async function callWorker(path, { method = 'GET', body = null, env } = {}) {
   }
   const req = new Request('https://api.bot-wow.com' + path, {
     method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
+    headers: {
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+      'cf-connecting-ip': `2001:db8::${++testIpCounter}`,
+    },
     body: body ? JSON.stringify(body) : undefined,
   });
   return workerMod.default.fetch(req, env, {});
