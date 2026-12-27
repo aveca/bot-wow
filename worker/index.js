@@ -103,8 +103,18 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
       entry = { count, resetAt, persistedAtLimit: count >= max };
       RATE_LIMIT_LOCAL_CACHE.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
-        const oldestKey = RATE_LIMIT_LOCAL_CACHE.keys().next().value;
-        if (oldestKey !== undefined && oldestKey !== kvKey) RATE_LIMIT_LOCAL_CACHE.delete(oldestKey);
+        let evicted = false;
+        for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE.entries()) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || cacheEntry.persistedAtLimit)) {
+            RATE_LIMIT_LOCAL_CACHE.delete(cacheKey);
+            evicted = true;
+            break;
+          }
+        }
+        if (!evicted) {
+          RATE_LIMIT_LOCAL_CACHE.delete(kvKey);
+          return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_capacity" };
+        }
       }
     }
     if (entry.count >= max) {
@@ -1119,8 +1129,18 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
       entry = { count, resetAt, persistedAtLimit: count >= max };
       RATE_LIMIT_LOCAL_CACHE2.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
-        const oldestKey = RATE_LIMIT_LOCAL_CACHE2.keys().next().value;
-        if (oldestKey !== undefined && oldestKey !== kvKey) RATE_LIMIT_LOCAL_CACHE2.delete(oldestKey);
+        let evicted = false;
+        for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE2.entries()) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || cacheEntry.persistedAtLimit)) {
+            RATE_LIMIT_LOCAL_CACHE2.delete(cacheKey);
+            evicted = true;
+            break;
+          }
+        }
+        if (!evicted) {
+          RATE_LIMIT_LOCAL_CACHE2.delete(kvKey);
+          return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_capacity" };
+        }
       }
     }
     if (entry.count >= max) {
