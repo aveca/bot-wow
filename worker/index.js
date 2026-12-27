@@ -136,7 +136,7 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
     entry.count++;
     const flushEvery = Math.max(1, Math.ceil(max / 4));
     if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
-      if (entry.flushPromise) await entry.flushPromise;
+      while (entry.flushPromise) await entry.flushPromise;
       if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
         const snapshotCount = entry.count;
         entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
@@ -1180,7 +1180,7 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
     entry.count++;
     const flushEvery = Math.max(1, Math.ceil(max / 4));
     if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
-      if (entry.flushPromise) await entry.flushPromise;
+      while (entry.flushPromise) await entry.flushPromise;
       if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
         const snapshotCount = entry.count;
         entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
