@@ -86,30 +86,41 @@ async function signActivation(key, machineId, secret) {
   return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 __name(signActivation, "signActivation");
+var RATE_LIMIT_LOCAL_CACHE = /* @__PURE__ */ new Map();
+var RATE_LIMIT_LOCAL_CACHE_MAX = 2000;
 async function checkRateLimit(kv, bucket, identifier, config2) {
   const now = Date.now();
-  const windowStart = now - config2.windowMs;
   const kvKey = `ratelimit:${bucket}:${identifier}`;
+  const max = Math.max(1, Number(config2.max) || 1);
+  let entry = RATE_LIMIT_LOCAL_CACHE.get(kvKey);
   try {
-    const stored = await kv.get(kvKey, { type: "json" });
-    if (!stored || stored.resetAt < now) {
-      await kv.put(kvKey, JSON.stringify({ count: 1, resetAt: now + config2.windowMs }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
+    if (!entry || entry.resetAt <= now) {
+      const stored = await kv.get(kvKey, { type: "json" });
+      const resetAt = stored && Number.isFinite(stored.resetAt) && stored.resetAt > now
+        ? stored.resetAt
+        : now + config2.windowMs;
+      const count = stored && resetAt === stored.resetAt ? Math.max(0, Number(stored.count) || 0) : 0;
+      entry = { count, resetAt, persistedAtLimit: count >= max };
+      RATE_LIMIT_LOCAL_CACHE.set(kvKey, entry);
+      if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
+        const oldestKey = RATE_LIMIT_LOCAL_CACHE.keys().next().value;
+        if (oldestKey !== undefined && oldestKey !== kvKey) RATE_LIMIT_LOCAL_CACHE.delete(oldestKey);
+      }
+    }
+    if (entry.count >= max) {
+      return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+    }
+    entry.count++;
+    if (entry.count >= max && !entry.persistedAtLimit) {
+      await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
+        expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
       });
-      return { allowed: true };
+      entry.persistedAtLimit = true;
     }
-    if (stored.count >= config2.max) {
-      const retryAfter = Math.ceil((stored.resetAt - now) / 1e3);
-      return { allowed: false, retryAfter };
-    }
-    stored.count++;
-    await kv.put(kvKey, JSON.stringify(stored), {
-      expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-    });
     return { allowed: true };
   } catch (error) {
-    console.error("Rate limit check failed:", error);
-    return { allowed: true };
+    console.error("Rate limit check failed (fail-closed):", error);
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_unavailable" };
   }
 }
 __name(checkRateLimit, "checkRateLimit");
@@ -1091,29 +1102,41 @@ function timingSafeEqual(a, b) {
   return result === 0;
 }
 __name(timingSafeEqual, "timingSafeEqual");
+var RATE_LIMIT_LOCAL_CACHE2 = /* @__PURE__ */ new Map();
+var RATE_LIMIT_LOCAL_CACHE2_MAX = 2000;
 async function checkRateLimit2(kv, bucket, identifier, config2) {
   const now = Date.now();
-  const windowStart = now - config2.windowMs;
   const kvKey = `ratelimit:${bucket}:${identifier}`;
+  const max = Math.max(1, Number(config2.max) || 1);
+  let entry = RATE_LIMIT_LOCAL_CACHE2.get(kvKey);
   try {
-    const stored = await kv.get(kvKey, { type: "json" });
-    if (!stored || stored.resetAt < now) {
-      await kv.put(kvKey, JSON.stringify({ count: 1, resetAt: now + config2.windowMs }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
+    if (!entry || entry.resetAt <= now) {
+      const stored = await kv.get(kvKey, { type: "json" });
+      const resetAt = stored && Number.isFinite(stored.resetAt) && stored.resetAt > now
+        ? stored.resetAt
+        : now + config2.windowMs;
+      const count = stored && resetAt === stored.resetAt ? Math.max(0, Number(stored.count) || 0) : 0;
+      entry = { count, resetAt, persistedAtLimit: count >= max };
+      RATE_LIMIT_LOCAL_CACHE2.set(kvKey, entry);
+      if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
+        const oldestKey = RATE_LIMIT_LOCAL_CACHE2.keys().next().value;
+        if (oldestKey !== undefined && oldestKey !== kvKey) RATE_LIMIT_LOCAL_CACHE2.delete(oldestKey);
+      }
+    }
+    if (entry.count >= max) {
+      return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
+    }
+    entry.count++;
+    if (entry.count >= max && !entry.persistedAtLimit) {
+      await kv.put(kvKey, JSON.stringify({ count: entry.count, resetAt: entry.resetAt }), {
+        expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
       });
-      return { allowed: true };
+      entry.persistedAtLimit = true;
     }
-    if (stored.count >= config2.max) {
-      const retryAfter = Math.ceil((stored.resetAt - now) / 1e3);
-      return { allowed: false, retryAfter };
-    }
-    stored.count++;
-    await kv.put(kvKey, JSON.stringify(stored), {
-      expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-    });
     return { allowed: true };
-  } catch {
-    return { allowed: true };
+  } catch (error) {
+    console.error("Rate limit check failed (fail-closed):", error);
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_unavailable" };
   }
 }
 __name(checkRateLimit2, "checkRateLimit");
