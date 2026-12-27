@@ -55,10 +55,10 @@ const LICENSES = {
 };
 const IP = '203.0.113.9';
 
-function createEnv({ rateLimited = false } = {}) {
+function createEnv({ rateLimited = false, ip = IP } = {}) {
   const store = new Map();
   if (rateLimited) {
-    store.set(`ratelimit:access:${IP}`, JSON.stringify({ count: 20, resetAt: Date.now() + 60_000 }));
+    store.set(`ratelimit:access:${ip}`, JSON.stringify({ count: 20, resetAt: Date.now() + 60_000 }));
   }
   const kv = {
     async get(key, opts) {
@@ -92,10 +92,10 @@ function createEnv({ rateLimited = false } = {}) {
   };
 }
 
-function accessRequest(body, { method = 'POST', raw = false } = {}) {
+function accessRequest(body, { method = 'POST', raw = false, ip = IP } = {}) {
   return new Request('https://api.bot-wow.com/api/access', {
     method,
-    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': IP },
+    headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': ip },
     body: method === 'GET' ? undefined : (raw ? body : JSON.stringify(body)),
   });
 }
@@ -108,64 +108,64 @@ async function readJson(res) {
 console.log('=== CONTRAT API/ACCESS (activation Companion) ===');
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest({ key: 'wow-planner-test-0001' }), env, {});
+  const env = createEnv({ ip: '203.0.113.10' });
+  const res = await worker.fetch(accessRequest({ key: 'wow-planner-test-0001' }, { ip: '203.0.113.10' }), env, {});
   const body = await readJson(res);
   check('A1 clé Planner valide -> 200', res.status === 200, `status=${res.status}`);
   check('A2 tier planner renvoyé', body && body.ok === true && body.tier === 'planner', JSON.stringify(body));
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest({ key: 'WOW-STUDIO-TEST-0002' }), env, {});
+  const env = createEnv({ ip: '203.0.113.11' });
+  const res = await worker.fetch(accessRequest({ key: 'WOW-STUDIO-TEST-0002' }, { ip: '203.0.113.11' }), env, {});
   const body = await readJson(res);
   check('A3 clé Studio valide -> 200 tier studio', res.status === 200 && body && body.tier === 'studio', `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest({ key: 'WOW-INCONNUE-9999' }), env, {});
+  const env = createEnv({ ip: '203.0.113.12' });
+  const res = await worker.fetch(accessRequest({ key: 'WOW-INCONNUE-9999' }, { ip: '203.0.113.12' }), env, {});
   const body = await readJson(res);
   check('A4 clé inconnue -> 404 invalid_key', res.status === 404 && body && body.error === 'invalid_key', `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest({ key: 'WOW-REVOKED-TEST-0003' }), env, {});
+  const env = createEnv({ ip: '203.0.113.13' });
+  const res = await worker.fetch(accessRequest({ key: 'WOW-REVOKED-TEST-0003' }, { ip: '203.0.113.13' }), env, {});
   const body = await readJson(res);
   check('A5 clé révoquée -> aucun accès (404)', res.status === 404 && body && body.ok === false, `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest({ key: '' }), env, {});
+  const env = createEnv({ ip: '203.0.113.14' });
+  const res = await worker.fetch(accessRequest({ key: '' }, { ip: '203.0.113.14' }), env, {});
   const body = await readJson(res);
   check('A6 clé vide -> 400 missing_key', res.status === 400 && body && body.error === 'missing_key', `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest('pas du json', { raw: true }), env, {});
+  const env = createEnv({ ip: '203.0.113.15' });
+  const res = await worker.fetch(accessRequest('pas du json', { raw: true, ip: '203.0.113.15' }), env, {});
   const body = await readJson(res);
   check('A7 corps non JSON -> 400 invalid_json', res.status === 400 && body && body.error === 'invalid_json', `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv({ rateLimited: true });
-  const res = await worker.fetch(accessRequest({ key: 'WOW-PLANNER-TEST-0001' }), env, {});
+  const env = createEnv({ rateLimited: true, ip: '203.0.113.16' });
+  const res = await worker.fetch(accessRequest({ key: 'WOW-PLANNER-TEST-0001' }, { ip: '203.0.113.16' }), env, {});
   const body = await readJson(res);
   check('A8 quota dépassé -> 429 rate_limited', res.status === 429 && body && body.error === 'rate_limited', `status=${res.status} ${JSON.stringify(body)}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest(null, { method: 'GET' }), env, {});
+  const env = createEnv({ ip: '203.0.113.17' });
+  const res = await worker.fetch(accessRequest(null, { method: 'GET', ip: '203.0.113.17' }), env, {});
   check('A9 GET -> 404 : méthode unique POST, pas une panne (cause du faux blocage)', res.status === 404, `status=${res.status}`);
 }
 
 {
-  const env = createEnv();
-  const res = await worker.fetch(accessRequest(null, { method: 'OPTIONS' }), env, {});
+  const env = createEnv({ ip: '203.0.113.18' });
+  const res = await worker.fetch(accessRequest(null, { method: 'OPTIONS', ip: '203.0.113.18' }), env, {});
   check('A10 preflight OPTIONS -> 204', res.status === 204, `status=${res.status}`);
   check('A11 CORS limité à bot-wow.com',
     res.headers.get('access-control-allow-origin') === 'https://bot-wow.com',
