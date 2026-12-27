@@ -96,10 +96,11 @@ async function checkRateLimit(kv, bucket, identifier, config2) {
   try {
     if (!entry || entry.resetAt <= now) {
       const stored = await kv.get(kvKey, { type: "json" });
-      const resetAt = stored && Number.isFinite(stored.resetAt) && stored.resetAt > now
-        ? stored.resetAt
-        : now + config2.windowMs;
-      const count = stored && resetAt === stored.resetAt ? Math.max(0, Number(stored.count) || 0) : 0;
+      if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+        throw new Error("invalid stored rate-limit counter");
+      }
+      const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+      const count = stored && stored.resetAt > now ? stored.count : 0;
       entry = { count, resetAt, persistedAtLimit: count >= max };
       RATE_LIMIT_LOCAL_CACHE.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
@@ -1122,10 +1123,11 @@ async function checkRateLimit2(kv, bucket, identifier, config2) {
   try {
     if (!entry || entry.resetAt <= now) {
       const stored = await kv.get(kvKey, { type: "json" });
-      const resetAt = stored && Number.isFinite(stored.resetAt) && stored.resetAt > now
-        ? stored.resetAt
-        : now + config2.windowMs;
-      const count = stored && resetAt === stored.resetAt ? Math.max(0, Number(stored.count) || 0) : 0;
+      if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+        throw new Error("invalid stored rate-limit counter");
+      }
+      const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+      const count = stored && stored.resetAt > now ? stored.count : 0;
       entry = { count, resetAt, persistedAtLimit: count >= max };
       RATE_LIMIT_LOCAL_CACHE2.set(kvKey, entry);
       if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
