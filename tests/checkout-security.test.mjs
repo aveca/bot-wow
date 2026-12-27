@@ -151,7 +151,7 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
     `(appels ${mollieCalls.length})`);
 
   check('un seul read KV pour une fenêtre locale', state.kvGets === 1, `(reads ${state.kvGets})`);
-  check('un seul write KV au seuil de 5 requêtes', state.kvPuts === 1, `(writes ${state.kvPuts})`);
+  check('trois checkpoints KV pour cinq requêtes', state.kvPuts === 3, `(writes ${state.kvPuts})`);
 
   // une autre IP a son propre budget
   mollieCalls = [];
@@ -192,8 +192,8 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
     });
     statuses.push(response.status);
   }
-  check('un échec KV à la persistance refuse la requête seuil', statuses[4] === 429, `(statuts ${statuses.join(',')})`);
-  check('aucun paiement créé après échec de persistance KV', mollieCalls.length === 4, `(appels ${mollieCalls.length})`);
+  check('un échec KV à la première persistance refuse cette requête et les suivantes', statuses[0] === 200 && statuses.slice(1).every((status) => status === 429), `(statuts ${statuses.join(',')})`);
+  check('aucun paiement créé après échec de persistance KV', mollieCalls.length === 1, `(appels ${mollieCalls.length})`);
 }
 
 {
@@ -218,7 +218,7 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
   check('5 requêtes concurrentes partagent le même compteur local', concurrent.every((r) => r.status === 200));
   check('la 6e requête concurrente est bloquée', sixth.status === 429, `(statut ${sixth.status})`);
   check('initialisation concurrente = un seul read KV', state.kvGets === 1, `(reads ${state.kvGets})`);
-  check('compteur concurrent = un seul write KV', state.kvPuts === 1, `(writes ${state.kvPuts})`);
+  check('compteur concurrent = trois checkpoints KV pour cinq requêtes', state.kvPuts === 3, `(writes ${state.kvPuts})`);
 }
 
 /* 4. locale Mollie valide pour chaque langue supportee */
