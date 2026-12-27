@@ -21,12 +21,15 @@
 <meta property="og:description" content="Dwie płatności jednorazowe przez Stripe. BOT-WOW weryfikuje potwierdzoną płatność i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku. Nie oferujemy oprogramowania automatyzującego sterowanie grą.">
 <meta property="og:url" content="https://bot-wow.com/pl/buy">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BOT-WOW — Planner 9 € i Studio 29 €">
+<meta name="twitter:description" content="Dwie płatności jednorazowe przez Stripe. BOT-WOW weryfikuje potwierdzoną płatność i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku. Nie oferujemy oprogramowania automatyzującego sterowanie grą.">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
 <style>
 /* Accessibilite (WCAG 2.4.7) : le skip link partage est place hors ecran
    (top:-48px) ; au focus clavier il doit redevenir visible. */
@@ -76,6 +79,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner 9 € i Studio 29 €","description":"Planner kosztuje 9,00 EUR raz, a Studio 29,00 EUR raz. Stripe pobiera kwotę; BOT-WOW ją weryfikuje i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku.","url":"https://bot-wow.com/pl/buy"}
 </script>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 <a class="skip-link" href="#hero">Przejdź do treści</a>
@@ -111,16 +115,13 @@
       </div>
     </div>
   </div></section>
-  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Zapłać przez Stripe</h2><p class="lead" id="pay-note">Każdy przycisk otwiera jego Stripe Payment Link. Stripe potwierdza płatność; serwer sprawdza kwotę i ofertę, a następnie klucz jest wysyłany automatycznie e-mailem.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b> <small>EUR · raz</small></div><p class="once center">Na jedną trasę naraz · 12 punktów i eksport</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Zapłać 9,00 € przez Stripe</a><p class="pay-trust center small">Jednorazowa płatność 9,00 € przez Stripe. Bez abonamentu.</p><ul class="price-includes"><li><span>Trasa z wpisanych przez ciebie punktów, eksport i marża z twoich cen.</span></li><li><span>Stripe pobiera kwotę; BOT-WOW ją weryfikuje i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku.</span></li></ul></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b> <small>EUR · raz</small></div><p class="once center">Na kilka zapisanych tras i dziennik · 40 punktów i nazwane listy</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Zapłać 29,00 € przez Stripe</a><p class="pay-trust center small">Jednorazowa płatność 29,00 € przez Stripe. Bez abonamentu.</p><ul class="price-includes"><li><span>Planner plus 40 punktów, nazwane listy tras i dziennik połowów, który wypełniasz sam.</span></li></ul></article></div><p class="center small">Ta strona nie potwierdza płatności. Żadnego przechwytywania ekranu. Żadnych kliknięć wysyłanych do gry. <a href="../companion">Otwórz narzędzie</a> · <a href="../legal/pl/terms">Warunki</a> · <a href="../legal/pl/refund">Zwrot</a> · <a href="mailto:botwow@outlook.com">botwow@outlook.com</a></p><p class="center small"><b><b>EULA Blizzarda zabrania botów automatyzujących sterowanie grą. Ta strona nie oferuje takiego oprogramowania.</b></b></p><div class="honest-note" id="after-pay"><h2 class="h2">Co się dzieje po płatności</h2><ol><li><b>Płacisz w Stripe.</b> Każdy przycisk otwiera jego Stripe Payment Link dla Planner lub Studio.</li><li><b>Stripe potwierdza płatność.</b> Serwer sprawdza potwierdzenie, kwotę, walutę i ofertę, a potem tworzy zamówienie i licencję.</li><li><b>Otrzymujesz klucz e-mailem.</b> Otwórz Companion, wklej klucz i sprawdź go. Obecnie nie gwarantujemy żadnego terminu dostawy. Jeśli e-mail nie dotrze, napisz na botwow@outlook.com, dołączając paragon Stripe.</li></ol><p class="small" id="tier-scale"><b>Bezpłatnie</b> = 4 miejsca · <b>Planner 9,00 €</b> = 12 miejsc + eksport · <b>Studio 29,00 €</b> = 40 miejsc + nazwane listy + dziennik</p></div><figure class="pixel-shot" style="margin:26px auto 0"><img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Strona towarzysza o szerokości 390 px: dodane jedno miejsce i komunikat zachęcający do dodania drugiego, zanim pojawią się trasa i odległość." loading="lazy" decoding="async"><figcaption>Prawdziwy zrzut Companion o szerokości 390 px (góra strony, bez retuszu).</figcaption></figure></div></section>
+  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Zapłać przez Stripe</h2><p class="lead" id="pay-note">Każdy przycisk otwiera jego Stripe Payment Link. Stripe potwierdza płatność; serwer sprawdza kwotę i ofertę, a następnie klucz jest wysyłany automatycznie e-mailem.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · raz</small></div><p class="once center">Na jedną trasę naraz · 12 punktów i eksport</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Zapłać 9,00 € przez Stripe</a><p class="pay-trust center small">Jednorazowa płatność 9,00 € przez Stripe. Bez abonamentu.</p><ul class="price-includes"><li><span>Trasa z wpisanych przez ciebie punktów, eksport i marża z twoich cen.</span></li><li><span>Stripe pobiera kwotę; BOT-WOW ją weryfikuje i wysyła klucz e-mailem. Dostęp nie jest natychmiastowy i nie dostarczamy żadnego pliku.</span></li></ul></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · raz</small></div><p class="once center">Na kilka zapisanych tras i dziennik · 40 punktów i nazwane listy</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Zapłać 29,00 € przez Stripe</a><p class="pay-trust center small">Jednorazowa płatność 29,00 € przez Stripe. Bez abonamentu.</p><ul class="price-includes"><li><span>Planner plus 40 punktów, nazwane listy tras i dziennik połowów, który wypełniasz sam.</span></li></ul></article></div><p class="center small">Ta strona nie potwierdza płatności. Żadnego przechwytywania ekranu. Żadnych kliknięć wysyłanych do gry. <a href="../companion">Otwórz narzędzie</a> · <a href="../legal/pl/terms">Warunki</a> · <a href="../legal/pl/refund">Zwrot</a> · <a href="mailto:botwow@outlook.com">botwow@outlook.com</a></p><p class="center small"><b><b>EULA Blizzarda zabrania botów automatyzujących sterowanie grą. Ta strona nie oferuje takiego oprogramowania.</b></b></p><div class="honest-note" id="after-pay"><h2 class="h2">Co się dzieje po płatności</h2><ol><li><b>Płacisz w Stripe.</b> Każdy przycisk otwiera jego Stripe Payment Link dla Planner lub Studio.</li><li><b>Stripe potwierdza płatność.</b> Serwer sprawdza potwierdzenie, kwotę, walutę i ofertę, a potem tworzy zamówienie i licencję.</li><li><b>Otrzymujesz klucz e-mailem.</b> Otwórz Companion, wklej klucz i sprawdź go. Obecnie nie gwarantujemy żadnego terminu dostawy. Jeśli e-mail nie dotrze, napisz na botwow@outlook.com, dołączając paragon Stripe.</li></ol><p class="small" id="tier-scale"><b>Bezpłatnie</b> = 4 miejsca · <b>Planner 9,00 €</b> = 12 miejsc + eksport · <b>Studio 29,00 €</b> = 40 miejsc + nazwane listy + dziennik</p></div><figure class="pixel-shot" style="margin:26px auto 0"><img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Strona towarzysza o szerokości 390 px: dodane jedno miejsce i komunikat zachęcający do dodania drugiego, zanim pojawią się trasa i odległość." loading="lazy" decoding="async"><figcaption>Prawdziwy zrzut Companion o szerokości 390 px (góra strony, bez retuszu).</figcaption></figure></div></section>
   <section class="pad" id="demo"><div class="w">
     <header class="section-head"><h2 class="h2">Najpierw obejrzyj planer</h2>
       <p class="lead">Demo używa danych symulowanych. Nie łączy się z grą i nie klika za ciebie.</p></header>
     <div class="pixel-stage">
       <figure class="pixel-film">
-        <video data-film poster="../assets/media/demo-film-poster.jpg" muted playsinline preload="none" width="960" height="540">
-          <source src="../assets/media/demo-film.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="btn btn-ghost" data-film-replay hidden data-play-label="Odtwórz klip">Powtórz klip</button>
+        <img src="../assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Symulowana mapa wędkarska." loading="lazy" decoding="async">
         <figcaption>Nagranie symulowanego planera.</figcaption>
       </figure>
       <figure class="pixel-shot">
@@ -136,7 +137,7 @@
     <div class="faq">
       <details class="qa"><summary>Czy BOT-WOW to bot?</summary><div class="ans">Nie. Planner i Studio to narzędzia informacyjne w przeglądarce. EULA Blizzarda zabrania botów automatyzujących sterowanie grą; BOT-WOW nie oferuje oprogramowania, które przechwytuje okno gry lub klika za ciebie. „Tylko na serwerach prywatnych” niczego nie zmienia.</div></details>
       <details class="qa"><summary>Jak otrzymam klucz?</summary><div class="ans">Gdy Stripe potwierdzi płatność, serwer sprawdzi kwotę i ofertę, a następnie klucz zostanie wysłany automatycznie e-mailem. Otwórz Companion, wklej klucz i sprawdź go. Obecnie nie gwarantujemy żadnego terminu dostawy. Jeśli e-mail nie dotrze, napisz na <a href="mailto:botwow@outlook.com">botwow@outlook.com</a>, dołączając paragon Stripe.</div></details>
-      <details class="qa"><summary>Zwrot lub już dokonana płatność?</summary><div class="ans">Napisz na <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> z paragonem Stripe i przeczytaj <a href="../legal/pl/refund">zasady zwrotu</a>.</div></details>
+      <details class="qa"><summary>Zwrot lub już dokonana płatność?</summary><div class="ans">Jeśli BOT-WOW nie może dostarczyć Twojego klucza licencyjnego, zakup jest zwracany w całości na pierwotną metodę płatności. Możesz też poprosić wsparcie o anulowanie przed dostawą. Napisz na <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> z paragonem Stripe; przypadki i przebieg opisują <a href="../legal/pl/refund">zasady zwrotu</a>.</div></details>
       <details class="qa"><summary>Czy jest coś do pobrania?</summary><div class="ans">Nie. Nie oferujemy żadnego pakietu. Planner kosztuje 9,00 € raz, a Studio 29,00 € raz; klucz jest wysyłany e-mailem po potwierdzeniu przez Stripe.</div></details>
     </div>
   </div></section>
@@ -156,9 +157,10 @@
   </ul></div>
 </div></div></footer>
 <div class="mbar" role="region" aria-label="Status zakupu"><div class="mp">9,00 € <small>Planner</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Zobacz oferty</a></div>
-<script type="module" src="../assets/app.js?v=894e9827"></script>
+<script type="module" src="../assets/app.js?v=861f2bb5"></script>
 <script type="module" src="../assets/payment-links.js?v=91f5f0fa"></script>
-<script src="../assets/lang-suggest.js?v=894e9827"></script>
+<script src="../assets/lang-suggest.js?v=861f2bb5"></script>
 
+<script src="../assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

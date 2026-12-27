@@ -118,7 +118,7 @@ function paidSession(id, extra = {}) {
     payment_status: 'paid',
     amount_total: 2000,
     currency: 'eur',
-    livemode: false,
+    livemode: true,
     metadata: {},
     ...extra,
   };

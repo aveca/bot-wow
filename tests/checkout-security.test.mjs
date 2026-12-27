@@ -69,6 +69,7 @@ function makeEnv(state) {
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
     MOLLIE_WEBHOOK_SECRET: 'test_webhook_secret_value',
     ADMIN_JWT_SECRET: 'test_admin_secret_value',
+    LEGACY_CHECKOUT_ENABLED: 'true',
     RELEASE_STATUS: 'confirmed',
     state,
   };

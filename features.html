@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>BOT-WOW features — Route planner, margin calculator</title>
 <meta name="description" content="BOT-WOW features: route planner on simulated data, margin calculator from your own prices, catch journal you keep. Planner 9,00 € once, Studio 29,00 € once.">
 <link rel="canonical" href="https://bot-wow.com/features">
@@ -29,12 +39,12 @@
 <link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features">
 <link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features">
-<link rel="icon" href="./assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/site.css?v=894e9827">
-<link rel="stylesheet" href="./assets/style.css?v=894e9827">
+<link rel="icon" href="./assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="./assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="./assets/style.css?v=861f2bb5">
+<link rel="stylesheet" href="./assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 
@@ -78,7 +88,11 @@
       <div class="feat"><h3 style="margin-top:0">You follow the route</h3><p>The planner only orders stops. It does not move a character and it does not click.</p></div>
       
     </div>
-    <div class="center"><a class="btn btn-ghost" href="./product">Product sheet</a> <a class="btn btn-gold" href="./buy">See Planner &amp; Studio</a></div>
+    <section data-fun-closure="features" aria-labelledby="features-close-title" style="text-align:center;margin-top:36px">
+      <h2 id="features-close-title">One route, or several?</h2>
+      <p class="kp">One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription, information only. Key sent automatically by email after Stripe confirms.</p>
+      <p class="center"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-planner">Use this planner on my own spots — 9 € once</a> <a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-studio">Studio 29 € once (20 euros more)</a> <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="features-close-demo">Try the simulated demo</a></p>
+    </section>
   </div>
 </main>
 
@@ -92,8 +106,9 @@
       <div>
         <h3>Product</h3>
         <ul>
-          <li><a href="./product">Product sheet — Fishing Assistant 1.2.0</a></li>
+          <li><a href="./product">Product sheet - fishing route planner</a></li>
           <li><a href="./demo">Demo (simulated data)</a></li>
+          <li><a href="./guides/wow-fishing-route-planner/">WoW fishing route planner guide</a></li>
           <li><a href="./compatibility">Compatibility</a></li>
           <li><a href="./roadmap">Roadmap</a></li>
         </ul>
@@ -112,6 +127,7 @@
   </div>
 </footer>
 
-<script src="./assets/lang-suggest.js?v=894e9827"></script>
+<script src="./assets/lang-suggest.js?v=861f2bb5"></script>
+<script src="./assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

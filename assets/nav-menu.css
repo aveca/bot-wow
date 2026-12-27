@@ -1,0 +1,77 @@
+/* ============================================================ nav-menu.css
+   MENU DE NAVIGATION MOBILE (barre de navigation repliee).
+
+   CONSTAT MESURE (defaut P2, 1er decembre 2026) : `site.css` porte
+   `@media(max-width:900px){.nav-links{display:none}}` et AUCUNE feuille
+   n'offre d'alternative. Sur les 62 pages qui portent `class="nav-links"`,
+   les cinq destinations de la barre (Feature register, How it works, Demo,
+   FAQ, See Planner & Studio) devenaient donc inaccessibles au doigt sous
+   900 px : `navLinksVisible: 0/5` a l'audit. Les CTA du hero et la barre
+   `.mbar` restaient visibles, mais la navigation disparaissait sans recours.
+
+   CORRECTION : un bouton reel (`<button>`, donc focusable et ouvrable au
+   clavier, avec `aria-expanded` / `aria-controls`) injecte par
+   `assets/nav-menu.js`, et un panneau qui reprend les MEMES liens, dans le
+   MEME ordre, avec la MEME destination. Aucun lien n'est ajoute, retirees
+   ni reoriente : seules leur accessibilite et leur cible tactile changent.
+
+   Cette feuille est chargee EN DERNIER dans le <head> de chaque page :
+   elle peut donc surcharger les regles de `site.css`, `style.css` et des
+   feuilles importees sans `!important` ni reecriture des fichiers
+   existants. Le menu est ouvert par le HTML (`.is-open`), pas par du JS
+   de mise en page : sans JavaScript, la page retrouve exactement son
+   comportement d'avant (liens masques sous 900 px), elle ne casse pas.
+   ========================================================================= */
+
+/* Le bouton n'existe que si le JS l'injecte, et seulement sur mobile :
+   au-dela de 900 px la barre reste depliee, donc rien ne change. */
+.nav-toggle{display:none}
+
+@media (max-width:900px){
+  .nav-toggle{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:44px;min-height:44px;padding:0 11px;margin-left:2px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line2);
+    border-radius:12px;color:var(--txt);cursor:pointer;
+    transition:color 180ms var(--ease-out),border-color 180ms var(--ease-out);
+  }
+  .nav-toggle:hover{color:var(--gold);border-color:rgba(255,194,75,.45)}
+  .nav-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* trois barres -> croix quand le panneau est ouvert */
+  .nav-toggle .bars{display:block;position:relative;width:18px;height:12px}
+  .nav-toggle .bars i{
+    position:absolute;left:0;right:0;height:2px;border-radius:2px;
+    background:currentColor;
+    transition:transform 180ms var(--ease-out),opacity 140ms var(--ease-out);
+  }
+  .nav-toggle .bars i:nth-child(1){top:0}
+  .nav-toggle .bars i:nth-child(2){top:5px}
+  .nav-toggle .bars i:nth-child(3){top:10px}
+  .nav-toggle[aria-expanded="true"] .bars i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+  .nav-toggle[aria-expanded="true"] .bars i:nth-child(2){opacity:0}
+  .nav-toggle[aria-expanded="true"] .bars i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+
+  /* panneau : `nav` est en position:sticky, il sert donc de bloc conteneur.
+     Specificite `.nav-links.is-open` (0,2,0) superieure a `.nav-links`
+     (0,1,0) de site.css : le panneau gagne sans !important. */
+  .nav-links.is-open{
+    display:flex;flex-direction:column;align-items:stretch;gap:2px;
+    position:absolute;top:calc(100% + 8px);left:12px;right:12px;z-index:60;
+    max-height:calc(100vh - 96px);overflow-y:auto;
+    background:var(--panel);border:1px solid var(--line2);border-radius:14px;
+    padding:8px;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  /* chaque destination garde sa cible tactile de 44 px, alignee comme les
+     liens de la barre depliee (pas de recentrage ni de redaction). */
+  .nav-links.is-open a{
+    min-height:44px;display:flex;align-items:center;padding:0 12px;
+    border-radius:10px;font-size:15px;color:var(--txt);white-space:nowrap;
+  }
+  .nav-links.is-open a:hover{background:rgba(255,255,255,.06);color:var(--gold)}
+}
+
+/* Respect de la preference systeme : la bascule de la croix est decorative. */
+@media (prefers-reduced-motion:reduce){
+  .nav-toggle,.nav-toggle .bars i{transition:none}
+}

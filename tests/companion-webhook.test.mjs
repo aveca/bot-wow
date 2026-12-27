@@ -102,7 +102,7 @@ function paid(id, priceKey, cents) {
     id: 'evt_' + id,
     type: 'checkout.session.completed',
     data: { object: {
-      id, payment_status: 'paid', amount_total: cents, currency: 'eur', livemode: false,
+      id, payment_status: 'paid', amount_total: cents, currency: 'eur', livemode: true,
       payment_intent: 'pi_' + id.replace(/[^A-Za-z0-9]/g, ''),
       customer_details: { email: 'Buyer@Example.test' },
       metadata: { price_key: priceKey, product: 'BOT-WOW', lang: 'en' }
@@ -111,6 +111,18 @@ function paid(id, priceKey, cents) {
 }
 
 console.log('=== COMPANION WEBHOOK ===');
+// 2026-12-20 : un paiement Stripe en mode TEST (livemode=false) est acquitte
+// 200 mais ne cree ni commande, ni licence, ni e-mail de livraison.
+{
+  const state = { events: new Set(), orders: [], licenses: [], downloads: [] };
+  const env = envFor(state);
+  const evt = paid('cs_test_mode', 'planner', 900);
+  evt.data.object.livemode = false;
+  const res = await post(env, evt);
+  check('mode test : 200 acquitte', res.status === 200, String(res.status));
+  check('mode test : aucune licence reelle', state.licenses.length === 0, JSON.stringify(state.licenses));
+  check('mode test : aucune commande', state.orders.length === 0, JSON.stringify(state.orders));
+}
 {
   const state = { events: new Set(), orders: [], licenses: [], downloads: [] };
   const env = envFor(state);
@@ -201,6 +213,27 @@ console.log('=== COMPANION WEBHOOK ===');
     data: { object: { id: 'pi_payment_intent_failed' } }
   });
   check('PaymentIntent échoué : payment_failed conservé', intentFailed.status === 200 && env.telemetryEvents.filter((e) => e.event === 'payment_failed').length === 2);
+}
+
+// 2026-12-20 : paiement asynchrone encaisse apres retour du client.
+{
+  const state = { events: new Set(), orders: [], licenses: [], downloads: [] };
+  const env = envFor(state);
+  const evt = paid('cs_async_ok', 'studio', 2900);
+  evt.type = 'checkout.session.async_payment_succeeded';
+  const res = await post(env, evt);
+  check('async_payment_succeeded : 200 et licence studio', res.status === 200 && state.licenses[0] && state.licenses[0].status === 'studio', `(status ${res.status})`);
+}
+// 2026-12-20 : revocation avec payment_intent etendu en objet { id }.
+{
+  const state = { events: new Set(), orders: [], licenses: [], downloads: [] };
+  const env = envFor(state);
+  await post(env, paid('cs_revobj', 'planner', 900));
+  const refund = await post(env, {
+    id: 'evt_refund_obj', type: 'charge.refunded',
+    data: { object: { id: 'ch_obj', payment_intent: { id: 'pi_csrevobj' }, refunded: true } }
+  });
+  check('remboursement objet payment_intent : 200 et licence revoquee', refund.status === 200 && state.licenses[0] && state.licenses[0].status === 'revoked', `(status ${refund.status})`);
 }
 
 console.log(failures ? `COMPANION : ${failures} ECHEC(S)` : 'COMPANION : OK');

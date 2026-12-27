@@ -21,12 +21,15 @@
 <meta property="og:description" content="Zwei Einmalzahlungen über Stripe. BOT-WOW prüft die bestätigte Zahlung und sendet den Schlüssel per E-Mail. Der Zugang ist nicht sofort möglich und es wird keine Datei geliefert. Software, die die Steuerung des Spiels automatisiert, wird nicht angeboten.">
 <meta property="og:url" content="https://bot-wow.com/de/buy">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BOT-WOW — Planner 9 € und Studio 29 €">
+<meta name="twitter:description" content="Zwei Einmalzahlungen über Stripe. BOT-WOW prüft die bestätigte Zahlung und sendet den Schlüssel per E-Mail. Der Zugang ist nicht sofort möglich und es wird keine Datei geliefert. Software, die die Steuerung des Spiels automatisiert, wird nicht angeboten.">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
 <style>
 /* Accessibilite (WCAG 2.4.7) : le skip link partage est place hors ecran
    (top:-48px) ; au focus clavier il doit redevenir visible. */
@@ -76,10 +79,11 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Planner 9 € und Studio 29 €","description":"Planner kostet 9,00 EUR einmal und Studio 29,00 EUR einmal. Stripe zieht den Betrag ein; BOT-WOW prüft die bestätigte Zahlung und sendet den Schlüssel per E-Mail. Der Zugang ist nicht sofort möglich und es wird keine Datei geliefert.","url":"https://bot-wow.com/de/buy"}
 </script>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 <a class="skip-link" href="#hero">Zum Inhalt springen</a>
-<div class="topbar"><div class="w"><span>Planner 9,00 €</span><span>Studio 29,00 €</span><span>Sie angeln selbst</span><span>Schlüssel per E-Mail nach Prüfung — nicht sofort</span></div></div>
+<div class="topbar"><div class="w"><span>Planner 9,00 €</span><span>Studio 29,00 €</span><span>Sie angeln selbst</span><span>Schlüssel per E-Mail nach Zahlungsbestätigung</span></div></div>
 <nav>
   <div class="w">
     <a class="logo" href="./" aria-label="BOT-WOW">
@@ -111,16 +115,13 @@
       </div>
     </div>
   </div></section>
-  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Mit Stripe bezahlen</h2><p class="lead" id="pay-note">Jede Schaltfläche öffnet ihren Stripe Payment Link. Stripe bestätigt die Zahlung; der Server prüft Betrag und Angebot, dann wird der Schlüssel automatisch per E-Mail gesendet.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b> <small>EUR · einmal</small></div><p class="once center">Für eine Route auf einmal · 12 Stellen und Export</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">9,00 € mit Stripe bezahlen</a><p class="pay-trust center small">Einmalzahlung von 9,00 € über Stripe. Kein Abo.</p><ul class="price-includes"><li><span>Route aus den Koordinaten, die Sie eingeben, Export und eine Marge aus Ihren Preisen.</span></li><li><span>Der Schlüssel wird automatisch per E-Mail gesendet, sobald Stripe die Zahlung bestätigt.</span></li></ul></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b> <small>EUR · einmal</small></div><p class="once center">Für mehrere gespeicherte Routen und ein Tagebuch · 40 Stellen und benannte Listen</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">29,00 € mit Stripe bezahlen</a><p class="pay-trust center small">Einmalzahlung von 29,00 € über Stripe. Kein Abo.</p><ul class="price-includes"><li><span>Planner, zusätzlich 40 Stellen, benannte Listen und ein Fangtagebuch, das Sie selbst schreiben.</span></li></ul></article></div><p class="center small">Diese Seite bestätigt die Zahlung nicht. Keine Bildschirmaufnahme. Keine Klicks, die an das Spiel gesendet werden. <a href="../companion">Werkzeug öffnen</a> · <a href="../legal/de/terms">Bedingungen</a> · <a href="../legal/de/refund">Erstattung</a> · <a href="mailto:botwow@outlook.com">botwow@outlook.com</a></p><p class="center small"><b><b>Die EULA von Blizzard verbietet Bots, die die Steuerung des Spiels automatisieren. Diese Seite bietet solche Software nicht an.</b></b></p><div class="honest-note" id="after-pay"><h2 class="h2">Was nach der Zahlung passiert</h2><ol><li><b>Sie zahlen bei Stripe.</b> Jede Schaltfläche öffnet ihren Stripe-Payment-Link für Planner oder Studio.</li><li><b>Stripe bestätigt die Zahlung.</b> Der Server prüft Bestätigung, Betrag, Währung und Angebot und erstellt dann Ihre Bestellung und Ihre Lizenz.</li><li><b>Sie erhalten Ihren Schlüssel per E-Mail.</b> Öffnen Sie das Companion, fügen Sie den Schlüssel ein und prüfen Sie ihn. Es wird derzeit keine Lieferzeit garantiert. Kommt die E-Mail nicht an, schreiben Sie an botwow@outlook.com mit Ihrer Stripe-Quittung.</li></ol><p class="small" id="tier-scale"><b>Kostenlos</b> = 4 Plätze · <b>Planner 9,00 €</b> = 12 Plätze + Export · <b>Studio 29,00 €</b> = 40 Plätze + benannte Listen + Tagebuch</p></div><figure class="pixel-shot" style="margin:26px auto 0"><img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Begleiter-Seite bei 390 px Breite: ein Platz eingegeben, mit der Meldung, die vor Tour und Distanz zu einem zweiten Platz auffordert." loading="lazy" decoding="async"><figcaption>Echte Aufnahme des Companion bei 390 px Breite (Seitenanfang, unverändert).</figcaption></figure></div></section>
+  <section class="pad price" id="buy"><div class="w"><header class="section-head"><h2 class="h2" id="planner">Mit Stripe bezahlen</h2><p class="lead" id="pay-note">Jede Schaltfläche öffnet ihren Stripe Payment Link. Stripe bestätigt die Zahlung; der Server prüft Betrag und Angebot, dann wird der Schlüssel automatisch per E-Mail gesendet.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner</div><div class="amt center"><b>9,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · einmal</small></div><p class="once center">Für eine Route auf einmal · 12 Stellen und Export</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/4gM4gB62W4749MO78C63K01" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">9,00 € mit Stripe bezahlen</a><p class="pay-trust center small">Einmalzahlung von 9,00 € über Stripe. Kein Abo.</p><ul class="price-includes"><li><span>Route aus den Koordinaten, die Sie eingeben, Export und eine Marge aus Ihren Preisen.</span></li><li><span>Der Schlüssel wird automatisch per E-Mail gesendet, sobald Stripe die Zahlung bestätigt.</span></li></ul></article><article class="price-card" id="studio"><div class="price-tag">Studio</div><div class="amt center"><b>29,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · einmal</small></div><p class="once center">Für mehrere gespeicherte Routen und ein Tagebuch · 40 Stellen und benannte Listen</p><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="https://buy.stripe.com/eVqdRb8b4dHE6AC50u63K02" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">29,00 € mit Stripe bezahlen</a><p class="pay-trust center small">Einmalzahlung von 29,00 € über Stripe. Kein Abo.</p><ul class="price-includes"><li><span>Planner, zusätzlich 40 Stellen, benannte Listen und ein Fangtagebuch, das Sie selbst schreiben.</span></li></ul></article></div><p class="center small">Diese Seite bestätigt die Zahlung nicht. Keine Bildschirmaufnahme. Keine Klicks, die an das Spiel gesendet werden. <a href="../companion">Werkzeug öffnen</a> · <a href="../legal/de/terms">Bedingungen</a> · <a href="../legal/de/refund">Erstattung</a> · <a href="mailto:botwow@outlook.com">botwow@outlook.com</a></p><p class="center small"><b><b>Die EULA von Blizzard verbietet Bots, die die Steuerung des Spiels automatisieren. Diese Seite bietet solche Software nicht an.</b></b></p><div class="honest-note" id="after-pay"><h2 class="h2">Was nach der Zahlung passiert</h2><ol><li><b>Sie zahlen bei Stripe.</b> Jede Schaltfläche öffnet ihren Stripe-Payment-Link für Planner oder Studio.</li><li><b>Stripe bestätigt die Zahlung.</b> Der Server prüft Bestätigung, Betrag, Währung und Angebot und erstellt dann Ihre Bestellung und Ihre Lizenz.</li><li><b>Sie erhalten Ihren Schlüssel per E-Mail.</b> Öffnen Sie das Companion, fügen Sie den Schlüssel ein und prüfen Sie ihn. Es wird derzeit keine Lieferzeit garantiert. Kommt die E-Mail nicht an, schreiben Sie an botwow@outlook.com mit Ihrer Stripe-Quittung.</li></ol><p class="small" id="tier-scale"><b>Kostenlos</b> = 4 Plätze · <b>Planner 9,00 €</b> = 12 Plätze + Export · <b>Studio 29,00 €</b> = 40 Plätze + benannte Listen + Tagebuch</p></div><figure class="pixel-shot" style="margin:26px auto 0"><img src="../docs/media/companion-onboarding-390-top.png" width="780" height="1600" alt="Begleiter-Seite bei 390 px Breite: ein Platz eingegeben, mit der Meldung, die vor Tour und Distanz zu einem zweiten Platz auffordert." loading="lazy" decoding="async"><figcaption>Echte Aufnahme des Companion bei 390 px Breite (Seitenanfang, unverändert).</figcaption></figure></div></section>
   <section class="pad" id="demo"><div class="w">
     <header class="section-head"><h2 class="h2">Sehen Sie sich zuerst den Planer an</h2>
       <p class="lead">Die Demo verwendet simulierte Daten. Sie verbindet sich nicht mit einem Spiel und klickt nicht für Sie.</p></header>
     <div class="pixel-stage">
       <figure class="pixel-film">
-        <video data-film poster="../assets/media/demo-film-poster.jpg" muted playsinline preload="none" width="960" height="540">
-          <source src="../assets/media/demo-film.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="btn btn-ghost" data-film-replay hidden data-play-label="Clip abspielen">Clip wiederholen</button>
+        <img src="../assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulierte Angelkarte." loading="lazy" decoding="async">
         <figcaption>Aufnahme des simulierten Planers.</figcaption>
       </figure>
       <figure class="pixel-shot">
@@ -136,7 +137,7 @@
     <div class="faq">
       <details class="qa"><summary>Ist BOT-WOW ein Bot?</summary><div class="ans">Nein. Planner und Studio sind Informationswerkzeuge im Browser. Die EULA von Blizzard verbietet Bots, die die Spielsteuerung automatisieren; BOT-WOW bietet keine Software, die das Spiel erfasst oder für Sie klickt. „Nur auf privaten Servern“ ändert nichts daran.</div></details>
       <details class="qa"><summary>Wie erhalte ich meinen Schlüssel?</summary><div class="ans">Sobald Stripe die Zahlung bestätigt, prüft der Server Betrag und Angebot, dann wird der Schlüssel automatisch per E-Mail gesendet. Öffnen Sie das Companion, fügen Sie den Schlüssel ein und prüfen Sie ihn. Es wird derzeit keine Lieferzeit garantiert. Kommt die E-Mail nicht an, schreiben Sie an <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> mit Ihrer Stripe-Quittung.</div></details>
-      <details class="qa"><summary>Erstattung oder bereits bezahlt?</summary><div class="ans">Schreiben Sie an <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> mit Ihrer Stripe-Quittung und lesen Sie die <a href="../legal/de/refund">Erstattungsregeln</a>.</div></details>
+      <details class="qa"><summary>Erstattung oder bereits bezahlt?</summary><div class="ans">Wenn BOT-WOW Ihren Lizenzschlüssel nicht liefern kann, wird der Kauf vollständig auf das ursprüngliche Zahlungsmittel erstattet. Sie können auch vor der Lieferung eine Stornierung beim Support anfragen. Schreiben Sie an <a href="mailto:botwow@outlook.com">botwow@outlook.com</a> mit Ihrer Stripe-Quittung; Fälle und Ablauf stehen in den <a href="../legal/de/refund">Erstattungsregeln</a>.</div></details>
       <details class="qa"><summary>Gibt es einen Download?</summary><div class="ans">Nein. Es wird kein Paket angeboten. Planner kostet 9,00 € einmal und Studio 29,00 € einmal; der Schlüssel wird nach der Stripe-Bestätigung per E-Mail gesendet.</div></details>
     </div>
   </div></section>
@@ -156,9 +157,10 @@
   </ul></div>
 </div></div></footer>
 <div class="mbar" role="region" aria-label="Kaufstatus"><div class="mp">9,00 € <small>Planner</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Angebote ansehen</a></div>
-<script type="module" src="../assets/app.js?v=894e9827"></script>
+<script type="module" src="../assets/app.js?v=861f2bb5"></script>
 <script type="module" src="../assets/payment-links.js?v=91f5f0fa"></script>
-<script src="../assets/lang-suggest.js?v=894e9827"></script>
+<script src="../assets/lang-suggest.js?v=861f2bb5"></script>
 
+<script src="../assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

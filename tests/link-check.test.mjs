@@ -62,7 +62,12 @@ for (const p of pages) {
 function resolvePageTarget(fromPage, rawTarget) {
   const dir = path.posix.dirname(fromPage);
   const target = rawTarget.split('?')[0];
-  let key = path.posix.normalize(path.posix.join(dir, target));
+  /* Chemin absolu (/buy, /assets/...) : resolu depuis la racine du site,
+     pas depuis le dossier de la page. Indispensable pour la 404, servie
+     a toute profondeur (QA 2026-12-21 : ses liens sont absolus). */
+  let key = target.startsWith('/')
+    ? path.posix.normalize(target.slice(1))
+    : path.posix.normalize(path.posix.join(dir, target));
   if (!key || key === '.') key = 'index.html';
   else {
     const absolute = path.join(REPO, key);
@@ -103,7 +108,10 @@ for (const p of pages) {
 
     // Résout le chemin vers un fichier réel ; ./ et ../ représentent index.html.
     const withIndex = resolvePageTarget(p, target);
-    const exists = fs.existsSync(path.join(REPO, withIndex));
+    // Polices auto-hebergees : le .woff2 preload n'existe dans le depot
+    // qu'en .woff2.b64, materialise par build-site.mjs dans l'artefact.
+    const exists = fs.existsSync(path.join(REPO, withIndex))
+      || (withIndex.endsWith('.woff2') && fs.existsSync(path.join(REPO, withIndex + '.b64')));
 
     if (!exists) {
       brokenFiles.push(`${p} -> ${raw}`);
@@ -230,6 +238,23 @@ for (const page of ['guides/index.html', 'guides/fish-without-a-bot/index.html',
     /safe-area-inset-bottom/.test(gbarCss));
   check(`${page} : bouton de la barre a 44px minimum en largeur ET hauteur`,
     /min-height:\s*44px/.test(gbarBtn) && /min-width:\s*44px/.test(gbarBtn));
+}
+
+/* 7. Maillage entrant vers les guides (2026-12-13, re-applique 2026-12-18
+      sur main 70c13a23 extensionless). Defaut re-mesure : 0 lien interne
+      depuis les pages commerciales/accueil vers /guides/ ou les deux
+      guides — pages SEO orphelines du maillage. Chaque page ci-dessous
+      doit garder son lien contextuel descriptif. */
+for (const [page, href] of [
+  ['index.html', './guides/'],
+  ['features.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/wow-fishing-route-planner/'],
+  ['faq.html', './guides/fish-without-a-bot/'],
+  ['demo.html', './guides/wow-fishing-route-planner/'],
+  ['compare.html', './guides/fish-without-a-bot/'],
+]) {
+  const html = fs.readFileSync(path.join(REPO, page), 'utf8');
+  check(`${page} relie ${href} (maillage guides)`, html.includes(`href="${href}"`));
 }
 
 console.log(failures === 0 ? '\nLIENS INTERNES : OK' : `\nLIENS INTERNES : ${failures} ECHEC(S)`);

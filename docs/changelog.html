@@ -4,17 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Release notes — BOT-WOW</title>
-<meta name="description" content="Version history of the BOT-WOW fishing bot, with the measurements that justify each fix.">
+<meta name="description" content="BOT-WOW release history, plus what runs today: a browser notebook ordering your spots, margin shown. Planner 9 € once, Studio 29 € once.">
+<meta property="og:title" content="Release notes — BOT-WOW">
+<meta property="og:description" content="BOT-WOW release history, plus what runs today: a browser notebook ordering your spots, margin shown. Planner 9 € once, Studio 29 € once.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bot-wow.com/docs/changelog">
+<meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:secure_url" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
+<meta name="twitter:image:alt" content="BOT-WOW — fishing route planner. Planner 9,00 € and Studio 29,00 €, information only, no game automation.">
+<meta property="og:site_name" content="BOT-WOW">
 <meta name="theme-color" content="#04060b">
 <link rel="canonical" href="https://bot-wow.com/docs/changelog">
 <link rel="alternate" hreflang="en" href="https://bot-wow.com/docs/changelog">
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/docs/fr/changelog">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/docs/changelog">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
 </head>
 <body>
 <header class="site-head">
@@ -30,7 +43,7 @@
       <span class="dot" aria-hidden="true"></span>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="../#demo">Demo</a>
+      <a href="../demo">Demo</a>
       <a href="../compatibility">Compatibility</a>
       <a href="./">Documentation</a>
       <a href="../buy" data-track="cta_click" data-cta-id="purchase-status">See the offers</a>
@@ -41,12 +54,22 @@
   <div class="wrap">
     <div class="panel">
       <h1>Release notes</h1>
-      <p class="lead">Every significant fix comes with its measurement. The figures below come from real game sessions (Lushwater Oasis, client 2336×1323).</p>
+      <p class="lead">Archived history: every significant fix came with its measurement. The figures below come from real game sessions (Lushwater Oasis, client 2336×1323) of a retired client that is not offered today.</p>
+      <section data-changelog-aha aria-labelledby="changelog-aha-title">
+        <h2 id="changelog-aha-title">What runs today is a notebook, not that client.</h2>
+        <p class="lead">You write down the spots and prices you observed; the browser planner orders the route and shows the margin (sell − buy) × count. Information only, never a bot: nothing connects to the game, nothing clicks for you, and you fish yourself. Free companion: 4 spots. Planner 9,00 € once or Studio 29,00 € once, no subscription; the key is sent automatically by email after Stripe confirms the payment.</p>
+        <div class="hero-cta">
+          <a class="btn btn-ghost" href="../demo" data-track="cta_click" data-cta-id="changelog-demo">Try the simulated demo</a>
+          <a class="btn btn-gold" href="../buy" data-track="cta_click" data-cta-id="changelog-planner">Planner 9 € once</a>
+          <a class="btn btn-ghost" href="../buy" data-track="cta_click" data-cta-id="changelog-studio">Studio 29 € once</a>
+        </div>
+        <p class="note">Automation that controls the game is prohibited by Blizzard's EULA and is not offered here. The history below stays as a record, not as a product description.</p>
+      </section>
       <h2>1.2.0 — latest documented release</h2>
       <ul>
         <li>Spot memory, map, and versioned export / import.</li>
         <li>Round planner: nearest neighbour + 2-opt, three modes (cautious / balanced / exploration).</li>
-        <li>Web demo of the map, with parity verified between the site computation and the local bot.</li>
+        <li>Web demo of the map, with parity verified between the site computation and the retired local client.</li>
         <li>Versioned distribution package with a SHA-256 manifest.</li>
       </ul>
       <h2>1.1.0 — reliability fixes</h2>

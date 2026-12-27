@@ -27,12 +27,12 @@
 <link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features">
 <link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 
@@ -58,7 +58,7 @@
   <div class="w">
     <a class="backlink2" href="./">← Inicio</a>
     <h1>Lo que BOT-WOW <span class="grad">ejecuta de verdad</span></h1>
-    <p class="kp">Reserva de la beta: Planner 9,00 € o Studio 29,00 €.</p>
+    <p class="kp">Planner 9,00 € una vez o Studio 29,00 € una vez — herramientas de información en el navegador, no un bot.</p>
     <div class="pixel-stage">
       <figure class="pixel-shot">
         <img src="../assets/evidence/fishing-real-capture.webp" width="640" height="360" alt="Mapa del planificador de rutas." loading="lazy" decoding="async">
@@ -76,7 +76,11 @@
       <div class="feat"><h3 style="margin-top:0">Sigues la ruta tú mismo</h3><p>El planificador solo ordena paradas. No mueve al personaje ni hace clic.</p></div>
       
     </div>
-    <div class="center"><a class="btn btn-ghost" href="./product">Ficha de producto</a> <a class="btn btn-gold" href="./buy">Reservar la beta — Planner 9,00 € o Studio 29,00 €</a></div>
+    <section data-fun-closure="features" aria-labelledby="features-close-title" style="text-align:center;margin-top:36px">
+      <h2 id="features-close-title">¿Una ruta o varias?</h2>
+      <p class="kp">Una ruta con 12 puntos y exportación: <b>Planner 9 € una vez</b>. Varias rutas con nombre, 40 puntos y un diario de pesca: <b>Studio 29 € una vez (20 euros más que Planner)</b> — un solo pago en ambos casos, sin suscripción, solo información. Clave enviada automáticamente por e-mail tras la confirmación de Stripe.</p>
+      <p class="center"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-planner">Usar este planificador en mis propios puntos — 9 € una vez</a> <a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-studio">Studio 29 € una vez (20 euros más)</a> <a class="btn btn-ghost" href="../demo" data-track="cta_click" data-cta-id="features-close-demo">Probar la demo simulada</a></p>
+    </section>
   </div>
 </main>
 
@@ -85,12 +89,12 @@
     <div class="grid">
       <div>
         <a class="logo" href="./" style="margin-bottom:14px"><svg class="logo-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 2L4 30h24L16 2Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 8v14M8 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> BOT-WOW</a>
-        <p>Asistente de pesca. Beta de Planner 9,00 € o Studio 29,00 €, un solo pago.</p>
+        <p>Herramientas de información en el navegador. Planner 9,00 € o Studio 29,00 €, un solo pago.</p>
       </div>
       <div>
         <h3>Producto</h3>
         <ul>
-          <li><a href="./product">Ficha de producto — Fishing Assistant 1.2.0</a></li>
+          <li><a href="./product">Ficha de producto</a></li>
           <li><a href="../demo">Demo (datos simulados)</a></li>
           <li><a href="../compatibility">Compatibilidad</a></li>
           <li><a href="../roadmap">Hoja de ruta</a></li>
@@ -110,6 +114,7 @@
   </div>
 </footer>
 
-<script src="../assets/lang-suggest.js?v=894e9827"></script>
+<script src="../assets/lang-suggest.js?v=861f2bb5"></script>
+<script src="../assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

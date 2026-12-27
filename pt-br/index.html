@@ -24,13 +24,12 @@
 <meta name="twitter:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta property="og:image" content="https://bot-wow.com/assets/pixel/og-botwow.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
-<link rel="stylesheet" href="../assets/variant-c.css?v=894e9827">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/variant-c.css?v=861f2bb5">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebPage","name":"BOT-WOW — Companheiro de pesca, só informação","description":"O Planner custa 9,00 EUR uma vez e o Studio 29,00 EUR uma vez. A chave é enviada por e-mail depois que o pagamento é confirmado. Software que automatiza o jogo não é oferecido.","url":"https://bot-wow.com/pt-br/"}
 </script>
@@ -88,6 +87,7 @@
   .hero-tour__map{width:84px;height:84px}
 }
 </style>
+<link rel="stylesheet" href="../assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 <a class="skip-link" href="#hero">Ir para o conteúdo</a>
@@ -120,14 +120,14 @@
         <p class="hero__lead">Planeje sua rota e sua margem em 2 minutos. A BOT-WOW não é um bot: nada detecta o jogo e nada clica no seu lugar. A chave é enviada por e-mail após a confirmação do pagamento.</p>
         
         <div class="hero__cta">
-          <a class="btn btn-gold btn-lg" href="../buy#buy" data-track="cta_click" data-cta-id="hero-status">Ver Planner e Studio</a>
+          <a class="btn btn-gold btn-lg btn-buy" href="./buy#buy" data-track="cta_click" data-cta-id="hero-status">Planner 9 € uma vez · Studio 29 € uma vez</a>
           <a class="btn btn-ghost btn-lg" href="../demo" data-track="cta_click" data-cta-id="hero-demo">Testar a demo no navegador</a>
         </div>
         <div class="hero-tour" data-aha-preview hidden>
           <svg class="hero-tour__map" viewBox="-42 -42 84 84" aria-hidden="true" focusable="false"></svg>
           <div class="hero-tour__meta">
             <p class="hero-tour__tag">Demo no navegador (dados simulados)</p>
-            <p class="hero-tour__stat"><b data-tour-spots>–</b> pontos · <b data-tour-distance>–</b> u</p>
+            <p class="hero-tour__stat"><b data-tour-spots>–</b> pontos · <b data-tour-distance>–</b> unidades</p>
           </div>
         </div>
         <div class="hero__price">
@@ -136,11 +136,8 @@
         </div>
       </div>
       <figure class="pixel-film">
-        <video data-film poster="../assets/media/demo-film-poster.jpg" muted playsinline preload="metadata" width="960" height="540">
-          <source src="../assets/media/demo-film.mp4" type="video/mp4">
-        </video>
-        <button type="button" class="btn btn-ghost" data-film-replay hidden data-play-label="Reproduzir o clipe">Repetir o clipe</button>
-        <figcaption>Planejador no navegador com dados simulados. O clipe mostra o planejador, não uma partida.</figcaption>
+        <img src="../assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Mapa de pesca simulado do planejador no navegador." decoding="async">
+        <figcaption>Demo — o planejador de rotas com dados simulados. Você anota os locais, ele ordena a rota, você pesca.</figcaption>
       </figure>
     </div>
   </section>
@@ -206,7 +203,7 @@
     </div>
   </section>
 
-  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Duas ferramentas, um pagamento cada</h2><p class="lead">Você digita os pontos e os preços. A página ordena a rota e calcula uma margem a partir dos seus números. Ela não detecta o jogo e não clica. O cliente de automação não está à venda.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entrada</div><div class="amt center"><b>9,00 €</b> <small>EUR · uma vez</small></div><ul class="price-includes"><li><span>Até 12 pontos digitados por você, ordenados por proximidade.</span></li><li><span>Exportação de texto dessa rota.</span></li><li><span>Uma folha de margem: (seu preço de venda − seu preço de compra) × sua quantidade.</span></li><li><span>Acesso por e-mail depois que a Stripe confirmar o pagamento. Esta página não o confirma.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy#planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Obter Planner — 9,00 €</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b> <small>EUR · uma vez</small></div><ul class="price-includes"><li><span>Tudo do Planner, até 40 pontos.</span></li><li><span>Listas de rota nomeadas, salvas neste navegador.</span></li><li><span>Um diário de capturas que você mesmo preenche. Nenhum preço de mercado é entregue.</span></li></ul><a class="btn btn-gold btn-lg pay-link" style="width:100%;justify-content:center" href="./buy#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Obter Studio — 29,00 €</a></article></div><p class="center"><a href="../companion">Abrir a ferramenta</a> · <a href="../legal/pt-br/terms">Termos</a> · <a href="../legal/pt-br/refund">Reembolso</a> · <a href="../assets/addon/BotWowNotes/BotWowNotes.lua">Addon de notas gratuito</a></p></div></section>
+  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Duas ferramentas, um pagamento cada</h2><p class="lead">Você digita os pontos e os preços. A página ordena a rota e calcula uma margem a partir dos seus números. Ela não detecta o jogo e não clica. O cliente de automação não está à venda.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entrada</div><div class="amt center"><b>9,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · uma vez</small></div><ul class="price-includes"><li><span>Até 12 pontos digitados por você, ordenados por proximidade.</span></li><li><span>Exportação de texto dessa rota.</span></li><li><span>Uma folha de margem: (seu preço de venda − seu preço de compra) × sua quantidade.</span></li><li><span>Acesso por e-mail depois que a Stripe confirmar o pagamento. Esta página não o confirma.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy" style="width:100%;justify-content:center" href="./buy#offer-planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Obter Planner — 9,00 € uma vez</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · uma vez</small></div><ul class="price-includes"><li><span>Tudo do Planner, até 40 pontos.</span></li><li><span>Listas de rota nomeadas, salvas neste navegador.</span></li><li><span>Um diário de capturas que você mesmo preenche. Nenhum preço de mercado é entregue.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy btn-buy--studio" style="width:100%;justify-content:center" href="./buy#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Obter Studio — 29,00 € uma vez</a></article></div><p class="center"><a href="../companion">Abrir a ferramenta</a> · <a href="../legal/pt-br/terms">Termos</a> · <a href="../legal/pt-br/refund">Reembolso</a> · <a href="../assets/addon/BotWowNotes/BotWowNotes.lua">Addon de notas gratuito</a></p></div></section>
 
   <section class="pad" id="b2b"><div class="w"><header class="section-head"><h2 class="h2">Para guias de pesca e agências</h2><p class="lead">Você conduz tours guiados ou administra uma frota? A BOT-WOW ajuda a planejar rotas por vários pontos e a calcular a margem por cliente. Sem automação, sem conexão com o jogo — você mantém o controle.</p></header><p class="center"><a class="btn btn-ghost" href="mailto:botwow@outlook.com">Pedido B2B/revendedor</a> · <a href="./features">Registro de funções</a></p></div></section>
 
@@ -226,7 +223,7 @@
     </div>
   </section>
 
-  <section class="pad" id="final"><div class="w"><header class="section-head"><h2 class="h2">O que é vendido</h2><p class="lead">O Planner custa 9,00 € uma vez. O Studio custa 29,00 € uma vez. A chave é enviada por e-mail depois que o pagamento é confirmado. O cliente de automação não está à venda.</p></header><p class="center"><a class="btn btn-gold btn-lg" href="#buy" data-track="cta_click" data-cta-id="final-status">Ver as ofertas</a></p></div></section>
+  <section class="pad" id="final"><div class="w"><header class="section-head"><h2 class="h2">O que é vendido</h2><p class="lead">O Planner custa 9,00 € uma vez. O Studio custa 29,00 € uma vez. A chave é enviada por e-mail depois que o pagamento é confirmado. O cliente de automação não está à venda.</p></header><p class="center"><a class="btn btn-gold btn-lg btn-buy" href="#buy" data-track="cta_click" data-cta-id="final-status">Planner 9 € uma vez · Studio 29 € uma vez</a></p></div></section>
 </main>
 <footer><div class="w"><div class="grid">
   <div><a class="logo" href="./">BOT-WOW</a><p class="small">Planner 9,00 € e Studio 29,00 €. A chave é enviada por e-mail depois da confirmação. Não é oferecido software que automatize o controle do jogo.</p></div>
@@ -243,14 +240,14 @@
     <li><a href="mailto:botwow@outlook.com">botwow@outlook.com</a></li>
   </ul></div>
 </div><div class="foot-bottom"><div class="disclaimer">A BOT-WOW não é afiliada nem apoiada pela Blizzard Entertainment. World of Warcraft é uma marca da Blizzard Entertainment.</div><span class="mono small">BOT-WOW · só informação</span></div></div></footer>
-<div class="mbar" role="region" aria-label="Status da compra"><div class="mp">9,00 € <small>Planner · você pesca</small></div><a class="btn btn-gold" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Ver as ofertas</a></div>
-<script type="module" src="../assets/app.js?v=894e9827"></script>
-<script src="../assets/lang-suggest.js?v=894e9827"></script>
+<div class="mbar" role="region" aria-label="Status da compra"><div class="mp">9,00 € <small>Planner · você pesca</small></div><a class="btn btn-gold btn-buy" href="#buy" data-track="cta_click" data-cta-id="mbar-status">Planner 9 € uma vez</a></div>
+<script type="module" src="../assets/app.js?v=861f2bb5"></script>
+<script src="../assets/lang-suggest.js?v=861f2bb5"></script>
 <script type="module">
 /* Aperçu de tournée du hero : mêmes données simulées et même planificateur que
    la démo publique (../assets/demo-map.json, ../assets/route-planner.js).
    Aucune connexion au jeu, aucune saisie : 4 spots exemples et leur distance. */
-import { planRound } from '../assets/route-planner.js?v=894e9827';
+import { planRound } from '../assets/route-planner.js?v=861f2bb5';
 const card = document.querySelector('[data-aha-preview]');
 if (card) {
   const svg = card.querySelector('.hero-tour__map');
@@ -298,5 +295,6 @@ if (card) {
     .catch(() => { /* carte indisponible : l'aperçu reste masqué, aucune donnée inventée */ });
 }
 </script>
+<script src="../assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

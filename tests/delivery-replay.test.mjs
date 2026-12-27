@@ -244,6 +244,7 @@ function makeEnv(state, opts = {}) {
     STRIPE_WEBHOOK_SECRET: 'whsec_test',
     LICENSE_SECRET: 'test_license_secret',
     ADMIN_JWT_SECRET: 'test_admin_secret',
+    LEGACY_CHECKOUT_ENABLED: 'true',
     RELEASE_STATUS: opts.releaseStatus ?? 'confirmed',
     RESEND_API_KEY: opts.resendKey === undefined ? 'test_resend_key' : opts.resendKey,
     state,

@@ -92,7 +92,11 @@ for (const p of HOMES) {
   check(`${p} twitter:card conserve`, html.includes('<meta name="twitter:card" content="summary_large_image">'));
 }
 for (const p of BUYS) {
-  check(`${p} og:image conserve`, read(p).includes(`<meta property="og:image" content="${IMG_URL}">`));
+  const html = read(p);
+  check(`${p} og:image conserve`, html.includes(`<meta property="og:image" content="${IMG_URL}">`));
+  // WOW-DA 2026-12-20 : les /buy n'avaient AUCUNE carte Twitter (audit live).
+  check(`${p} twitter:card = summary_large_image`, html.includes('<meta name="twitter:card" content="summary_large_image">'));
+  check(`${p} twitter:image = meme asset que og:image`, html.includes(`<meta name="twitter:image" content="${IMG_URL}">`));
 }
 
 console.log(failures ? `\nAPERCU DE PARTAGE : ${failures} ECHEC(S)` : '\nAPERCU DE PARTAGE : OK');

@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-nav-tap-targets>
+/* Cibles tactiles navigation (2026-12-23) : selecteur de langue mesure
+   30-35 x 32 px en 12 px sur desktop (Chromium, buy/demo/features/
+   compare/faq EN+FR), sous le plancher tactile de 44 px deja tenu en
+   mobile. Bloc inline par page : aucun asset touche, donc aucun
+   re-stamp du site (front disjoint de la PR lisibilite en cours). */
+body .langs{flex-wrap:wrap;justify-content:flex-end}
+body .langs a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+body .langs a:focus-visible{outline:3px solid var(--gold,#ffc24b);outline-offset:2px}
+</style>
 <title>Fonctionnalités BOT-WOW — itinéraires et marge</title>
 <meta name="description" content="Planifiez vos spots, ordonnez un itinéraire et calculez une marge avec vos propres prix. Démo sur données simulées, sans connexion ni automatisation du jeu.">
 <link rel="canonical" href="https://bot-wow.com/fr/features">
@@ -27,12 +37,12 @@
 <link rel="alternate" hreflang="it" href="https://bot-wow.com/it/features">
 <link rel="alternate" hreflang="pl" href="https://bot-wow.com/pl/features">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/features">
-<link rel="icon" href="../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css?v=894e9827">
-<link rel="stylesheet" href="../assets/style.css?v=894e9827">
+<link rel="icon" href="../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/sora-latin-v17.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/site.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/style.css?v=861f2bb5">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=861f2bb5">
 </head>
 <body>
 
@@ -75,7 +85,11 @@
       <div class="feat"><h3 style="margin-top:0">Un calcul de marge fondé sur vos prix</h3><p>Saisissez vos prix d’achat, de vente et la quantité. Le calcul utilise uniquement ces valeurs ; BOT-WOW ne récupère pas de prix de marché.</p></div>
       <div class="feat"><h3 style="margin-top:0">Listes et journal dans Studio</h3><p>Studio permet de gérer jusqu’à 40 spots, plusieurs listes nommées et un journal de prises saisi par vous et conservé dans ce navigateur.</p></div>
     </div>
-    <div class="center"><a class="btn btn-ghost" href="./product">Fiche produit</a> <a class="btn btn-gold" href="./buy">Voir les offres Planner et Studio</a></div>
+    <section data-fun-closure="features" aria-labelledby="features-close-title" style="text-align:center;margin-top:36px">
+      <h2 id="features-close-title">Une ronde, ou plusieurs ?</h2>
+      <p class="kp">Une ronde avec 12 bancs et l’export : <b>Planner 9 € une fois</b>. Plusieurs itinéraires nommés, 40 bancs et un journal de prises : <b>Studio 29 € une fois (20 euros de plus que Planner)</b> — un seul paiement dans les deux cas, sans abonnement, information seulement. Clé envoyée automatiquement par e-mail après confirmation Stripe.</p>
+      <p class="center"><a class="btn btn-gold" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-planner">Utiliser ce planificateur sur mes propres spots — 9 € une fois</a> <a class="btn btn-ghost" href="./buy#buy" data-track="cta_click" data-cta-id="features-close-studio">Studio 29 € une fois (20 euros de plus)</a> <a class="btn btn-ghost" href="./demo" data-track="cta_click" data-cta-id="features-close-demo">Essayer la démo simulée</a></p>
+    </section>
   </div>
 </main>
 
@@ -109,6 +123,7 @@
   </div>
 </footer>
 
-<script src="../assets/lang-suggest.js?v=894e9827"></script>
+<script src="../assets/lang-suggest.js?v=861f2bb5"></script>
+<script src="../assets/nav-menu.js?v=861f2bb5" defer></script>
 </body>
 </html>

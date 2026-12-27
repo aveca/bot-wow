@@ -7,6 +7,8 @@
   <meta name="description" content="Fishing in World of Warcraft does not need automation. A manual four-move routine: pick spots, time a session, follow your order and log your margins.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://bot-wow.com/guides/fish-without-a-bot/">
+  <link rel="alternate" hreflang="en" href="https://bot-wow.com/guides/fish-without-a-bot/">
+  <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/guides/fish-without-a-bot/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BOT-WOW">
   <meta property="og:title" content="Fishing in WoW Without a Bot | Manual Routine — BOT-WOW">
@@ -100,8 +102,8 @@
        Le stamp ?v=625a9dcd est celui calcule par scripts/versionne-
        assets.mjs sur les assets actuels : aucun asset n'est modifie ici,
        donc aucune des 104 pages qui codent le stamp en dur n'est reecrite. -->
-  <link rel="icon" href="../../assets/favicon.svg?v=894e9827" type="image/svg+xml">
-  <script src="../../assets/analytics.js?v=894e9827"></script>
+  <link rel="icon" href="../../assets/favicon.svg?v=861f2bb5" type="image/svg+xml">
+  <script src="../../assets/analytics.js?v=861f2bb5"></script>
   <style>
     :root { color-scheme: dark; --bg:#08111d; --panel:#101d2d; --line:#26394d; --ink:#edf5fb; --muted:#a9bacb; --accent:#55e0c7; --gold:#f2bd66; }
     * { box-sizing:border-box; }
@@ -184,6 +186,9 @@
     .gbar-price small { display:block; color:var(--muted); font-size:12px; font-weight:500; }
     .gbar .button { min-height:44px; min-width:44px; padding:0 16px; }
     @media (max-width:640px) { .gbar { display:flex; } body { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } }
+    /* Signature CTA achat unique (2026-12-21) : meme marqueur btn-buy que les pages site.css (or = Planner/offres, contour = Studio). */
+    .btn-buy { font-weight:800; box-shadow:0 10px 28px rgba(255,157,47,.28); }
+    .btn-buy--studio { background:transparent; box-shadow:none; color:var(--accent); border:1px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -363,6 +368,16 @@
         <details><summary>Do I need an account or a subscription to use the guide?</summary><p>No. This guide and the demo are public. The companion stores what you type on your own device.</p></details>
       </section>
 
+      <section data-fun-closure="guide-manual" aria-labelledby="guide-manual-close-title">
+        <h2 id="guide-manual-close-title">One route, or several?</h2>
+        <p>One route with 12 spots and export: <b>Planner 9 € once</b>. Several named routes, 40 spots and a catch journal: <b>Studio 29 € once (20 euros more than Planner)</b> — one payment either way, no subscription, information only. The demo route challenge is free and uses simulated data.</p>
+        <div class="cta">
+          <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-close-planner">Use this planner on my own spots — 9 € once</a>
+          <a class="button secondary btn-buy btn-buy--studio" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-close-studio">Studio 29 € once (20 euros more)</a>
+          <a class="button secondary" href="../../demo" data-track="cta_click" data-cta-id="guide-manual-close-demo">Try the simulated demo</a>
+        </div>
+      </section>
+
       <p>Both BOT-WOW fishing guides are listed on the <a href="../">guides hub</a>.</p>
     </article>
   </main>
@@ -373,7 +388,7 @@
 
   <div class="gbar" role="complementary" aria-label="Offers">
     <span class="gbar-price">Planner 9,00 € <small>Studio 29,00 € · one payment each</small></span>
-    <a class="button" href="../../product">See the plans</a>
+    <a class="button btn-buy" href="../../buy#buy" data-track="cta_click" data-cta-id="guide-manual-gbar-buy">Planner 9 € once</a>
   </div>
 </body>
 </html>

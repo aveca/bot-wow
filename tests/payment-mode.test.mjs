@@ -170,14 +170,14 @@ console.log('=== MODE DE PAIEMENT : reel vs test ===');
   check('"live" : license_created test=0', funnelEventTestFlag(state, 'license_created') === 0);
 }
 
-/* ----- 2. paiement explicitement "test" ----- */
+/* ----- 2. paiement explicitement "test" : ignore, aucun droit ni revenu ----- */
 {
   const { res, state } = await runWebhook('test');
-  check('webhook "test" repond 200', res.status === 200, `(status=${res.status})`);
-  check('"test" : conversion marquee test=1', conversionTestFlag(state) === 1, `(test=${conversionTestFlag(state)})`);
-  check('"test" : value_eur reste NULL (jamais de revenu)', conversionValue(state) === null, `(value_eur=${conversionValue(state)})`);
-  check('"test" : payment_confirmed test=1', funnelEventTestFlag(state, 'payment_confirmed') === 1);
-  check('"test" : license_created test=1', funnelEventTestFlag(state, 'license_created') === 1);
+  check('webhook "test" repond 200 (acquitte sans effet)', res.status === 200, `(status=${res.status})`);
+  check('"test" : aucune conversion enregistree', conversionRows(state).length === 0, `(n=${conversionRows(state).length})`);
+  check('"test" : aucun payment_confirmed', eventRows(state, 'payment_confirmed').length === 0, `(n=${eventRows(state, 'payment_confirmed').length})`);
+  check('"test" : aucun license_created', eventRows(state, 'license_created').length === 0, `(n=${eventRows(state, 'license_created').length})`);
+  check('"test" : aucune licence creee', !state.calls.some((c) => /INSERT INTO licenses/i.test(c.sql)), 'licence inseree');
 }
 
 /* ----- 3. mode absent : fail-safe, traite comme un paiement reel ----- */
