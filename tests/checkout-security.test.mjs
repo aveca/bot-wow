@@ -52,11 +52,17 @@ function makeEnv(state) {
   const store = state.kvStore || (state.kvStore = new Map());
   const kv = {
     get: async (k) => {
+      state.kvGets = (state.kvGets || 0) + 1;
+      if (state.kvGetFails) throw new Error('simulated KV read failure');
       const v = store.get(k);
       if (v === undefined) return null;
       try { return JSON.parse(v); } catch { return v; }
     },
-    put: async (k, v) => { store.set(k, v); },
+    put: async (k, v) => {
+      state.kvPuts = (state.kvPuts || 0) + 1;
+      if (state.kvPutFails) throw new Error('simulated KV write failure');
+      store.set(k, v);
+    },
     delete: async (k) => { store.delete(k); },
   };
 
@@ -110,7 +116,7 @@ async function callWorker(path, { method = 'GET', body = null, env, headers = {}
 }
 
 function freshState() {
-  return { calls: [], kvStore: new Map() };
+  return { calls: [], kvStore: new Map(), kvGets: 0, kvPuts: 0 };
 }
 
 /* ------------------------------------------------------------------ tests */
@@ -151,6 +157,24 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
     headers: { 'cf-connecting-ip': '198.51.100.77' },
   });
   check('le budget est par IP (une autre IP passe)', res2.status === 200, `(statut ${res2.status})`);
+}
+
+  check('un seul read KV pour une fenêtre locale', state.kvGets === 1, `(reads ${state.kvGets})`);
+  check('un seul write KV au seuil de 5 requêtes', state.kvPuts === 1, `(writes ${state.kvPuts})`);
+}
+
+{
+  const state = freshState();
+  state.kvGetFails = true;
+  const env = makeEnv(state);
+  const response = await callWorker('/api/checkout', {
+    method: 'POST',
+    body: { email: 'kv-down@test.fr', lang: 'fr' },
+    env,
+    headers: { 'cf-connecting-ip': '192.0.2.222' },
+  });
+  check('une panne KV refuse le checkout (fail-closed)', response.status === 429, `(statut ${response.status})`);
+  check('aucun paiement créé quand le rate limiter est indisponible', mollieCalls.length === 0);
 }
 
 /* 4. locale Mollie valide pour chaque langue supportee */
