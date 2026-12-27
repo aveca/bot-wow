@@ -150,6 +150,9 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
     mollieCalls.filter((c) => c.url.endsWith('/checkout/sessions') && c.method === 'POST').length === 5,
     `(appels ${mollieCalls.length})`);
 
+  check('un seul read KV pour une fenêtre locale', state.kvGets === 1, `(reads ${state.kvGets})`);
+  check('un seul write KV au seuil de 5 requêtes', state.kvPuts === 1, `(writes ${state.kvPuts})`);
+
   // une autre IP a son propre budget
   mollieCalls = [];
   const res2 = await callWorker('/api/checkout', {
@@ -159,12 +162,9 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
   check('le budget est par IP (une autre IP passe)', res2.status === 200, `(statut ${res2.status})`);
 }
 
-  check('un seul read KV pour une fenêtre locale', state.kvGets === 1, `(reads ${state.kvGets})`);
-  check('un seul write KV au seuil de 5 requêtes', state.kvPuts === 1, `(writes ${state.kvPuts})`);
-}
-
 {
   const state = freshState();
+  mollieCalls = [];
   state.kvGetFails = true;
   const env = makeEnv(state);
   const response = await callWorker('/api/checkout', {
