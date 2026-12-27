@@ -180,9 +180,7 @@
     if (!enabled) return;
     try {
       var body = JSON.stringify(payload);
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
-      } else if (window.fetch) {
+      if (window.fetch) {
         window.fetch(ENDPOINT, {
           method: 'POST',
           body: body,
@@ -191,6 +189,8 @@
           mode: 'same-origin',
           credentials: 'omit',
         }).catch(function () {});
+      } else if (navigator.sendBeacon) {
+        navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'application/json' }));
       }
     } catch (e) { /* la collecte ne doit jamais casser l'interface */ }
   }
