@@ -196,6 +196,31 @@ console.log('=== SECURITE DU CHECKOUT (rate limit, locale, fuites) ===');
   check('aucun paiement créé après échec de persistance KV', mollieCalls.length === 4, `(appels ${mollieCalls.length})`);
 }
 
+{
+  const state = freshState();
+  const env = makeEnv(state);
+  mollieCalls = [];
+  const headers = { 'cf-connecting-ip': '192.0.2.224' };
+  const concurrent = await Promise.all(Array.from({ length: 5 }, (_, i) =>
+    callWorker('/api/checkout', {
+      method: 'POST',
+      body: { email: `parallel-${i}@test.fr`, lang: 'fr' },
+      env,
+      headers,
+    })
+  ));
+  const sixth = await callWorker('/api/checkout', {
+    method: 'POST',
+    body: { email: 'parallel-sixth@test.fr', lang: 'fr' },
+    env,
+    headers,
+  });
+  check('5 requêtes concurrentes partagent le même compteur local', concurrent.every((r) => r.status === 200));
+  check('la 6e requête concurrente est bloquée', sixth.status === 429, `(statut ${sixth.status})`);
+  check('initialisation concurrente = un seul read KV', state.kvGets === 1, `(reads ${state.kvGets})`);
+  check('compteur concurrent = un seul write KV', state.kvPuts === 1, `(writes ${state.kvPuts})`);
+}
+
 /* 4. locale Mollie valide pour chaque langue supportee */
 {
   const MOLLIELOCALES = new Set([
