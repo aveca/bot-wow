@@ -90,6 +90,21 @@ for (const rel of required) {
 }
 check('llms.txt : publie dans _site', fs.existsSync(path.join(site, 'llms.txt')));
 
+/* Offres machine-readable (2026-12-23, lisibilite agents) : un agent qui ne
+   lit que llms.txt doit connaitre les deux prix reels et leur nature
+   (paiement unique, information seulement, cle par e-mail apres Stripe).
+   Baseline live 2026-12-23 : aucun prix dans llms.txt. Montants inchanges,
+   page buy = source de verite en cas d'ecart. */
+check('llms.txt : Planner 9 EUR paiement unique', /Planner: 9 EUR, paid once/.test(llms));
+check('llms.txt : Studio 29 EUR paiement unique', /Studio: 29 EUR, paid once/.test(llms));
+check('llms.txt : aucun autre montant EUR invente',
+  [...llms.matchAll(/(\d+(?:[.,]\d+)?) EUR/g)].every((m) => ['9', '29'].includes(m[1])));
+check('llms.txt : information seulement, aucune automation',
+  /information only/.test(llms) && /no game connection and no automation/.test(llms));
+check('llms.txt : cle par e-mail apres confirmation Stripe',
+  /key is emailed after Stripe confirms the payment/.test(llms));
+check('llms.txt : page buy FR liee', llms.includes('(https://bot-wow.com/fr/buy.html)'));
+
 /* ---------- 2. feed.xml ---------- */
 const feed = read('feed.xml');
 check('feed.xml : present a la racine', feed.length > 0);
