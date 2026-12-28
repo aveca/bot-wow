@@ -28,3 +28,12 @@
 - [Roadmap](https://bot-wow.com/roadmap.html): Archived BOT-WOW history plus what is available today: simulated demo, Planner and Studio. Information only, never a bot.
 - [Getting started](https://bot-wow.com/getting-started.html): Plan your first fishing round in 3 steps you control: your spots, your prices, your margin. Simulated demo, no download.
 - [Fishing in depth](https://bot-wow.com/fishing.html): Note your spots, get an ordered route and margin. No automated fishing here.
+
+## Offers
+
+- Planner: 9 EUR, paid once (no subscription). Manual fishing route planner (12 spots, export), information only.
+- Studio: 29 EUR, paid once (no subscription). Planner plus 40 spots, named lists and journal, information only.
+- Neither edition connects to the game or automates play; you follow the route yourself.
+- The access key is emailed after Stripe confirms the payment.
+- Current prices are those shown on https://bot-wow.com/buy.html — if this file and that page ever differ, the buy page wins.
+- [Acheter (français)](https://bot-wow.com/fr/buy.html): Planner et Studio, paiement unique.
