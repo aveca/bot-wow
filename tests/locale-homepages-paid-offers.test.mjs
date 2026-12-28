@@ -18,6 +18,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
+// French home: the public purchase route is active, while the homepage itself
+// does not process payments. Avoid resurrecting the legacy "no new payments" copy.
+const frHome = read('fr/index.html');
+check('fr/index.html : current Planner/Studio purchases remain available', frHome.includes('Les achats Planner et Studio restent disponibles sur la page d’achat.'));
+check('fr/index.html : old no-new-payment disclaimer removed', !frHome.includes('Cette page ne prend pas de nouveau paiement'));
+check('fr/index.html : purchase CTA remains linked', frHome.includes('href="./buy"') && frHome.includes('href="./buy#offer-planner"') && frHome.includes('href="./buy#studio"'));
+
 const PLANNER_LINK = 'buy.stripe.com/4gM4gB62W4749MO78C63K01';
 const STUDIO_LINK = 'buy.stripe.com/eVqdRb8b4dHE6AC50u63K02';
 
