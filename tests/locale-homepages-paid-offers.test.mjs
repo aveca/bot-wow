@@ -40,7 +40,7 @@ const check = (name, ok, detail = '') => {
 const frHome = read('fr/index.html');
 check('fr/index.html : current Planner/Studio purchases remain available', frHome.includes('Les achats Planner et Studio restent disponibles sur la page d’achat.'));
 check('fr/index.html : old no-new-payment disclaimer removed', !frHome.includes('Cette page ne prend pas de nouveau paiement'));
-check('fr/index.html : purchase CTA remains linked', frHome.includes('href="./buy"') && frHome.includes('href="./buy#offer-planner"') && frHome.includes('href="./buy#studio"'));
+check('fr/index.html : purchase CTA remains linked', frHome.includes('href="./buy"') && frHome.includes('href="./buy#offer-planner"') && frHome.includes('href="./buy#offer-studio"'));
 
 
 for (const [locale, htmlLang, legacyCopy] of LOCALES) {

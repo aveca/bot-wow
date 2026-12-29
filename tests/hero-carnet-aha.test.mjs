@@ -14,5 +14,29 @@ for(const [f,margin,illus] of [['index.html','Margin per spot = (sell − buy) �
  ok(t.includes('animation:carnet-spot 9s')&&t.includes('animation-delay:1.1s')&&t.includes('animation-delay:2.2s'),f+' spots en sequence 1 puis 2 puis 3');
  ok(t.includes('@media (prefers-reduced-motion:reduce)')&&t.includes('.hero-carnet__spot,.hero-carnet__n'),f+' reduced-motion neutralise le carnet');
  ok(!/carnet-(spot|margin|gold)[^}]*width:/.test(t),f+' animation compositeur seulement (pas de width)');
+ ok(t.includes('data-before-after="simulated"')&&t.includes('364')&&t.includes('322')&&t.includes('42'),f+' avant/apres simule etiquete 364->322 (-42)');
+ ok(!t.includes('hero__price-value">9,00'),f+' prix hero non repete en bloc');
+ ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme par defaut');
+ ok(t.includes('fetchpriority="high"'),f+' image hero prioritaire');
+ ok(!t.includes('./buy#studio"')&&t.includes('./buy#offer-studio'),f+' ancre studio harmonisee offer-studio');
+}
+for(const f of ['buy.html','fr/buy.html']){
+ const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ ok(t.includes('id="offer-studio"')&&t.includes('id="studio"'),f+' offer-studio + alias studio conserve');
+ ok(t.includes('href="#offer-studio"')&&!t.includes('href="#studio"'),f+' liens internes offer-studio');
+ ok(t.includes('class="skip-link" href="#main"'),f+' skip-link vers main');
+ ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
+ ok(t.includes('9,00 €')&&t.includes('29,00 €'),f+' prix inchanges');
+}
+for(const [f,h1] of [['index.html','data-p0-hero-lisible'],['fr/index.html','data-p0-hero-lisible']]){
+ const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ ok(t.includes(h1)&&t.includes('.hero__title .word{animation:none;opacity:1;color:#ffffff'),f+' H1 visible sans animation opacite');
+ ok(t.includes('brightness(1.28)'),f+' image hero eclaircie');
+}
+for(const [f,h1] of [['demo.html','Not a spreadsheet'],['fr/demo.html','Pas un tableur']]){
+ const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ ok(t.includes('data-p0-demo-resultat')&&t.includes(h1),f+' demo resultat pas tableur');
+ ok(t.includes('table.metrics tbody{display:grid'),f+' metriques en cartes');
+ ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
 }
 process.exit(fail?1:0);
