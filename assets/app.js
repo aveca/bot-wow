@@ -547,17 +547,37 @@ function wireActionBar() {
      tarifs (.topbar), et la barre affiche le meme prix reel. */
   const cta = document.querySelector('.hero__cta');
   const target = cta || document.querySelector('.hero');
+  /* CORRECTION 2026-12-29 (verification visiteur desktop 1365x647) : sur
+     /buy#offer-studio, la barre flottante bas-droite recouvrait le bouton
+     "Pay 29,00 EUR with Stripe" (libelle tronque a "Pay 29,00 EUR with Str").
+     La barre ne doit jamais masquer les cartes tarifaires ni les boutons de
+     paiement : elle se tait des qu'une zone d'achat est a l'ecran, en plus
+     de la regle hero ci-dessus. Aucun prix, lien Stripe ou checkout touche. */
+  const buyZones = Array.from(document.querySelectorAll('.price-wrap, .pay-link'));
+  let heroVisible = false;
+  const visibleBuyZones = new Set();
   const show = () => bar.classList.add('is-on');
   const hide = () => bar.classList.remove('is-on');
-  if (!target) { show(); return; }
+  const update = () => {
+    if (heroVisible || visibleBuyZones.size > 0) hide();
+    else show();
+  };
+  if (!target && buyZones.length === 0) { show(); return; }
   if (!('IntersectionObserver' in window)) {
     // Repli sans observateur : mesure au scroll et au redimensionnement.
-    const onScroll = () => {
-      const r = target.getBoundingClientRect();
+    const ratioVisible = (el) => {
+      const r = el.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
       const visible = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-      if (visible / Math.max(1, r.height) > 0.15) hide();
-      else show();
+      return visible / Math.max(1, r.height);
+    };
+    const onScroll = () => {
+      heroVisible = target ? ratioVisible(target) > 0.15 : false;
+      visibleBuyZones.clear();
+      for (const zone of buyZones) {
+        if (ratioVisible(zone) > 0) visibleBuyZones.add(zone);
+      }
+      update();
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
@@ -566,14 +586,20 @@ function wireActionBar() {
   }
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      // Le CTA du hero est encore bien visible -> la barre se taire.
-      if (e.isIntersecting && e.intersectionRatio > 0.15) hide();
-      else show();
+      if (e.target === target) {
+        // Le CTA du hero est encore bien visible -> la barre se tait.
+        heroVisible = e.isIntersecting && e.intersectionRatio > 0.15;
+      } else if (e.isIntersecting) {
+        visibleBuyZones.add(e.target);
+      } else {
+        visibleBuyZones.delete(e.target);
+      }
     }
+    update();
   }, { threshold: [0, 0.15, 0.5] });
-  io.observe(target);
+  if (target) io.observe(target);
+  for (const zone of buyZones) io.observe(zone);
 }
-
 /* ------------------------------------------------------------- boot */
 async function boot() {
   wireBuyForm();
