@@ -119,7 +119,8 @@ test('homepage: demo and beta-reservation paths remain visible and responsive', 
   await expect(page.locator('#buyForm')).toHaveCount(0);
   await expect(page.locator('input[type="email"]')).toHaveCount(0);
   await expect(page.locator('#before-buying')).toContainText(/EULA/i);
-  await expect(page.locator('a[data-cta-id="hero-demo"]')).toBeVisible();
+  await expect(page.locator('a[data-cta-id="hero-companion-free"]')).toBeVisible();
+  await expect(page.locator('a[data-cta-id="hero-demo"]')).toHaveCount(0);
   await expect(page.locator('a[data-cta-id="hero-status"]')).toBeVisible();
   await expect(page.locator('nav .nav-links a[href="./features"]')).toHaveCount(1);
   await expectNoHorizontalOverflow(page);

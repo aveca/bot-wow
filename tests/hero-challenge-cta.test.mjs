@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 /**
- * hero-challenge-cta.test.mjs — hero relié au défi de route (cycle MVP
- * 2026-12-20).
- *
- * Baseline : CTA secondaire hero « Try the browser demo », prix hero
- * Planner seul (Studio absent du premier écran), barre sticky mobile
- * déjà présente (mbar-status ; libellé prix+once depuis la signature
- * CTA unique du 2026-12-21, voir tests/cta-signature.test.mjs).
- * Vérifie l'accroche défi étiquetée simulée EN/FR, les deux prix au
- * hero, CTA principal et sticky inchangés.
+ * hero-challenge-cta.test.mjs — hero douleur→résultat, CTA primaire
+ * gratuit companion, secondaire prix buy (micro-cycle 2026-12-28).
+ * Remplace l'ancien contrat « défi de route » : le challenge est retiré
+ * du hero EN/FR. Vérifie l'ordre des CTA (gratuit d'abord, prix ensuite),
+ * les deux prix 9/29, information seulement / jamais un bot, skip-link
+ * vers #main et lazy sur les images après la première.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,22 +21,41 @@ function check(name, ok, detail = '') {
   else { failures += 1; console.log(`  FAIL ${name} ${detail}`); }
 }
 
-console.log('=== HERO : DÉFI DE ROUTE + DEUX PRIX ===');
+console.log('=== HERO : DOULEUR→RÉSULTAT, GRATUIT D\'ABORD ===');
 
-for (const { page, demoText, priceLabel, mbarText } of [
-  { page: 'index.html', demoText: 'Beat the route challenge (simulated)', priceLabel: 'Studio 29,00 € once', mbarText: 'Planner 9 € once' },
-  { page: 'fr/index.html', demoText: 'Relever le défi de route (simulé)', priceLabel: 'Studio 29,00 € une fois', mbarText: 'Planner 9 € une fois' },
+for (const c of [
+  { page: 'index.html', companionHref: './companion', freeText: 'Try the free companion — 4 spots',
+    priceLabel: 'Studio 29,00 € once', mbarText: 'Planner 9 € once',
+    pain: 'Spots scattered?', result: 'Margin known.', notBot: 'not a bot' },
+  { page: 'fr/index.html', companionHref: '../companion', freeText: 'Essayer le compagnon gratuit — 4 spots',
+    priceLabel: 'Studio 29,00 € une fois', mbarText: 'Planner 9 € une fois',
+    pain: 'Spots éparpillés ?', result: 'Marge connue.', notBot: 'pas un bot' },
 ]) {
-  const html = read(page);
-  check(`${page} : CTA démo = défi étiqueté simulé`,
-    html.includes(`data-cta-id="hero-demo">${demoText}</a>`));
-  check(`${page} : prix hero Planner 9,00 €`, html.includes('hero__price-value">9,00 €'));
-  check(`${page} : prix hero Studio affiché`, html.includes(priceLabel));
-  check(`${page} : CTA principal hero inchangé`, html.includes('data-cta-id="hero-status"'));
-  check(`${page} : sticky mobile signature prix+once`,
-    html.includes('data-cta-id="mbar-status"') && html.includes(`>${mbarText}</a>`));
-  check(`${page} : aucun prix fantôme 20 €`, !/20\s?€/.test(html));
+  const html = read(c.page);
+  const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('</section>', html.indexOf('id="hero"')));
+  check(`${c.page} : douleur→résultat au H1`, hero.includes(c.pain) && hero.includes(c.result)
+    && hero.indexOf(c.pain) < hero.indexOf(c.result));
+  check(`${c.page} : CTA primaire gratuit companion`,
+    hero.includes(`href="${c.companionHref}" data-track="cta_click" data-cta-id="hero-companion-free">${c.freeText}</a>`));
+  check(`${c.page} : CTA secondaire prix buy après le gratuit`,
+    hero.includes('data-cta-id="hero-status"')
+    && hero.indexOf('hero-companion-free') < hero.indexOf('hero-status'));
+  check(`${c.page} : challenge retiré du hero`,
+    !/challenge|défi de route|hero-demo/.test(hero));
+  check(`${c.page} : information seulement, jamais un bot`, hero.includes(c.notBot));
+  check(`${c.page} : prix hero Planner 9,00 €`, html.includes('hero__price-value">9,00 €'));
+  check(`${c.page} : prix hero Studio affiché`, html.includes(c.priceLabel));
+  check(`${c.page} : sticky mobile signature prix+once`,
+    html.includes('data-cta-id="mbar-status"') && html.includes(`>${c.mbarText}</a>`));
+  check(`${c.page} : aucun prix fantôme 20 €`, !/20\s?€/.test(html));
+  check(`${c.page} : skip-link vers #main`,
+    html.includes('<a class="skip-link" href="#main">') && html.includes('<main id="main">'));
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  check(`${c.page} : 2e image et suivantes en lazy, 1re eager`,
+    imgs.length >= 2 && !imgs[0].includes('loading=')
+    && imgs.slice(1).every((i) => i.includes('loading="lazy"')),
+    imgs.join(' | '));
 }
 
-console.log(failures === 0 ? '\nHERO DÉFI : OK' : `\nHERO DÉFI : ${failures} ECHEC(S)`);
+console.log(failures === 0 ? '\nHERO GRATUIT D\'ABORD : OK' : `\nHERO GRATUIT D'ABORD : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
