@@ -198,6 +198,7 @@ a.card{display:inline-block;max-width:100%}
   overflow:hidden;
 }
 .pixel-film video,
+.pixel-film img,
 .pixel-shot img,
 .pixel-side img{
   width:100%;

@@ -39,4 +39,21 @@ for(const [f,h1] of [['demo.html','Not a spreadsheet'],['fr/demo.html','Pas un t
  ok(t.includes('table.metrics tbody{display:grid'),f+' metriques en cartes');
  ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
 }
+
+{ // Premier paint + companion FR (2026-12-28) : motion.css ne doit plus
+  // masquer le H1, la preuve hero remplit sa colonne, le FR reste en FR.
+ const motion=readFileSync(new URL('../assets/motion.css',import.meta.url),'utf8');
+ ok(!/\.js \.hero h1\{animation-delay/.test(motion),'motion.css: aucun delai animation H1');
+ ok(!/\.js \.hero \.badge,\s*\.js \.hero h1/.test(motion),'motion.css: H1 hors entree opacity 0');
+ const skin=readFileSync(new URL('../assets/pixel-skin.css',import.meta.url),'utf8');
+ ok(skin.includes('.pixel-film img,'),'pixel-skin: image preuve hero pleine colonne');
+ const frc=readFileSync(new URL('../fr/companion.html',import.meta.url),'utf8');
+ ok(frc.includes('<html lang="fr">')&&frc.includes('rel="canonical" href="https://bot-wow.com/fr/companion"'),'fr/companion lang+canonical FR');
+ ok(frc.includes('Ajouter le spot')&&frc.includes('9,00 €')&&frc.includes('29,00 €'),'fr/companion UI FR, prix inchanges');
+ ok(!frc.includes('href="./assets/'),'fr/companion assets en ../');
+ for(const f of ['fr/index.html','fr/demo.html','fr/buy.html']){
+  const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+  ok(!t.includes('href="../companion"')&&t.includes('href="./companion"'),f+' companion FR (pas EN)');
+ }
+}
 process.exit(fail?1:0);
