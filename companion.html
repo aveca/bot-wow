@@ -310,7 +310,7 @@ function capMeterParts(n, tier) {
   const plan = tier === "studio" ? "Studio" : tier === "planner" ? "Planner" : "Free";
   return {
     text: `Spots: ${n}/${limit} (${plan})`,
-    next: tier === "free" ? "Planner 12 · Studio 40" : tier === "planner" ? "Studio 40" : "",
+    next: tier === "free" ? "Planner 12 spots · 9,00 € once · Studio 40 spots · 29,00 € once" : tier === "planner" ? "Studio 40 spots · 29,00 € once" : "",
     offer: tier !== "studio",
     atCap: n >= limit,
   };
@@ -860,8 +860,12 @@ async function verifyKey(key) {
     $("key-msg").textContent = "The access server did not answer. No access was granted.";
   }
   if (exampleOn) exitExample();
+  const wantedSpots = pendingSpots ? pendingSpots.length : state.spots.length;
   if (pendingSpots) { state.spots = pendingSpots.slice(0, cap()); pendingSpots = null; }
   else state.spots = state.spots.slice(0, cap());
+  if (wantedSpots > state.spots.length) {
+    $("spot-msg").textContent = `Showing ${state.spots.length} of ${wantedSpots} saved spots: your plan caps spots at ${cap()}. The other ${wantedSpots - state.spots.length} are not shown. Planner: 12 spots (9,00 € once). Studio: 40 spots (29,00 € once).`;
+  }
   render();
   renderSaved();
 }
@@ -876,6 +880,9 @@ pendingSpots = Array.isArray(storedSpots)
       .map((s) => ({ name: String(s.name || "Spot").slice(0, 40), x: Number(s.x), y: Number(s.y) }))
   : [];
 state.spots = pendingSpots.slice(0, FREE);
+if (pendingSpots.length > state.spots.length) {
+  $("spot-msg").textContent = `Showing ${state.spots.length} of ${pendingSpots.length} saved spots: the free companion caps spots at ${FREE}. The other ${pendingSpots.length - state.spots.length} are not shown. Planner: 12 spots (9,00 € once). Studio: 40 spots (29,00 € once).`;
+}
 render();
 renderSaved();
 renderWeek();

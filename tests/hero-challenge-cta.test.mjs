@@ -43,7 +43,11 @@ for (const c of [
   check(`${c.page} : challenge retiré du hero`,
     !/challenge|défi de route|hero-demo/.test(hero));
   check(`${c.page} : information seulement, jamais un bot`, hero.includes(c.notBot));
-  check(`${c.page} : prix hero Planner 9,00 €`, html.includes('hero__price-value">9,00 €'));
+  check(`${c.page} : prix Planner présent, bloc prix hero non répété`,
+    html.includes('Planner 9') && !html.includes('hero__price-value">9,00 €'));
+  check(`${c.page} : H1 lisible dès le 1er rendu, image éclaircie`,
+    html.includes('.pixel-hero .hero__title{color:#ffffff;opacity:1}')
+    && html.includes('filter:brightness(1.28)'));
   check(`${c.page} : prix hero Studio affiché`, html.includes(c.priceLabel));
   check(`${c.page} : sticky mobile signature prix+once`,
     html.includes('data-cta-id="mbar-status"') && html.includes(`>${c.mbarText}</a>`));

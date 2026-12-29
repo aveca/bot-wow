@@ -163,6 +163,20 @@
 .hero-carnet:hover,.hero-carnet:focus-visible{transform:none}
 }
 </style>
+<style data-p0-hero-lisible>
+/* P0 2026-12-28 : H1 invisible + image low-key. Couleurs explicites,
+   aucune animation d opacite sur le titre (visible des le premier rendu,
+   JS ou pas), image eclaircie, lead lisible. */
+.pixel-hero .hero__title{color:#ffffff;opacity:1}
+.pixel-hero .hero__title .word{animation:none;opacity:1;color:#ffffff;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.pixel-hero .hero__title .word:nth-child(2){color:#ffd98a}
+.pixel-hero .hero__title .word:nth-child(3){color:#8af0ff}
+.pixel-hero .hero__lead{color:#eef3fb;font-size:clamp(17px,1.7vw,20px);line-height:1.6}
+.pixel-hero .eyebrow{color:#ffd98a;font-size:14px;letter-spacing:.08em}
+.pixel-film img{filter:brightness(1.28) saturate(1.18) contrast(1.06);border:2px solid rgba(255,217,138,.65);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.pixel-film figcaption{color:#eef3fb;font-size:15.5px;line-height:1.55;margin-top:10px}
+.hero-carnet__margin{font-size:15px}
+</style>
 <link rel="stylesheet" href="./assets/nav-menu.css?v=3ac6adc5">
 </head>
 <body>
@@ -182,7 +196,7 @@
       <a href="./buy" data-track="cta_click" data-cta-id="nav-buy">See Planner &amp; Studio</a>
     </div>
     <div class="nav-right">
-      <details class="lang-menu" open><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./" lang="en" hreflang="en">EN</a><a href="./fr/" lang="fr" hreflang="fr">FR</a><a href="./de/" lang="de" hreflang="de">DE</a><a href="./es/" lang="es" hreflang="es">ES</a><a href="./pt-br/" lang="pt-BR" hreflang="pt-BR">PT</a><a href="./ru/" lang="ru" hreflang="ru">RU</a><a href="./it/" lang="it" hreflang="it">IT</a><a href="./pl/" lang="pl" hreflang="pl">PL</a></div></details>
+      <details class="lang-menu"><summary aria-label="Language"><span>EN</span> ▾</summary><div class="langs"><a class="on" href="./" lang="en" hreflang="en">EN</a><a href="./fr/" lang="fr" hreflang="fr">FR</a><a href="./de/" lang="de" hreflang="de">DE</a><a href="./es/" lang="es" hreflang="es">ES</a><a href="./pt-br/" lang="pt-BR" hreflang="pt-BR">PT</a><a href="./ru/" lang="ru" hreflang="ru">RU</a><a href="./it/" lang="it" hreflang="it">IT</a><a href="./pl/" lang="pl" hreflang="pl">PL</a></div></details>
       <a class="btn btn-ghost" href="#buy" data-track="cta_click" data-cta-id="nav-status">See the offers</a>
     </div>
   </div>
@@ -206,14 +220,10 @@
             <p class="hero-tour__stat"><b data-tour-spots>–</b> spots · <b data-tour-distance>–</b> units</p>
           </div>
         </div>
-        <a class="hero-carnet" href="./demo" data-track="cta_click" data-cta-id="hero-carnet-demo" aria-label="See the simulated route demo: your notebook spots ordered, with margin per spot"><span class="hero-carnet__route"><span class="hero-carnet__spot"><span class="hero-carnet__n">1</span>Your spot</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">2</span>Next spot</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">3</span>Next spot</span></span><span class="hero-carnet__margin">Your notebook, ordered. <b>Margin per spot = (sell − buy) × count</b> — illustrative example, your numbers decide. Try it on simulated data →</span></a>
-        <div class="hero__price">
-          <div class="hero__price-value">9,00 €</div>
-          <div class="hero__price-label">Planner · one time · Studio 29,00 € once · you fish yourself</div>
-        </div>
+        <a class="hero-carnet" href="./demo" data-track="cta_click" data-cta-id="hero-carnet-demo" data-before-after="simulated" aria-label="Before and after, simulated example: notebook order 364 units, ordered route 322 units. See the simulated demo"><span class="hero-carnet__route"><span class="hero-carnet__spot"><span class="hero-carnet__n">1</span>Notebook order: 364 units</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">2</span>Ordered route: 322 units</span><span class="hero-carnet__arrow" aria-hidden="true">→</span><span class="hero-carnet__spot"><span class="hero-carnet__n">3</span>42 units less</span></span><span class="hero-carnet__margin">Before/after on the companion's 4 example spots — illustrative example, simulated data. <b>Margin per spot = (sell − buy) × count</b>, e.g. (25 − 10) × 4 = 60. Your spots, your numbers decide.</span></a>
       </div>
       <figure class="pixel-film">
-        <img src="./assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulated fishing map used by the browser planner." decoding="async">
+        <img src="./assets/evidence/fishing-real-capture.webp" width="960" height="540" alt="Simulated fishing map used by the browser planner." fetchpriority="high" decoding="async">
         <figcaption>Demo — the route planner on simulated data. You note the spots, it orders the route, you fish yourself.</figcaption>
       </figure>
     </div>
@@ -238,14 +248,14 @@
       <div class="grid">
         <article class="card"><h3>Spots you write down</h3><p>The intended companion is a notebook of places you choose. Nothing here watches the game and records them for you.</p></article>
         <article class="card"><h3>A route you follow</h3><p>The planner orders stops. You walk the route yourself. The browser demo runs that ordering on simulated data.</p></article>
-        <article class="card"><h3>Notes, not inputs</h3><p>Studio keeps the catch journal you write in this browser. No addon that automates the game is offered today.</p></article>
+        <article class="card"><h3>Notes, not inputs</h3><p>Studio keeps the catch journal you write in this browser. The free notes addon only stores notes you type; no addon that automates the game is offered.</p></article>
         <article class="card"><h3>Two one-time prices</h3><p>Planner is 9,00 € once. Studio is 29,00 € once. The key is emailed after the payment is confirmed. There is no download of a program that plays the game.</p></article>
       </div>
       <p class="center"><a class="radar-next-link" href="./demo" data-track="cta_click" data-cta-id="telemetry-demo">Open the simulated planner</a></p>
     </div>
   </section>
 
-  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Two tools, one payment each</h2><p class="lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy" style="width:100%;justify-content:center" href="./buy#offer-planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 € once</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy btn-buy--studio" style="width:100%;justify-content:center" href="./buy#studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 € once</a></article></div><p class="center"><a href="./companion">Open the tool</a> · <a href="./legal/terms">Terms</a> · <a href="./legal/refund">Refunds</a> · <a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes addon</a></p></div></section>
+  <section class="pad price" id="buy"><span id="offre" aria-hidden="true"></span><div class="w"><header class="section-head"><h2 class="h2">Two tools, one payment each</h2><p class="lead">You type the spots and the prices. The page orders the route and computes a margin from your numbers. It does not capture the game and it does not click. The automation client is not for sale.</p></header><div class="price-wrap"><article class="price-card price-card--offer" id="offer-planner"><div class="price-tag">Planner · entry</div><div class="amt center"><b>9,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · once</small></div><ul class="price-includes"><li><span>Up to 12 spots you enter, ordered by nearest neighbour.</span></li><li><span>Text export of that route.</span></li><li><span>A margin worksheet: (your sell price − your buy price) × your count.</span></li><li><span>Access email after Stripe confirms the payment. This page does not confirm it.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy" style="width:100%;justify-content:center" href="./buy#offer-planner" data-price-key="planner" data-track="cta_click" data-cta-id="planner-buy">Get the Planner — 9,00 € once</a></article><article class="price-card" id="offer-studio"><div class="price-tag">Studio · premium</div><div class="amt center"><b>29,00 €</b><small style="display:block;font-size:16px;line-height:1.4">EUR · once</small></div><ul class="price-includes"><li><span>Everything in Planner, up to 40 spots.</span></li><li><span>Several named route lists, saved in this browser.</span></li><li><span>A catch journal you fill in yourself. No market prices are supplied.</span></li></ul><a class="btn btn-gold btn-lg pay-link btn-buy btn-buy--studio" style="width:100%;justify-content:center" href="./buy#offer-studio" data-price-key="studio" data-track="cta_click" data-cta-id="studio-buy">Get Studio — 29,00 € once</a></article></div><p class="center"><a href="./companion">Open the tool</a> · <a href="./legal/terms">Terms</a> · <a href="./legal/refund">Refunds</a> · <a href="assets/addon/BotWowNotes/BotWowNotes.lua">Free notes-only addon (.lua) — notes, no automation</a></p></div></section>
 
   <section class="pad" id="how"><span id="demo"></span>
     <div class="w">

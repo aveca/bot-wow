@@ -161,5 +161,13 @@ if (attemptsApi) {
   check('le handler des tentatives est executable', false);
 }
 
+// Troncature jamais silencieuse + prix au point de decision (2026-12-28).
+check('troncature spots affichee avec compteurs, jamais silencieuse',
+  html.includes('saved spots: your plan caps spots at') && html.includes('are not shown')
+  && html.includes('saved spots: the free companion caps spots at'));
+check('prix Planner 9 / Studio 29 au cap-meter et a la troncature',
+  html.includes('Planner 12 spots · 9,00 € once · Studio 40 spots · 29,00 € once')
+  && html.includes('Planner: 12 spots (9,00 € once). Studio: 40 spots (29,00 € once).'));
+
 console.log(failures === 0 ? '\nCOMPANION PERSISTANCE : OK' : `\nCOMPANION PERSISTANCE : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

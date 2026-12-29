@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <!-- Page d'accueil (EN default, FR sous /fr/) -->
   <url><loc>https://bot-wow.com/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -35,7 +35,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/fishing"/>
   </url>
   <url><loc>https://bot-wow.com/demo</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/demo"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/demo"/>
@@ -97,7 +97,7 @@
 
   <!-- Page d'achat (bilingue) -->
   <url><loc>https://bot-wow.com/buy</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy"/>
@@ -110,7 +110,7 @@
   </url>
 
   <url><loc>https://bot-wow.com/fr/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/"/>
@@ -140,7 +140,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/fishing"/>
   </url>
   <url><loc>https://bot-wow.com/fr/demo</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/demo"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/demo"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/demo"/>
@@ -188,7 +188,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/compare"/>
   </url>
   <url><loc>https://bot-wow.com/fr/faq</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/faq"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/faq"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/faq"/>
@@ -200,7 +200,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/faq"/>
   </url>
   <url><loc>https://bot-wow.com/fr/buy</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://bot-wow.com/buy"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/buy"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://bot-wow.com/de/buy"/>
@@ -932,6 +932,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://bot-wow.com/legal/refund"/>
   </url>
   <url><loc>https://bot-wow.com/companion</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>
