@@ -5,11 +5,11 @@
    - achat : le montant et la devise sont fixés côté serveur, le navigateur
      n'envoie que l'e-mail.
 */
-import { planRound } from './route-planner.js?v=52d10374';
-import './analytics.js?v=52d10374';
-import './journey.js?v=52d10374';
-import './session.js?v=52d10374';
-import './film.js?v=52d10374';
+import { planRound } from './route-planner.js?v=dc95b516';
+import './analytics.js?v=dc95b516';
+import './journey.js?v=dc95b516';
+import './session.js?v=dc95b516';
+import './film.js?v=dc95b516';
 
 // La classe `js` est posee des le chargement du module : sans JavaScript,
 // le CSS n'applique aucune masquee (page 100% lisible). Elle est posee
