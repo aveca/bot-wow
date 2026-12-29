@@ -33,7 +33,7 @@ for (const { page, demoText, priceLabel, mbarText } of [
   const html = read(page);
   check(`${page} : CTA démo = défi étiqueté simulé`,
     html.includes(`data-cta-id="hero-demo">${demoText}</a>`));
-  check(`${page} : prix hero Planner 9,00 €`, html.includes('hero__price-value">9,00 €'));
+  check(`${page} : prix Planner 9,00 € présent, bloc prix hero non répété`, html.includes('Planner 9') && !html.includes('hero__price-value">9,00 €'));
   check(`${page} : prix hero Studio affiché`, html.includes(priceLabel));
   check(`${page} : CTA principal hero inchangé`, html.includes('data-cta-id="hero-status"'));
   check(`${page} : sticky mobile signature prix+once`,
