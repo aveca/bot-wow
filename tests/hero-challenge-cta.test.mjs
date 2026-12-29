@@ -27,7 +27,7 @@ for (const c of [
   { page: 'index.html', companionHref: './companion', freeText: 'Try the free companion — 4 spots',
     priceLabel: 'Studio 29,00 € once', mbarText: 'Planner 9 € once',
     pain: 'Spots scattered?', result: 'Margin known.', notBot: 'not a bot' },
-  { page: 'fr/index.html', companionHref: '../companion', freeText: 'Essayer le compagnon gratuit — 4 spots',
+  { page: 'fr/index.html', companionHref: './companion', freeText: 'Essayer le compagnon gratuit — 4 spots',
     priceLabel: 'Studio 29,00 € une fois', mbarText: 'Planner 9 € une fois',
     pain: 'Spots éparpillés ?', result: 'Marge connue.', notBot: 'pas un bot' },
 ]) {

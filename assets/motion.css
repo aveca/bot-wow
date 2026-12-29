@@ -78,10 +78,11 @@ a:focus-visible{
 }
 
 /* ---------------------------------------------------- entree du hero
-   Orchestree : le badge, le titre, le sous-titre, les benefices, les CTA
-   puis le visuel. Un seul mouvement, une seule direction, un seul rythme. */
+   Le H1 n'est JAMAIS anime en opacite : visible des le premier rendu
+   (2026-12-28, l'animation hero-in sur .js .hero h1 ecrasait le
+   opacity:1 inline des pages pixel-hero et masquait le titre
+   110+520 ms apres l'ajout de .js par app.js). */
 .js .hero .badge,
-.js .hero h1,
 .js .hero .lead,
 .js .hero .benefits,
 .js .hero .hero-cta,
@@ -91,7 +92,6 @@ a:focus-visible{
   animation:hero-in var(--dur-enter) var(--ease-out) forwards;
 }
 .js .hero .badge{animation-delay:40ms}
-.js .hero h1{animation-delay:110ms}
 .js .hero .lead{animation-delay:180ms}
 .js .hero .benefits{animation-delay:250ms}
 .js .hero .hero-cta{animation-delay:320ms}
@@ -152,7 +152,6 @@ a:focus-visible{
   .js [data-reveal],
   .js .reveal,
   .js .hero .badge,
-  .js .hero h1,
   .js .hero .lead,
   .js .hero .benefits,
   .js .hero .hero-cta,

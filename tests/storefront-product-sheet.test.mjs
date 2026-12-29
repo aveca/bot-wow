@@ -18,7 +18,7 @@ const check = (name, ok, detail = '') => {
 };
 const PAGES = [
   {file:'product.html',lang:'en',buy:'https://bot-wow.com/buy',interfaceNote:'Companion interface currently in English.',noGame:'It does not connect to World of Warcraft',noLive:'live Auction House prices',noDownload:'no downloadable package is offered'},
-  {file:'fr/product.html',lang:'fr',buy:'https://bot-wow.com/fr/buy',interfaceNote:'Interface du compagnon actuellement en anglais.',noGame:'Il ne se connecte pas à World of Warcraft',noLive:'prix en direct de l’hôtel des ventes',noDownload:'aucun paquet téléchargeable n’est proposé'},
+  {file:'fr/product.html',lang:'fr',buy:'https://bot-wow.com/fr/buy',interfaceNote:'Interface du compagnon en français.',noGame:'Il ne se connecte pas à World of Warcraft',noLive:'prix en direct de l’hôtel des ventes',noDownload:'aucun paquet téléchargeable n’est proposé'},
   {file:'de/product.html',lang:'de',buy:'https://bot-wow.com/product',checkoutNote:'Der Kaufabschluss ist derzeit auf Englisch, Französisch und Spanisch verfügbar. Diese Seite führt zu den aktuellen Kaufoptionen auf Englisch.',interfaceNote:'Die Begleiter-Oberfläche ist derzeit auf Englisch.',noGame:'Es verbindet sich nicht mit World of Warcraft',noLive:'Live-Auktionshauspreise',noDownload:'ein Downloadpaket wird nicht angeboten'},
   {file:'es/product.html',lang:'es',buy:'https://bot-wow.com/es/buy',interfaceNote:'La interfaz del compañero está actualmente en inglés.',noGame:'No se conecta a World of Warcraft',noLive:'precios en directo de la casa de subastas',noDownload:'no se ofrece un paquete descargable'},
   {file:'pt-br/product.html',lang:'pt-BR',buy:'https://bot-wow.com/product',checkoutNote:'O checkout está disponível atualmente em inglês, francês e espanhol. Esta página leva às opções atuais em inglês.',interfaceNote:'A interface do companheiro está atualmente em inglês.',noGame:'Não se conecta ao World of Warcraft',noLive:'preços ao vivo da Casa de Leilões',noDownload:'nenhum pacote para download é oferecido'},
@@ -58,7 +58,7 @@ for (const p of PAGES) {
     html.includes('data-plan="planner" data-spot-cap="12" data-price-eur="9"') &&
     html.includes('data-plan="studio" data-spot-cap="40" data-price-eur="29"'));
   check(p.file + ' documents the manual margin formula', html.includes('data-formula="(sell-buy)*count"') && html.includes('sell − buy'));
-  check(p.file + ' links to the live companion', html.includes('href="https://bot-wow.com/companion"'));
+  check(p.file + ' links to the live companion', html.includes('href="https://bot-wow.com/' + (p.lang === 'fr' ? 'fr/' : '') + 'companion"'));
   check(p.file + ' routes to a supported purchase page', html.includes('href="' + p.buy + '"'));
   check(p.file + ' discloses the companion UI language', html.includes(p.interfaceNote));
   check(p.file + ' is clear about no game connection', html.includes(p.noGame));
@@ -81,7 +81,7 @@ for (const p of PAGES) {
   check(p.file + ' routes the value CTA to the buy section',
     /href="(?:\.\/|\.\.\/)buy#buy"[^>]*data-track="cta_click"[^>]*data-cta-id="product-why-buy"/.test(why));
 }
-for (const [file,href] of [['demo.html','./companion'],['fr/demo.html','../companion']]) {
+for (const [file,href] of [['demo.html','./companion'],['fr/demo.html','./companion']]) {
   const html = read(file);
   check(file + ' links directly to the live companion', html.includes('href="' + href + '"') && html.includes('data-cta-id="demo-live-companion"'));
   check(file + ' removes the stale commercial-availability disclaimer',
