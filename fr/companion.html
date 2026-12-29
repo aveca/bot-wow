@@ -24,9 +24,9 @@
 <link rel="alternate" hreflang="fr" href="https://bot-wow.com/fr/companion">
 <link rel="alternate" hreflang="x-default" href="https://bot-wow.com/companion">
 <meta name="robots" content="index,follow">
-<link rel="icon" href="../assets/favicon.svg?v=8357e1fd" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/site.css?v=8357e1fd">
-<link rel="stylesheet" href="../assets/style.css?v=8357e1fd">
+<link rel="icon" href="../assets/favicon.svg?v=52d10374" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css?v=52d10374">
+<link rel="stylesheet" href="../assets/style.css?v=52d10374">
 <style>
 #spot-empty{border:1px solid rgba(255,194,75,.35);background:rgba(255,194,75,.06);border-radius:12px;padding:14px 18px;margin:14px 0 18px;font-size:14px;line-height:1.6}
 #spot-empty[hidden]{display:none}
@@ -169,7 +169,7 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
   #example-bar{margin-top:2px}
 }
 </style>
-<link rel="stylesheet" href="../assets/nav-menu.css?v=8357e1fd">
+<link rel="stylesheet" href="../assets/nav-menu.css?v=52d10374">
 </head>
 <body>
 <a class="skip-link" href="#tool">Aller à l’outil</a>
@@ -210,7 +210,7 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
     <label>Nom <input id="spot-name" required maxlength="40"></label>
     <label>X <input id="spot-x" type="number" step="any" required></label>
     <label>Y <input id="spot-y" type="number" step="any" required></label>
-    <button class="btn btn-gold" type="submit">Ajouter le spot</button>
+    <button class="btn btn-gold" type="submit" id="spot-add">Ajouter le spot</button>
   </form>
   <p id="spot-msg" role="status"></p>
   <p id="cap-meter" hidden></p>
@@ -265,10 +265,12 @@ p:has(#export-btn) label{flex:1 1 180px;margin:0}
   </div>
   </div>
 </div></main>
-<script type="module" src="../assets/analytics.js?v=8357e1fd"></script>
+<script type="module" src="../assets/analytics.js?v=52d10374"></script>
 <script type="module">
 const FREE = 4, PLANNER = 12, STUDIO = 40;
 const state = { tier: "free", spots: [] };
+const fmtFr = (n, digits = 2) => Number(n).toLocaleString("fr-FR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmtDateFr = (iso) => { const d = new Date(`${iso}T00:00:00Z`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); };
 let paywallShown = false;
 /* --- PAYWALL ATTEMPTS: one event per locked action and per session --------
    A free user clicking a locked control (export, save list, journal, Load)
@@ -496,7 +498,7 @@ function render() {
   });
   let dist = 0;
   for (let i = 1; i < route.length; i++) dist += hypot(route[i - 1], route[i]);
-  $("distance").textContent = route.length > 1 ? `Distance euclidienne totale : ${dist.toFixed(2)} dans vos coordonnées.` : "";
+  $("distance").textContent = route.length > 1 ? `Distance euclidienne totale : ${fmtFr(dist)} dans vos coordonnées.` : "";
   renderRoutePreview(route);
   $("spot-empty").hidden = route.length > 0;
   const meter = $("cap-meter");
@@ -519,7 +521,12 @@ function render() {
       meter.appendChild(meterLink);
     }
   }
-  $("tier-label").textContent = `Accès actuel : ${state.tier}. Plafond de spots : ${cap()}.`;
+  const tierFr = state.tier === "free" ? "Gratuit" : state.tier === "planner" ? "Planner" : "Studio";
+  $("tier-label").textContent = `Accès actuel : ${tierFr}. Plafond de spots : ${cap()}.`;
+  const atCap = state.spots.length >= cap();
+  $("spot-add").disabled = atCap;
+  $("spot-add").textContent = atCap ? `Plafond atteint (${cap()})` : "Ajouter le spot";
+  $("spot-add").setAttribute("aria-disabled", atCap ? "true" : "false");
   $("share-btn").setAttribute("aria-disabled", state.spots.length ? "false" : "true");
   const canExport = state.tier !== "free" && route.length > 0;
   $("export-btn").setAttribute("aria-disabled", canExport ? "false" : "true");
@@ -563,7 +570,7 @@ function renderSaved() {
   journal.textContent = "";
   readStored("botwow_journal", []).forEach((r) => {
     const li = document.createElement("li");
-    li.textContent = `${r.date} - ${r.what} x ${r.count}`;
+    li.textContent = `${fmtDateFr(r.date)} - ${r.what} x ${r.count}`;
     journal.appendChild(li);
   });
 }
@@ -593,8 +600,8 @@ function renderWeek() {
   [
     `Jours actifs : ${stats.activeDays} / ${WEEK_DAYS}`,
     `Spots planifiés : ${stats.spots}`,
-    `Meilleure marge : ${stats.bestMargin == null ? "–" : stats.bestMargin}`,
-    `Dernière session : ${stats.last.date} (${stats.last.spots} spot${stats.last.spots === 1 ? "" : "s"}${stats.last.distance == null ? "" : `, distance ${stats.last.distance.toFixed(2)}`})`,
+    `Meilleure marge : ${stats.bestMargin == null ? "–" : fmtFr(stats.bestMargin)}`,
+    `Dernière session : ${fmtDateFr(stats.last.date)} (${stats.last.spots} spot${stats.last.spots === 1 ? "" : "s"}${stats.last.distance == null ? "" : `, distance ${fmtFr(stats.last.distance)}`})`,
   ].forEach((text) => {
     const li = document.createElement("li");
     li.textContent = text;
@@ -817,7 +824,7 @@ function updateMarginPreview() {
   const v = marginValues();
   if (!v.ok) { $("margin-out").textContent = ""; return false; }
   const margin = (v.sell - v.buy) * v.count;
-  $("margin-out").textContent = `${$("m-label").value || "Article"}: (${v.sell} − ${v.buy}) × ${v.count} = ${margin}`;
+  $("margin-out").textContent = `${$("m-label").value || "Article"} : (${fmtFr(v.sell)} − ${fmtFr(v.buy)}) × ${fmtFr(v.count, 0)} = ${fmtFr(margin)} de marge, avant frais et trajets.`;
   lastMargin = margin;
   return margin;
 }
@@ -897,6 +904,6 @@ if (typeof storedKey === "string" && storedKey) {
   pendingSpots = null;
 }
 </script>
-<script src="../assets/nav-menu.js?v=8357e1fd" defer></script>
+<script src="../assets/nav-menu.js?v=52d10374" defer></script>
 </body>
 </html>

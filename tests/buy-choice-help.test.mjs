@@ -39,8 +39,8 @@ for (const { page, free, planner, studio, delta } of [
   check(`${page} : Planner segmenté prix inclus`, block.includes(planner));
   check(`${page} : Studio segmenté prix inclus`, block.includes(studio));
   check(`${page} : delta explicite`, block.includes(delta));
-  check(`${page} : ancres vers les cartes existantes`,
-    block.includes('href="#offer-planner"') && block.includes('href="#offer-studio"'));
+  check(`${page} : aucun mini-CTA redondant vers les cartes juste dessous`,
+    !block.includes('buy-choice-planner') && !block.includes('buy-choice-studio'));
   check(`${page} : aucun prix fantôme 20 €`, !/20\s?€/.test(html));
   check(`${page} : aucune fausse urgence dans le bloc`,
     !/limited|hurry|only today|offre limitée|dernier jour/i.test(block));

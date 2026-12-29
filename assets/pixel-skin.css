@@ -161,8 +161,16 @@ a.card{display:inline-block;max-width:100%}
 .feats{gap:18px}
 .feat{padding:22px}
 .price-card{border-color:rgba(255,194,75,.55)}
+.price-wrap{gap:18px;align-items:stretch}
+.price-card{display:flex;flex-direction:column}
+.price-card .price-includes{flex:1}
 .price-tag{
-  display:inline-block;
+  position:static;
+  transform:none;
+  display:block;
+  width:fit-content;
+  margin:0 auto 18px;
+  text-align:center;
   background:#ffc24b;
   color:#1a1205;
   font-weight:800;

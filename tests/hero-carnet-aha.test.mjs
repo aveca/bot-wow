@@ -23,7 +23,7 @@ for(const [f,margin,illus] of [['index.html','Margin per spot = (sell − buy) �
 for(const f of ['buy.html','fr/buy.html']){
  const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
  ok(t.includes('id="offer-studio"')&&t.includes('id="studio"'),f+' offer-studio + alias studio conserve');
- ok(t.includes('href="#offer-studio"')&&!t.includes('href="#studio"'),f+' liens internes offer-studio');
+ ok(!t.includes('href="#studio"')&&!t.includes('buy-choice-studio'),f+' aucun mini-CTA interne redondant');
  ok(t.includes('class="skip-link" href="#main"'),f+' skip-link vers main');
  ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
  ok(t.includes('9,00 €')&&t.includes('29,00 €'),f+' prix inchanges');
