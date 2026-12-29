@@ -21,7 +21,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   // Les captures sont des artefacts de vérification : pas de diff auto.
   expect: { toHaveScreenshot: { maxDiffPixels: 0 } },
-  reporter: [['list']],
+  reporter: [['list'], ['./scripts/ci-reporter.mjs']],
   use: {
     baseURL: BASE,
     trace: 'off',
