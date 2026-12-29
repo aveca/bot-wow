@@ -421,14 +421,14 @@ for (const file of ['index.html', 'fr/index.html', 'buy.html', 'fr/buy.html']) {
 for (const item of [
   {
     file: 'index.html',
-    hero: /<h1 class="hero__title">[\s\S]*?Note the spot/i,
+    hero: /<h1 class="hero__title">[\s\S]*?Spots scattered\?/i,
     notice: /EULA/i,
     price: /9,00 €/i,
     forbidden: /Unzip the package|paste your licence key|press F9|Automate my fishing|Refundable:/i,
   },
   {
     file: 'fr/index.html',
-    hero: /<h1 class="hero__title">[\s\S]*?Noter le spot/i,
+    hero: /<h1 class="hero__title">[\s\S]*?Spots éparpillés \?/i,
     notice: /EULA/i,
     price: /9,00 €/i,
     forbidden: /Décompressez le paquet|collez votre clé de licence|appuyez sur F9|Automatiser ma pêche|Remboursable\s*:/i,
@@ -439,7 +439,7 @@ for (const item of [
   check(item.file + ' : avis indique le périmètre serveurs privés', item.notice.test(html));
   check(item.file + ' : prix de réservation 20 € affiché', item.price.test(html));
   check(item.file + ' : aucune instruction d’automatisation ni promesse de remboursement', !item.forbidden.test(html));
-  check(item.file + ' : CTA démo et statut présents', /data-cta-id="hero-demo"/i.test(html) && /data-cta-id="hero-status"/i.test(html));
+  check(item.file + ' : CTA gratuit companion et statut présents, challenge retiré', /data-cta-id="hero-companion-free"/i.test(html) && /data-cta-id="hero-status"/i.test(html) && !/data-cta-id="hero-demo"/i.test(html));
 }
 
 // Secondary EN/FR routes must describe status, not an available purchase or install.

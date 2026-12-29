@@ -98,9 +98,9 @@ test('visual: homepage EN — layout, overflow, key elements', async ({ page }, 
   console.log('HOMEPAGE EN HERO:', JSON.stringify(hero, null, 2));
 
   // CTA buttons
-  const heroDemo = await inspectElementStyles(page, 'a[data-cta-id="hero-demo"]');
+  const heroDemo = await inspectElementStyles(page, 'a[data-cta-id="hero-companion-free"]');
   const heroOffer = await inspectElementStyles(page, 'a[data-cta-id="hero-offer"]');
-  console.log('HOMEPAGE EN CTA demo:', JSON.stringify(heroDemo, null, 2));
+  console.log('HOMEPAGE EN CTA companion gratuit:', JSON.stringify(heroDemo, null, 2));
   console.log('HOMEPAGE EN CTA offer:', JSON.stringify(heroOffer, null, 2));
 
   // Buy button state
