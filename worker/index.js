@@ -460,10 +460,14 @@ async function handleCheckout(request, env2) {
   }
   const email = body.email?.toLowerCase().trim();
   const lang = validateLang2(body.lang || "fr");
-  // FIX 2026-10-21 : prix, devise, produit et URL de retour sont decides
-  // par le serveur. Le montant venant du navigateur est ignore, et refuse
-  // explicitement s'il ne correspond pas a la reference.
-  const plan = PRICE_TABLE[PRODUCT_METADATA_KEY];
+  // FIX 2026-11-27 : le checkout exige une offre explicite (planner ou studio).
+  // L'offre historique `bot-wow-lifetime` (20 EUR) n'est plus un choix de
+  // checkout : aucune page ne peut la demander, et le serveur ne la livre pas.
+  const planKey = body.plan;
+  if (planKey !== "planner" && planKey !== "studio") {
+    return jsonResponse2({ ok: false, error: "invalid_plan" }, 400);
+  }
+  const plan = PRICE_TABLE[planKey];
   const amount = plan.amount;
   const currency = plan.currency;
   if (!email || !validateEmail2(email)) {
@@ -483,7 +487,8 @@ async function handleCheckout(request, env2) {
       journeyId,
       amount,
       currency,
-      description: plan.description
+      description: plan.description,
+      productKey: planKey
     });
     await emitFunnelEvent(env2, "checkout_created", journeyId, "/api/checkout", lang, { step: "checkout_created" });
     return jsonResponse2({
@@ -881,7 +886,8 @@ async function createStripeCheckoutSession(env2, params) {
   body.set("line_items[0][price_data][product_data][name]", params.description);
   body.set("metadata[email]", params.email);
   body.set("metadata[lang]", params.lang);
-  body.set("metadata[product]", PRODUCT_METADATA_KEY);
+  body.set("metadata[product]", params.productKey);
+  body.set("metadata[price_key]", params.productKey);
   body.set("locale", stripeLocale(params.lang));
   if (params.journeyId) body.set("metadata[journey_id]", params.journeyId);
   body.set("expires_at", String(Math.floor(Date.now() / 1000) + 30 * 60));
