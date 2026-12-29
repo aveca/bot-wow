@@ -61,5 +61,20 @@ for (const c of [
     imgs.join(' | '));
 }
 
+// ES home (2026-12-29) : seule locale sans aucun lien companion — le funnel
+// gratuit -> buy y était coupé. Même contrat que EN/FR : CTA gratuit primaire
+// vers le companion (../companion, pas de companion ES), prix buy ensuite.
+{
+  const html = read('es/index.html');
+  const hero = html.slice(html.indexOf('id="hero"'), html.indexOf('</section>', html.indexOf('id="hero"')));
+  check('es/index.html : CTA primaire gratuit companion',
+    hero.includes('href="../companion" data-track="cta_click" data-cta-id="hero-companion-free">Probar el compañero gratuito — 4 spots</a>'));
+  check('es/index.html : CTA secondaire prix buy après le gratuit',
+    hero.includes('data-cta-id="hero-status"')
+    && hero.indexOf('hero-companion-free') < hero.indexOf('hero-status'));
+  check('es/index.html : prix 9/29 une fois inchangés dans le hero',
+    hero.includes('Planner 9 € una vez · Studio 29 € una vez'));
+}
+
 console.log(failures === 0 ? '\nHERO GRATUIT D\'ABORD : OK' : `\nHERO GRATUIT D'ABORD : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
