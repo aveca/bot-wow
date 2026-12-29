@@ -74,6 +74,16 @@ test('reservation: mobile sticky bar stays hidden while the hero CTA is on scree
       const r = cta.getBoundingClientRect();
       window.scrollBy({ top: r.bottom + 24, behavior: 'instant' });
     });
+    // 3b. CORRECTION 2026-12-29 : sur /buy, ce defilement amene les cartes
+    //     tarifaires a l'ecran ; la barre doit rester masquee tant qu'une
+    //     zone d'achat (.price-wrap/.pay-link) est visible, sinon elle
+    //     recouvre le bouton de paiement Studio (constat visiteur desktop).
+    await expect(page.locator('.price-wrap').first()).toBeVisible();
+    await expect(mbar).toBeHidden();
+    // 3c. hors hero ET hors zone d'achat (bas de page), la barre revient.
+    await page.evaluate(() => {
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    });
     await expect(mbar).toBeVisible();
     await expect(mbar).toContainText('9,00 €');
     await expect(mbar).toContainText(/Planner/i);
