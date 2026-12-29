@@ -325,5 +325,28 @@ check('le cta_click du compteur porte le cta id et la zone du compteur',
   !!capClick && capClick.props.cta === 'cap-meter-offers' && capClick.props.step === 'cap-meter',
   `(${JSON.stringify(capClick && capClick.props)})`);
 
+// 10. Premier paint + hero desktop + ancres sticky (repris de #526, absent de main #525) :
+// H1 opaque sans animation d'opacite, hero 2 colonnes >=1024px, ancres decalees
+// sous le header sticky sur accueil et buy EN/FR.
+const fpPages = {
+  'index.html': readFileSync(join(REPO, 'index.html'), 'utf8'),
+  'fr/index.html': readFileSync(join(REPO, 'fr/index.html'), 'utf8'),
+  'buy.html': readFileSync(join(REPO, 'buy.html'), 'utf8'),
+  'fr/buy.html': readFileSync(join(REPO, 'fr/buy.html'), 'utf8'),
+};
+for (const [page, pageHtml] of Object.entries(fpPages)) {
+  check(`premier paint + ancres sticky sur ${page}`,
+    pageHtml.includes('<style data-first-paint>') &&
+    pageHtml.includes('scroll-padding-top:96px') &&
+    pageHtml.includes('[id]{scroll-margin-top:96px}') &&
+    pageHtml.includes('.hero__title,.hero__title .word{color:#ffffff;opacity:1;animation:none}'));
+}
+for (const page of ['index.html', 'fr/index.html']) {
+  check(`hero desktop 2 colonnes sans animation H1 sur ${page}`,
+    fpPages[page].includes('@media (min-width:1024px){.pixel-hero .hero__wrapper{max-width:1180px') &&
+    fpPages[page].includes('grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)') &&
+    !fpPages[page].includes('carnet-word'));
+}
+
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<style data-first-paint>/* Premier paint (2026-12-28) : fond sombre et H1 visibles avant les feuilles externes, aucune animation d'opacite sur le titre, ancres decalees sous le header sticky. */html{background:#070814;scroll-padding-top:96px}body{background:#070814;color:#eef3fb}.hero__title,.hero__title .word{color:#ffffff;opacity:1;animation:none}[id]{scroll-margin-top:96px}</style>
 <title>BOT-WOW — Compagnon de pêche, information seulement</title>
 <meta name="description" content="Planificateur d'itinéraire de pêche, information seulement. Planner 9,00 € une fois, Studio 29,00 € une fois. Clé envoyée par e-mail après paiement.">
 <meta name="theme-color" content="#070814">
@@ -125,10 +126,7 @@
    spot 1 se pose, la fleche avance, spot 2, fleche, spot 3, puis la
    marge se revele en or ; pause lisible, puis rejeu. Transform/opacity
    uniquement (compositeur), couleurs inchangees (AA conserve). */
-.hero__title .word{animation:carnet-word .7s cubic-bezier(.23,1,.32,1) both}
-.hero__title .word:nth-child(2){animation-delay:.14s}
-.hero__title .word:nth-child(3){animation-delay:.28s}
-@keyframes carnet-word{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* H1 visible des le premier paint : aucune animation d'opacite sur le titre. */
 .hero-carnet{transition:border-color .25s cubic-bezier(.23,1,.32,1),transform .25s cubic-bezier(.23,1,.32,1)}
 .hero-carnet:hover,.hero-carnet:focus-visible{transform:translateY(-2px)}
 .hero-carnet__spot{animation:carnet-spot 9s cubic-bezier(.23,1,.32,1) infinite}
@@ -167,7 +165,8 @@
 .pixel-film img{filter:brightness(1.28) saturate(1.18) contrast(1.06);border:2px solid rgba(255,217,138,.65);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .pixel-film figcaption{color:#eef3fb;font-size:15.5px;line-height:1.55;margin-top:10px}
 .hero-carnet__margin{font-size:15px}
-.pixel-hero .hero__wrapper,.pixel-hero-copy{min-width:0;max-width:100%}.hero-carnet{max-width:100%;box-sizing:border-box}.hero-carnet__spot{white-space:normal}.pixel-hero .hero__cta .btn{max-width:100%;white-space:normal;text-align:center}
+.pixel-hero .hero__wrapper,.pixel-hero-copy{min-width:0;max-width:100%}.hero-carnet{max-width:100%;box-sizing:border-box}
+@media (min-width:1024px){.pixel-hero .hero__wrapper{max-width:1180px;width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:40px;padding:0 24px;margin:0 auto;text-align:left}.pixel-hero-copy{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pixel-hero .hero__title{font-size:clamp(38px,3.4vw,48px)}.pixel-hero.hero .hero__lead,.pixel-hero.hero .hero__cta,.pixel-hero .hero-tour{margin-top:0}.pixel-hero .hero__cta .btn-lg{padding:14px 22px;font-size:16px;min-height:52px}.pixel-film{margin:0;min-width:0}.pixel-film img{width:100%;height:auto;display:block}}.hero-carnet__spot{white-space:normal}.pixel-hero .hero__cta .btn{max-width:100%;white-space:normal;text-align:center}
 </style>
 <link rel="stylesheet" href="../assets/nav-menu.css?v=8357e1fd">
 </head>
