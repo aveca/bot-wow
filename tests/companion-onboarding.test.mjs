@@ -325,5 +325,27 @@ check('le cta_click du compteur porte le cta id et la zone du compteur',
   !!capClick && capClick.props.cta === 'cap-meter-offers' && capClick.props.step === 'cap-meter',
   `(${JSON.stringify(capClick && capClick.props)})`);
 
+
+// 10. Companion FR (2026-12-28) : le CTA gratuit depuis les pages FR ne retombe
+// plus sur la page anglaise et /fr/companion existe (avant : 404).
+const frHtml = readFileSync(join(REPO, 'fr/companion.html'), 'utf8');
+const frHome = readFileSync(join(REPO, 'fr/index.html'), 'utf8');
+const frBuy = readFileSync(join(REPO, 'fr/buy.html'), 'utf8');
+check('companion FR declare lang=fr et canonical /fr/companion',
+  /<html lang="fr">/.test(frHtml) &&
+  frHtml.includes('<link rel="canonical" href="https://bot-wow.com/fr/companion">'));
+check('companion FR en francais visible (H1, CTA, prix inchanges)',
+  frHtml.includes('<h1>Compagnon</h1>') &&
+  frHtml.includes('Ajouter le spot') &&
+  frHtml.includes('Planner (9,00 €)') && frHtml.includes('Studio (29,00 €)'));
+check('companion FR partage vers /fr/companion',
+  frHtml.includes('https://bot-wow.com/fr/companion#r='));
+check('accueil et buy FR lient le companion FR, pas l anglais',
+  frHome.includes('href="./companion"') && !frHome.includes('href="../companion"') &&
+  frBuy.includes('href="./companion"') && !frBuy.includes('href="../companion"'));
+check('hreflang reciproque EN/FR sur les deux companions',
+  html.includes('hreflang="fr" href="https://bot-wow.com/fr/companion"') &&
+  frHtml.includes('hreflang="en" href="https://bot-wow.com/companion"'));
+
 console.log(failures === 0 ? '\nCOMPANION ONBOARDING : OK' : `\nCOMPANION ONBOARDING : ${failures} ECHEC(S)`);
 process.exit(failures === 0 ? 0 : 1);
