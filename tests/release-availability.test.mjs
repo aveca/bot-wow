@@ -394,7 +394,7 @@ for (const [file, noPaymentClaim, noPriceQuestion] of [
   const html = read(file);
   check(file + ' : aucune promesse de livraison après paiement', !noPaymentClaim.test(html));
   check(file + ' : aucune FAQ ne promet une licence immédiate à 20 €', !noPriceQuestion.test(html));
-  check(file + ' : le héros affiche le prix d’entrée', /hero__price-value">9,00 €/i.test(html));
+  check(file + ' : le héros affiche le prix d’entrée sans bloc répété', /Planner 9/.test(html) && !/hero__price-value">9,00 €/i.test(html));
   check(file + ' : démo explicitement simulée', /simulated data|données simulées/i.test(html));
 }
 
