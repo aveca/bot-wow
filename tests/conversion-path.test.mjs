@@ -54,7 +54,8 @@ for (const file of ['index.html', 'fr/index.html', 'compare.html', 'fr/compare.h
 {
   const t = read('index.html');
 // URL réellement servies par Pages : sans extension (scripts/extensionless-urls.mjs).
-  check('accueil : CTA hero vers la demonstration', /href="\.\/demo"[^>]*data-cta-id="hero-demo"/.test(t));
+  check('accueil : CTA primaire hero gratuit vers le companion', /href="\.\/companion"[^>]*data-cta-id="hero-companion-free"/.test(t));
+  check('accueil : challenge retire du hero', !/hero-demo|Beat the route challenge/.test(t));
   check('accueil : CTA hero vers le statut de disponibilité', /href="\.\/buy#buy"[^>]*data-cta-id="hero-status"/.test(t));
   check('accueil : sortie du radar vers la demonstration', /class="radar-next-link" href="\.\/demo"/.test(t));
   check('accueil : CTA apres la telemetry', /data-cta-id="telemetry-demo"/.test(t));
@@ -241,9 +242,10 @@ for (const file of ['fr/index.html', 'fr/compare.html', 'fr/buy.html', 'fr/demo.
     wrong.length === 0, `(${wrong.join(', ')})`);
 }
 
-// 11. Les CTA dorés doivent rester limités aux actions de réservation/achat.
+// 11. Les CTA dorés doivent rester limités aux actions de réservation/achat
+// et au CTA primaire gratuit companion du hero (2026-12-28).
 {
-  const PURCHASE = ['hero-status', 'nav-buy', 'final-status', 'mbar-status', 'offer-status', 'waitlist', 'planner-buy', 'studio-buy'];
+  const PURCHASE = ['hero-companion-free', 'hero-status', 'nav-buy', 'final-status', 'mbar-status', 'offer-status', 'waitlist', 'planner-buy', 'studio-buy'];
   for (const file of ['index.html', 'fr/index.html']) {
     const html = read(file);
     const golds = [...html.matchAll(/<a\s[^>]*class="[^"]*\bbtn-gold\b[^"]*"[^>]*>/g)]
