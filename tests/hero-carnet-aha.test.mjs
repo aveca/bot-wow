@@ -28,4 +28,15 @@ for(const f of ['buy.html','fr/buy.html']){
  ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
  ok(t.includes('9,00 €')&&t.includes('29,00 €'),f+' prix inchanges');
 }
+for(const [f,h1] of [['index.html','data-p0-hero-lisible'],['fr/index.html','data-p0-hero-lisible']]){
+ const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ ok(t.includes(h1)&&t.includes('.hero__title .word{animation:none;opacity:1;color:#ffffff'),f+' H1 visible sans animation opacite');
+ ok(t.includes('brightness(1.28)'),f+' image hero eclaircie');
+}
+for(const [f,h1] of [['demo.html','Not a spreadsheet'],['fr/demo.html','Pas un tableur']]){
+ const t=readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ ok(t.includes('data-p0-demo-resultat')&&t.includes(h1),f+' demo resultat pas tableur');
+ ok(t.includes('table.metrics tbody{display:grid'),f+' metriques en cartes');
+ ok(!t.includes('class="lang-menu" open'),f+' menu langue ferme');
+}
 process.exit(fail?1:0);
