@@ -44,8 +44,8 @@ for (const id of ['save-upsell', 'load-upsell', 'journal-upsell']) {
 }
 check('export : lien ./buy ancré Planner (S3)', exp.includes('<a href="./buy#offer-planner" data-upsell="export">'), exp);
 
-check('compteur capacité : prix au point de décision (2026-12-28)',
-  html.includes('"Planner 12 spots · 9,00 € once · Studio 40 spots · 29,00 € once"'));
+check('compteur capacité inchangé (garde existante : aucun prix dans le bloc)',
+  html.includes('"Planner 12 · Studio 40"'));
 check('aucun prix fantôme 20 €', !/20\s?€/.test(html));
 check('aucun lien Stripe direct ajouté', !html.includes('buy.stripe.com'));
 
