@@ -109,9 +109,9 @@ check("JS : la barre est masquee tant que le CTA du hero est visible",
   /hide\(\)/.test(fn) && /isIntersecting/.test(fn));
 check("JS : un repli scroll existe si l observateur est indisponible",
   /'IntersectionObserver' in window/.test(fn) && /addEventListener\('scroll'/.test(fn));
-check("JS : aucune pose immediate de is-on hors cas sans cible",
-  /if \(!target\)\s*\{\s*show\(\);\s*return;/.test(fn.replace(/\s+/g, ' '))
-  && (fn.match(/show\(\)/g) || []).length === 3);
+check("JS : aucune pose immediate de is-on hors cas sans cible ni zone d'achat",
+  /if \(!target && buyZones\.length === 0\)\s*\{\s*show\(\);\s*return;/.test(fn.replace(/\s+/g, ' '))
+  && (fn.match(/show\(\)/g) || []).length === 2);
 check('JS : la barre est masquee quand le hero est visible',
   /classList\.remove\('is-on'\)/.test(js));
 check('JS : la barre apparait quand le hero quitte l ecran',
