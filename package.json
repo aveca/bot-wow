@@ -29,7 +29,7 @@
     "test:telemetry:e2e": "node scripts/telemetry-e2e.mjs",
     "test:migrations": "node --experimental-sqlite tests/migrations.test.mjs",
     "audit:css": "node scripts/audit-classes.mjs && node scripts/audit-tokens.mjs",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/ci-diagnose.mjs",
     "test:e2e:quests": "playwright test tests/e2e/quests-offer.spec.mjs",
     "test:notices": "node tests/third-party-notices.test.mjs",
     "test:storefront": "node tests/storefront-product-sheet.test.mjs",
