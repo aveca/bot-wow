@@ -3,8 +3,9 @@
 // retired demo-film media that carried that wording burned into its frames.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const banned = [/fishing bot/i, /bot de pêche/i, /demo-film/];
 let failures = 0;
 
