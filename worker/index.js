@@ -86,30 +86,69 @@ async function signActivation(key, machineId, secret) {
   return Array.from(new Uint8Array(signature)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 __name(signActivation, "signActivation");
+var RATE_LIMIT_LOCAL_CACHE = /* @__PURE__ */ new Map();
+var RATE_LIMIT_LOCAL_CACHE_MAX = 2000;
+var RATE_LIMIT_LOCAL_INIT = /* @__PURE__ */ new Map();
 async function checkRateLimit(kv, bucket, identifier, config2) {
   const now = Date.now();
-  const windowStart = now - config2.windowMs;
   const kvKey = `ratelimit:${bucket}:${identifier}`;
+  const max = Math.max(1, Number(config2.max) || 1);
+  let entry = RATE_LIMIT_LOCAL_CACHE.get(kvKey);
   try {
-    const stored = await kv.get(kvKey, { type: "json" });
-    if (!stored || stored.resetAt < now) {
-      await kv.put(kvKey, JSON.stringify({ count: 1, resetAt: now + config2.windowMs }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-      });
-      return { allowed: true };
+    if (!entry || entry.resetAt <= now) {
+      let pending = RATE_LIMIT_LOCAL_INIT.get(kvKey);
+      if (!pending) {
+        pending = (async () => {
+          const stored = await kv.get(kvKey, { type: "json" });
+          if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+            throw new Error("invalid stored rate-limit counter");
+          }
+          const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+          const count = stored && stored.resetAt > now ? stored.count : 0;
+          return { count, resetAt, lastPersistedCount: count, max };
+        })();
+        RATE_LIMIT_LOCAL_INIT.set(kvKey, pending);
+      }
+      try {
+        entry = await pending;
+      } finally {
+        if (RATE_LIMIT_LOCAL_INIT.get(kvKey) === pending) RATE_LIMIT_LOCAL_INIT.delete(kvKey);
+      }
+      RATE_LIMIT_LOCAL_CACHE.set(kvKey, entry);
+      if (RATE_LIMIT_LOCAL_CACHE.size > RATE_LIMIT_LOCAL_CACHE_MAX) {
+        let evicted = false;
+        for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE.entries()) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || (cacheEntry.count >= cacheEntry.max && cacheEntry.lastPersistedCount >= cacheEntry.count))) {
+            RATE_LIMIT_LOCAL_CACHE.delete(cacheKey);
+            evicted = true;
+            break;
+          }
+        }
+        if (!evicted) {
+          RATE_LIMIT_LOCAL_CACHE.delete(kvKey);
+          return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_capacity" };
+        }
+      }
     }
-    if (stored.count >= config2.max) {
-      const retryAfter = Math.ceil((stored.resetAt - now) / 1e3);
-      return { allowed: false, retryAfter };
+    if (entry.count >= max) {
+      return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
     }
-    stored.count++;
-    await kv.put(kvKey, JSON.stringify(stored), {
-      expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-    });
+    entry.count++;
+    const flushEvery = Math.max(1, Math.ceil(max / 4));
+    if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+      while (entry.flushPromise) await entry.flushPromise;
+      if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+        const snapshotCount = entry.count;
+        entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
+          expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
+        }).then(() => { entry.lastPersistedCount = snapshotCount; }).finally(() => { entry.flushPromise = null; });
+        await entry.flushPromise;
+      }
+    }
     return { allowed: true };
   } catch (error) {
-    console.error("Rate limit check failed:", error);
-    return { allowed: true };
+    console.error("Rate limit check failed (fail-closed):", error);
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_unavailable" };
   }
 }
 __name(checkRateLimit, "checkRateLimit");
@@ -1091,29 +1130,69 @@ function timingSafeEqual(a, b) {
   return result === 0;
 }
 __name(timingSafeEqual, "timingSafeEqual");
+var RATE_LIMIT_LOCAL_CACHE2 = /* @__PURE__ */ new Map();
+var RATE_LIMIT_LOCAL_CACHE2_MAX = 2000;
+var RATE_LIMIT_LOCAL_INIT2 = /* @__PURE__ */ new Map();
 async function checkRateLimit2(kv, bucket, identifier, config2) {
   const now = Date.now();
-  const windowStart = now - config2.windowMs;
   const kvKey = `ratelimit:${bucket}:${identifier}`;
+  const max = Math.max(1, Number(config2.max) || 1);
+  let entry = RATE_LIMIT_LOCAL_CACHE2.get(kvKey);
   try {
-    const stored = await kv.get(kvKey, { type: "json" });
-    if (!stored || stored.resetAt < now) {
-      await kv.put(kvKey, JSON.stringify({ count: 1, resetAt: now + config2.windowMs }), {
-        expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-      });
-      return { allowed: true };
+    if (!entry || entry.resetAt <= now) {
+      let pending = RATE_LIMIT_LOCAL_INIT2.get(kvKey);
+      if (!pending) {
+        pending = (async () => {
+          const stored = await kv.get(kvKey, { type: "json" });
+          if (stored && (!Number.isFinite(stored.resetAt) || !Number.isFinite(stored.count) || stored.count < 0)) {
+            throw new Error("invalid stored rate-limit counter");
+          }
+          const resetAt = stored && stored.resetAt > now ? stored.resetAt : now + config2.windowMs;
+          const count = stored && stored.resetAt > now ? stored.count : 0;
+          return { count, resetAt, lastPersistedCount: count, max };
+        })();
+        RATE_LIMIT_LOCAL_INIT2.set(kvKey, pending);
+      }
+      try {
+        entry = await pending;
+      } finally {
+        if (RATE_LIMIT_LOCAL_INIT2.get(kvKey) === pending) RATE_LIMIT_LOCAL_INIT2.delete(kvKey);
+      }
+      RATE_LIMIT_LOCAL_CACHE2.set(kvKey, entry);
+      if (RATE_LIMIT_LOCAL_CACHE2.size > RATE_LIMIT_LOCAL_CACHE2_MAX) {
+        let evicted = false;
+        for (const [cacheKey, cacheEntry] of RATE_LIMIT_LOCAL_CACHE2.entries()) {
+          if (cacheKey !== kvKey && (cacheEntry.resetAt <= now || (cacheEntry.count >= cacheEntry.max && cacheEntry.lastPersistedCount >= cacheEntry.count))) {
+            RATE_LIMIT_LOCAL_CACHE2.delete(cacheKey);
+            evicted = true;
+            break;
+          }
+        }
+        if (!evicted) {
+          RATE_LIMIT_LOCAL_CACHE2.delete(kvKey);
+          return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_capacity" };
+        }
+      }
     }
-    if (stored.count >= config2.max) {
-      const retryAfter = Math.ceil((stored.resetAt - now) / 1e3);
-      return { allowed: false, retryAfter };
+    if (entry.count >= max) {
+      return { allowed: false, retryAfter: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
     }
-    stored.count++;
-    await kv.put(kvKey, JSON.stringify(stored), {
-      expirationTtl: Math.ceil(config2.windowMs / 1e3) + 60
-    });
+    entry.count++;
+    const flushEvery = Math.max(1, Math.ceil(max / 4));
+    if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+      while (entry.flushPromise) await entry.flushPromise;
+      if (entry.count - entry.lastPersistedCount >= flushEvery || entry.count >= max) {
+        const snapshotCount = entry.count;
+        entry.flushPromise = kv.put(kvKey, JSON.stringify({ count: snapshotCount, resetAt: entry.resetAt }), {
+          expirationTtl: Math.ceil(config2.windowMs / 1000) + 60
+        }).then(() => { entry.lastPersistedCount = snapshotCount; }).finally(() => { entry.flushPromise = null; });
+        await entry.flushPromise;
+      }
+    }
     return { allowed: true };
-  } catch {
-    return { allowed: true };
+  } catch (error) {
+    console.error("Rate limit check failed (fail-closed):", error);
+    return { allowed: false, retryAfter: Math.max(1, Math.ceil(config2.windowMs / 1000)), error: "rate_limit_unavailable" };
   }
 }
 __name(checkRateLimit2, "checkRateLimit");

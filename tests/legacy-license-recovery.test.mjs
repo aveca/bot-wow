@@ -67,10 +67,14 @@ function createEnv(rows, { rateLimited = false } = {}) {
   };
 }
 
+let accessIpCounter = 0;
 async function access(env, body, raw = null) {
   const req = new Request('https://api.bot-wow.com/api/access', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'cf-connecting-ip': `2001:db8::${++accessIpCounter}`,
+    },
     body: raw === null ? JSON.stringify(body) : raw,
   });
   const res = await worker.fetch(req, env, {});
