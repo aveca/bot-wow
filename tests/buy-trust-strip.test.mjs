@@ -8,8 +8,9 @@
 // No price, Payment Link or checkout change is allowed by this guard.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 let failures = 0;
 function check(label, ok, detail = '') {
   if (!ok) { console.error(`FAIL ${label} ${detail}`); failures += 1; }
